@@ -16,6 +16,18 @@ local def = { key = "questRewards", canonical = "rewards", token = "", label = "
 local entries, words, waiting = {}, {}, {}
 local loads = CreateFrame("Frame")
 local refreshPending = false
+-- A name still out is asked for again this often, this many times.
+local RECHECK_SECONDS, RECHECK_TRIES = 0.5, 20
+local recheckRun = 0
+
+-- Either call names it: a Forever item of its own was named by neither
+-- when the page drew and by no load event after (rows read "Item #279874",
+-- 2026-11-26), while its tooltip had it.
+local function NameOf(id)
+    local name = C_Item.GetItemNameByID(id)
+    if (type(name) ~= "string" or name == "") and C_Item.GetItemInfo then name = C_Item.GetItemInfo(id) end
+    return type(name) == "string" and name ~= "" and name or nil
+end
 
 -- "Head, Leather"; a reward that is no gear: its kind ("Consumable").
 local function Kind(id)
@@ -28,12 +40,10 @@ local function Kind(id)
 end
 
 local function ItemRow(id)
-    local name = C_Item.GetItemNameByID(id)
-    if type(name) ~= "string" or name == "" then
-        name = nil
+    local name = NameOf(id)
+    if not name then
         waiting[id] = true
         C_Item.RequestLoadItemDataByID(id)
-        loads:RegisterEvent("ITEM_DATA_LOAD_RESULT")
     end
     return { itemID = id, catalogItem = true, lookupRow = true, category = "Item", name = name or "",
              nameLower = name and slower(name) or "", quality = C_Item.GetItemQualityByID(id), noPin = true,
@@ -45,8 +55,10 @@ function QuestRewards:Show(questID, title)
     local data = ns.RequestSourceData and ns.RequestSourceData() and ns.SourceData
     local ids = data and data.QuestRewards and data.QuestRewards(questID) or {}
     local rows = {}
+    for id in pairs(waiting) do waiting[id] = nil end
     for i, id in ipairs(ids) do rows[i] = ItemRow(id) end
     def.questRewards = { questID = questID, rows = rows }
+    QuestRewards.AwaitNames()
     def.token = "@" .. title
     def.label = title
     ns.Filters:ApplyQuickFilter(def, "")
@@ -90,23 +102,49 @@ function QuestRewards:ShowView(view, text)
     ns.Results:ShowHierarchicalResults(entries)
 end
 
--- A reward the page waits on is in: named, and the page drawn again once
--- the burst of answers settles.
-loads:SetScript("OnEvent", function(self, _, itemID, ok)
-    if not waiting[itemID] then return end
-    waiting[itemID] = nil
-    if next(waiting) == nil then self:UnregisterEvent("ITEM_DATA_LOAD_RESULT") end
-    local page = def.questRewards
-    local name = ok and C_Item.GetItemNameByID(itemID)
-    if page and type(name) == "string" then
-        for _, row in ipairs(page.rows) do
-            if row.itemID == itemID then row.name, row.nameLower = name, slower(name) end
+-- The rewards whose names are in by now: named, and the page drawn again
+-- once the burst of answers settles.
+local function Settle()
+    local page, named = def.questRewards, false
+    for id in pairs(waiting) do
+        local name = NameOf(id)
+        if name then
+            waiting[id] = nil
+            named = true
+            for _, row in ipairs(page and page.rows or {}) do
+                if row.itemID == id then row.name, row.nameLower = name, slower(name) end
+            end
         end
     end
-    if refreshPending then return end
+    if next(waiting) == nil then
+        loads:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
+        loads:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+    end
+    if not named or refreshPending then return end
     refreshPending = true
     C_Timer.After(0.3, function()
         refreshPending = false
         if ns.Filters:GetQuickFilter() == def and ns.Search then ns.Search:RefreshActiveSearch(true) end
     end)
+end
+
+-- Names still out: the load events, and a look of our own while the page
+-- shows, since an event that says "not loaded" is the last one sent.
+function QuestRewards.AwaitNames()
+    if next(waiting) == nil then return end
+    loads:RegisterEvent("ITEM_DATA_LOAD_RESULT")
+    loads:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+    recheckRun = recheckRun + 1
+    local run, tries = recheckRun, 0
+    local function Recheck()
+        if run ~= recheckRun or next(waiting) == nil or ns.Filters:GetQuickFilter() ~= def then return end
+        Settle()
+        tries = tries + 1
+        if tries < RECHECK_TRIES and next(waiting) ~= nil then Utils.SafeAfter(RECHECK_SECONDS, Recheck) end
+    end
+    Utils.SafeAfter(RECHECK_SECONDS, Recheck)
+end
+
+loads:SetScript("OnEvent", function(_, _, itemID)
+    if waiting[itemID] then Settle() end
 end)

@@ -40,7 +40,7 @@ local function Page(data)
     ns.Filters.GetQuickFilter = function() return shown.def end
     ns.Results.ShowHierarchicalResults = function(_, entries) shown.entries = entries end
     H.loadModule("Search/QuestRewards.lua", env, ns)
-    return ns.QuestRewards, shown
+    return ns.QuestRewards, shown, ns, env
 end
 
 local function Lines(entries)
@@ -76,6 +76,32 @@ function tests.aQuestWithNoItemRewards_saysSo()
     Rewards:Show(5, "Errand")
     Rewards:ShowView(shown.def, "")
     H.assertEq(Lines(shown.entries), "# Rewards: None")
+end
+
+-- A Forever item of its own had no name when the page drew, and the load
+-- event named none: its rows read "Item #279874" for good (2026-11-26).
+-- The page asks again while it shows, by either item call.
+function tests.aNameOutAtFirst_isAskedAgainUntilItIsIn()
+    local Rewards, shown, ns, env = Page(Sources())
+    local later, refreshed = {}, 0
+    ns.Utils.SafeAfter = function(_, fn) later[#later + 1] = fn end
+    env.C_Timer = { After = function(_, fn) fn() end }
+    ns.Search = { RefreshActiveSearch = function() refreshed = refreshed + 1 end }
+    NAMES[6070] = nil
+    Rewards:Show(101, "Dangerous!")
+    Rewards:ShowView(shown.def, "")
+    H.assertEq(shown.entries[3].name, "", "not named yet")
+    H.assertEq(#later, 1, "a look is set for later")
+    table.remove(later, 1)()
+    H.assertEq(refreshed, 0, "still out: nothing drawn again")
+    H.assertEq(#later, 1, "and it looks again")
+    env.C_Item.GetItemInfo = function(id) return id == 6070 and "Wolfrunner Shoes" or nil end
+    table.remove(later, 1)()
+    H.assertEq(refreshed, 1, "in by the other call: the page drawn again")
+    Rewards:ShowView(shown.def, "")
+    H.assertEq(shown.entries[3].name, "Wolfrunner Shoes")
+    H.assertEq(#later, 0, "every name in: no more looks")
+    NAMES[6070] = "Wolfrunner Shoes"
 end
 
 function tests.thePage_isWired()
