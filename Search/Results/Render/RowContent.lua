@@ -779,7 +779,8 @@ function Render.RowContent(owner, resultRow, entry, state, isInertRow)
             if ns.ItemSearch and ns.ItemSearch.NoteUncachedItem then
                 ns.ItemSearch:NoteUncachedItem(id)
             end
-            displayName = TitleCaseName(data.nameLower or entry.name or "")
+            -- shippedName: a page's own name for it, as written (a quest's reward).
+            displayName = data.shippedName or TitleCaseName(data.nameLower or entry.name or "")
         end
         if not displayName or displayName == "" then displayName = "Item #" .. tostring(id) end
         local qc = data.quality and _G["ITEM_QUALITY_COLORS"] and _G["ITEM_QUALITY_COLORS"][data.quality]

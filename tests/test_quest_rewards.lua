@@ -13,11 +13,11 @@ local NAMES = { [2575] = "Red Linen Shirt", [6070] = "Wolfrunner Shoes", [118] =
 local INSTANT = { [2575] = { "Armor", "Miscellaneous", "INVTYPE_BODY" }, [6070] = { "Armor", "Leather", "INVTYPE_FEET" },
                   [118] = { "Consumable", "Potion", "" } }
 
-local function Sources()
+local function Sources(names)
     local env = H.newEnv()
     local ns = H.newNs(env)
     env.EasyFind = { _ns = ns }
-    ns.SOURCE_DATA = { items = ITEMS, quests = {} }
+    ns.SOURCE_DATA = { items = ITEMS, quests = {}, names = names }
     H.loadModule("Apps/Sources/Sources.lua", env, ns)
     return ns.SourceData
 end
@@ -102,6 +102,27 @@ function tests.aNameOutAtFirst_isAskedAgainUntilItIsIn()
     H.assertEq(shown.entries[3].name, "Wolfrunner Shoes")
     H.assertEq(#later, 0, "every name in: no more looks")
     NAMES[6070] = "Wolfrunner Shoes"
+end
+
+-- The game's name calls answered nothing for Forever's own rewards, the
+-- re-asking too ("NOT FIXED", 2026-11-26): the data's own name shows until
+-- the game gives one, as written, never "Item #".
+function tests.aRewardTheGameNeverNames_showsTheDatasName()
+    local Rewards, shown, ns = Page(Sources({ [6070] = "Wolfrunner Shoes of the Whale" }))
+    ns.Utils.SafeAfter = function() end
+    NAMES[6070] = nil
+    Rewards:Show(101, "Dangerous!")
+    Rewards:ShowView(shown.def, "")
+    local row = shown.entries[3].data
+    H.assertEq(shown.entries[3].name, "Wolfrunner Shoes of the Whale")
+    H.assertEq(row.shippedName, "Wolfrunner Shoes of the Whale", "the row's renderer shows it as written")
+    Rewards:ShowView(shown.def, "whale")
+    H.assertEq(#shown.entries, 2, "and typing finds it by that name")
+    NAMES[6070] = "Wolfrunner Shoes"
+    local f = assert(io.open(H.ADDON_ROOT .. "/Search/Results/Render/RowContent.lua", "rb"))
+    local src = f:read("*a")
+    f:close()
+    H.assertNotNil(src:find("displayName = data.shippedName or TitleCaseName(", 1, true), "the renderer reads it")
 end
 
 function tests.thePage_isWired()

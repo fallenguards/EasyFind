@@ -295,6 +295,12 @@ function SourceData.QuestRewards(questID)
     return rewardsOf[questID]
 end
 
+-- A reward's English name from the data, for when the game names none.
+function SourceData.ItemName(itemID)
+    D = D or ns.SOURCE_DATA
+    return D and D.names and D.names[itemID] or nil
+end
+
 -- Has this client's data anything on the item: a source or a use.
 function SourceData.Has(itemID)
     D = D or ns.SOURCE_DATA

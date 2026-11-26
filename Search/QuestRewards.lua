@@ -39,14 +39,18 @@ local function Kind(id)
     return slot or kind
 end
 
-local function ItemRow(id)
+-- Named by the game, or until it answers by the data's own name for it.
+local function ItemRow(id, data)
     local name = NameOf(id)
+    local shipped
     if not name then
         waiting[id] = true
         C_Item.RequestLoadItemDataByID(id)
+        shipped = data.ItemName and data.ItemName(id) or nil
     end
-    return { itemID = id, catalogItem = true, lookupRow = true, category = "Item", name = name or "",
-             nameLower = name and slower(name) or "", quality = C_Item.GetItemQualityByID(id), noPin = true,
+    local shown = name or shipped or ""
+    return { itemID = id, catalogItem = true, lookupRow = true, category = "Item", name = shown,
+             nameLower = slower(shown), shippedName = shipped, quality = C_Item.GetItemQualityByID(id), noPin = true,
              sourceNote = Kind(id) }
 end
 
@@ -56,7 +60,7 @@ function QuestRewards:Show(questID, title)
     local ids = data and data.QuestRewards and data.QuestRewards(questID) or {}
     local rows = {}
     for id in pairs(waiting) do waiting[id] = nil end
-    for i, id in ipairs(ids) do rows[i] = ItemRow(id) end
+    for i, id in ipairs(ids) do rows[i] = ItemRow(id, data) end
     def.questRewards = { questID = questID, rows = rows }
     QuestRewards.AwaitNames()
     def.token = "@" .. title
@@ -112,7 +116,7 @@ local function Settle()
             waiting[id] = nil
             named = true
             for _, row in ipairs(page and page.rows or {}) do
-                if row.itemID == id then row.name, row.nameLower = name, slower(name) end
+                if row.itemID == id then row.name, row.nameLower, row.shippedName = name, slower(name), nil end
             end
         end
     end
