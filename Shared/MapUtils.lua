@@ -56,6 +56,14 @@ local ZONE_ABBREVIATIONS = {
     leg = "broken isles",
     mop = "pandaria",
     tww = "khaz algar",
+    -- Zones as players shorten them.
+    epl = "eastern plaguelands",
+    wpl = "western plaguelands",
+    stv = "stranglethorn vale",
+    ungoro = "un'goro crater",
+    hfp = "hellfire peninsula",
+    bem = "blade's edge mountains",
+    smv = "shadowmoon valley",
 }
 
 MapUtils.PARENT_OVERRIDES = PARENT_OVERRIDES

@@ -57,6 +57,15 @@ function tests.shortNamesAndTheContinentsInitials()
     H.assertEq(MU.ZoneWords(37), elwynn, "kept per map")
 end
 
+-- Zones as players shorten them: "epl" found nothing (2026-11-26), the
+-- table held cities and continents only.
+function tests.zonesAsPlayersShortenThem()
+    local MU = MapUtils()
+    H.assertEq(MU.ExpandZoneAbbrev("epl"), "eastern plaguelands")
+    H.assertEq(MU.ExpandZoneAbbrev("wpl"), "western plaguelands")
+    H.assertEq(MU.ExpandZoneAbbrev("stv"), "stranglethorn vale")
+end
+
 -- An extension's row on a map: its own words, then its place's, once.
 function tests.aRowOnAMap_answersToItsPlace_once()
     local env = H.newEnv()
