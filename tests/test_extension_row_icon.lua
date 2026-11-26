@@ -28,6 +28,9 @@ function tests.anExtensionRowsIconIsARightSideIcon()
     H.assertTrue(fn({ category = "Quests", icon = 123, name = "x" }) and true or false, "an extension row with an icon")
     H.assertFalse(fn({ category = "Quests", name = "x" }) and true or false, "none without an icon")
     H.assertFalse(fn({ category = "Game Settings", icon = 123 }) and true or false, "a core row keeps its own rules")
+    -- An item row draws its icon at the right: its hint ran under the icon
+    -- (a quest's rewards page, 2026-11-26), the rule never listed it.
+    H.assertTrue(fn({ category = "Item", catalogItem = true, itemID = 279874 }) and true or false, "an item row")
 end
 
 function tests.theGenericBranchAnchorsIt()

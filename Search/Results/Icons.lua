@@ -124,6 +124,8 @@ local function IsRightSideIconData(d)
         -- A profession or its recipe: RowContent sets its icon at the right
         -- (the name ran under it, and the craft controls over it, 2026-11-24).
         or d.professionSkillLine or d.otherProfession
+        -- An item row: its icon at the right (its hint ran under it, 2026-11-26).
+        or d.catalogItem
         -- An extension's row: its own icon at the right, its extension's
         -- glyph at the left (EasyFind.API, a row's icon).
         or ((d.icon or d.iconAtlas) and ns.Extensions and ns.Extensions.ProviderOf(d) ~= nil)
