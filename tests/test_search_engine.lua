@@ -67,13 +67,14 @@ function tests.staleResidentProviderIsReReadByAnyQuery()
 end
 
 function tests.staleCharacterFacts_areReadAgainBehindThePaint()
-    local facts = { charRows = true, charPlayed = true, charSeen = true, charGold = true, charLevel = true }
+    local facts = { charRows = true, charPlayed = true, charSeen = true, charGold = true, charLevel = true,
+                    charRested = true }
     local requested, refreshed = withProviderCapture(nil, facts)
     local ctx = Engine:BuildContext("stormwind", nil, facts)
 
     Engine:RequestProviders(ctx, function() end, 12)
 
-    H.assertEq(#refreshed, 5, "each fact provider that is on and out of date")
+    H.assertEq(#refreshed, 6, "each fact provider that is on and out of date")
     H.assertEq(#requested, 0, "none holds a query that does not name it")
 end
 

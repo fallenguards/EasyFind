@@ -11,6 +11,7 @@ local Utils = ns.Utils
 local Stored = ns.Stored
 local pairs, ipairs = Utils.pairs, Utils.ipairs
 local tsort = Utils.tsort
+local mmax = Utils.mmax
 local sfind, slower = Utils.sfind, Utils.slower
 local wipe = wipe
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -328,6 +329,66 @@ function Data.Crafters(itemID, itemName)
     return out
 end
 
+-- ==== rested XP =============================================================
+
+-- A tenth of a level per 16 hours in an inn or city, online or not, a
+-- quarter of that logged out anywhere else, up to a level and a half;
+-- a pandaren twice both.
+local REST_PER_SECOND = 0.1 / (16 * 3600)
+local REST_CAP = 1.5
+
+-- XP, the level's XP, the rested pool, in a rest area. false where no XP
+-- is gained (the level cap, XP turned off), as the game's own bar judges;
+-- nil while the client has no answer.
+local function ReadRest()
+    if not (UnitXP and UnitXPMax and GetXPExhaustion) then return nil end
+    local AtCap = (GameRulesUtil and GameRulesUtil.IsPlayerAtEffectiveMaxLevel) or IsPlayerAtEffectiveMaxLevel
+    if (AtCap and AtCap()) or (IsXPUserDisabled and IsXPUserDisabled()) then return false end
+    local xpMax = UnitXPMax("player")
+    if not xpMax or xpMax <= 0 then return nil end
+    return UnitXP("player") or 0, xpMax, GetXPExhaustion() or 0, IsResting ~= nil and IsResting() == true
+end
+
+-- into: a profile or a list entry. An unanswered read keeps what it holds.
+local function StoreRest(into, now)
+    local xp, xpMax, rested, resting = ReadRest()
+    if xp == false then
+        into.xp, into.xpMax, into.rested, into.resting, into.restedAt = nil, nil, nil, nil, nil
+    elseif xp then
+        into.xp, into.xpMax, into.rested, into.restedAt = xp, xpMax, rested, now
+        if resting then into.resting = true else into.resting = nil end
+    end
+end
+
+function Data.RecordRest()
+    local profiles = Profiles()
+    local p = profiles and profiles[ns.CurrentCharacterKey()]
+    if p then StoreRest(p, time()) end
+end
+
+-- A character's rested XP now as a share of its level (1.5 = a level and
+-- a half), whether that is the most it holds, and the seconds until it
+-- is (nil while it does not grow). An alt's is what was read, grown by
+-- the time since. Nothing for a character that gains no XP.
+function Data.Rested(entry, now)
+    local xpMax, pool = entry.xpMax, entry.rested
+    if not (xpMax and xpMax > 0 and pool) then return nil end
+    local twice = entry.race == "Pandaren" and 2 or 1
+    local cap = REST_CAP * twice
+    local rate = REST_PER_SECOND * twice
+    if not entry.resting then rate = rate / 4 end
+    local share = pool / xpMax
+    if not entry.isCurrent then
+        -- A rest area fills it online too; elsewhere only from the logout.
+        local from = entry.restedAt or 0
+        if not entry.resting then from = mmax(from, entry.seenAt or 0) end
+        share = share + mmax(0, (now or time()) - from) * rate
+    end
+    if share >= cap - 0.005 then return cap, true, 0 end
+    if entry.isCurrent and not entry.resting then return share, false, nil end
+    return share, false, (cap - share) / rate
+end
+
 -- When this session's first snapshot ran: played time counts from it.
 local sessionStart
 
@@ -349,8 +410,10 @@ function Data.Snapshot(atLogout)
     local realm = ns.RealmName()
     p.realm = (realm and realm ~= "") and realm or p.realm
     p.class = select(2, UnitClass("player")) or p.class
+    p.race = UnitRace and select(2, UnitRace("player")) or p.race
     local level = UnitLevel and UnitLevel("player")
     if level and level > 0 then p.level = level end
+    StoreRest(p, now)
     p.money = GetMoney and GetMoney() or p.money
     local zone = GetRealZoneText and GetRealZoneText()
     if zone and zone ~= "" then p.zone = zone end
@@ -385,7 +448,7 @@ function Data.Snapshot(atLogout)
 end
 
 -- The Character info rows (Search/Characters.lua) are built from these.
-local FACT_PROVIDERS = { "charRows", "charPlayed", "charSeen", "charGold", "charLevel" }
+local FACT_PROVIDERS = { "charRows", "charPlayed", "charSeen", "charGold", "charLevel", "charRested" }
 
 function Data.Changed()
     Data.Invalidate()
@@ -450,6 +513,15 @@ do
             Data.Snapshot()
         end)
     end
+    -- XP comes with every kill: the reading is kept at once, the rows that
+    -- show it are marked once in two seconds, and no snapshot runs for it.
+    local restPending = false
+    local function RestRows()
+        restPending = false
+        Data.Invalidate()
+        if ns.Database and ns.Database.MarkDynamicCategoryDirty then ns.Database:MarkDynamicCategoryDirty("charRested") end
+    end
+    local REST_EVENTS = { PLAYER_XP_UPDATE = true, UPDATE_EXHAUSTION = true, PLAYER_UPDATE_RESTING = true }
     local watcher = CreateFrame("Frame")
     watcher:RegisterEvent("PLAYER_LOGIN")
     watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -457,12 +529,19 @@ do
     for _, event in ipairs({ "PLAYER_MONEY", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA",
                              "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED", "TIME_PLAYED_MSG",
                              "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED",
-                             "UPDATE_INSTANCE_INFO", "BOSS_KILL", "NEW_RECIPE_LEARNED" }) do
+                             "UPDATE_INSTANCE_INFO", "BOSS_KILL", "NEW_RECIPE_LEARNED",
+                             "PLAYER_XP_UPDATE", "UPDATE_EXHAUSTION", "PLAYER_UPDATE_RESTING" }) do
         Utils.RegisterEventIfValid(watcher, event)
     end
     watcher:SetScript("OnEvent", function(_, event, arg1)
         if event == "BAG_UPDATE_DELAYED" or event == "PLAYERBANKSLOTS_CHANGED" then
             Data.Invalidate()
+        elseif REST_EVENTS[event] then
+            Data.RecordRest()
+            if not restPending then
+                restPending = true
+                Utils.SafeAfter(2, RestRows)
+            end
         elseif event == "UPDATE_INSTANCE_INFO" then
             Data.RecordLockouts()
         elseif event == "BOSS_KILL" then
@@ -551,6 +630,8 @@ local function BuildList()
             entry.seenAt, entry.ilvl, entry.played, entry.profs = p.seenAt, p.ilvl, p.played, p.profs
             entry.gear, entry.gearLevel = p.gear, p.gearLevel
             entry.lockouts = LiveLockouts(p.lockouts)
+            entry.race, entry.xp, entry.xpMax = p.race, p.xp, p.xpMax
+            entry.rested, entry.resting, entry.restedAt = p.rested, p.resting, p.restedAt
         end
         -- A 0 an older logout wrote gives way to the ledger's amount.
         local ledger = LedgerMoney(entry.name, entry.realm)
@@ -562,6 +643,8 @@ local function BuildList()
             entry.zone = GetRealZoneText and GetRealZoneText() or entry.zone
             entry.seenAt = time()
             entry.lockouts = LiveLockouts(ReadLockouts()) or entry.lockouts
+            entry.race = UnitRace and select(2, UnitRace("player")) or entry.race
+            StoreRest(entry, entry.seenAt)
         end
     end
     tsort(out, ListLess)

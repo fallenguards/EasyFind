@@ -14,7 +14,7 @@ local L = ns.L
 local sformat, tconcat = Utils.sformat, Utils.tconcat
 local pairs, ipairs = Utils.pairs, Utils.ipairs
 local tsort = Utils.tsort
-local mmax = Utils.mmax
+local mmax, mfloor = Utils.mmax, Utils.mfloor
 local wipe = wipe
 
 local CLASS_SHEET = "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES"
@@ -29,6 +29,7 @@ local GLYPH = {
     upgrades = { tex = "Interface\\Icons\\Spell_ChargePositive" },
     lockouts = { tex = "Interface\\Icons\\INV_Misc_Key_03" },
     mail = { tex = "Interface\\Icons\\INV_Letter_15" },
+    rested = { tex = "Interface\\Icons\\Spell_Nature_Sleep" },
 }
 GLYPH.money = GLYPH.gold
 local HAS_UPGRADES = ns.Caps and ns.Caps.Has and ns.Caps.Has("upgrades")
@@ -81,6 +82,17 @@ end
 
 local function LevelText(level)
     return sformat(_G["UNIT_LEVEL_TEMPLATE"] or L["CHAR_LEVEL_FMT"], level)
+end
+
+-- "85% of a level, full in 4 Days"; nil for a character that gains no XP.
+local function RestedLine(entry)
+    local share, full, untilFull = Data.Rested(entry)
+    if not share then return nil end
+    local percent = mfloor(share * 100 + 0.01)
+    if full then return sformat(L["CHAR_RESTED_FULL_FMT"], percent) end
+    if not untilFull then return sformat(L["CHAR_RESTED_FMT"], percent) end
+    local left = SecondsToTime and SecondsToTime(mmax(60, untilFull), true, false, 1) or tostring(untilFull)
+    return sformat(L["CHAR_RESTED_FULL_IN_FMT"], percent, left)
 end
 
 -- "Level 60, Orgrimmar, 2 Days ago".
@@ -187,6 +199,7 @@ local PAGE_KIND = {
     upgrades = { view = "upgrades", token = "@upgrades", words = { "upgrades", "upgrade" } },
     lockouts = { view = "lockouts", token = "@lockouts", words = { "lockouts", "lockout", "saved" } },
     mail = { view = "mail", token = "@mail", words = { "mail", "mailbox" } },
+    rested = { view = "rested", token = "@rested", words = { "rested", "rest" } },
 }
 local PAGE_TITLE = {
     items = function() return _G["ITEMS"] or "Items" end,
@@ -197,6 +210,7 @@ local PAGE_TITLE = {
     upgrades = function() return L["FILTER_UPGRADES"] end,
     lockouts = function() return L["CHAR_LOCKOUTS"] end,
     mail = function() return _G["MAIL_LABEL"] or "Mail" end,
+    rested = function() return L["CHAR_RESTED"] end,
 }
 
 local function PageDef(charDef, kind)
@@ -370,6 +384,18 @@ local function AltsPage(list)
     end
     out[#out + 1] = Row(_G["MONEY"] or "Money", Coins(money), GLYPH.gold,
         { quickFilterDef = PageDef(nil, "money"), copyText = PlainCoins(money) })
+    local leveling, fullyRested = 0, 0
+    for _, entry in ipairs(list) do
+        local share, full = Data.Rested(entry)
+        if share then
+            leveling = leveling + 1
+            if full then fullyRested = fullyRested + 1 end
+        end
+    end
+    if leveling > 0 then
+        out[#out + 1] = Row(L["CHAR_RESTED"], sformat(L["CHAR_RESTED_COUNT_FMT"], fullyRested, leveling), GLYPH.rested,
+            { quickFilterDef = PageDef(nil, "rested") })
+    end
     local saved, locks = 0, 0
     for _, entry in ipairs(list) do
         if entry.lockouts then saved, locks = saved + 1, locks + #entry.lockouts end
@@ -426,6 +452,29 @@ local function MoneyPage(list)
     for _, entry in ipairs(rich) do
         out[#out + 1] = CharacterRow(entry, Coins(entry.money), { copyText = PlainCoins(entry.money) })
     end
+    return out
+end
+
+-- Each character still leveling with its rested XP, the most rested first.
+local function RestedMore(a, b)
+    if a.share ~= b.share then return a.share > b.share end
+    return (a.entry.name or "") < (b.entry.name or "")
+end
+local function RestedPage(list)
+    local leveling = {}
+    for _, entry in ipairs(list) do
+        local share = Data.Rested(entry)
+        if share then leveling[#leveling + 1] = { entry = entry, share = share } end
+    end
+    tsort(leveling, RestedMore)
+    local out = {}
+    for _, row in ipairs(leveling) do
+        local entry = row.entry
+        local line = RestedLine(entry)
+        if entry.level then line = LevelText(entry.level) .. ", " .. line end
+        out[#out + 1] = CharacterRow(entry, line, { copyText = line })
+    end
+    if #out == 0 then out[1] = Row(L["CHAR_RESTED_NONE"], nil, GLYPH.rested) end
     return out
 end
 
@@ -543,6 +592,8 @@ local function CharacterPage(def, entry)
         local line = className and sformat("%d, %s", entry.level, className) or tostring(entry.level)
         out[#out + 1] = CopyRow(_G["LEVEL"] or "Level", line, GLYPH.level, tostring(entry.level))
     end
+    local rested = RestedLine(entry)
+    if rested then out[#out + 1] = CopyRow(L["CHAR_RESTED"], rested, GLYPH.rested, rested) end
     -- When and where an alt was left; the character played now says nothing new.
     if not entry.isCurrent and entry.seenAt then
         local seen = Ago(entry.seenAt)
@@ -633,6 +684,12 @@ local FACTS = {
           local className = ClassName(entry)
           return className and (LevelText(entry.level) .. ", " .. className) or LevelText(entry.level)
       end },
+    { fn = "PopulateDynamicCharRested", category = "Character Rested", words = { "rested", "rested xp", "rest" },
+      asks = { "rested", "rest" }, label = function() return L["CHAR_RESTED"] end,
+      line = function(entry)
+          local rested = RestedLine(entry)
+          return rested and (L["CHAR_RESTED"] .. ": " .. rested)
+      end },
 }
 
 -- A fact answers its label's words in the client's language too.
@@ -715,6 +772,8 @@ local function PageRows(def)
         page.rows = ProfessionsPage(list)
     elseif def.charView == "money" then
         page.rows = MoneyPage(list)
+    elseif def.charView == "rested" then
+        page.rows = RestedPage(list)
     elseif def.charView == "lockouts" then
         page.rows = LockoutsPage(def.charKey and { Data.Get(def.charKey) } or list)
     elseif def.charView == "mail" then
@@ -741,7 +800,7 @@ local function SubPages(def)
     if def.charView == "list" then
         out[1], out[2], out[3], out[4] = PageDef(nil, "items"), PageDef(nil, "chars"), PageDef(nil, "profs"),
             PageDef(nil, "money")
-        out[5], out[6] = PageDef(nil, "lockouts"), PageDef(nil, "mail")
+        out[5], out[6], out[7] = PageDef(nil, "lockouts"), PageDef(nil, "mail"), PageDef(nil, "rested")
         for _, charDef in ipairs(Defs()) do out[#out + 1] = charDef end
     elseif def.charView == "char" then
         out[1], out[2] = PageDef(def, "items"), PageDef(def, "gear")

@@ -541,7 +541,7 @@ function tests.anAtWordOnAPage_opensThePageUnderIt()
     ns.Filters:ApplyQuickFilter(alts, "")
     ns.Characters:ShowView(alts, "@")
     H.assertEq(shown[1].name, "Items", "a bare @ lists what is under @alts")
-    H.assertEq(#shown, 10, "Items, Characters, Professions, Money, Lockouts, Mail, four characters")
+    H.assertEq(#shown, 11, "Items, Characters, Professions, Money, Lockouts, Mail, Rested XP, four characters")
     ns.Characters:ShowView(alts, "@ite")
     H.assertEq(#shown, 1)
     H.assertEq(shown[1].data.searchCommandDesc, "@items")
@@ -931,6 +931,151 @@ function tests.holders_eachCharacterMostFirst_thePlayedOneLive()
     H.assertEq(rows[1].name, ns.L["HOLDERS_NONE"])
     H.assertNotNil(rows[1].pageAction, "the page stays on a click")
     H.assertEq(rows[1].specificIcon, "icon 4306")
+end
+
+-- ==== rested XP (2026-11-27: "add rested xp tracking for alts in our addon
+-- to the list of alts info") ==================================================
+
+local function Leveling(env, rest)
+    env.UnitXP = function() return rest.xp end
+    env.UnitXPMax = function() return rest.max end
+    env.GetXPExhaustion = function() return rest.pool end
+    env.IsResting = function() return rest.inn == true end
+    env.IsPlayerAtEffectiveMaxLevel = function() return rest.capped == true end
+end
+
+function tests.rested_readAtTheSnapshot_andAtOnceOnEachXpEvent()
+    local env, ns, frames = World()
+    local rest = { xp = 100, max = 1000, pool = 250, inn = true }
+    Leveling(env, rest)
+    local Send = Watcher(frames)
+    ns.CharacterData.Snapshot()
+    local p = env.EasyFindDB.charProfileCache["Thrall-Realm"]
+    H.assertEq(p.rested, 250)
+    H.assertEq(p.xpMax, 1000)
+    H.assertTrue(p.resting)
+    -- A kill outside: kept at once, a logout a moment later loses nothing.
+    rest.pool, rest.xp, rest.inn = 150, 200, false
+    Send("PLAYER_XP_UPDATE")
+    H.assertEq(p.rested, 150)
+    H.assertNil(p.resting, "out of the inn")
+    -- The game answers nil for an empty pool: none, not unknown.
+    rest.pool = nil
+    Send("UPDATE_EXHAUSTION")
+    H.assertEq(p.rested, 0)
+    rest.max = 0
+    Send("PLAYER_XP_UPDATE")
+    H.assertEq(p.xpMax, 1000, "an unanswered read keeps what is held")
+    rest.max, rest.capped = 1000, true
+    Send("PLAYER_XP_UPDATE")
+    H.assertNil(p.rested, "the level cap: nothing to track")
+    H.assertNil(p.xpMax)
+end
+
+-- XP comes with every kill: a snapshot (gear, professions, lockouts) per
+-- kill and six providers marked would be paid in every fight.
+function tests.rested_xpEvents_markItsRowsOnceInTwoSeconds_withNoSnapshot()
+    local env, ns, frames = World()
+    Leveling(env, { xp = 0, max = 1000, pool = 100 })
+    ns.CharacterData.Snapshot()
+    local marked, gearReads = {}, 0
+    ns.Database.MarkDynamicCategoryDirty = function(_, key) marked[#marked + 1] = key end
+    env.GetInventoryItemLink = function() gearReads = gearReads + 1 end
+    local Send = Watcher(frames)
+    for _ = 1, 5 do Send("PLAYER_XP_UPDATE") end
+    Send("UPDATE_EXHAUSTION")
+    env._clock:advance(2.5)
+    H.assertEq(table.concat(marked, ","), "charRested", "six events, one mark, the other facts left alone")
+    H.assertEq(gearReads, 0, "no snapshot")
+end
+
+function tests.rested_anAltsPoolGrowsWhileItIsAway()
+    local _, ns = World()
+    local Rested = ns.CharacterData.Rested
+    local HOUR, DAY = 3600, 86400
+    local function Near(a, b) return math.abs(a - b) < 1e-6 end
+    -- In an inn or city: a tenth of a level per 16 hours from the reading on.
+    local inn = { xpMax = 1000, rested = 0, resting = true, restedAt = 0, seenAt = 500 }
+    local share, full, left = Rested(inn, 16 * HOUR)
+    H.assertTrue(Near(share, 0.1))
+    H.assertFalse(full)
+    H.assertTrue(math.abs(left - 14 * 16 * HOUR) < 1, "fourteen more tenths to the level and a half")
+    share, full, left = Rested(inn, 11 * DAY)
+    H.assertEq(share, 1.5, "never past a level and a half")
+    H.assertTrue(full)
+    H.assertEq(left, 0)
+    -- Anywhere else: a quarter of that, and only from the logout.
+    local field = { xpMax = 1000, rested = 500, restedAt = 0, seenAt = 64 * HOUR }
+    H.assertTrue(Near(Rested(field, 128 * HOUR), 0.6), "a tenth in the 64 hours logged out, none in the 64 played before")
+    -- A pandaren: twice the rate and twice the most.
+    local panda = { xpMax = 1000, rested = 0, resting = true, restedAt = 0, race = "Pandaren" }
+    H.assertTrue(Near(Rested(panda, 16 * HOUR), 0.2))
+    share, full = Rested(panda, 40 * DAY)
+    H.assertEq(share, 3)
+    H.assertTrue(full)
+    -- The one played now: the game's number as it is.
+    local played = { isCurrent = true, xpMax = 1000, rested = 300, restedAt = 0, seenAt = 0 }
+    share, full, left = Rested(played, 40 * DAY)
+    H.assertTrue(Near(share, 0.3))
+    H.assertFalse(full)
+    H.assertNil(left, "out of a rest area it does not grow while played")
+    H.assertNil(Rested({ level = 60 }), "one that gains no XP")
+end
+
+local function Levelers()
+    local db = TwoJainas()
+    local jaina, bob = db.charProfileCache["Jaina-Realm"], db.charProfileCache["Bôb-Realm"]
+    jaina.level, jaina.xpMax, jaina.rested, jaina.restedAt = 42, 1000, 1500, 50
+    bob.level, bob.xpMax, bob.rested, bob.restedAt, bob.resting = 20, 1000, 300, 90, true
+    return db
+end
+
+function tests.rested_aRowOnAlts_aPageOfThoseStillLeveling_aRowOnEachOwnPage()
+    local env, ns, shown = Pages(Levelers())
+    env._clock.now = 90
+    env.SecondsToTime = function(s) return math.floor(s / 86400 + 0.5) .. " Days" end
+    local L = ns.L
+    L.CHAR_LEVEL_FMT, L.CHAR_RESTED_COUNT_FMT = "Level %d", "%d of %d fully rested"
+    L.CHAR_RESTED_FULL_FMT, L.CHAR_RESTED_FULL_IN_FMT = "%d%%, full", "%d%%, full in %s"
+    local alts = ns.Filters:ResolveQuickFilterToken("alts")
+    ns.Characters:ShowView(alts, "")
+    H.assertEq(shown[5].name, "CHAR_RESTED", "after the money")
+    H.assertEq(shown[5].data.searchCommandDesc, "1 of 2 fully rested", "Thrall and the other Jaina gain no XP on record")
+    local page = shown[5].data.quickFilterDef
+    H.assertEq(ns.Filters:PillText(page), "@alts @rested")
+    ns.Characters:ShowView(page, "")
+    local rows = {}
+    for i, e in ipairs(shown) do rows[i] = e.name .. ": " .. e.data.searchCommandDesc end
+    H.assertEq(table.concat(rows, " | "), "Jaina: Level 42, 150%, full | Bôb: Level 20, 30%, full in 8 Days",
+        "the most rested first, none that gains no XP")
+    local bob = ns.Filters:ResolveQuickFilterToken("bob")
+    ns.Characters:OnApply(bob)
+    ns.Characters:ShowView(bob, "")
+    local own
+    for _, e in ipairs(shown) do if e.name == "CHAR_RESTED" then own = e.data end end
+    H.assertEq(own.searchCommandDesc, "30%, full in 8 Days")
+    H.assertEq(own.copyText, "30%, full in 8 Days")
+    -- Character info: a row per character still leveling, for its word.
+    ns.Database:PopulateDynamicCharRested()
+    local facts = {}
+    for _, r in ipairs(ns.Database.uiSearchData) do
+        if r.category == "Character Rested" then facts[r.name] = r end
+    end
+    H.assertEq(facts["Bôb"].searchCommandDesc, "CHAR_RESTED: 30%, full in 8 Days")
+    H.assertEq(facts["Bôb"].factWords[1], "rested")
+    H.assertNil(facts["Thrall"], "none for one that gains no XP")
+end
+
+function tests.rested_noRowWhereNoCharacterIsLeveling()
+    local _, ns, shown = Pages(TwoJainas())
+    local alts = ns.Filters:ResolveQuickFilterToken("alts")
+    ns.Characters:ShowView(alts, "")
+    for _, e in ipairs(shown) do H.assertTrue(e.name ~= "CHAR_RESTED", "no rested row") end
+    ns.Filters:ApplyQuickFilter(alts, "")
+    ns.Characters:ShowView(alts, "@rested")
+    ns.Characters:ShowView(ns.Filters:GetQuickFilter(), "")
+    H.assertEq(#shown, 1)
+    H.assertEq(shown[1].name, "CHAR_RESTED_NONE", "typed anyway: one line saying so")
 end
 
 local pass, fail, failures = H.runSuite("Characters", tests)

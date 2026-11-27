@@ -34,6 +34,7 @@ local ENTRIES = {
     { key = "charSeen",        parent = "characterInfo", categories = { "Character Seen" } },
     { key = "charGold",        parent = "characterInfo", categories = { "Character Gold" } },
     { key = "charLevel",       parent = "characterInfo", categories = { "Character Level" } },
+    { key = "charRested",      parent = "characterInfo", categories = { "Character Rested" } },
     { key = "bosses",          categories = { "Boss" }, explicitFlag = "bosses" },
     -- items is the umbrella gate; its children carry the real categories.
     { key = "items",           categories = {} },

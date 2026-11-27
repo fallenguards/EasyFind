@@ -41,6 +41,7 @@ read_globals = {
     -- Alerts
     "C_SummonInfo", "C_UnitAuras", "UnitXPMax", "RequestRaidInfo", "issecretvalue", "IsResting", "StartDuel",
     "GetXPExhaustion", "GetWeaponEnchantInfo", "GetSavedInstanceInfo", "GetNumSavedInstances",
+    "UnitXP", "IsXPUserDisabled", "GameRulesUtil", "IsPlayerAtEffectiveMaxLevel",
     "GetMaxPlayerLevel", "GetInboxNumItems", "GetInboxHeaderInfo", "UnitIsDead", "UnitClassification",
     -- Notes capture: the open mail and the selected quest
     "GetInboxText", "GetInboxItem", "GetInboxItemLink", "InboxFrame", "OpenMailFrame", "ATTACHMENTS_MAX_RECEIVE",
