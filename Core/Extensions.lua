@@ -13,14 +13,26 @@ API.RegisterExtension({
     keywords = { "icons", "icon search" },
 })
 
--- Notes' switches live in EasyFind's save: its page shows them before the
+-- Notes' settings kept in EasyFind's save: its page shows them before the
 -- extension loads, and the extension's own page, which takes the page over
--- when it loads, adds them through ns.NotesSaveSwitches and
--- ns.NotesSaveSwitchRows (it had lost them, the tooltip hint's too, 2026-11-23).
+-- when it loads, places each where it belongs through ns.NotesControl (it
+-- had lost them, the tooltip hint's too, 2026-11-23). One control each;
+-- switches of a kind share a row (2026-11-30: "why so many rows for the
+-- same thing").
 local NOTES_SAVE_SWITCHES = { { "notesHereFilter", "NOTES_OPT_HERE" }, { "notesTooltips", "NOTES_OPT_TOOLTIPS" },
                               { "notesChatNames", "NOTES_OPT_CHAT_NAMES" }, { "notesPlayerMenu", "NOTES_OPT_PLAYER_MENU" },
                               { "notesClickHint", "NOTES_OPT_CLICK_HINT" }, { "notesShopOffer", "NOTES_OPT_SHOP_OFFER" },
-                              { "notesPriceLines", "NOTES_OPT_PRICE_LINES" }, { "notesPriceTotal", "NOTES_OPT_PRICE_TOTAL" } }
+                              { "notesPriceLines", "NOTES_OPT_PRICE_LINES" }, { "notesPriceTotal", "NOTES_OPT_PRICE_TOTAL" },
+                              { "notesSurfaceHere", "NOTES_OPT_SURFACE" } }
+-- The switches that share a row: the row's label, then each one's key,
+-- its tick's label and its tooltip.
+local NOTES_SHARED_ROWS = {
+    showOn = { "NOTES_OPT_SHOW_ON", { "notesTooltips", "NOTES_OPT_ON_TOOLTIPS", "NOTES_OPT_TOOLTIPS_TT" },
+               { "notesChatNames", "NOTES_OPT_ON_CHAT_NAMES", "NOTES_OPT_CHAT_NAMES_TT" },
+               { "notesSurfaceHere", "NOTES_OPT_ON_BAR", "NOTES_OPT_SURFACE_TT" } },
+    prices = { "NOTES_OPT_PRICES", { "notesPriceLines", "NOTES_OPT_PRICES_LINES", "NOTES_OPT_PRICE_LINES_TT" },
+               { "notesPriceTotal", "NOTES_OPT_PRICES_TOTAL", "NOTES_OPT_PRICE_TOTAL_TT" } },
+}
 
 local function NotesSwitchChanged()
     if API.HasAction("notes", "refresh") then API.CallAction("notes", "refresh") end
@@ -51,40 +63,89 @@ local function NoteClickSet(click)
     if click == ns.NOTE_CLICKS[1] then EasyFind.db.notesClick = nil else EasyFind.db.notesClick = click end
 end
 
--- The switches, the note click and the price source under anchor; returns the last control.
-function ns.NotesSaveSwitches(page, kit, anchor)
-    for i, o in ipairs(NOTES_SAVE_SWITCHES) do
-        local box = kit.Checkbox(page, L[o[2]], NotesSwitchGet(o[1]), NotesSwitchSet(o[1]), L[o[2] .. "_TT"])
-        box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, i == 1 and -8 or -2)
-        anchor = box
+local function NotesSwitch(key, label)
+    return function(page, kit)
+        return kit.Checkbox(page, L[label], NotesSwitchGet(key), NotesSwitchSet(key), L[label .. "_TT"])
     end
-    local click = kit.Choice(page, L["NOTES_OPT_CLICK"], NoteClickChoices(), ns.NoteClick, NoteClickSet,
-        L["NOTES_OPT_CLICK_TT"], ns.NOTE_CLICKS[1])
-    click:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6)
-    anchor = click
+end
+
+-- A shared row; where the kit has none (an older window), nil.
+local function NotesShared(name)
+    return function(page, kit)
+        if not kit.Checks then return nil end
+        local def, items = NOTES_SHARED_ROWS[name], {}
+        for i = 2, #def do
+            local key = def[i][1]
+            items[#items + 1] = { label = L[def[i][2]], tooltip = L[def[i][3]], get = NotesSwitchGet(key),
+                                  set = NotesSwitchSet(key) }
+        end
+        return kit.Checks(page, L[def[1]], items)
+    end
+end
+
+-- One control each, for a page to place: fn(page, kit) -> its frame, or nil.
+ns.NotesControl = {
+    here = NotesSwitch("notesHereFilter", "NOTES_OPT_HERE"),
+    menus = NotesSwitch("notesPlayerMenu", "NOTES_OPT_PLAYER_MENU"),
+    hint = NotesSwitch("notesClickHint", "NOTES_OPT_CLICK_HINT"),
+    shopOffer = NotesSwitch("notesShopOffer", "NOTES_OPT_SHOP_OFFER"),
+    showOn = NotesShared("showOn"),
+    prices = NotesShared("prices"),
+    click = function(page, kit)
+        return kit.Choice(page, L["NOTES_OPT_CLICK"], NoteClickChoices(), ns.NoteClick, NoteClickSet,
+            L["NOTES_OPT_CLICK_TT"], ns.NOTE_CLICKS[1])
+    end,
     -- Shopping list prices from: what the extensions offer, else the first with one.
-    local offered = ns.PriceChoices and ns.PriceChoices() or {}
-    if #offered > 0 then
+    priceSource = function(page, kit)
+        local offered = ns.PriceChoices and ns.PriceChoices() or {}
+        if #offered == 0 then return nil end
         local any = ns.PRICE_ANY
         local choices = { { value = any, label = L["NOTES_PRICES_ANY"] } }
         for _, c in ipairs(offered) do choices[#choices + 1] = c end
-        local row = kit.Choice(page, L["NOTES_OPT_PRICE_SOURCE"], choices,
+        return kit.Choice(page, L["NOTES_OPT_PRICE_SOURCE"], choices,
             function() return EasyFind.db.notesPriceSource or any end,
             function(v)
                 if v == any then EasyFind.db.notesPriceSource = nil else EasyFind.db.notesPriceSource = v end
                 NotesSwitchChanged()
             end, nil, any)
-        row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6)
-        anchor = row
+    end,
+}
+
+-- The page's sections past the window's own, in order: a heading, then its
+-- controls by name, a section's dropdowns before its switches. The
+-- extension's page weaves its own controls in.
+ns.NOTES_SECTIONS = {
+    { "NOTES_SEC_MAKING", "click", "menus", "hint" },
+    { "NOTES_SEC_SHOWN", "showOn" },
+    { "NOTES_SEC_LIST", "here" },
+    { "NOTES_SEC_SHOPPING", "prices", "priceSource", "shopOffer" },
+}
+
+-- Every control in one column under anchor, for a page with no sections
+-- of its own (the Notes extension before its sectioned page); returns the last.
+function ns.NotesSaveSwitches(page, kit, anchor)
+    local first = true
+    for _, section in ipairs(ns.NOTES_SECTIONS) do
+        for i = 2, #section do
+            local control = ns.NotesControl[section[i]](page, kit)
+            if control then
+                control:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, first and -8 or -2)
+                anchor, first = control, false
+            end
+        end
     end
     return anchor
 end
 
--- The same switches as the settings search's rows.
+-- The same settings as the settings search's rows: a tick in a shared
+-- row is named under its row, so its row is where the window opens.
 function ns.NotesSaveSwitchRows()
-    local rows = {}
+    local shared, rows = {}, {}
+    for _, def in pairs(NOTES_SHARED_ROWS) do
+        for i = 2, #def do shared[def[i][1]] = ns.SettingsRows.Under(L[def[1]], L[def[i][2]]) end
+    end
     for i, o in ipairs(NOTES_SAVE_SWITCHES) do
-        rows[i] = { name = L[o[2]], control = { kind = "check", tooltip = L[o[2] .. "_TT"],
+        rows[i] = { name = shared[o[1]] or L[o[2]], control = { kind = "check", tooltip = L[o[2] .. "_TT"],
                     get = NotesSwitchGet(o[1]), set = NotesSwitchSet(o[1]) } }
     end
     rows[#rows + 1] = { name = L["NOTES_OPT_CLICK"], control = { kind = "choice", tooltip = L["NOTES_OPT_CLICK_TT"],
@@ -92,8 +153,20 @@ function ns.NotesSaveSwitchRows()
     return rows
 end
 
+-- EasyFind's own page for the notes, while the extension is not loaded.
 local function BuildNotesSettings(page, kit)
-    local anchor = ns.NotesSaveSwitches(page, kit, kit.Title(page, L["APP_NOTES"], L["NOTES_OPT_HINT"]))
+    local anchor, first = kit.Title(page, L["APP_NOTES"], L["NOTES_OPT_HINT"]), true
+    local function Place(control, gap)
+        control:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", first and -8 or 0, gap)
+        anchor, first = control, false
+    end
+    for _, section in ipairs(ns.NOTES_SECTIONS) do
+        if kit.Section then Place(kit.Section(page, L[section[1]]), first and -4 or -10) end
+        for i = 2, #section do
+            local control = ns.NotesControl[section[i]](page, kit)
+            if control then Place(control, -2) end
+        end
+    end
     local open = kit.Button(page, L["NOTES_OPT_OPEN"], 140, 22)
     open:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 8, -12)
     open:SetScript("OnClick", function() API.OpenExtension("notes") end)
