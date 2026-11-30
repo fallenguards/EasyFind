@@ -1022,6 +1022,33 @@ function tests.rested_anAltsPoolGrowsWhileItIsAway()
     H.assertNil(Rested({ level = 60 }), "one that gains no XP")
 end
 
+-- WoW Forever's Legacy talent Well Rested: 4% faster and 4% more a rank
+-- (2026-11-30: "is our restedxp stuff taking into account the legacy
+-- talent status in wow forever for more rested xp?"). Read off the
+-- Adventure tree by its spell; the account's, so an alt's too.
+function tests.rested_wellRested_buildsFaster_andHoldsMore_byItsRank()
+    local env, ns = World()
+    local Rested = ns.CharacterData.Rested
+    local HOUR, DAY = 3600, 86400
+    env.Constants = { LegacyConsts = { LEGACY_TREE_ADVENTURE_ID = 1188 } }
+    env.C_Traits = {
+        GetConfigIDByTreeID = function(tree) return tree == 1188 and 7 or nil end,
+        GetTreeNodes = function() return { 110296, 110301 } end,
+        GetNodeInfo = function(_, node)
+            return node == 110301 and { entryIDs = { 136855 }, activeRank = 5, currentRank = 5 }
+                or { entryIDs = { 136864 }, activeRank = 3, currentRank = 3 }
+        end,
+        GetEntryInfo = function(_, entry) return { definitionID = entry == 136855 and 141618 or 135530 } end,
+        GetDefinitionInfo = function(def) return { spellID = def == 141618 and 1225478 or 1225472 } end,
+    }
+    local inn = { xpMax = 1000, rested = 0, resting = true, restedAt = 0, seenAt = 500 }
+    local share = Rested(inn, 16 * HOUR)
+    H.assertTrue(math.abs(share - 0.12) < 1e-6, "five ranks: a fifth faster, " .. tostring(share))
+    local most, full = Rested(inn, 30 * DAY)
+    H.assertTrue(math.abs(most - 1.8) < 1e-6, "and a fifth more held: " .. tostring(most))
+    H.assertTrue(full)
+end
+
 local function Levelers()
     local db = TwoJainas()
     local jaina, bob = db.charProfileCache["Jaina-Realm"], db.charProfileCache["Bôb-Realm"]

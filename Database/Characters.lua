@@ -337,6 +337,36 @@ end
 local REST_PER_SECOND = 0.1 / (16 * 3600)
 local REST_CAP = 1.5
 
+-- WoW Forever's Legacy talent Well Rested (Adventure tree): rested XP
+-- builds 4% faster and holds 4% more a rank, five ranks. The Legacy trees
+-- are the account's, so the rank read on this character is every alt's.
+local WELL_RESTED_SPELL, WELL_RESTED_A_RANK, RANK_EVERY = 1225478, 0.04, 10
+local wellRested = { at = -RANK_EVERY, rank = 0 }
+
+local function WellRestedRank()
+    local T = C_Traits
+    local tree = Constants and Constants.LegacyConsts and Constants.LegacyConsts.LEGACY_TREE_ADVENTURE_ID
+    if not (tree and T and T.GetConfigIDByTreeID and T.GetTreeNodes and T.GetNodeInfo and T.GetEntryInfo
+            and T.GetDefinitionInfo) then return 0 end
+    local now = GetTime()
+    if now - wellRested.at < RANK_EVERY then return wellRested.rank end
+    wellRested.at = now
+    local config = T.GetConfigIDByTreeID(tree)
+    if not config then return wellRested.rank end
+    for _, nodeID in ipairs(T.GetTreeNodes(tree) or {}) do
+        local node = T.GetNodeInfo(config, nodeID)
+        for _, entryID in ipairs(node and node.entryIDs or {}) do
+            local entry = T.GetEntryInfo(config, entryID)
+            local def = entry and entry.definitionID and T.GetDefinitionInfo(entry.definitionID)
+            if def and def.spellID == WELL_RESTED_SPELL then
+                wellRested.rank = node.activeRank or node.currentRank or 0
+                return wellRested.rank
+            end
+        end
+    end
+    return wellRested.rank
+end
+
 -- XP, the level's XP, the rested pool, in a rest area. false where no XP
 -- is gained (the level cap, XP turned off), as the game's own bar judges;
 -- nil while the client has no answer.
@@ -373,9 +403,9 @@ end
 function Data.Rested(entry, now)
     local xpMax, pool = entry.xpMax, entry.rested
     if not (xpMax and xpMax > 0 and pool) then return nil end
-    local twice = entry.race == "Pandaren" and 2 or 1
-    local cap = REST_CAP * twice
-    local rate = REST_PER_SECOND * twice
+    local more = (entry.race == "Pandaren" and 2 or 1) * (1 + WELL_RESTED_A_RANK * WellRestedRank())
+    local cap = REST_CAP * more
+    local rate = REST_PER_SECOND * more
     if not entry.resting then rate = rate / 4 end
     local share = pool / xpMax
     if not entry.isCurrent then
