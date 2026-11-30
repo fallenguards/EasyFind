@@ -5762,7 +5762,8 @@ local function ReportCopiedSelection(editBox)
         return
     end
     local cursor = editBox:GetCursorPosition() or 0
-    editBox:Insert("")
+    -- The client lets no addon write to some boxes (the group finder's).
+    if not pcall(editBox.Insert, editBox, "") then return end
     local after = editBox:GetText()
     if after == full then return end   -- nothing highlighted: nothing was copied
     local removed = #full - #after
