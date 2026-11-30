@@ -5158,6 +5158,8 @@ local function EnsureExtensionPage(entry)
     end
     -- Built after the panel's theme pass ran: its text gets the pass now.
     if ns.RetintPanelText then ns.RetintPanelText(holder) end
+    -- Its controls are new to the settings index.
+    if optionsFrame and optionsFrame.InvalidateSettingsIndex then optionsFrame.InvalidateSettingsIndex() end
     return holder
 end
 
@@ -5229,6 +5231,7 @@ end
 -- Rebuilt when a page registers after the panel was built.
 local pickerSerial = 0
 local function LayoutExtensionPicker()
+    if optionsFrame and optionsFrame.InvalidateSettingsIndex then optionsFrame.InvalidateSettingsIndex() end
     local defs = ExtensionPageDefs()
     local byID = {}
     for _, entry in ipairs(extensionPages) do byID[entry.def.id] = entry end
@@ -5238,6 +5241,13 @@ local function LayoutExtensionPicker()
         if not entry then
             entry = { def = def }
             extensionPages[#extensionPages + 1] = entry
+        end
+        -- Its extension loaded and gave the page a builder of its own:
+        -- the page EasyFind stood in with goes, the next show builds it.
+        if entry.frame and entry.def.builder ~= def.builder then
+            entry.frame:Hide()
+            entry.frame:SetParent(nil)
+            entry.frame = nil
         end
         entry.def = def
         ordered[#ordered + 1] = entry
@@ -5332,10 +5342,26 @@ function Options:RefreshProfilesTab()
     if optionsFrame and optionsFrame.RefreshProfilesTab then optionsFrame.RefreshProfilesTab() end
 end
 
+-- A value changed in the window: the search bar's shown rows for it read
+-- theirs again. On any release while the window is up, a frame later: its
+-- flyouts and menus lie outside it, and a release on the bar is the bar's own.
+local function BarRowsRead()
+    local Search = ns.Search
+    local bar = Search and Search.GetSearchFrame and Search:GetSearchFrame()
+    if bar and bar:IsShown() and Search.RefreshResults then Search:RefreshResults() end
+end
+function Options.WindowReleased()
+    local Search = ns.Search
+    local bar = Search and Search.GetSearchFrame and Search:GetSearchFrame()
+    if bar and bar:IsShown() and not bar:IsMouseOver() then Utils.SafeAfter(0, BarRowsRead) end
+end
+
 -- A settings row changed a value: the built window shows it.
 function Options:SyncControls()
     if not optionsFrame then return end
     pcall(SyncOptionControls)
+    -- The extension pages' controls, each reading its own value again.
+    for _, show in pairs(ns.KitSyncs or {}) do pcall(show) end
     if optionsFrame:IsShown() then
         if ns.RegisterAddonFontsIn then ns.RegisterAddonFontsIn(optionsFrame) end
         optionsFrame:RepaintTheme()
@@ -5358,21 +5384,32 @@ local function LabelMatches(label, name)
     return cut ~= nil and cut ~= "" and name:sub(1, #cut) == cut
 end
 
+-- The control a row opens at: its own by name, else the one that holds it
+-- ("Heading: name", a tick inside the heading's dropdown), else none and
+-- the first hit of its tab or page.
+function Options.SettingHit(hits, tabNameOf, tab, pageID, name)
+    local heading = name and name:match("^(.-): ")
+    local first, holder
+    for _, hit in ipairs(hits) do
+        if tabNameOf(hit.tab) == tab and (pageID == nil or hit.pageID == pageID) then
+            if name and LabelMatches(hit.label, name) then return hit end
+            if heading and not holder and LabelMatches(hit.label, heading) then holder = hit end
+            first = first or hit
+        end
+    end
+    return holder, first
+end
+
 -- A settings row's click: the window at that setting, else at its tab.
 function Options:OpenAtSetting(tab, pageID, name)
     self:Show()
     if not (optionsFrame and optionsFrame.SettingsIndex) then return end
-    local first
-    for _, hit in ipairs(optionsFrame.SettingsIndex()) do
-        if optionsFrame.TabName(hit.tab) == tab and (pageID == nil or hit.pageID == pageID) then
-            if name and LabelMatches(hit.label, name) then
-                optionsFrame.JumpToSetting(hit)
-                return
-            end
-            first = first or hit
-        end
+    local hit, first = Options.SettingHit(optionsFrame.SettingsIndex(), optionsFrame.TabName, tab, pageID, name)
+    if hit then
+        optionsFrame.JumpToSetting(hit)
+    elseif first then
+        optionsFrame.JumpToSetting(first, true)
     end
-    if first then optionsFrame.JumpToSetting(first) end
 end
 
 -- For the sidebar search: every page's controls, with the page they sit on.
@@ -6185,6 +6222,12 @@ function Options:Initialize()
     optionsFrame:HookScript("OnShow", function(self)
         self:RepaintTheme()
     end)
+    -- While it is up, the search bar's rows follow what it changes.
+    local barSync = CreateFrame("Frame", nil, optionsFrame)   -- starts shown: it only listens
+    barSync:SetScript("OnEvent", Options.WindowReleased)
+    optionsFrame:HookScript("OnShow", function() barSync:RegisterEvent("GLOBAL_MOUSE_UP") end)
+    optionsFrame:HookScript("OnHide", function() barSync:UnregisterEvent("GLOBAL_MOUSE_UP") end)
+    if optionsFrame:IsShown() then barSync:RegisterEvent("GLOBAL_MOUSE_UP") end
     -- A theme picked in the tutorial (or anywhere) repaints this panel live.
     function ns.RepaintOptionsPanelTheme()
         if optionsFrame:IsShown() then optionsFrame:RepaintTheme() end
@@ -6367,16 +6410,20 @@ function Options:Initialize()
     optionsFrame.RepaintTabs = RepaintTabs
 
 
-    -- A gold pulse around any control: the keybind button after a
-    -- capture, a setting the sidebar search jumped to.
+    -- A gold pulse on any control: the keybind button after a capture, a
+    -- setting a search jumped to. The control itself lights, filled, with
+    -- its edge inside its own box: a page clips what lies past a row's
+    -- sides, and an outline 3 px out showed as a line over and under it.
     local function FlashFrame(target)
         if not target then return end
         local glow = target.efBindGlow
         if not glow then
             glow = CreateFrame("Frame", nil, target)
-            glow:SetPoint("TOPLEFT", target, "TOPLEFT", -3, 3)
-            glow:SetPoint("BOTTOMRIGHT", target, "BOTTOMRIGHT", 3, -3)
+            glow:SetAllPoints(target)
             glow:SetFrameLevel(target:GetFrameLevel() + 4)
+            local wash = glow:CreateTexture(nil, "ARTWORK")
+            wash:SetAllPoints(glow)
+            wash:SetColorTexture(1, 0.82, 0, 0.28)
             local function MakeEdge()
                 local edge = glow:CreateTexture(nil, "OVERLAY")
                 edge:SetColorTexture(1, 0.82, 0, 1)
@@ -6716,6 +6763,7 @@ function Options:Initialize()
         MakeKeybindTooltip = MakeKeybindTooltip, StartCapture = StartCapture,
         SELECTOR_ROW_W = SELECTOR_ROW_W, SELECTOR_BTN_W = SELECTOR_BTN_W,
         CreateFlyoutPresetRow = CreateFlyoutPresetRow,
+        CreateFlyoutSelector = CreateFlyoutSelector,
         CreateStepperRow = CreateStepperRow,
         CreateCheckbox = CreateCheckbox,
         RESET_BTN_W = RESET_BTN_W,
@@ -7105,10 +7153,11 @@ function Options:Initialize()
             end
         end
         local function BuildIndex()
-            index = {}
-            local seen = {}
+            -- The pages first: building one forgets the index.
             local pageByFrame = {}
             for _, p in ipairs(Options:ExtensionPageFrames()) do pageByFrame[p.frame] = p end
+            index = {}
+            local seen = {}
             for ti, tf in ipairs(tabFrames) do
                 IndexFrame(tf, ti, nil, nil, pageByFrame, seen)
             end
@@ -7140,15 +7189,16 @@ function Options:Initialize()
         results:Hide()
         local ROW_H, PAD, RESULTS_W, MAX_HITS = 22, 6, 200, 12   -- RESULTS_W is the floor
         local hits, selected = {}, 0
-        local function Jump(hit)
+        -- pageOnly: the hit's page, nothing lit (a row with no control there).
+        local function Jump(hit, pageOnly)
             results:Hide()
             box:ClearFocus()
             SwitchToTab(hit.tab)
             if hit.pageID then
                 SelectExtensionPage(hit.pageID)
-                RevealOnExtensionPage(hit.pageID, hit.target)
+                if not pageOnly then RevealOnExtensionPage(hit.pageID, hit.target) end
             end
-            FlashFrame(hit.target)
+            if not pageOnly then FlashFrame(hit.target) end
         end
         optionsFrame.JumpToSetting = Jump
         local function PaintSelection()

@@ -146,6 +146,15 @@ function kit.Stepper(page, label, min, max, step, get, set, tooltip, width) end
 ---@return Button
 function kit.Button(page, text, width, height) end
 
+---A heading over a group of rows, the full row wide (MINOR 15). Rows anchor under it as under one another.
+---@return Frame
+function kit.Section(page, title) end
+
+---Several switches of a kind as one row: its button says which are on, its menu holds a tick each (MINOR 15).
+---@param items { label: string, get: fun(): boolean, set: fun(on: boolean), tooltip?: string }[]
+---@return Frame
+function kit.Checks(page, label, items, tooltip) end
+
 ---@class EasyFindSettingsRow
 ---@field name string The setting's label.
 ---@field path? string|string[] Where it sits in your window.

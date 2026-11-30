@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 14 }
+local API = { VERSION = 1, MINOR = 15 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -249,6 +249,11 @@ end
 -- ==== the settings page kit ==================================================
 -- What a settings(page, kit) builder gets: the options panel's own controls.
 local kitNames = 0
+
+-- A control built here shows its value as it is now when the window syncs
+-- (a row in the search bar changed it): ns.KitSyncs[control] reads it again.
+ns.KitSyncs = setmetatable({}, { __mode = "k" })
+
 local function Kit(ctx)
     local kit = { ROW_WIDTH = ctx.SELECTOR_ROW_W, BUTTON_WIDTH = ctx.SELECTOR_BTN_W }
     -- The settings window's text, 2 pt over the game's fonts.
@@ -280,8 +285,12 @@ local function Kit(ctx)
     function kit.Checkbox(parent, label, get, set, tooltip, width)
         local box = ctx.CreateCheckbox(parent, nil, label, tooltip, true, width or ctx.SELECTOR_ROW_W,
             not width and (ctx.SELECTOR_ROW_W - 8 - ctx.SELECTOR_BTN_W) or nil)
-        box:SetChecked(Read(get)() and true or false)
-        if box.RefreshVisual then box:RefreshVisual() end
+        local function Show()
+            box:SetChecked(Read(get)() and true or false)
+            if box.RefreshVisual then box:RefreshVisual() end
+        end
+        Show()
+        ns.KitSyncs[box] = Show
         box:SetScript("OnClick", function(self)
             if self.RefreshVisual then self:RefreshVisual() end
             Run(set, self:GetChecked() and true or false)
@@ -295,11 +304,81 @@ local function Kit(ctx)
         for i, c in ipairs(choices) do
             list[i] = c.disabled and { label = c.label, value = c.value, disabled = Read(c.disabled) } or c
         end
-        return ctx.CreateFlyoutPresetRow(parent, label, list, Read(get), function(v) Run(set, v) end,
+        local read = Read(get)
+        local row = ctx.CreateFlyoutPresetRow(parent, label, list, read, function(v) Run(set, v) end,
             "EasyFindExtChoice" .. kitNames, default, tooltip)
+        ns.KitSyncs[row] = function() if row.SetValue then row:SetValue(read()) end end
+        return row
     end
     function kit.Stepper(parent, label, min, max, step, get, set, tooltip, width)
-        return ctx.CreateStepperRow(parent, label, min, max, Read(get), function(v) Run(set, v) end, tooltip, width, step)
+        local read = Read(get)
+        local row = ctx.CreateStepperRow(parent, label, min, max, read, function(v) Run(set, v) end, tooltip, width, step)
+        ns.KitSyncs[row] = function()
+            local value = read()
+            if row.SetValue and value ~= nil then row:SetValue(value) end
+        end
+        return row
+    end
+    -- A heading over a group of rows, the full row wide: rows anchor under
+    -- it as under one another (MINOR 15).
+    function kit.Section(parent, title)
+        local head = CreateFrame("Frame", nil, parent)
+        head:SetSize(ctx.SELECTOR_ROW_W, 22)
+        local text = head:CreateFontString(nil, "OVERLAY", Font("GameFontNormal"))
+        text:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 8, 4)
+        text:SetText(title)
+        head.text = text
+        return head
+    end
+    -- Several switches of a kind as one row: its button says which are on,
+    -- its menu holds a tick each (MINOR 15). items: { label, get, set,
+    -- tooltip } each.
+    function kit.Checks(parent, label, items, tooltip)
+        kitNames = kitNames + 1
+        local name = "EasyFindExtChecks" .. kitNames
+        local row = CreateFrame("Frame", nil, parent)
+        row:SetSize(ctx.SELECTOR_ROW_W, 24)
+        local text = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
+        text:SetPoint("LEFT", row, "LEFT", 8, 0)
+        text:SetPoint("RIGHT", row, "RIGHT", -ctx.SELECTOR_BTN_W - 18, 0)
+        text:SetJustifyH("LEFT")
+        text:SetText(label)
+        text._efSearchLabel = true   -- a setting's name: the window's search finds it
+        -- The window's own dropdown button, as a choice row's.
+        local btn, btnText = ctx.CreateFlyoutSelector(row, name, ctx.SELECTOR_BTN_W, nil, "")
+        local reads = {}
+        for i, item in ipairs(items) do reads[i] = Read(item.get) end
+        -- The ones on by name; where the names run past the button, all
+        -- or how many.
+        local function Show()
+            local on = {}
+            for i, item in ipairs(items) do
+                if reads[i]() then on[#on + 1] = item.label end
+            end
+            btnText:SetText(#on == 0 and (_G["NONE"] or "None") or table.concat(on, ", "))
+            if btnText:GetUnboundedStringWidth() > ctx.SELECTOR_BTN_W - 26 then
+                btnText:SetText(#on == #items and (_G["ALL"] or "All") or #on .. " / " .. #items)
+            end
+        end
+        Show()
+        ns.KitSyncs[row] = Show
+        btn:SetScript("OnClick", function(self)
+            local defs = {}
+            for i, item in ipairs(items) do
+                defs[i] = { kind = "check", label = item.label, tooltip = item.tooltip, get = reads[i],
+                    set = function(on)
+                        Run(item.set, on and true or false)
+                        Show()
+                    end }
+            end
+            ns.ShowTogglePopup(name .. "Popup", self, defs, {})
+        end)
+        if tooltip and ns.Utils.AttachDelayedTooltip then
+            row:EnableMouse(true)
+            ns.Utils.AttachDelayedTooltip(row, "ANCHOR_RIGHT", function() return label, tooltip end)
+        end
+        row.button = btn
+        return row
     end
     -- One of the addon's key bindings (its Bindings.xml action), set on the
     -- extension's own page as on the general one: a click captures a key,
@@ -313,12 +392,14 @@ local function Kit(ctx)
         text:SetPoint("RIGHT", row, "RIGHT", -ctx.SELECTOR_BTN_W - 18, 0)
         text:SetJustifyH("LEFT")
         text:SetText(label)
+        text._efSearchLabel = true   -- a setting's name: the window's search finds it
         local btn = ns.CreateModernButton(row)
         btn:SetNormalFontObject(Font("GameFontHighlightSmall"))
         btn:SetHighlightFontObject(Font("GameFontHighlightSmall"))
         btn:SetSize(ctx.SELECTOR_BTN_W, 22)
         btn:SetPoint("RIGHT", row, "RIGHT", -8, 0)
         btn:SetText(ctx.GetCurrentKeybindText(action))
+        ns.KitSyncs[btn] = function() btn:SetText(ctx.GetCurrentKeybindText(action)) end
         btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         btn:SetScript("OnClick", function(self, button)
             -- The release of a click that closed a flyout is no click here.
@@ -375,6 +456,7 @@ function API.RegisterExtension(def)
     if def.settings and ns.RegisterExtensionPage then
         ns.RegisterExtensionPage({
             id = id, name = rec.name, icon = rec.icon, coords = rec.iconCoords, companion = rec.addon,
+            builder = rec.settings,
             build = function(page, ctx) Run(rec.settings, page, Kit(ctx)) end,
             reset = rec.resetSettings and function() Run(rec.resetSettings) end or nil,
         })
@@ -539,6 +621,8 @@ function Extensions.DbOption(key, label, tooltip, onChange)
         set = function(on)
             EasyFind.db[key] = on
             if onChange then onChange(on) end
+            -- The settings window's control for it follows.
+            if ns.Options and ns.Options.SyncControls then ns.Options:SyncControls() end
         end,
     }
 end
