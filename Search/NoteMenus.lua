@@ -82,14 +82,49 @@ if Menu and Menu.ModifyMenu then
     end
 end
 
--- Ctrl+right-click on an item (bags, bank, character, loot) or a spell in
+-- The note click on an item (bags, bank, character, loot) or a spell in
 -- the spellbook opens its note, made when there is none, shown on its
--- tooltip as a portrait's is. The game does nothing else with that click:
--- its modified-click handlers have no action for it.
-local function CtrlRightClick()
-    return IsControlKeyDown() and not IsShiftKeyDown() and not IsAltKeyDown()
-        and GetMouseButtonClicked and GetMouseButtonClicked() == "RightButton"
+-- tooltip as a portrait's is: the right button with these keys held, Ctrl
+-- unless another is picked in the Notes settings (another addon may hold
+-- that click), or none. The game has no action of its own for any of
+-- them; never Shift alone, its socketing click.
+local NOTE_CLICKS = { "CTRL", "ALT", "CTRL-SHIFT", "CTRL-ALT", "ALT-SHIFT", "off" }
+ns.NOTE_CLICKS = NOTE_CLICKS
+
+function ns.NoteClick()
+    local saved = EasyFind.db and EasyFind.db.notesClick
+    for i = 1, #NOTE_CLICKS do
+        if NOTE_CLICKS[i] == saved then return saved end
+    end
+    return NOTE_CLICKS[1]
 end
+
+-- "Ctrl+Right-click", the keys in the client's own words; nil for none.
+local KEY_TEXT = { CTRL = "CTRL_KEY_TEXT", ALT = "ALT_KEY_TEXT", SHIFT = "SHIFT_KEY_TEXT" }
+function ns.NoteClickText(click)
+    click = click or ns.NoteClick()
+    if click == "off" then return nil end
+    local words = {}
+    for key in click:gmatch("[^-]+") do
+        local word = _G[KEY_TEXT[key]] or key
+        words[#words + 1] = word:sub(1, 1) .. word:sub(2):lower()
+    end
+    words[#words + 1] = L["NOTES_RIGHT_CLICK"]
+    return table.concat(words, "+")
+end
+
+-- button: the one a click handler was given, else the client's own answer.
+local function NoteClicked(button)
+    local click = ns.NoteClick()
+    button = button or (GetMouseButtonClicked and GetMouseButtonClicked())
+    if click == "off" or button ~= "RightButton" then return false end
+    return (IsControlKeyDown() and true or false) == (click:find("CTRL", 1, true) ~= nil)
+        and (IsShiftKeyDown() and true or false) == (click:find("SHIFT", 1, true) ~= nil)
+        and (IsAltKeyDown() and true or false) == (click:find("ALT", 1, true) ~= nil)
+end
+
+-- For our other addons that pass the click on themselves.
+function EasyFind:IsNoteClick(button) return NoteClicked(button) end
 
 -- bound: the hover-note key, which the menus' setting does not turn off.
 local function OpenObjectNote(entry, bound)
@@ -100,14 +135,14 @@ end
 
 if hooksecurefunc then
     hooksecurefunc("HandleModifiedItemClick", function(link)
-        if type(link) ~= "string" or issecret(link) or not CtrlRightClick() then return end
+        if type(link) ~= "string" or issecret(link) or not NoteClicked() then return end
         local id = tonumber(link:match("|Hitem:(%d+)"))
         if id then OpenObjectNote({ type = "item", id = id, name = link:match("%[(.-)%]") or tostring(id) }) end
     end)
 end
 
 -- For our other addons (ClassicUI Forever's spellbook): the note on a
--- "spell" or "item" by id, made when there is none, as Ctrl+right-click.
+-- "spell" or "item" by id, made when there is none, as the note click.
 function EasyFind:OpenObjectNote(kind, id, name)
     if (kind ~= "spell" and kind ~= "item") or type(id) ~= "number" then return end
     OpenObjectNote({ type = kind, id = id, name = name or tostring(id) })
@@ -151,7 +186,7 @@ local function HookSpellBook()
     spellBookHooked = true
     ns.SpellBookNoteHook = mixin
     hooksecurefunc(mixin, "OnModifiedIconClick", function(self, button)
-        if button ~= "RightButton" or not CtrlRightClick() then return end
+        if not NoteClicked(button) then return end
         local info = self.spellBookItemInfo
         local id = info and info.spellID
         if type(id) == "number" then
@@ -173,7 +208,7 @@ do
     end
 end
 
--- The tooltip of an item or spell Ctrl+right-click makes a note for says
+-- The tooltip of an item or spell the note click makes a note for says
 -- so, where that click reaches us: bag and bank items, the character's
 -- slots, loot, the spellbook and the messenger's links. Action bars cast on
 -- a modified right-click, so they get no hint.
@@ -198,10 +233,13 @@ local function AddNoteClickHint(tooltip, kind, id)
     if tooltip ~= GameTooltip or type(id) ~= "number" or issecret(id) then return end
     if not (ns.IsCompanionLoadable and ns.IsCompanionLoadable("EasyFind_Notes")) then return end
     if not NoteClickOwner(tooltip:GetOwner()) then return end
+    local click = ns.NoteClickText()
+    if not click then return end
     local API = EasyFind.API
     local has = API.HasAction("notes", "findUnitNote") and API.CallAction("notes", "findUnitNote", { type = kind, id = id })
     local c = _G.GREEN_FONT_COLOR
-    tooltip:AddLine(has and L["NOTES_HINT_OPEN"] or L["NOTES_HINT_MAKE"], c and c.r or 0.1, c and c.g or 1, c and c.b or 0.1)
+    tooltip:AddLine(sformat(has and L["NOTES_HINT_OPEN_FMT"] or L["NOTES_HINT_MAKE_FMT"], click),
+        c and c.r or 0.1, c and c.g or 1, c and c.b or 0.1)
 end
 
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then

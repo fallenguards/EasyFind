@@ -38,13 +38,30 @@ local function NotesSwitchSet(key)
     end
 end
 
--- The switches and the price source under anchor; returns the last control.
+-- The note click's choices: each click by its words, then none.
+local function NoteClickChoices()
+    local choices = {}
+    for i, click in ipairs(ns.NOTE_CLICKS) do
+        choices[i] = { value = click, label = ns.NoteClickText(click) or _G["OFF"] or "Off" }
+    end
+    return choices
+end
+
+local function NoteClickSet(click)
+    if click == ns.NOTE_CLICKS[1] then EasyFind.db.notesClick = nil else EasyFind.db.notesClick = click end
+end
+
+-- The switches, the note click and the price source under anchor; returns the last control.
 function ns.NotesSaveSwitches(page, kit, anchor)
     for i, o in ipairs(NOTES_SAVE_SWITCHES) do
         local box = kit.Checkbox(page, L[o[2]], NotesSwitchGet(o[1]), NotesSwitchSet(o[1]), L[o[2] .. "_TT"])
         box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, i == 1 and -8 or -2)
         anchor = box
     end
+    local click = kit.Choice(page, L["NOTES_OPT_CLICK"], NoteClickChoices(), ns.NoteClick, NoteClickSet,
+        L["NOTES_OPT_CLICK_TT"], ns.NOTE_CLICKS[1])
+    click:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6)
+    anchor = click
     -- Shopping list prices from: what the extensions offer, else the first with one.
     local offered = ns.PriceChoices and ns.PriceChoices() or {}
     if #offered > 0 then
@@ -70,6 +87,8 @@ function ns.NotesSaveSwitchRows()
         rows[i] = { name = L[o[2]], control = { kind = "check", tooltip = L[o[2] .. "_TT"],
                     get = NotesSwitchGet(o[1]), set = NotesSwitchSet(o[1]) } }
     end
+    rows[#rows + 1] = { name = L["NOTES_OPT_CLICK"], control = { kind = "choice", tooltip = L["NOTES_OPT_CLICK_TT"],
+                        choices = NoteClickChoices(), get = ns.NoteClick, set = NoteClickSet } }
     return rows
 end
 
