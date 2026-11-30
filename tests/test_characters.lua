@@ -1030,6 +1030,23 @@ local function Levelers()
     return db
 end
 
+-- A character's own row says how rested it is while it still levels
+-- (2026-11-30: "why when i look up a char it doesn't list rested xp here").
+function tests.rested_onACharactersOwnRow_whileItStillLevels()
+    local env, ns = Pages(Levelers())
+    env._clock.now = 90
+    local L = ns.L
+    L.CHAR_LEVEL_FMT, L.CHAR_RESTED_SHORT_FMT = "Level %d", "%d%% rested"
+    ns.Database:PopulateDynamicCharRows()
+    local bob, thrall
+    for _, r in ipairs(ns.Database.uiSearchData) do
+        if r.category == "Character" and r.name:find("^B") then bob = r.searchCommandDesc end
+        if r.category == "Character" and r.name:find("^Thrall") then thrall = r.searchCommandDesc end
+    end
+    H.assertTrue(bob ~= nil and bob:find("Level 20, 30% rested", 1, true) == 1, "after its level: " .. tostring(bob))
+    H.assertTrue(thrall ~= nil and not thrall:find("rested", 1, true), "one that gains no XP says nothing: " .. tostring(thrall))
+end
+
 function tests.rested_aRowOnAlts_aPageOfThoseStillLeveling_aRowOnEachOwnPage()
     local env, ns, shown = Pages(Levelers())
     env._clock.now = 90

@@ -95,10 +95,12 @@ local function RestedLine(entry)
     return sformat(L["CHAR_RESTED_FULL_IN_FMT"], percent, left)
 end
 
--- "Level 60, Orgrimmar, 2 Days ago".
+-- "Level 27, 85% rested, Orgrimmar, 2 Days ago"; no rested part for one that gains no XP.
 local function CharacterLine(entry)
     local parts = {}
     if entry.level then parts[#parts + 1] = LevelText(entry.level) end
+    local share = Data.Rested(entry)
+    if share then parts[#parts + 1] = sformat(L["CHAR_RESTED_SHORT_FMT"], mfloor(share * 100 + 0.01)) end
     if entry.zone then parts[#parts + 1] = entry.zone end
     if entry.isCurrent then
         parts[#parts + 1] = L["CHAR_PLAYING_NOW"]
