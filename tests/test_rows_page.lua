@@ -63,6 +63,68 @@ function tests.aPageFromAnother_stepsBackToIt()
     H.assertNil(shown.def.parentDef, "the last page's parent is not kept")
 end
 
+-- Headings split a page into sections that fold (BiS slot pages,
+-- 2026-12-01: "Currently equipped" vs "Best in Slot (current level)" vs
+-- "Best in Slot (look ahead)" "collapsable or something").
+local function Slot()
+    return {
+        { heading = "Currently equipped" },
+        { name = "Worn Boots" },
+        { heading = "Best in Slot (current level)" },
+        { name = "Fiery Boots", searchCommandDesc = "Blackrock Depths" },
+        { name = "Swiftwalker Boots", searchCommandDesc = "Quest: Tanaris" },
+        { heading = "Best in Slot (look ahead)", folded = true },
+        { name = "Boots of the Shifting Sands", searchCommandDesc = "Ahn'Qiraj" },
+        { name = "Bloodmail Boots", searchCommandDesc = "Dire Maul" },
+    }
+end
+
+local function Drawn(entries)
+    local out = {}
+    for i, e in ipairs(entries) do out[i] = (e.isSectionHeader and "# " or "") .. e.name end
+    return table.concat(out, ", ")
+end
+
+function tests.headings_splitThePage_aFoldedOneCountsItsRows()
+    local Page, shown = Load()
+    Page:Show("bis", "Feet", Slot())
+    Page:ShowView(shown.def, "")
+    H.assertEq(Drawn(shown.entries), "# Currently equipped, Worn Boots, # Best in Slot (current level), "
+        .. "Fiery Boots, Swiftwalker Boots, # Best in Slot (look ahead) (2)")
+    local head = shown.entries[1]
+    H.assertNil(head.data, "a heading is no result: no click, menu, pin or hint")
+    H.assertTrue(head.toggle ~= nil, "it folds")
+end
+
+function tests.typing_narrowsWithinSections_aHeadingWithNoMatchGoes()
+    local Page, shown = Load()
+    Page:Show("bis", "Feet", Slot())
+    Page:ShowView(shown.def, "quest")
+    H.assertEq(Drawn(shown.entries), "# Best in Slot (current level), Swiftwalker Boots")
+    Page:ShowView(shown.def, "maul")
+    H.assertEq(Drawn(shown.entries), "# Best in Slot (look ahead) (1)", "folded still: its count of matches")
+end
+
+function tests.theFold_isThePlayers_keptByPageAndHeading()
+    local Page, shown = Load()
+    Page:Show("bis", "Feet", Slot())
+    Page:ShowView(shown.def, "")
+    local ahead = shown.entries[6]
+    ahead.toggle(ahead)
+    H.assertEq(Drawn(shown.entries), "# Currently equipped, Worn Boots, # Best in Slot (current level), "
+        .. "Fiery Boots, Swiftwalker Boots, # Best in Slot (look ahead), Boots of the Shifting Sands, Bloodmail Boots")
+    shown.entries[1].toggle(shown.entries[1])
+    H.assertEq(shown.entries[1].name, "Currently equipped (1)")
+    H.assertTrue(shown.entries[2].isSectionHeader, "its row folded away")
+    Page:Show("bis", "Feet", Slot())
+    Page:ShowView(shown.def, "")
+    H.assertEq(shown.entries[1].name, "Currently equipped (1)", "kept when the page shows again")
+    Page:Show("bis", "Hands", Slot())
+    Page:ShowView(shown.def, "")
+    H.assertEq(shown.entries[1].name, "Currently equipped", "another page's own")
+    H.assertEq(shown.entries[#shown.entries].name, "Best in Slot (look ahead) (2)")
+end
+
 -- Wired: the search draws it as a page, the API opens it, the toc loads it.
 function tests.thePage_isWired()
     local function Read(rel)
