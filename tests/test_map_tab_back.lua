@@ -10,6 +10,7 @@ local function Texture()
     for _, m in ipairs({ "SetAtlas", "SetPoint", "SetTexture", "SetTexCoord", "SetSize", "SetVertexColor", "Show" }) do
         t[m] = function() end
     end
+    function t:GetWidth() return 51 end
     return t
 end
 
@@ -35,6 +36,9 @@ local function Load()
         Utils = { RGB = function() return 1, 1, 1 end },
         TAB_W = 32, TAB_H = 44, TAB_ICON_SIZE = 16, TAB_ICON_GOLD = {},
         lastSelectedWasOurs = true,
+        -- Ctrl+drag (tests/test_map_tab_edge_buttons.lua): a plain click passes.
+        TabMouseDown = function() end, DragHint = function() end,
+        TabReleased = function(button) return button ~= "LeftButton" end,
     }, { __index = _G })
     local CreateBackTab = assert(load(src:sub(s, e) .. "\nreturn CreateBackTab", "=MapTab.lua back tab", "t", env))()
     local qmf = { QuestsTab = {

@@ -10,7 +10,7 @@ local NIL_DEFAULT_SETTINGS = {
     "npcFilters", "appsMenu", "chatFindMessages", "classicArt", "clipboardMaxDays", "clipboardMaxEntries",
     "notesShopOffer", "notesPriceSource", "notesPriceLines", "notesPriceTotal", "notesClick",
     "optionsPosition", "themeStudioHoverPreview",
-    "gpsArrowPos", "gpsArrowText", "gpsAutoLearn", "gpsBeaconStyle", "gpsCog", "gpsDockSlot", "gpsDocked", "gpsHideDone",
+    "gpsArrowPos", "gpsArrowText", "mapTabsPos", "gpsAutoLearn", "gpsBeaconStyle", "gpsCog", "gpsDockSlot", "gpsDocked", "gpsHideDone",
     "gpsLaunchWindow", "gpsLineColors", "gpsLineWidth", "gpsMapClick", "gpsNeverDock", "gpsPopout",
     "gpsPopoutCollapsed", "gpsPopoutFieldsHidden", "gpsPopoutNextOnly", "gpsPopoutSize", "gpsPopoutStyle",
     "gpsPopoutText", "gpsShowDetours", "gpsShowOtherWays", "gpsWatchSlot", "gpsWorldPin",

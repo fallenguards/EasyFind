@@ -1874,6 +1874,277 @@ local function CreateFilterCog(parent)
 end
 MapTab.CreateFilterCog = CreateFilterCog
 
+-- Other addons' frames along the map's right edge, where our tabs stand
+-- without the game's side tabs (a fishing addon's column of fish, which
+-- grows with the zone; another route addon's tab): our column takes the
+-- first stretch of the edge clear of them. Narrow, past the edge, however
+-- tall (the fish column is one frame, 26 a fish); each re-places us as it
+-- comes, goes or grows.
+local EDGE_MAX_W = 80
+local edgeHooked = setmetatable({}, { __mode = "k" })
+local replacing = false
+
+-- PlaceTab once the frame's changes are in, once however many came.
+local function PlaceTabSoon()
+    if replacing then return end
+    replacing = true
+    Utils.SafeAfter(0, function()
+        replacing = false
+        PlaceTab()
+    end)
+end
+local issecret = _G["issecretvalue"]
+
+-- Such a frame's top and bottom on the screen in the tab's units, or nil.
+local function EdgeSpan(f, edge, ts)
+    if (f.IsForbidden and f:IsForbidden()) or f._efExtraTab or f == tabFrame or f == backTab then return nil end
+    local name = f:GetName()
+    if name and name:find("^EasyFind") then return nil end
+    -- A restricted frame (the game's ping pins) refuses to be measured.
+    local measured, l, b, w, h = pcall(f.GetRect, f)
+    if not (measured and l) or (issecret and (issecret(l) or issecret(b) or issecret(w) or issecret(h))) then return nil end
+    local s = f:GetEffectiveScale() / ts
+    l, b, w, h = l * s, b * s, w * s, h * s
+    -- Standing past the edge: the map's own corner buttons stand inside it.
+    if w > EDGE_MAX_W or l + w / 2 < edge or l > edge + 40 then return nil end
+    -- Watched hidden too: a row the zone shows later moves us then.
+    if not edgeHooked[f] then
+        edgeHooked[f] = true
+        f:HookScript("OnShow", PlaceTabSoon)
+        f:HookScript("OnHide", PlaceTabSoon)
+        f:HookScript("OnSizeChanged", PlaceTabSoon)
+    end
+    if not f:IsVisible() then return nil end
+    return b + h, b
+end
+
+local function SpanAbove(x, y) return x[1] > y[1] end
+
+-- Each such frame's span below the map's top (top, bottom; negative
+-- downward), the highest first, and the map's height, in the tab's units.
+local function EdgeSpans(wmf, tab)
+    local ts = tab:GetEffectiveScale()
+    local right, top = wmf:GetRight(), wmf:GetTop()
+    if not (right and top) then return nil end
+    local s = wmf:GetEffectiveScale() / ts
+    local edge, mtop = right * s, top * s
+    local spans = {}
+    for _, parent in ipairs({ UIParent, wmf }) do
+        for _, f in ipairs({ parent:GetChildren() }) do
+            local t, b = EdgeSpan(f, edge, ts)
+            if t then spans[#spans + 1] = { t - mtop, b - mtop } end
+        end
+    end
+    table.sort(spans, SpanAbove)
+    return spans, wmf:GetHeight() * s
+end
+
+-- Where a column h tall starts, at y or lower, clear of every span; nil
+-- when no stretch of the map's side is free.
+local function ClearStart(spans, y, h, depth)
+    for i = 1, #spans do
+        local t, b = spans[i][1], spans[i][2]
+        if t > y - h and b < y then y = b + TAB_STACK_GAP end
+    end
+    if y - h < -depth then return nil end
+    return y
+end
+
+-- Our group's length along the edge: the Quests tab, the search tab and
+-- the pages', each its side height long whichever way it is turned.
+local function ColumnHeight()
+    local h = (backTab and backTab._efSideH or 0) + (tabFrame and tabFrame._efSideH or 0) - TAB_STACK_GAP
+    for i = 1, #pageOrder do
+        local tab = extraTabs[pageOrder[i]]
+        if tab then h = h + tab._efSideH - TAB_STACK_GAP end
+    end
+    return h
+end
+
+-- A tab's art as drawn on each edge: quarter turns from the side tab's
+-- (right: as drawn; top: turned left, its flat side down; bottom: turned
+-- right, its flat side up). The icons stay upright.
+local EDGE_TURN = { right = 0, top = 1, bottom = -1 }
+
+local function Turn(tex, atlas, quarter)
+    local info = quarter ~= 0 and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas)
+    if not info then
+        -- resetTexCoords: else the turned corners stay over the atlas.
+        tex:SetAtlas(atlas, true, nil, true)
+        return
+    end
+    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+    tex:SetTexture(info.file or info.filename)
+    tex:SetSize(info.height, info.width)
+    -- Corners as drawn (upper left, lower left, upper right, lower right).
+    if quarter == 1 then tex:SetTexCoord(r, t, l, t, r, b, l, b) else tex:SetTexCoord(l, b, r, b, l, t, r, t) end
+end
+
+local function Orient(tab, edge)
+    local quarter = EDGE_TURN[edge] or 0
+    if tab._efQuarter == quarter then return end
+    tab._efQuarter = quarter
+    if quarter == 0 then tab:SetSize(tab._efSideW, tab._efSideH) else tab:SetSize(tab._efSideH, tab._efSideW) end
+    for tex, atlas in pairs(tab._efArt) do Turn(tex, atlas, quarter) end
+    local off = tab._efIconX or 0
+    tab._efIcon:ClearAllPoints()
+    tab._efIcon:SetPoint("CENTER", tab, "CENTER", quarter == 0 and off or 0, quarter * off)
+end
+
+-- A tab after another along the edge, their flat sides in line: under it
+-- down the side, beside it along the top or bottom.
+local function After(tab, prev, edge)
+    Orient(tab, edge)
+    tab:ClearAllPoints()
+    if edge == "top" then
+        tab:SetPoint("BOTTOMLEFT", prev, "BOTTOMRIGHT", -TAB_STACK_GAP, 0)
+    elseif edge == "bottom" then
+        tab:SetPoint("TOPLEFT", prev, "TOPRIGHT", -TAB_STACK_GAP, 0)
+    else
+        tab:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, TAB_STACK_GAP)
+    end
+end
+
+-- Ctrl+drag on any of our tabs moves them as one round the map's right,
+-- top and bottom edges where they stand in a group of their own (WoW
+-- Forever), never off them: the nearest edge to the cursor takes them.
+-- Kept as the edge and how far along it; Ctrl+right-click puts them back.
+local drag = {}
+local ourColumn = {}   -- host: the map frame they hang on; inset: into its edge; edge: which
+local EDGE_SWITCH = 24 -- how much nearer another edge must be to take the tabs
+
+local function TabsMovable() return backTab ~= nil and backTab:IsShown() and ourColumn.host ~= nil end
+
+-- { edge, along }; a spot kept before the top and bottom ({ y }) is the side's.
+local function TabsPos()
+    local pos = EasyFind.db and EasyFind.db.mapTabsPos
+    if type(pos) ~= "table" then return nil end
+    if EDGE_TURN[pos.edge] and type(pos.along) == "number" then return pos end
+    if pos.edge == nil and type(pos.y) == "number" then return { edge = "right", along = pos.y } end
+    return nil
+end
+
+-- The host's size in the tab's units.
+local function HostSize()
+    local s = ourColumn.host:GetEffectiveScale() / backTab:GetEffectiveScale()
+    return ourColumn.host:GetWidth() * s, ourColumn.host:GetHeight() * s
+end
+
+-- How far along the edge, kept so all of the group stays beside the map:
+-- down the side from its top (negative), along the top or bottom from its left.
+local function OnSide(along, edge)
+    local w, h = HostSize()
+    local len = ColumnHeight()
+    if edge == "top" or edge == "bottom" then return math.max(0, math.min(along, w - len)) end
+    return math.max(math.min(0, len - h), math.min(0, along))
+end
+
+-- The Quests tab at along on the edge, the search tab after it; the page
+-- tabs follow (ChainPages).
+local function PlaceFirst(edge, along)
+    local host, inset = ourColumn.host, ourColumn.inset
+    ourColumn.edge = edge
+    Orient(backTab, edge)
+    backTab:ClearAllPoints()
+    if edge == "top" then
+        backTab:SetPoint("BOTTOMLEFT", host, "TOPLEFT", along, inset)
+    elseif edge == "bottom" then
+        backTab:SetPoint("TOPLEFT", host, "BOTTOMLEFT", along, -inset)
+    else
+        backTab:SetPoint("TOPLEFT", host, "TOPRIGHT", inset, along)
+    end
+    After(tabFrame, backTab, edge)
+end
+
+-- The page tabs after the search tab in registration order.
+local function ChainPages(edge)
+    local above = tabFrame
+    for i = 1, #pageOrder do
+        local tab = extraTabs[pageOrder[i]]
+        if tab then
+            After(tab, above, edge)
+            tab:SetShown(tabFrame:IsShown())
+            above = tab
+        end
+    end
+end
+
+local function DragTo(edge, along)
+    PlaceFirst(edge, along)
+    ChainPages(edge)
+end
+
+local function DragEnd()
+    if not drag.active then return false end
+    drag.active = false
+    Utils.SafeOnUpdate(drag.driver, nil)
+    -- A Ctrl+click that never moved keeps the tabs dodging other addons.
+    if drag.moved then EasyFind.db.mapTabsPos = { edge = drag.edge, along = drag.along } end
+    return true
+end
+
+-- The cursor and the host's edges in the tab's units.
+local function Spots()
+    local host = ourColumn.host
+    local s = backTab:GetEffectiveScale()
+    local hs = host:GetEffectiveScale() / s
+    local cx, cy = GetCursorPosition()
+    return cx / s, cy / s, host:GetLeft() * hs, host:GetRight() * hs, host:GetTop() * hs, host:GetBottom() * hs
+end
+
+function drag.Step()
+    if not IsMouseButtonDown("LeftButton") then return DragEnd() end
+    local cx, cy, left, right, top, bottom = Spots()
+    if math.abs(cx - drag.cx) + math.abs(cy - drag.cy) > 2 then drag.moved = true end
+    local dist = drag.dist
+    dist.right, dist.top, dist.bottom = math.abs(cx - right), math.abs(cy - top), math.abs(cy - bottom)
+    local nearest = drag.edge
+    for other, d in pairs(dist) do
+        if d < dist[nearest] then nearest = other end
+    end
+    local edge = dist[nearest] < dist[drag.edge] - EDGE_SWITCH and nearest or drag.edge
+    -- On a new edge the cursor holds the Quests tab by its middle.
+    if edge ~= drag.edge then drag.edge, drag.grab = edge, backTab._efSideH / 2 end
+    local along
+    if edge == "top" or edge == "bottom" then along = cx - drag.grab - left else along = cy + drag.grab - top end
+    drag.along = OnSide(along, edge)
+    DragTo(edge, drag.along)
+end
+
+local function TabMouseDown(_, button)
+    if not (TabsMovable() and IsControlKeyDown()) then return end
+    if button == "RightButton" then
+        EasyFind.db.mapTabsPos = nil
+        PlaceTab()
+        return
+    end
+    if button ~= "LeftButton" then return end
+    local cx, cy, left, _, top = Spots()
+    local edge = ourColumn.edge or "right"
+    drag.edge, drag.cx, drag.cy, drag.moved = edge, cx, cy, false
+    drag.dist = drag.dist or {}
+    if edge == "top" or edge == "bottom" then
+        local tabLeft = backTab:GetLeft()
+        drag.grab, drag.along = cx - tabLeft, tabLeft - left
+    else
+        local tabTop = backTab:GetTop()
+        drag.grab, drag.along = tabTop - cy, tabTop - top
+    end
+    drag.active = true
+    drag.driver = drag.driver or CreateFrame("Frame")
+    Utils.SafeOnUpdate(drag.driver, drag.Step)
+end
+
+-- A tab's release after a drag or a put back is no click.
+local function TabReleased(button)
+    if DragEnd() then return true end
+    return button ~= "LeftButton" or (IsControlKeyDown() and TabsMovable())
+end
+
+local function DragHint()
+    if TabsMovable() then GameTooltip:AddLine(L["MAP_TABS_MOVE_TT"], 0.6, 0.6, 0.6, true) end
+end
+
 local function CreateTabFrame(qmf)
     local tab = CreateFrame("Frame", "EasyFindMapSearchTab", qmf)
     -- Match the side tabs it stacks under: their size copied from
@@ -1912,14 +2183,18 @@ local function CreateTabFrame(qmf)
     local hoverGlow = tab:CreateTexture(nil, "HIGHLIGHT")
     hoverGlow:SetAtlas(SIDE_TAB_HOVER, true)
     hoverGlow:SetPoint("CENTER", bg, "CENTER", 0, 0)
+    tab._efSideW, tab._efSideH, tab._efIconX = refW, refH, SIDE_TAB_ICON_X
+    tab._efArt = { [bg] = SIDE_TAB, [selectGlow] = SIDE_TAB_SELECT, [hoverGlow] = SIDE_TAB_HOVER }
 
+    tab:SetScript("OnMouseDown", TabMouseDown)
     tab:SetScript("OnMouseUp", function(_, button)
-        if button == "LeftButton" then ShowOurPanel(false) end
+        if not TabReleased(button) then ShowOurPanel(false) end
     end)
     tab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:SetText(L["MAP_SEARCH_TITLE"])
         GameTooltip:AddLine(L["MAP_SEARCH_TT"], 1, 1, 1, true)
+        DragHint()
         GameTooltip:Show()
     end)
     tab:SetScript("OnLeave", GameTooltip_Hide)
@@ -1988,9 +2263,13 @@ local function CreateBackTab(qmf)
     local hoverGlow = tab:CreateTexture(nil, "HIGHLIGHT")
     hoverGlow:SetAtlas("QuestLog-Tab-side-Glow-hover", true)
     hoverGlow:SetPoint("CENTER", bg, "CENTER", 0, 0)
+    tab._efSideW, tab._efSideH, tab._efArtW = refW, refH, bg:GetWidth()
+    tab._efArt = { [bg] = "QuestLog-tab-side", [selectGlow] = "QuestLog-Tab-side-Glow-Select",
+                   [hoverGlow] = "QuestLog-Tab-side-Glow-hover" }
 
+    tab:SetScript("OnMouseDown", TabMouseDown)
     tab:SetScript("OnMouseUp", function(_, button)
-        if button ~= "LeftButton" then return end
+        if TabReleased(button) then return end
         -- The player's way back to the quest log: the map's next open
         -- keeps it, as a click on one of the game's own tabs does.
         lastSelectedWasOurs = false
@@ -2000,6 +2279,7 @@ local function CreateBackTab(qmf)
     tab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:SetText(_G["QUESTLOG_BUTTON"] or _G["QUESTS_LABEL"] or "Quests")
+        DragHint()
         GameTooltip:Show()
     end)
     tab:SetScript("OnLeave", GameTooltip_Hide)
@@ -2043,14 +2323,18 @@ local function CreateExtraTab(qmf, def)
     local hoverGlow = tab:CreateTexture(nil, "HIGHLIGHT")
     hoverGlow:SetAtlas(SIDE_TAB_HOVER, true)
     hoverGlow:SetPoint("CENTER", bg, "CENTER", 0, 0)
+    tab._efSideW, tab._efSideH, tab._efIconX = refW, refH, SIDE_TAB_ICON_X
+    tab._efArt = { [bg] = SIDE_TAB, [selectGlow] = SIDE_TAB_SELECT, [hoverGlow] = SIDE_TAB_HOVER }
 
+    tab:SetScript("OnMouseDown", TabMouseDown)
     tab:SetScript("OnMouseUp", function(_, button)
-        if button == "LeftButton" then ShowOurPanel(def.id) end
+        if not TabReleased(button) then ShowOurPanel(def.id) end
     end)
     tab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:SetText(def.title or def.id)
         if def.tooltip then GameTooltip:AddLine(def.tooltip, 1, 1, 1, true) end
+        DragHint()
         GameTooltip:Show()
     end)
     tab:SetScript("OnLeave", GameTooltip_Hide)
@@ -2689,12 +2973,13 @@ function MapTab:OpenWithQuery(query)
     return true
 end
 
--- The tab's left edge to its art's flat side: the atlas is drawn at its own
--- size in the middle of the tab, its art 3 of its 51 columns in.
+-- The tab's flat side to its art's: the atlas is drawn at its own size in
+-- the middle of the tab, its art 3 of its 51 columns in (the side's sizes,
+-- however the tab is turned).
 local function TabArtInset(tab)
-    local w = tab.art and tab.art:GetWidth()
+    local w = tab._efArtW
     if not (w and w > 0) then return 3 end
-    return (tab:GetWidth() - w) / 2 + w * 3 / 51
+    return (tab._efSideW - w) / 2 + w * 3 / 51
 end
 
 -- Our tabs under the lowest shown side tab of the quest log (IsSideTab).
@@ -2712,10 +2997,10 @@ function PlaceTab()
             end
         end
     end
-    tabFrame:ClearAllPoints()
+    local edge = "right"
     if backTab and lowest then backTab:Hide() end
     if lowest then
-        tabFrame:SetPoint("TOPLEFT", lowest, "BOTTOMLEFT", 0, TAB_STACK_GAP)
+        After(tabFrame, lowest, edge)
     elseif qmf.QuestsTab and not qmf.QuestsTab:IsShown() then
         -- No side tab is drawn (WoW Forever's quest log has none): our
         -- Quests tab takes the first slot, where Blizzard's hidden one
@@ -2746,28 +3031,30 @@ function PlaceTab()
         local qTop, wTop = qmf:GetTop(), wmf and wmf:GetTop()
         if qTop and wTop then
             local drop = (qTop * qmf:GetEffectiveScale() - wTop * wmf:GetEffectiveScale()) / backTab:GetEffectiveScale()
-            backTab:SetPoint("TOPLEFT", wmf, "TOPRIGHT", inset, drop - 28)
+            local along, pos = drop - 28, TabsPos()
+            ourColumn.host, ourColumn.inset = wmf, inset
+            if pos then
+                edge, along = pos.edge, OnSide(pos.along, pos.edge)
+            else
+                local spans, depth = EdgeSpans(wmf, backTab)
+                along = spans and ClearStart(spans, along, ColumnHeight(), depth) or along
+            end
+            PlaceFirst(edge, along)
         else
+            Orient(backTab, edge)
+            backTab:ClearAllPoints()
             backTab:SetPoint("TOPLEFT", qmf, "TOPRIGHT", -9, -28)
+            After(tabFrame, backTab, edge)
         end
         backTab:Show()
-        tabFrame:SetPoint("TOPLEFT", backTab, "BOTTOMLEFT", 0, TAB_STACK_GAP)
     elseif qmf.MapLegendTab then
-        tabFrame:SetPoint("TOPLEFT", qmf.MapLegendTab, "BOTTOMLEFT", 0, TAB_STACK_GAP)
+        After(tabFrame, qmf.MapLegendTab, edge)
     else
+        Orient(tabFrame, edge)
+        tabFrame:ClearAllPoints()
         tabFrame:SetPoint("LEFT", qmf, "RIGHT", 0, 0)
     end
-    -- Page tabs hang under the search tab in registration order.
-    local above = tabFrame
-    for i = 1, #pageOrder do
-        local tab = extraTabs[pageOrder[i]]
-        if tab then
-            tab:ClearAllPoints()
-            tab:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, TAB_STACK_GAP)
-            tab:SetShown(tabFrame:IsShown())
-            above = tab
-        end
-    end
+    ChainPages(edge)
 end
 
 function MapTab:Initialize()

@@ -738,6 +738,7 @@ L["MAP_AUTO_TRACK_RARES_TT"]            = "Keep active rares shown on the map co
 L["MAP_FILTER_TT"]                      = "Toggle category filters."
 L["MAP_SEARCH_TITLE"]                   = "EasyFind Map Search"
 L["MAP_SEARCH_TT"]                      = "Search POIs, flight masters, zones, dungeons, raids, and more."
+L["MAP_TABS_MOVE_TT"]                   = "Ctrl+drag to move these tabs; Ctrl+right-click puts them back."
 L["MAP_SHOW_RECENT"]                    = "Show recent searches"
 L["MAP_GPS_TIP_FMT"]                    = "Want to be able to GPS to these locations? Get %s."
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind's GPS extension"

@@ -650,6 +650,7 @@ L["MAP_AUTO_TRACK_RARES_TT"]            = "Mantiene las criaturas raras activas 
 L["MAP_FILTER_TT"]                      = "Alternar filtros de categoría."
 L["MAP_SEARCH_TITLE"]                   = "Búsqueda de mapa de EasyFind"
 L["MAP_SEARCH_TT"]                      = "Busca puntos de interés, maestros de vuelo, zonas, mazmorras, bandas y más."
+L["MAP_TABS_MOVE_TT"]                   = "Ctrl+arrastrar mueve estas pestañas; Ctrl+clic derecho las devuelve a su sitio."
 L["MAP_SHOW_RECENT"]                    = "Mostrar búsquedas recientes"
 L["MAP_GPS_TIP_FMT"]                    = "¿Quieres poder ir con GPS a estos lugares? Consigue %s."
 L["MAP_GPS_TIP_LINK"]                   = "la extensión GPS de EasyFind"

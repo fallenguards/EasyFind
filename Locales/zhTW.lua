@@ -650,6 +650,7 @@ L["MAP_AUTO_TRACK_RARES_TT"]            = "持續在地圖上顯示活躍的稀�
 L["MAP_FILTER_TT"]                      = "切換分類篩選。"
 L["MAP_SEARCH_TITLE"]                   = "EasyFind 地圖搜尋"
 L["MAP_SEARCH_TT"]                      = "搜尋興趣點、飛行管理員、區域、地城、團隊副本等。"
+L["MAP_TABS_MOVE_TT"]                   = "Ctrl+拖曳可移動這些標籤；Ctrl+右鍵點擊將其放回原處。"
 L["MAP_SHOW_RECENT"]                    = "顯示最近搜尋"
 L["MAP_GPS_TIP_FMT"]                    = "想用GPS導航到這些地點？取得%s。"
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind的GPS擴充"

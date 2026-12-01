@@ -33,6 +33,7 @@ local function Frame(fields)
     function f:SetPoint(_, rel) self.point = rel end
     function f:SetShown(v) self.shown = v and true or false end
     function f:SetAlpha(a) self.alpha = a end
+    function f:SetSize() end
     return f
 end
 
@@ -49,7 +50,8 @@ local function Load()
     local gameQuests = Template({ displayMode = "Quests", OnEnter = function() end, shown = false, bottom = 520 })
     local quests = Template({ bottom = 520, checked = true })
     local services = Template({ bottom = 480 })
-    local ours = Frame({ displayMode = "EasyFindMapSearch", bottom = 440 })
+    local ours = Frame({ displayMode = "EasyFindMapSearch", bottom = 440, _efSideW = 32, _efSideH = 44, _efArt = {} })
+    ours._efIcon = Frame()
     local back = Frame({ bottom = 520 })
     local content = Frame()
     local qmf = Frame({ ContentFrames = { content }, TabButtons = { gameQuests }, QuestsTab = gameQuests })
@@ -99,6 +101,8 @@ local function Load()
         .. Slice(src, "local function ShowOurPanel(pageID)")
         .. Slice(src, "-- A side tab beside the quest log", "local function JoinColumnTab(tab)")
         .. Slice(src, "local function JoinColumnTab(tab)")
+        .. Slice(src, "local EDGE_TURN", "-- Ctrl+drag on any of our tabs")
+        .. Slice(src, "-- The page tabs after the search tab", "local function DragTo(")
         .. Slice(src, "function PlaceTab()")
         .. "\nreturn CoverClientPanel, ShowOurPanel, IsSideTab"
     local cover, show, isSideTab = assert(load(code, "=MapTab.lua column", "t", env))()

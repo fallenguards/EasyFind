@@ -652,6 +652,7 @@ L["MAP_AUTO_TRACK_RARES_TT"]            = "Hält aktive seltene Gegner dauerhaft
 L["MAP_FILTER_TT"]                      = "Kategoriefilter umschalten."
 L["MAP_SEARCH_TITLE"]                   = "EasyFind-Kartensuche"
 L["MAP_SEARCH_TT"]                      = "Suche nach Orten, Flugmeistern, Zonen, Dungeons, Schlachtzügen und mehr."
+L["MAP_TABS_MOVE_TT"]                   = "Strg+Ziehen verschiebt diese Reiter; Strg+Rechtsklick setzt sie zurück."
 L["MAP_SHOW_RECENT"]                    = "Letzte Suchen anzeigen"
 L["MAP_GPS_TIP_FMT"]                    = "Möchtest du per GPS zu diesen Orten navigieren? Hol dir %s."
 L["MAP_GPS_TIP_LINK"]                   = "die GPS-Erweiterung von EasyFind"

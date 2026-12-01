@@ -7410,6 +7410,7 @@ end
 
 function Options:DoResetMap()
     ApplyDefaultKeys(MAP_RESET_KEYS)
+    EasyFind.db.mapTabsPos = nil   -- the map tabs moved by Ctrl+drag go back
     SyncOptionControls()
     RefreshMapRuntime()
 end

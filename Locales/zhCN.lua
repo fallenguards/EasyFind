@@ -650,6 +650,7 @@ L["MAP_AUTO_TRACK_RARES_TT"]            = "持续在地图上显示活跃的稀�
 L["MAP_FILTER_TT"]                      = "切换分类筛选。"
 L["MAP_SEARCH_TITLE"]                   = "EasyFind 地图搜索"
 L["MAP_SEARCH_TT"]                      = "搜索兴趣点、飞行管理员、区域、地下城、团队副本等。"
+L["MAP_TABS_MOVE_TT"]                   = "Ctrl+拖动可移动这些标签；Ctrl+右键点击将其放回原处。"
 L["MAP_SHOW_RECENT"]                    = "显示最近搜索"
 L["MAP_GPS_TIP_FMT"]                    = "想用GPS导航到这些地点？获取%s。"
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind的GPS扩展"

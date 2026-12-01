@@ -650,6 +650,7 @@ L["MAP_AUTO_TRACK_RARES_TT"]            = "활동 중인 희귀 몹을 지도에
 L["MAP_FILTER_TT"]                      = "분류 필터 전환."
 L["MAP_SEARCH_TITLE"]                   = "EasyFind 지도 검색"
 L["MAP_SEARCH_TT"]                      = "관심 지점, 비행 교관, 지역, 던전, 공격대 등을 검색하세요."
+L["MAP_TABS_MOVE_TT"]                   = "Ctrl+끌기로 이 탭들을 옮깁니다. Ctrl+우클릭으로 제자리로 돌립니다."
 L["MAP_SHOW_RECENT"]                    = "최근 검색 표시"
 L["MAP_GPS_TIP_FMT"]                    = "이 장소들로 GPS 안내를 받고 싶나요? %s을(를) 받으세요."
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind의 GPS 확장 기능"
