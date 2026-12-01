@@ -64,7 +64,11 @@ local function LoadKit()
     }, { __index = _G })
     local kit = assert(load(chunk .. "\nreturn Kit(...)", "=API.lua Kit", "t", env))({
         SELECTOR_ROW_W = 400, SELECTOR_BTN_W = 200,
-        CreateCheckbox = function() return Frame() end,
+        CreateCheckbox = function()
+            local box = Frame()
+            box.Text = Frame()
+            return box
+        end,
         CreateFlyoutPresetRow = function(_, _, _, _, setter)
             local row = Frame()
             row.setter = setter
@@ -213,6 +217,18 @@ function tests.theRowFound_lightsWhole()
     H.assertTrue(flash:find("glow:SetAllPoints(target)", 1, true) ~= nil, "inside the row's own box")
     H.assertNil(flash:find("-3, 3", 1, true), "no outline past the row: a page clips its sides")
     H.assertTrue(flash:find("wash:SetAllPoints(glow)", 1, true) ~= nil, "the row itself is filled")
+end
+
+-- A page's rows read as one column: a switch row's label has the dropdown
+-- rows' inset and their color (2 px left and a shade dimmer read as
+-- another font, 2026-11-30).
+function tests.aSwitchRowsLabel_isDrawnAsTheDropdownRows()
+    local make = Slice(Read("Apps/Options/OptionsPanel.lua"), "local function CreateCheckbox(", "\n    UpdateVisual(checkbox)")
+    local kit = Slice(Read("Core/API.lua"), "function kit.Checkbox(", "\n    end\n")
+    H.assertTrue(kit:find('box.Text:SetPoint("LEFT", box, "LEFT", 8, 0)', 1, true) ~= nil,
+        "every kit switch, full row or column, at the dropdown rows' inset")
+    H.assertTrue(make:find("text:SetTextColor(Utils.RGB(NORMAL_TEXT, 1))", 1, true) ~= nil)
+    H.assertNil(make:find("0.92, 0.92, 0.92", 1, true))
 end
 
 local pass, fail, failures = H.runSuite("SettingsSync", tests)

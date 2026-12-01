@@ -285,6 +285,9 @@ local function Kit(ctx)
     function kit.Checkbox(parent, label, get, set, tooltip, width)
         local box = ctx.CreateCheckbox(parent, nil, label, tooltip, true, width or ctx.SELECTOR_ROW_W,
             not width and (ctx.SELECTOR_ROW_W - 8 - ctx.SELECTOR_BTN_W) or nil)
+        -- Its label where every other row's starts: the compact row's 6 px
+        -- read as another font beside the dropdown rows' 8 (2026-11-30).
+        if box.Text then box.Text:SetPoint("LEFT", box, "LEFT", 8, 0) end
         local function Show()
             box:SetChecked(Read(get)() and true or false)
             if box.RefreshVisual then box:RefreshVisual() end

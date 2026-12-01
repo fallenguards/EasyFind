@@ -711,6 +711,9 @@ local function EraBox(checkbox, track)
     return box
 end
 
+local DISABLED_TEXT = { 0.5, 0.5, 0.5 }
+local NORMAL_TEXT = {1.0, 1.0, 1.0}
+
 local function CreateCheckbox(parent, name, label, tooltipText, compact, width, toggleLeft)
     local frameName = name and ("EasyFindOptions" .. name .. "Checkbox") or nil
     local rowH = compact and 22 or 28
@@ -792,10 +795,11 @@ local function CreateCheckbox(parent, name, label, tooltipText, compact, width, 
             if theme and theme.leafColor then
                 text:SetTextColor(theme.leafColor[1], theme.leafColor[2], theme.leafColor[3], 1)
             else
-                text:SetTextColor(0.92, 0.92, 0.92, 1)
+                -- The other rows' label color: a shade off read as another font.
+                text:SetTextColor(Utils.RGB(NORMAL_TEXT, 1))
             end
         else
-            text:SetTextColor(0.50, 0.50, 0.50, 1)
+            text:SetTextColor(Utils.RGB(DISABLED_TEXT, 1))
         end
         local classic = ns.ClassicLook()
         track:SetShown(not classic)
@@ -877,8 +881,6 @@ local function CreateCheckbox(parent, name, label, tooltipText, compact, width, 
     return checkbox
 end
 
-local DISABLED_TEXT = { 0.5, 0.5, 0.5 }
-local NORMAL_TEXT = {1.0, 1.0, 1.0}
 local OPTIONS_PANEL_SCALE = 0.88
 local TEXT_DIM = ns.TEXT_DIM
 local SECTION_TITLE_TEXT = ns.GOLD_COLOR
