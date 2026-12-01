@@ -709,69 +709,94 @@ loginFrame:SetScript("OnEvent", function(self, event, addonName)
     end
 end)
 
--- Its settings: what it keeps, how much and for how long (pins are
--- exempt). One list for the page's controls and the search bar's rows.
+-- Its settings: what it records, how much it keeps and for how long (pins
+-- are exempt), how it opens. One list for the page's controls and the
+-- search bar's rows. SOURCES: saved key, its tick's label, its tooltip.
 local SOURCES = {
-    { "clipboardCopied", "CLIP_OPT_COPIED" }, { "clipboardPasted", "CLIP_OPT_PASTED" },
-    { "clipboardChat", "CLIP_OPT_CHAT" }, { "clipboardWhispers", "CLIP_OPT_WHISPERS" },
-    { "clipboardSent", "CLIP_OPT_SENT" }, { "clipboardLastCopiedRow", "CLIP_OPT_LAST_ROW" },
+    { "clipboardCopied", "CLIP_REC_COPIES", "CLIP_OPT_COPIED_TT" }, { "clipboardPasted", "CLIP_REC_PASTES", "CLIP_OPT_PASTED_TT" },
+    { "clipboardChat", "CLIP_REC_CHAT", "CLIP_OPT_CHAT_TT" }, { "clipboardWhispers", "CLIP_REC_WHISPERS", "CLIP_OPT_WHISPERS_TT" },
+    { "clipboardSent", "CLIP_REC_SENT", "CLIP_OPT_SENT_TT" },
 }
 
+local function SavedSwitch(key, tooltip)
+    return { kind = "check", tooltip = tooltip,
+        get = function() return EasyFind.db[key] ~= false end,
+        set = function(on) EasyFind.db[key] = on end }
+end
+
+-- The rows in a list, the page's own by name too (sources, last, keepCount, keepDays).
 local function SettingRows()
-    local rows = {}
-    for _, s in ipairs(SOURCES) do
-        local key = s[1]
-        rows[#rows + 1] = { name = L[s[2]], control = { kind = "check", tooltip = L[s[2] .. "_TT"],
-            get = function() return EasyFind.db[key] ~= false end,
-            set = function(on) EasyFind.db[key] = on end } }
+    local rows = { sources = {} }
+    for i, s in ipairs(SOURCES) do
+        -- A tick of the Record row: named under it, so the window opens there.
+        local row = { name = Utils.sformat("%s: %s", L["CLIP_OPT_RECORD"], L[s[2]]), control = SavedSwitch(s[1], L[s[3]]) }
+        rows[#rows + 1], rows.sources[i] = row, row
     end
+    rows.last = { name = L["CLIP_OPT_LAST_ROW"], control = SavedSwitch("clipboardLastCopiedRow", L["CLIP_OPT_LAST_ROW_TT"]) }
+    rows[#rows + 1] = rows.last
     local counts = {}
     for _, n in ipairs({ 100, 200, 500, 1000 }) do counts[#counts + 1] = { label = tostring(n), value = n } end
-    rows[#rows + 1] = { name = L["CLIP_OPT_KEEP_COUNT"], control = { kind = "choice", tooltip = L["CLIP_OPT_KEEP_COUNT_TT"],
+    rows.keepCount = { name = L["CLIP_OPT_KEEP_COUNT"], control = { kind = "choice", tooltip = L["CLIP_OPT_KEEP_COUNT_TT"],
         choices = counts, default = 200,
         get = function() return tonumber(EasyFind.db.clipboardMaxEntries) or 200 end,
         set = function(v)
             EasyFind.db.clipboardMaxEntries = v
             Clipboard:PruneNow()
         end } }
+    rows[#rows + 1] = rows.keepCount
     local days = {}
     for _, d in ipairs({ 7, 30, 90 }) do days[#days + 1] = { label = Utils.sformat(L["CLIP_DAYS_FMT"], d), value = d } end
     days[#days + 1] = { label = L["CLIP_KEEP_FOREVER"], value = 0 }
-    rows[#rows + 1] = { name = L["CLIP_OPT_KEEP_DAYS"], control = { kind = "choice", tooltip = L["CLIP_OPT_KEEP_DAYS_TT"],
+    rows.keepDays = { name = L["CLIP_OPT_KEEP_DAYS"], control = { kind = "choice", tooltip = L["CLIP_OPT_KEEP_DAYS_TT"],
         choices = days, default = 30,
         get = function() return tonumber(EasyFind.db.clipboardMaxDays) or 30 end,
         set = function(v)
             EasyFind.db.clipboardMaxDays = v
             Clipboard:PruneNow()
         end } }
+    rows[#rows + 1] = rows.keepDays
     rows[#rows + 1] = { name = L["OPT_KEYBIND_CLIPBOARD"], control = { kind = "keybind", action = "EASYFIND_CLIPBOARD" } }
     rows[#rows + 1] = { name = L["CTX_CLIP_CLEAR"], control = { kind = "button",
         press = function() Clipboard:ClearWithConfirm() end } }
     return rows
 end
 
+-- The page in sections, a section's dropdowns and buttons before its
+-- switches; what it records is one row of ticks.
 local function BuildSettings(page, kit)
-    local anchor = kit.Title(page, L["FILTER_CLIPBOARD"], L["OPT_CLIPBOARD_HINT"])
     local rows = SettingRows()
-    for i = 1, #SOURCES do
-        local c = rows[i].control
-        local box = kit.Checkbox(page, rows[i].name, c.get, c.set, c.tooltip)
-        box:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, i == 1 and -8 or -2)
-        anchor = box
+    local anchor, first = kit.Title(page, L["FILTER_CLIPBOARD"], L["OPT_CLIPBOARD_HINT"]), true
+    local function Put(control, gap)
+        control:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", first and -8 or 0, gap or -4)
+        anchor, first = control, false
     end
     local function ChoiceOf(row)
         local c = row.control
         return kit.Choice(page, row.name, c.choices, c.get, c.set, c.tooltip, c.default)
     end
-    local keepCount = ChoiceOf(rows[#SOURCES + 1])
-    keepCount:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -8, -8)
-    local keepDays = ChoiceOf(rows[#SOURCES + 2])
-    keepDays:SetPoint("TOPLEFT", keepCount, "BOTTOMLEFT", 0, -4)
-    local bind = kit.Keybind(page, L["OPT_KEYBIND_CLIPBOARD"], "EASYFIND_CLIPBOARD", L["OPT_KB_CLIPBOARD_TT_DESC"])
-    bind:SetPoint("TOPLEFT", keepDays, "BOTTOMLEFT", 0, -4)
-    local clear = kit.Button(page, L["CTX_CLIP_CLEAR"], 140, 22)
-    clear:SetPoint("TOPLEFT", bind, "BOTTOMLEFT", 8, -12)
+
+    Put(kit.Section(page, L["CLIP_SEC_RECORD"]))
+    local ticks = {}
+    for i, s in ipairs(SOURCES) do
+        local c = rows.sources[i].control
+        ticks[i] = { label = L[s[2]], tooltip = c.tooltip, get = c.get, set = c.set }
+    end
+    Put(kit.Checks(page, L["CLIP_OPT_RECORD"], ticks))
+
+    Put(kit.Section(page, L["CLIP_SEC_KEEP"]), -10)
+    Put(ChoiceOf(rows.keepCount))
+    Put(ChoiceOf(rows.keepDays))
+    local clearRow = CreateFrame("Frame", nil, page)
+    clearRow:SetSize(kit.ROW_WIDTH, 26)
+    local clear = kit.Button(clearRow, L["CTX_CLIP_CLEAR"], kit.BUTTON_WIDTH, 22)
+    clear:SetPoint("RIGHT", clearRow, "RIGHT", -8, 0)
     clear:SetScript("OnClick", function() Clipboard:ClearWithConfirm() end)
+    Put(clearRow)
+
+    Put(kit.Section(page, L["CLIP_SEC_OPEN"]), -10)
+    Put(kit.Keybind(page, L["OPT_KEYBIND_CLIPBOARD"], "EASYFIND_CLIPBOARD", L["OPT_KB_CLIPBOARD_TT_DESC"]))
+    local last = rows.last.control
+    Put(kit.Checkbox(page, rows.last.name, last.get, last.set, last.tooltip))
 end
 
 -- The extension: its list is the @clipboard scope in the results.

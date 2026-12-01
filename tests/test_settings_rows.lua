@@ -86,10 +86,12 @@ local function DeclaredRows(forever)
     return ns.SettingsRows.Rows(), env, ns
 end
 
--- A row's name or, for one under a heading ("Heading: name"), its tail.
+-- A row's name or, for one under a heading ("Heading: name"), its tail;
+-- a row of ticks is declared by its ticks, each under its name.
 local function Declares(rows, text)
     for _, row in ipairs(rows) do
-        if row.name == text or row.name:sub(-(#text + 2)) == ": " .. text then return true end
+        if row.name == text or row.name:sub(-(#text + 2)) == ": " .. text
+            or row.name:sub(1, #text + 2) == text .. ": " then return true end
     end
     return false
 end
@@ -145,7 +147,9 @@ function tests.everyWindowControlIsARow()
     end
     for _, path in ipairs({ "Apps/Clipboard/Clipboard.lua" }) do
         for call, key in source(path):gmatch("kit%.([%a]+)%(page, L%[\"([%u%d_]+)\"%]") do
-            if call ~= "Title" and not Declares(rows, L[key]) then missing[#missing + 1] = path .. " " .. key end
+            if call ~= "Title" and call ~= "Section" and not Declares(rows, L[key]) then
+                missing[#missing + 1] = path .. " " .. key
+            end
         end
     end
     H.assertEq(table.concat(missing, "; "), "", "controls with no settings row")
