@@ -113,7 +113,7 @@ local UI_RESET_KEYS = {
 -- Restored from ns.DB_DEFAULTS so the reset can never drift from the
 -- first-run defaults (a duplicated copy here once re-enabled auto-track).
 local MAP_RESET_KEYS = {
-    "iconScale", "mapPinStyle", "blinkingPins", "autoPinClear", "mapWaypointOnly",
+    "iconScale", "mapPinStyle", "blinkingPins", "autoPinClear", "mapWaypointOnly", "foreverInstancePins",
     "autoTrackPins", "globalSearchFilters", "localSearchFilters",
     "mapTabFilters", "alwaysShowRares", "mapTabShowRecent",
     "mapTabAutoExpand", "mapTabShowParents", "mapTabRecentCount", "mapTabFontSize",
@@ -212,6 +212,7 @@ local function SyncOptionControls()
     if optionsFrame.autoTrackPinsCheckbox then optionsFrame.autoTrackPinsCheckbox:SetChecked(EasyFind.db.autoTrackPins ~= false) end
     if optionsFrame.autoPinClearCheckbox then optionsFrame.autoPinClearCheckbox:SetChecked(EasyFind.db.autoPinClear ~= false) end
     if optionsFrame.waypointOnlyCheckbox then optionsFrame.waypointOnlyCheckbox:SetChecked(EasyFind.db.mapWaypointOnly == true) end
+    if optionsFrame.instancePinsCheckbox then optionsFrame.instancePinsCheckbox:SetChecked(EasyFind.db.foreverInstancePins ~= false) end
     if optionsFrame.UpdateMapToggleVisual then optionsFrame.UpdateMapToggleVisual() end
 
     if optionsFrame.RetintIndicatorPreviews then optionsFrame.RetintIndicatorPreviews() end
@@ -2919,6 +2920,21 @@ local function BuildMapTab(ctx)
         optionsFrame.waypointOnlyCheckbox = waypointOnlyCheckbox
         mapIconSettings:AddControl(waypointOnlyCheckbox)
         lastCheckbox = waypointOnlyCheckbox
+    end
+
+    -- EasyFind's dungeon and raid icons, where the map has none (Forever, Era, TBC).
+    if ns.RefreshInstancePins then
+        local instancePinsCheckbox = CreateCheckbox(mapIconSettings, "InstancePins", ns.InstancePinsLabel(),
+            nil, false, GROUP_W)
+        instancePinsCheckbox:SetPoint("TOPLEFT", lastCheckbox, "BOTTOMLEFT", 0, 0)
+        instancePinsCheckbox:SetChecked(EasyFind.db.foreverInstancePins ~= false)
+        instancePinsCheckbox:SetScript("OnClick", function(self)
+            EasyFind.db.foreverInstancePins = self:GetChecked() and true or false
+            ns.RefreshInstancePins()
+        end)
+        optionsFrame.instancePinsCheckbox = instancePinsCheckbox
+        mapIconSettings:AddControl(instancePinsCheckbox)
+        lastCheckbox = instancePinsCheckbox
     end
 
     -- The preset rows sit under the run of checkboxes.

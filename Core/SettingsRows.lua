@@ -622,6 +622,20 @@ local function MapRows()
                 if indicator then indicator:SetScale(db.iconScale or 0.8) end
             end),
     }
+    -- EasyFind's dungeon and raid icons, where the map has none (Forever, Era, TBC).
+    if ns.RefreshInstancePins then
+        for i, row in ipairs(rows) do
+            if row.name == L["OPT_AUTO_CLEAR_MAP_PINS"] then
+                table.insert(rows, i + 1, Check(ns.InstancePinsLabel(), nil,
+                    function() return db.foreverInstancePins ~= false end,
+                    function(on)
+                        db.foreverInstancePins = on and true or false
+                        ns.RefreshInstancePins()
+                    end))
+                break
+            end
+        end
+    end
     -- The game's waypoint alone, where the client has one (not Era, TBC).
     if not (ns.MapSearch and ns.MapSearch.HasGameWaypoint == false) then
         for i, row in ipairs(rows) do

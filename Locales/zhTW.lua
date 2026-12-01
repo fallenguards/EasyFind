@@ -193,6 +193,7 @@ L["OPT_AUTO_TRACK_PINS_TT"]             = "放置地圖標記（Ctrl+點擊）�
 L["OPT_AUTO_PIN_CLEAR_TT"]              = "當暴雪回報抵達時，你的地圖標記會自動清除。若你想手動清除，請停用此項。"
 L["OPT_MAP_WAYPOINT_ONLY"]              = "僅遊戲路徑點"
 L["OPT_MAP_WAYPOINT_ONLY_TT"]           = "地圖結果只放置遊戲本身的路徑點，不再有需要事後清除的 EasyFind 標記。"
+L["OPT_INSTANCE_PINS"]                  = "副本入口"
 L["OPT_HOME_QUICKSTART"]                = "|cFFFFD100快速開始：|r  使用你在教學中設定的切換快捷鍵（若尚未設定，請見{L:tutorial}教學{/L}）或點擊小地圖圖示開啟搜尋列。在搜尋列中輸入即可尋找介面面板、地圖位置等。點擊結果可前往該處，或依其類型使用該物品。在結果上按右鍵可取得更多選項。"
 L["OPT_SHORTCUTS_TEXT"]                 =
     "|cFFFFD100搜尋框：|r\n"

@@ -116,6 +116,7 @@ local DB_DEFAULTS = {
     autoPinClear = true,
     autoTrackPins = true,
     mapWaypointOnly = false,
+    foreverInstancePins = true,
     uiResultsAbove = false,
     showResultShortcutHints = true,
     showMinimapButton = true,
@@ -1089,6 +1090,7 @@ function ns.ApplyMapSettings()
     end
     local uiInd = _G["EasyFindIndicatorFrame"]
     if uiInd then uiInd:SetScale(EasyFind.db.iconScale or 0.8) end
+    if ns.RefreshInstancePins then ns.RefreshInstancePins() end
 end
 
 function EasyFind:SetAccountKeybind(action, key)

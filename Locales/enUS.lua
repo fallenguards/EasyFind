@@ -213,6 +213,7 @@ L["OPT_AUTO_TRACK_PINS_TT"]             = "Placing a map pin (Ctrl+Click) automa
 L["OPT_AUTO_PIN_CLEAR_TT"]              = "Your map pin is automatically cleared when Blizzard reports arrival. Disable if you prefer to clear pins manually."
 L["OPT_MAP_WAYPOINT_ONLY"]              = "Game Waypoint Only"
 L["OPT_MAP_WAYPOINT_ONLY_TT"]           = "A map result places only the game's own waypoint, without EasyFind's pin to clear after."
+L["OPT_INSTANCE_PINS"]                  = "Instance Entrances"
 
 -- Multi-line text blocks
 L["OPT_HOME_QUICKSTART"]                =

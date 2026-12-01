@@ -124,6 +124,11 @@ function ns.RefreshInstancePins()
     shownMap = nil
 end
 
+-- The switch's name: the game's own where it has one (Forever).
+function ns.InstancePinsLabel()
+    return _G["SHOW_INSTANCE_ENTRANCES_ON_MAP_TEXT"] or L["OPT_INSTANCE_PINS"]
+end
+
 local function Build()
     local canvas = Canvas()
     if overlay or not canvas then return end
