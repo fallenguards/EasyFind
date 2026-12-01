@@ -1297,15 +1297,18 @@ function API.ShowScope(key, text)
 end
 
 -- A page of a provider's rows in the bar, in the order given, its pill
--- named title (MINOR 14). A frame later, as ShowScope.
-function API.ShowRows(key, title, rows)
+-- named title (MINOR 14); parentKey: the provider's page it steps back to
+-- (MINOR 15). A frame later, as ShowScope.
+function API.ShowRows(key, title, rows, parentKey)
     local p = Providers.byKey[key]
     if not (p and type(title) == "string" and type(rows) == "table") then return false end
+    local parent = parentKey and Providers.byKey[parentKey]
+    parent = parent and parent.scope
     Utils.SafeAfter(0, function()
         local Search = ns.Search
         if Search and Search.Show then Search:Show(false) end
         local frame = Search and Search.GetSearchFrame and Search:GetSearchFrame()
-        if frame and frame:IsShown() and ns.RowsPage then ns.RowsPage:Show(p.category, title, rows) end
+        if frame and frame:IsShown() and ns.RowsPage then ns.RowsPage:Show(p.category, title, rows, parent) end
     end)
     return true
 end

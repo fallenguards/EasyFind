@@ -286,7 +286,7 @@ function API.ShowQuestRewards(questID, title) end
 ---@param title string
 ---@param rows table[]
 ---@return boolean
-function API.ShowRows(key, title, rows) end
+function API.ShowRows(key, title, rows, parentKey) end
 ---EasyFind's own row for a name on a map (MINOR 6): the creature's id when the loaded catalog has one so named with a spot on the map or its zone, true for a place or service row there, else false. Any case.
 ---@return integer|boolean
 function API.HasRow(name, mapID) end

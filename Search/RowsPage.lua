@@ -15,8 +15,9 @@ local def = { key = "rowsPage", canonical = "rows", token = "", label = "", nest
 local entries, words = {}, {}
 
 -- rows: the provider's own row tables, named and given its category here
--- (a row the provider holds back from search has neither yet).
-function RowsPage:Show(category, title, rows)
+-- (a row the provider holds back from search has neither yet). parent: the
+-- page Backspace and the pill step back to.
+function RowsPage:Show(category, title, rows, parent)
     for i = 1, #rows do
         local row = rows[i]
         row.category = category
@@ -25,6 +26,7 @@ function RowsPage:Show(category, title, rows)
     def.rowsPage = rows
     def.token = "@" .. title
     def.label = title
+    def.parentDef = parent
     ns.Filters:ApplyQuickFilter(def, "")
 end
 

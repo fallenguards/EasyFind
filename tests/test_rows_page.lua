@@ -51,6 +51,18 @@ function tests.typing_narrowsByNameOrSubtext()
     H.assertEq(Names(shown.entries), "Sweet Amber (part 2)")
 end
 
+-- A page opened from another (@bis, then a slot's) steps back to it on
+-- Backspace (2026-12-01: "removes the entire bis pill instead of back to
+-- just bis"); one opened alone clears.
+function tests.aPageFromAnother_stepsBackToIt()
+    local Page, shown = Load()
+    local bis = { key = "bis", token = "@bis" }
+    Page:Show("bis", "BiS: Feet", Parts(), bis)
+    H.assertTrue(shown.def.parentDef == bis)
+    Page:Show("questie", "Sweet Amber", Parts())
+    H.assertNil(shown.def.parentDef, "the last page's parent is not kept")
+end
+
 -- Wired: the search draws it as a page, the API opens it, the toc loads it.
 function tests.thePage_isWired()
     local function Read(rel)
@@ -62,9 +74,11 @@ function tests.thePage_isWired()
     H.assertTrue(Read("Search/Query.lua"):find("if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text) end", 1, true) ~= nil)
     local api = Read("Core/API.lua")
     H.assertTrue(api:find("local API = { VERSION = 1, MINOR = 1", 1, true) ~= nil)
-    H.assertTrue(api:find("ns.RowsPage:Show(p.category, title, rows)", 1, true) ~= nil)
+    H.assertTrue(api:find("ns.RowsPage:Show(p.category, title, rows, parent)", 1, true) ~= nil)
+    H.assertTrue(api:find("local parent = parentKey and Providers.byKey[parentKey]\n    parent = parent and parent.scope", 1, true) ~= nil,
+        "the parent's own page")
     H.assertTrue(Read("EasyFind.toc"):find("Search/RowsPage.lua\n", 1, true) ~= nil)
-    H.assertTrue(Read("API/README.md"):find("| `ShowRows(key, title, rows)` |", 1, true) ~= nil, "documented")
+    H.assertTrue(Read("API/README.md"):find("| `ShowRows(key, title, rows, parentKey)` |", 1, true) ~= nil, "documented")
 end
 
 local pass, fail, failures = H.runSuite("RowsPage", tests)
