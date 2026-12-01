@@ -772,6 +772,7 @@ end
 
 function Filters:HandleQuickFilterTextChanged(editBox)
     if self:TryAcceptQuickFilterToken(editBox, true) then return true end
+    if ns.ScopePages and ns.ScopePages:AcceptTyped(editBox) then return true end
     -- @icons opens on the bare token, no trailing space needed: whenever a
     -- complete icons token is present, the grid shows. The grid is a view,
     -- not a narrowing filter, so there is nothing to wait for. (Other
@@ -870,6 +871,7 @@ function Filters:HandleQuickFilterKeyDown(editBox, key)
         -- a dead token so focus doesn't jump to the toolbar mid-@.
         return self:AcceptQuickFilterSuggestion() or true
     end
+    if key == "TAB" and ns.ScopePages and ns.ScopePages:AcceptTab(editBox) then return true end
     if Filters._quickFilterSuggestionsActive and key == "ENTER" then
         return self:AcceptQuickFilterSuggestion()
     end

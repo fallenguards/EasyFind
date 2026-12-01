@@ -14,15 +14,19 @@ local def = { key = "rowsPage", canonical = "rows", token = "", label = "", nest
               categoryLookup = {}, bucketLookup = {} }
 local entries, words = {}, {}
 
--- rows: the provider's own row tables, named and given its category here
--- (a row the provider holds back from search has neither yet). parent: the
--- page Backspace and the pill step back to.
-function RowsPage:Show(category, title, rows, parent)
+-- The provider's own rows, named and given its category here (a row held
+-- back from search has neither yet).
+local function Prepare(category, rows)
     for i = 1, #rows do
         local row = rows[i]
         row.category = category
         if not row.nameLower and type(row.name) == "string" then row.nameLower = slower(row.name) end
     end
+end
+
+-- parent: the page Backspace and the pill step back to.
+function RowsPage:Show(category, title, rows, parent)
+    Prepare(category, rows)
     def.rowsPage = rows
     def.token = "@" .. title
     def.label = title
@@ -41,8 +45,13 @@ local function Matches(row)
     return true
 end
 
+-- view.rowsPage: the rows, or a function giving them (a scope's page).
 function RowsPage:ShowView(view, text)
     local rows = view.rowsPage
+    if type(rows) == "function" then
+        rows = rows()
+        Prepare(view.rowsCategory, rows)
+    end
     if not rows then return end
     for w = #words, 1, -1 do words[w] = nil end
     for word in slower(text or ""):gmatch("%S+") do words[#words + 1] = word end

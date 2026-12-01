@@ -557,7 +557,7 @@ local PROVIDER_FIELDS = {
     words = "table", eager = "boolean", lazy = "boolean", lowResults = "boolean",
     aliases = "table", options = "table", rows = "function", select = "function", tooltip = "function",
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
-    place = "function", places = "function", link = "table", menu = "function",
+    place = "function", places = "function", link = "table", menu = "function", pages = "function",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end
@@ -738,6 +738,19 @@ function API.RegisterSearchProvider(def)
         end
     end
     p.glyph = { tex = p.icon, coords = p.iconCoords, chromeTint = true }
+    -- Its pages under its scope (Search/ScopePages.lua), its own code run safe.
+    local scope = p.scope
+    if scope and p.pages then
+        scope.pagesCategory, scope.pagesGlyph = p.category, p.glyph
+        scope.pages = function()
+            local ok, list = Run(p.pages)
+            return ok and type(list) == "table" and list or {}
+        end
+        scope.pageRows = function(page)
+            local ok, rows = Run(page.rows)
+            return ok and type(rows) == "table" and rows or {}
+        end
+    end
     -- Its links: "<key>:<tail>" resolves through its own resolve, the
     -- row it gives carrying its category so its tooltip and select apply.
     if p.link and ns.Aliases and ns.Aliases.RegisterKeyResolver then

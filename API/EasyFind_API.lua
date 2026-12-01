@@ -50,6 +50,7 @@
 ---@field lowResults? boolean Also loaded when a search finds little.
 ---@field aliases? string[] An @scope: @ and one of these lists only its rows.
 ---@field browse? fun(row: EasyFindRow): boolean Whether the row is in the scope's list while nothing is typed; every row without it.
+---@field pages? fun(): { title: string, words: string[], rows: fun(): EasyFindRow[] }[] Pages under the scope (MINOR 15): a page's word typed there shows its rows in order; Space, Tab or @word makes it a pill.
 ---@field place? fun(row: EasyFindRow): { name: string, mapID: number, x: number, y: number, step: string? }|nil Where the row is now: its rows are found from the map search and the GPS too.
 ---@field places? fun(row: EasyFindRow): { name: string, mapID: number, x: number, y: number, step: string?, icon: string|number? }[] Every spot the row stands for (MINOR 3): one map row, its spots pinned together on the viewed map, ranked by the nearest; place stays the GPS's one spot.
 ---@field link? EasyFindLink A row's EasyFind link carries your key; the receiver's copy resolves it.
