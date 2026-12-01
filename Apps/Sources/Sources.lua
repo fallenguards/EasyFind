@@ -18,6 +18,7 @@ local Utils = ns.Utils
 local L = ns.L
 local ipairs, pairs, type, tonumber = Utils.ipairs, Utils.pairs, Utils.type, Utils.tonumber
 local sformat, tsort = Utils.sformat, Utils.tsort
+local SliceCheckpoint = Utils.SliceCheckpoint or function() end
 local C_Map = C_Map
 
 local NONE = {}
@@ -293,6 +294,40 @@ function SourceData.QuestRewards(questID)
         for _, list in pairs(rewardsOf) do tsort(list) end
     end
     return rewardsOf[questID]
+end
+
+-- The gear the player's side gets from a quest, else a craft (the sources
+-- gear action, Search/SourceGear.lua): { itemID, kind, note, keywords,
+-- questID, level, skill, rank }; isGear(itemID) says which items are gear.
+function SourceData.Gear(isGear)
+    D = D or ns.SOURCE_DATA
+    if not D then return nil end
+    local out, seen = {}, 0
+    for itemID, s in pairs(D.items) do
+        seen = seen + 1
+        if seen % 512 == 0 then SliceCheckpoint() end
+        if (s:find("^[qc]") or s:find(";[qc]")) and isGear(itemID) then
+            local rec = Record(itemID)
+            local row
+            for _, e in ipairs(rec.q or NONE) do
+                local quest = Quest(e[1])
+                if quest then
+                    local level = quest.level and quest.level > 0 and quest.level or nil
+                    row = { itemID = itemID, kind = "quest", questID = quest.id, level = level, keywords = { quest.title },
+                            note = L["SOURCES_QUEST_REWARD"] .. ": "
+                                .. Join(quest.title, level and sformat(L["SOURCES_LEVEL_FMT"], level)) }
+                    break
+                end
+            end
+            local r = not row and rec.c and rec.c[1] and Recipe(rec.c[1][1])
+            if r then
+                row = { itemID = itemID, kind = "crafted", skill = r.skill, rank = r.rank, keywords = { Profession(r.skill) },
+                        note = sformat(L["SOURCES_CRAFTED_FMT"], RecipeSkill(r)) }
+            end
+            if row then out[#out + 1] = row end
+        end
+    end
+    return out
 end
 
 -- A reward's English name from the data, for when the game names none.

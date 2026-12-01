@@ -1683,6 +1683,28 @@ function N.Wares(npcID)
     return out
 end
 
+-- Every item a vendor sells whom the faction may deal with, to one such
+-- vendor: { [itemID] = npcID } (the sources gear action).
+function N.SoldItems(horde)
+    if not (Load() and LoadWares()) then return {} end
+    local out = {}
+    for npcID, list in pairs(wareList) do
+        local i = IndexOfID(npcID)
+        if i and mfloor(Rec.flags(i) / (horde and 32 or 8)) % 4 ~= 2 then
+            local items, p = Varint(wareText, wareAt[list])
+            local id = 0
+            for _ = 1, items do
+                local d
+                d, p = Varint(wareText, p)
+                id = id + d
+                if not out[id] then out[id] = npcID end
+            end
+            SliceCheckpoint()
+        end
+    end
+    return out
+end
+
 -- What the filter menu offers: the creature types by id with the client's
 -- names, and the expansions this catalog holds (-1: unknown), in order.
 function N.FilterChoices()

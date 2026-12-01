@@ -290,9 +290,9 @@ function tests.theFunnelReadsTheCompanionInOnce_onlyWhereThereIsData()
     H.assertNotNil(English().SOURCES_MODULE_DISABLED, "in words of its own")
 end
 
--- A read at login would cost every player its megabytes: the sources page
--- and a quest's rewards page, each on the player's own gesture, are the
--- callers.
+-- A read at login would cost every player its megabytes: the sources page,
+-- a quest's rewards page, each on the player's own gesture, and the gear
+-- list on an extension's call (its scope opened) are the callers.
 function tests.onlyTheSourcesPageAsksForTheData()
     local callers, seen = {}, {}
     local p = assert(io.popen('grep -rn "RequestSourceData" "' .. H.ADDON_ROOT .. '" --include=*.lua'
@@ -306,7 +306,13 @@ function tests.onlyTheSourcesPageAsksForTheData()
     end
     p:close()
     table.sort(callers)
-    H.assertEq(table.concat(callers, ", "), "Search/ItemSources.lua, Search/Modules.lua, Search/QuestRewards.lua")
+    H.assertEq(table.concat(callers, ", "),
+        "Search/ItemSources.lua, Search/Modules.lua, Search/QuestRewards.lua, Search/SourceGear.lua")
+    local gear = Read("Search/SourceGear.lua")
+    local list = assert(gear:find("\nfunction SourceGear.List()\n", 1, true))
+    local gcall = assert(gear:find("ns.RequestSourceData()", 1, true))
+    H.assertTrue(gcall > list and gcall < assert(gear:find("\nend\n", list, true)), "inside its list, on the call")
+    H.assertNil(gear:find("ns.RequestSourceData()", gcall + 1, true), "and nowhere else")
     local rewards = Read("Search/QuestRewards.lua")
     local show = assert(rewards:find("\nfunction QuestRewards:Show(questID, title)\n", 1, true))
     local rcall = assert(rewards:find("ns.RequestSourceData()", 1, true))

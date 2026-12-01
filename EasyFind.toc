@@ -241,6 +241,7 @@ Search/Results/ItemGrid.lua
 Search/Characters.lua
 Search/Upgrades.lua
 Search/ItemSources.lua
+Search/SourceGear.lua
 Search/RecipeMats.lua
 Search/RowsPage.lua
 Search/ScopePages.lua

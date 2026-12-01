@@ -1,0 +1,95 @@
+-- The sources gear action (Search/SourceGear.lua, SourceData.Gear): every
+-- gear item with a source other than a boss, for extensions. The Forever
+-- Leveling BiS extension's @bis missed quest, crafted and vendor gear
+-- (2026-12-01): its pool was boss drops alone.
+local H = require("Harness")
+
+local SPELLS = { [3908] = "Tailoring" }
+-- Red Linen Shirt (Red Linen Goods, and Tailoring), Reinforced Linen Cape
+-- (Tailoring), Brown Linen Pants (Tailoring), a vendor's boots and bread.
+local SHIRT, CAPE, PANTS, BOOTS, BREAD = 2575, 2580, 4343, 999991, 999992
+local LOCS = { [SHIRT] = "INVTYPE_BODY", [CAPE] = "INVTYPE_CLOAK", [PANTS] = "INVTYPE_LEGS", [BOOTS] = "INVTYPE_FEET" }
+local ENGLISH = {
+    SOURCES_QUEST_REWARD = "Quest reward", SOURCES_LEVEL_FMT = "level %d", SOURCES_CRAFTED_FMT = "Crafted: %s",
+    SOURCES_SOLD_BY = "Sold by",
+}
+
+local function Load(opts)
+    opts = opts or {}
+    local env = H.newEnv()
+    local ns = H.newNs(env)
+    local st = { asked = 0, actions = {} }
+    env.EasyFind = { _ns = ns, API = { RegisterAction = function(id, name, fn) st.actions[id .. "." .. name] = fn end } }
+    ns.Caps = { era = true, sourceData = true }
+    ns.L = setmetatable({}, { __index = function(_, k) return ENGLISH[k] or k end })
+    env.C_Spell = { GetSpellName = function(id) return SPELLS[id] end }
+    env.C_Map = { GetMapInfo = function(m) return { name = "Map " .. m } end }
+    env.C_QuestLog = { GetTitleForQuestID = function() return nil end }
+    env.C_Item = {
+        GetItemInfoInstant = function(id) return id, "Armor", "Cloth", LOCS[id] or "" end,
+        GetItemNameByID = function(id) return id == BOOTS and "Swift Boots" or nil end,
+    }
+    env.UnitFactionGroup = function() return opts.faction or "Alliance" end
+    local own = {}
+    for _, f in ipairs({ "Sources.lua", "Data_Era.lua" }) do
+        assert(loadfile(H.ADDON_ROOT .. "/Apps/Sources/" .. f, "t", env))("EasyFind_Sources", own)
+    end
+    ns.RequestSourceData = function() st.asked = st.asked + 1 return true end
+    ns.Npcs = {
+        SoldItems = function(horde) st.horde = horde return { [SHIRT] = 1, [BOOTS] = 2, [BREAD] = 2 } end,
+        NameOfID = function(id) return id == 2 and "Kira Songshine" or "Someone" end,
+    }
+    H.loadModule("Search/SourceGear.lua", env, ns)
+    return ns.SourceGear, st
+end
+
+local function ByItem(list)
+    local out = {}
+    for _, row in ipairs(list) do out[row.itemID] = row end
+    return out
+end
+
+local tests = {}
+
+function tests.questsCraftsAndVendors_eachGearItemOnce()
+    local Gear, st = Load()
+    local list = Gear.List()
+    local by = ByItem(list)
+    H.assertEq(by[SHIRT].kind, "quest", "a quest reward before its craft")
+    H.assertEq(by[SHIRT].note, "Quest reward: Red Linen Goods, level 9")
+    H.assertEq(by[SHIRT].questID, 83)
+    H.assertEq(by[SHIRT].level, 9)
+    H.assertEq(by[SHIRT].keywords[1], "Red Linen Goods")
+    H.assertEq(by[SHIRT].equipLoc, "INVTYPE_BODY")
+    H.assertEq(by[CAPE].kind, "crafted")
+    H.assertEq(by[CAPE].note, "Crafted: Tailoring 60")
+    H.assertEq(by[CAPE].skill, 197)
+    H.assertEq(by[CAPE].rank, 60)
+    H.assertEq(by[PANTS].note, "Crafted: Tailoring 30")
+    H.assertEq(by[BOOTS].kind, "sold")
+    H.assertEq(by[BOOTS].note, "Sold by: Kira Songshine")
+    H.assertEq(by[BOOTS].npcID, 2)
+    H.assertEq(by[BOOTS].name, "Swift Boots", "the client's name")
+    H.assertNil(by[BREAD], "no gear")
+    local shirts = 0
+    for _, row in ipairs(list) do if row.itemID == SHIRT then shirts = shirts + 1 end end
+    H.assertEq(shirts, 1, "its vendor adds no second row")
+    for i = 2, #list do H.assertTrue(list[i - 1].itemID < list[i].itemID, "by item id") end
+    H.assertEq(st.horde, false, "the vendors the player's faction may deal with")
+end
+
+function tests.builtOnce_onTheFirstCall()
+    local Gear, st = Load()
+    H.assertEq(st.asked, 0, "nothing read at load")
+    local first = Gear.List()
+    H.assertTrue(Gear.List() == first)
+    H.assertEq(st.asked, 1)
+end
+
+function tests.registeredAsTheSourcesGearAction()
+    local Gear, st = Load()
+    H.assertTrue(st.actions["sources.gear"] == Gear.List)
+end
+
+local pass, fail, failures = H.runSuite("SourceGear", tests)
+return { pass = pass, fail = fail, failures = failures }
