@@ -170,6 +170,26 @@ function tests.anExtensionsSections_nameEasyFindsOwnRows()
     H.assertEq(rows[7].data.matchNote, "Mining")
 end
 
+-- An extension's line of text wears its extension's glyph at the left and
+-- its own icon at the right, as its search rows do (2026-12-01).
+function tests.anExtensionsLines_wearItsGlyph_theirIconAtTheRight()
+    local Sources, shown = fresh()
+    local glyph = { tex = "Interface\\AddOns\\Ext\\icon", chromeTint = true }
+    Sources.Register("auctionmaster", "AuctionMaster", function()
+        return { { name = "40 in the auction house", note = "From 99c", icon = "gavel" },
+                 { name = "Market value 120c", icon = "coin" } }
+    end, glyph)
+    Sources:ShowView({ sourcesItem = { itemID = 2589, name = "Linen Cloth" } }, "")
+    local rows = shown()
+    H.assertEq(rows[1].name, "AuctionMaster")
+    H.assertEq(rows[2].data.glyph, glyph, "the extension's glyph at the left")
+    H.assertEq(rows[2].data.specificIcon, "gavel", "its icon at the right")
+    H.assertNil(rows[2].data.icon)
+    H.assertEq(rows[3].data.glyph, glyph, "a line with no note is a line too")
+    H.assertEq(rows[3].data.specificIcon, "coin")
+    H.assertTrue(rows[3].data.lookupRow and rows[3].data.noPin)
+end
+
 function tests.anItemNamedByID_isEasyFindsItemRow_namedWhenItArrives()
     local names, asked, frames, later = {}, {}, {}, {}
     local Sources, shown, ns = namedWorld({ frames = frames, later = later, items = {

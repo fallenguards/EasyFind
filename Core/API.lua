@@ -1029,7 +1029,8 @@ function API.RegisterItemSources(id, fn)
     local owner = Extensions.Get(id)
     if not owner then Fail("RegisterItemSources", "extension '" .. tostring(id) .. "' must be registered first") end
     if not ns.ItemSources then return false end
-    ns.ItemSources.Register(owner.id, owner.name, fn)
+    local glyph = owner.icon and { tex = owner.icon, coords = owner.iconCoords, chromeTint = true }
+    ns.ItemSources.Register(owner.id, owner.name, fn, glyph)
     return true
 end
 

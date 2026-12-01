@@ -30,14 +30,14 @@ local function ItemName(id)
 end
 
 -- An extension's sources: its rows under a heading of its name.
-function ItemSources.Register(id, label, fn)
+function ItemSources.Register(id, label, fn, glyph)
     for i = 1, #added do
         if added[i].id == id then
-            added[i].label, added[i].fn = label, fn
+            added[i].label, added[i].fn, added[i].glyph = label, fn, glyph
             return
         end
     end
-    added[#added + 1] = { id = id, label = label, fn = fn }
+    added[#added + 1] = { id = id, label = label, fn = fn, glyph = glyph }
 end
 
 function ItemSources.Available(data)
@@ -134,11 +134,14 @@ end
 -- An extension's row named by what it is (API MINOR 13): { creature = id }
 -- EasyFind's creature row, { item = id } its item row, { spots = { mapID,
 -- x, y, ... } } a place at its nearest spot, { name, note } a line of
--- text; note is its subtext, name stands in where EasyFind has none.
--- Any other row stands as given.
-local function Resolve(spec)
+-- text, its extension's glyph at the left and its icon at the right;
+-- note is its subtext, name stands in where EasyFind has none.
+-- Any other row (a provider's, with its category) stands as given.
+local function Resolve(spec, glyph)
     if type(spec) ~= "table" then return nil end
-    if not (spec.creature or spec.item or spec.spots or spec.note) then return spec end
+    if not (spec.creature or spec.item or spec.spots or spec.note or (spec.name and not spec.category)) then
+        return spec
+    end
     local row
     if spec.creature then
         local poi = ns.Npcs and ns.Npcs.RowOfID and ns.Npcs.RowOfID(spec.creature)
@@ -156,14 +159,15 @@ local function Resolve(spec)
         return row
     end
     if type(spec.name) ~= "string" then return nil end
-    return { name = spec.label or spec.name, icon = spec.icon, category = "Item", sourceNote = spec.note,
+    return { name = spec.label or spec.name, icon = not glyph and spec.icon or nil, category = "Item",
+             glyph = glyph, specificIcon = glyph and spec.icon or nil, sourceNote = spec.note,
              lookupRow = true, noPin = true, noLearn = true, noMenu = true }
 end
 
-local function AddSection(out, label, rows, key)
+local function AddSection(out, label, rows, key, glyph)
     local list = {}
     for i = 1, #rows do
-        local row = Resolve(rows[i])
+        local row = Resolve(rows[i], glyph)
         if row then list[#list + 1] = row end
     end
     if #list == 0 then return end
@@ -179,12 +183,12 @@ end
 -- An extension gives rows under its name, or sections of its own
 -- ({ sections = { { label, rows, key }, ... } }); a section keyed "sold"
 -- or "dropped" joins EasyFind's own.
-local function AddExtension(out, label, given)
+local function AddExtension(out, label, given, glyph)
     if type(given) ~= "table" then return end
-    if type(given.sections) ~= "table" then return AddSection(out, label, given) end
+    if type(given.sections) ~= "table" then return AddSection(out, label, given, nil, glyph) end
     for _, section in ipairs(given.sections) do
         if type(section) == "table" and type(section.rows) == "table" then
-            AddSection(out, section.label or label, section.rows, section.key)
+            AddSection(out, section.label or label, section.rows, section.key, glyph)
         end
     end
 end
@@ -210,7 +214,7 @@ local function Sections(item)
     if known then AddExtension(out, nil, { sections = known }) end
     for i = 1, #added do
         local ok, given = ns.Extensions.Run(added[i].fn, item.itemID, item.name)
-        if ok then AddExtension(out, added[i].label, given) end
+        if ok then AddExtension(out, added[i].label, given, added[i].glyph) end
     end
     return out
 end

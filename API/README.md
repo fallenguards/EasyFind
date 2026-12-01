@@ -337,7 +337,7 @@ MINOR 13. `fn` may return `{ sections = { { label = text, rows = list, key = wor
 | `{ item = itemID, note = text }` | EasyFind's item row; a click opens that item's own sources page. |
 | `{ spots = { mapID, x, y, mapID, x, y, ... }, name = text, kind = category, icon = texture, note = text }` | A place at its spot nearest the player, pinned and led to as a map row is. |
 
-| `{ name = text, note = text }` | A line of text: a world drop's levels, how many more there are. |
+| `{ name = text, note = text, icon = texture }` | A line of text: a world drop's levels, how many more there are. Your extension's icon at its left, as on your search rows; `icon`, when given, at its right. |
 
 `note` is the row's subtext (a drop's chance, how many a recipe needs); `label` renames a row; `name` stands in where EasyFind has nothing for the id (a creature its catalog lacks), else the row is left out. Any other row stands as given.
 
