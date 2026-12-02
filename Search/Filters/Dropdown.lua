@@ -14,6 +14,12 @@ local UI_FILTER_OPTIONS = Filters.UI_FILTER_OPTIONS
 
 local SetFlyoutRowEnabled = Utils.SetFlyoutRowEnabled
 
+-- A flyout row's table: EasyFind.db itself for a setting of its own (root).
+local function RowTable(def)
+    local db = EasyFind.db
+    return def.root and db or def.dbTable and db[def.dbTable] or db.uiSearchFilters
+end
+
 function Filters:RerunActiveSearch()
     -- A filter change can be the moment the item catalog becomes eligible
     -- (General Catalog re-checked, Items parent re-checked): load its
@@ -37,6 +43,9 @@ function Filters:RerunActiveSearch()
             ns.RequestSettingsSearch(false)
         end
     end
+    -- The map pass keeps each query's rows; a place switch changes them.
+    local MapSearch = ns.MapSearch
+    if MapSearch and MapSearch.ResetSearchPoisCache then MapSearch.ResetSearchPoisCache() end
     local typed = Search.GetTypedQuery and Search:GetTypedQuery() or ""
     if typed ~= "" then
         Search:OnSearchTextChanged(typed)
@@ -475,9 +484,7 @@ function Filters:CreateUIFilterDropdown(toggleBtn, anchorFrame, searchEditBox)
                 end
 
                 subRow:SetScript("OnClick", function(self)
-                    local target = sub.dbTable and EasyFind.db[sub.dbTable]
-                                   or EasyFind.db.uiSearchFilters
-                    target[sub.key] = self:GetChecked()
+                    RowTable(sub)[sub.key] = self:GetChecked()
                     Filters.ResyncShownOptionPopups()
                     Filters:RerunActiveSearch()
                     KeepSearchEditBoxUnfocused()
@@ -923,9 +930,7 @@ function Filters:CreateUIFilterDropdown(toggleBtn, anchorFrame, searchEditBox)
                 for _, sub in ipairs(opt.flyoutSubFilters) do
                     local sr = subRows[sub.key]
                     if sr then
-                        local target = sub.dbTable and EasyFind.db[sub.dbTable]
-                                       or EasyFind.db.uiSearchFilters
-                        sr:SetChecked(FilterOn(sub, target))
+                        sr:SetChecked(FilterOn(sub, RowTable(sub)))
                         SetFlyoutRowEnabled(sr, parentEnabled)
                     end
                 end
@@ -952,18 +957,15 @@ function Filters:CreateUIFilterDropdown(toggleBtn, anchorFrame, searchEditBox)
                 InstallMenuRowHighlight(toggleAllRow)
                 toggleAllRow:SetScript("OnClick", function()
                     local allUnchecked = true
+                    -- Scope rows and switches are settings, not kinds.
                     for _, sub in ipairs(opt.flyoutSubFilters) do
-                        local target = sub.dbTable and EasyFind.db[sub.dbTable]
-                                       or EasyFind.db.uiSearchFilters
-                        if not sub.scope and target[sub.key] ~= false then
+                        if not (sub.scope or sub.switch) and RowTable(sub)[sub.key] ~= false then
                             allUnchecked = false
                             break
                         end
                     end
                     for _, sub in ipairs(opt.flyoutSubFilters) do
-                        local target = sub.dbTable and EasyFind.db[sub.dbTable]
-                                       or EasyFind.db.uiSearchFilters
-                        if not sub.scope then target[sub.key] = allUnchecked end
+                        if not (sub.scope or sub.switch) then RowTable(sub)[sub.key] = allUnchecked end
                     end
                     SyncSubChecks()
                     Filters.ResyncShownOptionPopups()

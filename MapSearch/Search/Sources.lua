@@ -359,10 +359,13 @@ local function AppendLocalSearchSources(self, out, existingNames, zoneNames, map
     for _, poi in ipairs(dynamicPOIs) do
         AppendSearchCandidate(out, existingNames, zoneNames, poi, true)
     end
+    local ownOnly = MapSearch.OwnFactionOnly()
     for _, loc in ipairs(staticLocations) do
         -- MapTab keeps duplicate static names so SearchPOIs can group/pin them;
         -- UI search wants one row per name, so callers choose whether to mark.
-        AppendSearchCandidate(out, existingNames, zoneNames, loc, markStaticNames)
+        if not (ownOnly and MapSearch.OtherFaction(loc)) then
+            AppendSearchCandidate(out, existingNames, zoneNames, loc, markStaticNames)
+        end
     end
 
     return dungeonEntrances
@@ -370,16 +373,18 @@ end
 
 -- Every other zone's places for the bar, so a trainer or a weapon master is
 -- found from anywhere, nearest first; a category switched to "this zone
--- only" stays home.
+-- only" stays home, and the other side's places with "own faction only".
 local function AppendWorldStaticLocations(self, out, existingNames, playerMapID)
     local db = EasyFind and EasyFind.db
     local only = db and db.mapZoneOnly
     if only and only.all == true then return end
+    local ownOnly = MapSearch.OwnFactionOnly()
     local list = self:GetWorldStaticLocations()
     for i = 1, #list do
         local loc = list[i]
         if loc.mapID ~= playerMapID
-           and not (only and (only[loc.scopeBucket] == true or (loc.scopeSub and only[loc.scopeSub] == true))) then
+           and not (only and (only[loc.scopeBucket] == true or (loc.scopeSub and only[loc.scopeSub] == true)))
+           and not (ownOnly and MapSearch.OtherFaction(loc)) then
             AppendSearchCandidate(out, existingNames, nil, loc, false)
         end
     end
@@ -455,6 +460,7 @@ local function AppendGlobalStaticLocations(out, seen, nameSeen, mapID)
                 y = loc.y,
                 pathPrefix = mapName,
                 keywords = loc.keywords,
+                faction = loc.faction,
             }
             tinsert(out, PreparePOI(entry))
         end

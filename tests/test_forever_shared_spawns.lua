@@ -17,7 +17,7 @@ local function Catalog()
         GetWorldPosFromMapPos = function(_, v) return 0, vec(v.x * 1000, v.y * 1000) end,
         GetMapInfo = function(m) return { name = "Map " .. m } end,
     }
-    ns.MapSearch = {}
+    ns.MapSearch = { PlayerFaction = function() end }
     ns.MapSearchSearch = { PreparePOI = function(p) p.nameLower = string.lower(p.name) return p end }
     ns.FOREVER_INSTANCES = {}
     env.EasyFind.db = {}

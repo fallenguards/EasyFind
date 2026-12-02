@@ -538,6 +538,11 @@ for _, opt in ipairs(UI_FILTER_OPTIONS) do
             key = "all", label = L["FILTER_MAP_SCOPE_LOCAL"], dbTable = "mapZoneOnly", scope = true,
             tooltip = L["FILTER_MAP_SCOPE_LOCAL_TT"], subFilters = leaves,
         }
+        -- EasyFind.db.mapOwnFaction, on unless false (MapSearch.OwnFactionOnly).
+        opt.flyoutSubFilters[#opt.flyoutSubFilters + 1] = {
+            key = "mapOwnFaction", label = L["FILTER_OWN_FACTION"], root = true, switch = true,
+            tooltip = L["FILTER_OWN_FACTION_TT"],
+        }
     end
 end
 

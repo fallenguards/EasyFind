@@ -34,6 +34,7 @@ local function Load(faction, playerMap)
     local src = Read("MapSearch/Search/Results.lua")
     local chunk = table.concat({
         "local ns, MapSearch, Search, EasyFind = ns, MapSearch, Search, EasyFind",
+        Cut(Read("MapSearch/Main.lua"), "-- The capitals each faction holds", "\nfunction MapSearch:Initialize"),
         "local GetBestMapForUnit = C_Map.GetBestMapForUnit",
         "local mmin, tsort, wipe = math.min, table.sort, wipe",
         "local reuseUIScored, reuseUICategoryRows, reuseUICategoryData = {}, {}, {}",

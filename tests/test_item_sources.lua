@@ -23,6 +23,8 @@ local function fresh(opts)
     -- Headings in words, and the zones a typed word names (MapSearch/Zones/Catalog.lua).
     for key, label in pairs(opts.labels or {}) do rawset(ns.L, key, label) end
     if opts.zones then ns.MapSearch = { ZonesNamed = function(_, word) return opts.zones[word] and {} or nil end } end
+    ns.MapSearch = ns.MapSearch or {}
+    ns.MapSearch.PlayerFaction = function() end
     if opts.items then
         env.C_Item = opts.items
         env.CreateFrame = function() local f = H.newFrame() opts.frames[#opts.frames + 1] = f return f end

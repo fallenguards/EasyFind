@@ -176,6 +176,51 @@ function ns.MapSearch.ZoneOnlyForCategory(category)
     return ZoneOnly(scopeProbe)
 end
 
+-- The capitals each faction holds, by the client's own map ids.
+local CLASSIC_CAPITALS = {
+    [1453] = "Alliance", [1455] = "Alliance", [1457] = "Alliance", [1947] = "Alliance",
+    [1454] = "Horde", [1456] = "Horde", [1458] = "Horde", [1954] = "Horde",
+}
+local CAPITALS = {
+    [84] = "Alliance", [87] = "Alliance", [89] = "Alliance", [103] = "Alliance",
+    [85] = "Horde", [88] = "Horde", [90] = "Horde", [110] = "Horde", [998] = "Horde",
+}
+local capitals
+
+-- The side a place serves alone: its own (the generated places carry
+-- it), else its capital's; nil for both.
+function MapSearch.PlaceFaction(poi)
+    if poi.faction then return poi.faction end
+    if not capitals then
+        local Caps = ns.Caps
+        capitals = (Caps and (Caps.era or Caps.tbc or Caps.forever)) and CLASSIC_CAPITALS or CAPITALS
+    end
+    return capitals[poi.coordMapID or poi.entranceMapID or poi.mapID]
+end
+
+local UnitFactionGroup = UnitFactionGroup
+local playerSide
+function MapSearch.PlayerFaction()
+    if playerSide then return playerSide end
+    local side = UnitFactionGroup and UnitFactionGroup("player")
+    if side == "Alliance" or side == "Horde" then playerSide = side end
+    return side
+end
+
+-- A place of the other side's alone (an enemy town's bank).
+function MapSearch.OtherFaction(poi)
+    local side = MapSearch.PlayerFaction()
+    if side ~= "Alliance" and side ~= "Horde" then return false end
+    local serves = MapSearch.PlaceFaction(poi)
+    return serves ~= nil and serves ~= side
+end
+
+-- "Show own faction only" (EasyFind.db.mapOwnFaction, on unless false).
+function MapSearch.OwnFactionOnly()
+    local db = EasyFind.db
+    return not (db and db.mapOwnFaction == false)
+end
+
 function MapSearch:Initialize()
     self:CreateHighlightFrame()
     self:CreateZoneHighlightFrame()

@@ -302,6 +302,7 @@ function MapSearch:GetStaticLocations(mapID)
                 y = loc.y,
                 keywords = loc.keywords,
                 teaches = loc.teaches,
+                faction = loc.faction,
             }
             if loc.npcName then TitledCreature(entry, loc) end
             tinsert(results, PreparePOI(entry))
@@ -331,7 +332,7 @@ function MapSearch:GetWorldStaticLocations()
             local entry = {
                 name = loc.name, category = loc.category, icon = loc.icon, isStatic = true,
                 mapID = mapID, coordMapID = mapID, x = loc.x, y = loc.y,
-                keywords = loc.keywords, teaches = loc.teaches, zoneName = zoneName,
+                keywords = loc.keywords, teaches = loc.teaches, zoneName = zoneName, faction = loc.faction,
             }
             if loc.npcName then TitledCreature(entry, loc) end
             PreparePOI(entry)

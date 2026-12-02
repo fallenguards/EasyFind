@@ -1736,9 +1736,26 @@ local function PlacedDefs(defs, onChanged)
     end
 end
 
+-- "Show own faction only": one setting for every surface, the bar's Map
+-- flyout too (EasyFind.db.mapOwnFaction, on unless false).
+local function OwnFactionOn() return EasyFind.db.mapOwnFaction ~= false end
+
+local function SetOwnFaction(on, onChanged)
+    EasyFind.db.mapOwnFaction = on
+    local MapSearch = ns.MapSearch
+    if MapSearch and MapSearch.ResetSearchPoisCache then MapSearch.ResetSearchPoisCache() end
+    onChanged("mapOwnFaction", on)
+end
+
+local function OwnFactionDef(onChanged)
+    return { kind = "check", label = L["FILTER_OWN_FACTION"], tooltip = L["FILTER_OWN_FACTION_TT"],
+        get = OwnFactionOn, set = function(v) SetOwnFaction(v and true or false, onChanged) end }
+end
+
 local function MapOptionsDefs(onChanged, onFontPick)
     local defs = ShowDefs(onChanged)
     PlacedDefs(defs, onChanged)
+    defs[#defs + 1] = OwnFactionDef(onChanged)
     defs[#defs + 1] = { kind = "separator" }
     defs[#defs + 1] = { kind = "check", label = L["MAP_SHOW_PARENTS"], tooltip = L["MAP_SHOW_PARENTS_TT"],
         get = function() return EasyFind.db.mapTabShowParents ~= false end,
@@ -1823,7 +1840,11 @@ function MapTab.FilterChanged(key)
 end
 
 -- The Show choices for a GPS search box's gear.
-function MapTab.ShowDefs() return ShowDefs(MapTab.FilterChanged) end
+function MapTab.ShowDefs()
+    local defs = ShowDefs(MapTab.FilterChanged)
+    defs[#defs + 1] = OwnFactionDef(MapTab.FilterChanged)
+    return defs
+end
 
 -- The same Show buckets as flyout rows for another surface's menu (the
 -- GPS window and section): a click flips a bucket, hover opens its kinds.
@@ -1847,6 +1868,9 @@ function MapTab.FilterRows(onChanged)
                     end }
             end
         end
+        rows[#rows + 1] = { text = L["FILTER_OWN_FACTION"], tooltip = L["FILTER_OWN_FACTION_TT"], keepOpen = true,
+            icon = OwnFactionOn() and MENU_CHECK or nil, get = OwnFactionOn,
+            onClick = function() SetOwnFaction(not OwnFactionOn(), onChanged) end }
         return rows
     end
 end

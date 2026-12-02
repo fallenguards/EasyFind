@@ -47,7 +47,7 @@ local function Catalog()
         GetMapInfo = function(m) return { name = "Map " .. m } end,
         GetMapChildrenInfo = function() return {} end,
     }
-    ns.MapSearch = { ZonesNamed = RealZonesNamed() }
+    ns.MapSearch = { ZonesNamed = RealZonesNamed(), PlayerFaction = function() end }
     ns.MapSearchSearch = { PreparePOI = function(p) p.nameLower = string.lower(p.name) return p end }
     ns.FOREVER_INSTANCES = {}
     env.EasyFind.db = {}

@@ -115,7 +115,7 @@ local UI_RESET_KEYS = {
 local MAP_RESET_KEYS = {
     "iconScale", "mapPinStyle", "blinkingPins", "autoPinClear", "mapWaypointOnly", "foreverInstancePins", "instancePinGpsTip",
     "autoTrackPins", "globalSearchFilters", "localSearchFilters",
-    "mapTabFilters", "alwaysShowRares", "mapTabShowRecent",
+    "mapTabFilters", "mapOwnFaction", "alwaysShowRares", "mapTabShowRecent",
     "mapTabAutoExpand", "mapTabShowParents", "mapTabRecentCount", "mapTabFontSize",
 }
 

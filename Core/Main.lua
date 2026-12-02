@@ -340,6 +340,7 @@ local DB_DEFAULTS = {
     -- "This zone only" per map category (a filter bucket key -> true), `all`
     -- for every category; absent, every zone's places show, yours first.
     mapZoneOnly = {},
+    mapOwnFaction = true,
     learnFromPicks = true,
     macroPickerSearch = true,
     spotlightsDone = {},

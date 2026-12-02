@@ -27,7 +27,7 @@ local CATEGORIES = { bank = { parent = "service" }, innkeeper = { parent = "serv
 local function Scope(only)
     local env = { ns = { Extensions = { Providers = { byCategory = {} } }, MapSearch = {} },
                   CATEGORIES = CATEGORIES, sfind = string.find, EasyFind = { db = { mapZoneOnly = only } } }
-    return Chunk("MapSearch/Main.lua", "local function GetFilterBucket", "\nfunction MapSearch:Initialize",
+    return Chunk("MapSearch/Main.lua", "local function GetFilterBucket", "-- The capitals each faction holds",
         "ns.MapSearch.ZoneOnly, ns.MapSearch.ZoneOnlyForCategory", env)
 end
 
@@ -73,8 +73,8 @@ function tests.theMapFlyout_hasAScopeRowPerCategory()
         "one per category, the flyout's own leaves")
     H.assertTrue(config:find('if sub.key ~= "zones" then', 1, true) ~= nil, "zones aside")
     local dropdown = Read("Search/Filters/Dropdown.lua")
-    H.assertTrue(dropdown:find("if not sub.scope and target[sub.key] ~= false then", 1, true) ~= nil
-        and dropdown:find("if not sub.scope then target[sub.key] = allUnchecked end", 1, true) ~= nil,
+    H.assertTrue(dropdown:find("if not (sub.scope or sub.switch) and RowTable(sub)[sub.key] ~= false then", 1, true) ~= nil
+        and dropdown:find("if not (sub.scope or sub.switch) then RowTable(sub)[sub.key] = allUnchecked end", 1, true) ~= nil,
         "the flyout's Toggle All leaves the scope rows alone")
     H.assertTrue(dropdown:find("if def.scope then return target[def.key] == true end", 1, true) ~= nil,
         "a scope row is off unless set")

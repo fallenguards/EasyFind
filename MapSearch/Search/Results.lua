@@ -382,29 +382,8 @@ local function WorldSpot(poi)
     return s.ci, s.wx, s.wy
 end
 
--- The capitals each faction holds: the other's services there are behind
--- its guards. By the client's own map ids.
-local CLASSIC_CAPITALS = {
-    [1453] = "Alliance", [1455] = "Alliance", [1457] = "Alliance", [1947] = "Alliance",
-    [1454] = "Horde", [1456] = "Horde", [1458] = "Horde", [1954] = "Horde",
-}
-local CAPITALS = {
-    [84] = "Alliance", [87] = "Alliance", [89] = "Alliance", [103] = "Alliance",
-    [85] = "Horde", [88] = "Horde", [90] = "Horde", [110] = "Horde", [998] = "Horde",
-}
-local UnitFactionGroup = UnitFactionGroup
-local playerFaction, capitals
-
--- A spot in the other faction's capital.
-local function Hostile(poi)
-    if playerFaction ~= "Alliance" and playerFaction ~= "Horde" then return false end
-    if not capitals then
-        local Caps = ns.Caps
-        capitals = (Caps and (Caps.era or Caps.tbc or Caps.forever)) and CLASSIC_CAPITALS or CAPITALS
-    end
-    local f = capitals[poi.coordMapID or poi.entranceMapID or poi.mapID]
-    return f ~= nil and f ~= playerFaction
-end
+-- A spot of the other side's: behind its guards.
+local Hostile = MapSearch.OtherFaction
 
 -- A folded place's nearest spot of the player's faction or none; the
 -- nearest in an enemy capital only when it has no other.
@@ -433,7 +412,6 @@ local function TakeDistances(results)
     local px, py
     if ok and pci and wp then px, py = wp:GetXY() else pci = nil end
     playerCI, playerX, playerY = pci, px, py
-    playerFaction = UnitFactionGroup and UnitFactionGroup("player")
     for i = 1, #results do
         local r = results[i]
         nearOf[r] = (pci and not r.isZone) and Nearest(r, pci, px, py) or FAR

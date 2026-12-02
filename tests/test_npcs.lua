@@ -179,7 +179,7 @@ local function fresh(localNames, creatures, names, goods, noLoad, titles, localT
         GetWorldPosFromMapPos = function(m, v) return (m == 1433 or m == 1429 or m == 1426) and 0 or 1, vec(v.x * 1000 + m, v.y * 1000) end,
         GetMapInfo = function(m) return { name = "Map " .. m } end,
     }
-    ns.MapSearch = {}
+    ns.MapSearch = { PlayerFaction = function() end }
     ns.MapSearchSearch = { PreparePOI = function(p) p.nameLower = string.lower(p.name) return p end }
     ns.FOREVER_INSTANCES = { { id = 36, n = "Deadmines", m = 1436, x = 0.38, y = 0.77, ci = 0, wx = -11208, wy = 1681 } }
     creatures = creatures or CREATURES
