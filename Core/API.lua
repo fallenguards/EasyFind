@@ -41,10 +41,11 @@ local function Fail(fn, msg) error("EasyFind.API." .. fn .. ": " .. msg, 3) end
 local function Report(err) return geterrorhandler()(err) end
 
 -- An extension's own code: its error reaches the error frame, EasyFind
--- goes on. Returns ok and the first result.
+-- goes on. Returns ok and the first result. No checkpoint under the
+-- xpcall pauses (Utils.Unsliced).
 local function Run(fn, ...)
     if type(fn) ~= "function" then return false end
-    local ok, result = xpcall(fn, Report, ...)
+    local ok, result = Utils.Unsliced(xpcall, fn, Report, ...)
     return ok, result
 end
 Extensions.Run = Run
@@ -200,7 +201,7 @@ local function LoadAddon(def)
     if not (def and def.addon and C_AddOns and C_AddOns.LoadAddOn) then return end
     if C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(def.addon) then return end
     if InCombatLockdown() and not def.loadInCombat then return end
-    xpcall(C_AddOns.LoadAddOn, Report, def.addon)
+    Utils.Unsliced(xpcall, C_AddOns.LoadAddOn, Report, def.addon)
 end
 
 -- Loads the extension's addon when it has not loaded yet; true when it
@@ -1181,7 +1182,7 @@ end
 function Extensions.DecoratorText(slot, row)
     local def = Decorators.bySlot[slot]
     if not (def and def.text and DecoratorTakes(def, row)) then return nil end
-    local ok, value, word = xpcall(def.text, Report, row, Extensions.DecoratorLink(row))
+    local ok, value, word = Utils.Unsliced(xpcall, def.text, Report, row, Extensions.DecoratorLink(row))
     if not (ok and value) then return nil end
     return value, word, def
 end
@@ -1522,7 +1523,7 @@ function API.CallAction(id, name, ...)
         own = actions[id]
         if not (own and own[name]) then return nil end
     end
-    return Results(xpcall(own[name], Report, ...))
+    return Results(Utils.Unsliced(xpcall, own[name], Report, ...))
 end
 
 -- fn(...) runs each time the extension fires the event.
@@ -1628,7 +1629,7 @@ function ns.PriceChoices()
     for _, id in ipairs(ids) do
         local def = ns.PriceSources[id]
         local list = def.sources
-        if type(list) == "function" then list = Results(xpcall(list, Report)) end
+        if type(list) == "function" then list = Results(Utils.Unsliced(xpcall, list, Report)) end
         local own = Extensions.byID[id]
         local name = def.label or (own and own.name) or id
         for _, s in ipairs(type(list) == "table" and list or {}) do

@@ -819,6 +819,20 @@ function Utils.SlicePausedMs()
     return co and Utils.slicePaused[co] or 0
 end
 
+-- fn(...) with every checkpoint under it a no-op: for work under a pcall
+-- or xpcall, which no yield crosses in this Lua ("attempt to yield across
+-- metamethod/C-call boundary", an action from a provider's rows,
+-- 2026-12-02). Pass xpcall or pcall as fn, so the deadline always comes back.
+local function Resliced(saved, ...)
+    sliceDeadline = saved
+    return ...
+end
+function Utils.Unsliced(fn, ...)
+    local saved = sliceDeadline
+    sliceDeadline = nil
+    return Resliced(saved, fn(...))
+end
+
 -- Returns a handle whose :Cancel() stops the run at its next slice
 -- boundary WITHOUT firing onDone (last-keystroke-wins search dispatch).
 -- onDone is optional. Errors reach onDone(false, err) when given, else

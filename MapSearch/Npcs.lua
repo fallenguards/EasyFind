@@ -1699,7 +1699,6 @@ function N.SoldItems(horde)
                 id = id + d
                 if not out[id] then out[id] = npcID end
             end
-            SliceCheckpoint()
         end
     end
     return out

@@ -11,7 +11,6 @@ local L = ns.L
 local pairs, type = Utils.pairs, Utils.type
 local GetItemInfoInstant = C_Item and C_Item.GetItemInfoInstant
 local GetItemNameByID = C_Item and C_Item.GetItemNameByID
-local SliceCheckpoint = Utils.SliceCheckpoint or function() end
 
 local NOT_GEAR = { INVTYPE_BAG = true, INVTYPE_NON_EQUIP_IGNORE = true, INVTYPE_NON_EQUIP = true }
 local equipLocs = {}
@@ -45,10 +44,7 @@ function SourceGear.List()
     for i = 1, #list do have[list[i].itemID] = true end
     local Npcs = ns.Npcs
     local sold = Npcs and Npcs.SoldItems and Npcs.SoldItems(UnitFactionGroup("player") == "Horde") or {}
-    local seen = 0
     for itemID, npcID in pairs(sold) do
-        seen = seen + 1
-        if seen % 256 == 0 then SliceCheckpoint() end
         if not have[itemID] and IsGear(itemID) then
             local vendor = Npcs.NameOfID(npcID)
             list[#list + 1] = { itemID = itemID, kind = "sold", npcID = npcID, keywords = { vendor },

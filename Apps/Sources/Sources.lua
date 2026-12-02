@@ -18,7 +18,6 @@ local Utils = ns.Utils
 local L = ns.L
 local ipairs, pairs, type, tonumber = Utils.ipairs, Utils.pairs, Utils.type, Utils.tonumber
 local sformat, tsort = Utils.sformat, Utils.tsort
-local SliceCheckpoint = Utils.SliceCheckpoint or function() end
 local C_Map = C_Map
 
 local NONE = {}
@@ -302,10 +301,8 @@ end
 function SourceData.Gear(isGear)
     D = D or ns.SOURCE_DATA
     if not D then return nil end
-    local out, seen = {}, 0
+    local out = {}
     for itemID, s in pairs(D.items) do
-        seen = seen + 1
-        if seen % 512 == 0 then SliceCheckpoint() end
         if (s:find("^[qc]") or s:find(";[qc]")) and isGear(itemID) then
             local rec = Record(itemID)
             local row
