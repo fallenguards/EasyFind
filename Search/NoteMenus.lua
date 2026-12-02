@@ -64,7 +64,19 @@ local function MenuUnit(contextData)
     return { type = "player", id = key, name = name:match("^([^%-]+)") or name }
 end
 
-local function AddMakeNote(_, root, contextData)
+-- A unit's menu the game lays out from secret values (in a fight, a name or
+-- a frame it keeps secret): an addon's entry there makes that layout ours,
+-- and it errors on them (a battleground's unit frames, 2026-12-02). Our
+-- addons add nothing to such a menu.
+function ns.UnitMenuRestricted(owner, contextData)
+    if InCombatLockdown() then return true end
+    local unit = contextData and contextData.unit
+    if contextData and issecret(contextData.name) or unit and issecret(UnitName(unit)) then return true end
+    return owner ~= nil and owner.GetLeft ~= nil and issecret(owner:GetLeft())
+end
+
+local function AddMakeNote(owner, root, contextData)
+    if ns.UnitMenuRestricted(owner, contextData) then return end
     if not (EasyFind.db and EasyFind.db.notesPlayerMenu ~= false) then return end
     if not (ns.IsCompanionLoadable and ns.IsCompanionLoadable("EasyFind_Notes")) then return end
     local entry = MenuUnit(contextData)
