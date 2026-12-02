@@ -295,15 +295,16 @@ function SourceData.QuestRewards(questID)
     return rewardsOf[questID]
 end
 
--- The gear the player's side gets from a quest, else a craft (the sources
--- gear action, Search/SourceGear.lua): { itemID, kind, note, keywords,
--- questID, level, skill, rank }; isGear(itemID) says which items are gear.
+-- The gear the player's side gets from a quest, else a craft, else a world
+-- drop (the sources gear action, Search/SourceGear.lua): { itemID, kind,
+-- note, keywords, questID, level, skill, rank, minLevel, maxLevel };
+-- isGear(itemID) says which items are gear.
 function SourceData.Gear(isGear)
     D = D or ns.SOURCE_DATA
     if not D then return nil end
     local out = {}
     for itemID, s in pairs(D.items) do
-        if (s:find("^[qc]") or s:find(";[qc]")) and isGear(itemID) then
+        if (s:find("^[qcw]") or s:find(";[qcw]")) and isGear(itemID) then
             local rec = Record(itemID)
             local row
             for _, e in ipairs(rec.q or NONE) do
@@ -320,6 +321,12 @@ function SourceData.Gear(isGear)
             if r then
                 row = { itemID = itemID, kind = "crafted", skill = r.skill, rank = r.rank, keywords = { Profession(r.skill) },
                         note = sformat(L["SOURCES_CRAFTED_FMT"], RecipeSkill(r)) }
+            end
+            -- Creatures of these levels drop it from a world-drop pool.
+            if not row and rec.w then
+                local lo, hi = rec.w[1], rec.w[2]
+                row = { itemID = itemID, kind = "world", minLevel = lo, maxLevel = hi, keywords = { L["SOURCES_WORLD_DROP"] },
+                        note = L["SOURCES_WORLD_DROP"] .. ": " .. sformat(L["SOURCES_LEVELS_FMT"], lo, hi) }
             end
             if row then out[#out + 1] = row end
         end

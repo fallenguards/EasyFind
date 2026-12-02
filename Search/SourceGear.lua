@@ -2,7 +2,8 @@ local _, ns = ...
 
 -- Every gear item with a source other than a boss, for extensions (API
 -- action sources.gear): quest rewards and crafts the player's side gets,
--- then vendors' wares; built once a session, on the extension's call.
+-- world drops, then vendors' wares; built once a session, on the
+-- extension's call.
 local SourceGear = {}
 ns.SourceGear = SourceGear
 
@@ -34,8 +35,9 @@ end
 
 local function ByID(a, b) return a.itemID < b.itemID end
 
--- { itemID, name, equipLoc, kind ("quest", "crafted", "sold"), note,
--- keywords, and questID, level / skill, rank / npcID }, by item id.
+-- { itemID, name, equipLoc, kind ("quest", "crafted", "world", "sold"),
+-- note, keywords, and questID, level / skill, rank / minLevel, maxLevel
+-- (the dropping creatures' levels) / npcID }, by item id.
 function SourceGear.List()
     if list then return list end
     if not (GetItemInfoInstant and ns.RequestSourceData()) then return {} end

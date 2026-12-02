@@ -8,10 +8,13 @@ local SPELLS = { [3908] = "Tailoring" }
 -- Red Linen Shirt (Red Linen Goods, and Tailoring), Reinforced Linen Cape
 -- (Tailoring), Brown Linen Pants (Tailoring), a vendor's boots and bread.
 local SHIRT, CAPE, PANTS, BOOTS, BREAD = 2575, 2580, 4343, 999991, 999992
-local LOCS = { [SHIRT] = "INVTYPE_BODY", [CAPE] = "INVTYPE_CLOAK", [PANTS] = "INVTYPE_LEGS", [BOOTS] = "INVTYPE_FEET" }
+-- Gloves of Holy Might: a world drop, creatures of level 39 to 47.
+local GLOVES = 867
+local LOCS = { [SHIRT] = "INVTYPE_BODY", [CAPE] = "INVTYPE_CLOAK", [PANTS] = "INVTYPE_LEGS", [BOOTS] = "INVTYPE_FEET",
+               [GLOVES] = "INVTYPE_HAND" }
 local ENGLISH = {
     SOURCES_QUEST_REWARD = "Quest reward", SOURCES_LEVEL_FMT = "level %d", SOURCES_CRAFTED_FMT = "Crafted: %s",
-    SOURCES_SOLD_BY = "Sold by",
+    SOURCES_SOLD_BY = "Sold by", SOURCES_WORLD_DROP = "World drop", SOURCES_LEVELS_FMT = "Creatures of level %d to %d",
 }
 
 local function Load(opts)
@@ -76,6 +79,19 @@ function tests.questsCraftsAndVendors_eachGearItemOnce()
     H.assertEq(shirts, 1, "its vendor adds no second row")
     for i = 2, #list do H.assertTrue(list[i - 1].itemID < list[i].itemID, "by item id") end
     H.assertEq(st.horde, false, "the vendors the player's faction may deal with")
+end
+
+-- World drops too: the Forever Leveling BiS window's shoulder pick for a
+-- level 32 priest was one, and @bis had none to choose from (2026-12-02).
+function tests.worldDrops_withTheDroppingCreaturesLevels()
+    local Gear = Load()
+    local row = ByItem(Gear.List())[GLOVES]
+    H.assertNotNil(row, "a world drop is gear from a source")
+    H.assertEq(row.kind, "world")
+    H.assertEq(row.minLevel, 39)
+    H.assertEq(row.maxLevel, 47)
+    H.assertEq(row.note, "World drop: Creatures of level 39 to 47")
+    H.assertEq(row.equipLoc, "INVTYPE_HAND")
 end
 
 function tests.builtOnce_onTheFirstCall()

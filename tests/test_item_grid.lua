@@ -44,7 +44,7 @@ end
 local function Grid(sections, setup)
     local env = H.newEnv()
     local ns = H.newNs(env)
-    if setup then setup(env, ns) end
+    local priced = setup and setup(env, ns)
     env.combat, env.shift = false, false
     env.InCombatLockdown = function() return env.combat end
     env.IsShiftKeyDown = function() return env.shift end
@@ -89,6 +89,7 @@ local function Grid(sections, setup)
     function Data.PlaceLabel(place) return place == "bank" and "Bank" or "Bags" end
     function Data.Sections() return sections end
     ns.CharacterData = Data
+    if priced then H.loadModule("Search/NetWorth.lua", env, ns) end
     H.loadModule("Search/Results/Grids.lua", env, ns)
     made = {}
     H.loadModule("Search/Results/ItemGrid.lua", env, ns)
@@ -253,21 +254,20 @@ end
 
 -- ==== prices ================================================================
 
--- The row price spot answers 2.3g for item 1 and 45s for 2; nothing for 3.
--- Item 4 binds on pickup.
+-- One auction addon prices items 1, 2, 5 and 6; every item has a vendor
+-- price; 4 binds on pickup. A cell shows what net worth counts the item at.
 local function Priced(env, ns)
-    local prices = { [1] = 23000, [2] = 4500, [4] = 90000, [5] = 70000 }
-    ns.Extensions = { Decorators = { generation = 1 }, asked = 0 }
-    ns.Extensions.DecoratorText = function(slot, row)
-        ns.Extensions.asked = ns.Extensions.asked + 1
-        if slot ~= "price" then return nil end
-        return prices[row.itemID]
-    end
+    local prices = { [1] = 23000, [2] = 4500, [5] = 70000, [6] = 100 }
+    local sells = { [1] = 10, [2] = 20, [3] = 300, [4] = 900, [5] = 50, [6] = 500 }
+    ns.PriceSources = { am = { price = function(_, id) return prices[id] end } }
+    ns.PriceChoices = function() return { { id = "am", key = "market", name = "AuctionMaster" } } end
+    ns.Extensions = { Decorators = { generation = 1, bySlot = {} }, Run = function(fn, ...) return true, fn(...) end }
     ns.Extensions.prices = prices
     env.C_CurrencyInfo = { GetCoinTextureString = function(c) return c .. " coins" end }
     env.C_Item = { GetItemInfo = function(id)
-        return "Item", "link", 1, 1, 1, "t", "s", 1, "", 1, 1, 1, 1, id == 4 and 1 or 2
+        return "Item", "link", 1, 1, 1, "t", "s", 1, "", 1, sells[id], 1, 1, id == 4 and 1 or 2
     end }
+    return true
 end
 
 local function Texts()
@@ -287,22 +287,23 @@ local function PricedSections()
     local potions = Cell("Mana Potion", "bags", 2)
     potions.count = 5
     return {
-        { header = "Backpack", place = "bags", cells = { Cell("Bank Voucher", "bags", 1), potions } },
+        { header = "Backpack", place = "bags", cells = { Cell("Bank Voucher", "bags", 1), potions, Cell("Rune", "bags", 6) } },
         { header = "Bank", place = "bank", cells = { Cell("Silk Cloth", "bank", 3) } },
     }
 end
 
-function tests.prices_eachCellItsShortPrice_eachHeaderItsTotal()
+function tests.prices_eachCellWhatItFetches_eachHeaderItsTotal()
     local ns = Grid(PricedSections(), Priced)
     ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
-    H.assertEq(PriceOf("Bank Voucher"), "2.3g")
-    H.assertEq(PriceOf("Mana Potion"), "45s", "the unit price")
-    H.assertNil(PriceOf("Silk Cloth"), "unpriced: nothing")
-    H.assertTrue(Texts()["45500 coins"], "the backpack: 2.3g plus 5 x 45s")
+    H.assertEq(PriceOf("Bank Voucher"), "2.1g", "the auction price less the 5% cut")
+    H.assertEq(PriceOf("Mana Potion"), "42s", "one of the stack")
+    H.assertEq(PriceOf("Rune"), "5s", "its vendor price beats its auction price")
+    H.assertEq(PriceOf("Silk Cloth"), "3s", "no auction price: its vendor price")
+    H.assertTrue(Texts()["43725 coins"], "the backpack: 21850 + 5 x 4275 + 500")
 end
 
--- Soulbound, warbound, bind on pickup or worn: none can be sold.
-function tests.prices_boundItems_none()
+-- Soulbound, bind on pickup or worn: never at auction value.
+function tests.prices_boundItems_atTheirVendorPrice()
     local soulbound = Cell("Bound Blade", "bags", 5)
     soulbound.bound = true
     local sections = {
@@ -311,17 +312,16 @@ function tests.prices_boundItems_none()
     }
     local ns = Grid(sections, Priced)
     ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
-    H.assertNil(PriceOf("Bound Blade"), "bound in the bags")
-    H.assertNil(PriceOf("Pickup Ring"), "binds on pickup")
-    H.assertNil(PriceOf("Worn Voucher"), "worn")
-    H.assertEq(ns.Extensions.asked, 0, "no auction addon asked")
+    H.assertEq(PriceOf("Bound Blade"), "50c", "bound in the bags")
+    H.assertEq(PriceOf("Pickup Ring"), "9s", "binds on pickup")
+    H.assertEq(PriceOf("Worn Voucher"), "10c", "worn")
 end
 
 -- Typing narrows the total to the items shown.
 function tests.prices_theTotal_ofTheShownItems()
     local ns = Grid(PricedSections(), Priced)
     ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "potion")
-    H.assertTrue(Texts()["22500 coins"], "the potions alone")
+    H.assertTrue(Texts()["21375 coins"], "the potions alone")
 end
 
 function tests.prices_aNewScan_repaintsTheGrid()
@@ -329,10 +329,10 @@ function tests.prices_aNewScan_repaintsTheGrid()
     ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
     ns.Extensions.prices[1] = 50
     ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
-    H.assertEq(PriceOf("Bank Voucher"), "2.3g", "kept while the prices stand")
+    H.assertEq(PriceOf("Bank Voucher"), "2.1g", "kept while the prices stand")
     ns.Extensions.Decorators.generation = 2
     ns.Results:RefreshItemGrid()
-    H.assertEq(PriceOf("Bank Voucher"), "50c", "the new price")
+    H.assertEq(PriceOf("Bank Voucher"), "47c", "the new price")
 end
 
 local pass, fail, failures = H.runSuite("ItemGrid", tests)

@@ -20,7 +20,8 @@ local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local RequestLoad = C_Item and C_Item.RequestLoadItemDataByID
 local GetSpellName = (C_Spell and C_Spell.GetSpellName) or GetSpellInfo
 
-local AUCTION_SHARE = 0.95
+local AUCTION_SHARE = 0.95       -- what a sale brings after the house's cut
+NetWorth.CUT_PERCENT = 5
 -- Bind kinds never sold once owned: on pickup, quest, warbound (Enum.ItemBind).
 local BOUND_KINDS = { [1] = true, [4] = true, [7] = true, [8] = true }
 local DISENCHANT_KINDS = { disenchant = true, destroy = true }
@@ -81,7 +82,7 @@ end
 -- One stack's worth to the character holding it: est prices the auction
 -- side, de (any addon's) the disenchant side. nil while the client has
 -- not loaded the item; it is asked for, to count next time.
-local function StackValue(cell, est, de, enchanter)
+local function StackValue(cell, est, de, enchanter, count)
     local name, _, _, _, _, _, _, _, _, _, sell, _, _, bindType = GetItemInfo(cell.itemID)
     if not name then
         if RequestLoad then RequestLoad(cell.itemID) end
@@ -98,7 +99,7 @@ local function StackValue(cell, est, de, enchanter)
         auction = auction and mfloor(auction * AUCTION_SHARE)
         if auction and auction > value then value = auction end
     end
-    return value * (cell.count or 1)
+    return value * (count or cell.count or 1)
 end
 
 local function NewTally(gold)
@@ -155,15 +156,30 @@ end
 -- { ests, chars = { { entry, tally, byEst } }, byKey, all = tally, allByEst }.
 -- tally is by the leading estimator (vendor prices alone without one);
 -- byEst one total per estimator, for the tooltip when several addons price.
-function NetWorth.Build(only)
+-- The estimators in order, the leading one, and the first with disenchant values.
+function NetWorth.Context()
     local ests = Estimators()
-    local de
+    local ctx = { ests = ests, est = ests[1] }
     for _, est in ipairs(ests) do
         if est.disenchant then
-            de = est
+            ctx.de = est
             break
         end
     end
+    return ctx
+end
+
+NetWorth.KnowsEnchanting = KnowsEnchanting
+
+-- One of the item's worth by the leading estimator, as net worth counts it
+-- (the item grid's cells); nil while the item is not loaded.
+function NetWorth.UnitValue(cell, ctx, enchanter)
+    return StackValue(cell, ctx.est, ctx.de, enchanter, 1)
+end
+
+function NetWorth.Build(only)
+    local ctx = NetWorth.Context()
+    local ests, de = ctx.ests, ctx.de
     local list = only and { only } or Data.List()
     local anyEnchanter = false
     for _, entry in ipairs(list) do
@@ -214,6 +230,6 @@ function NetWorth.FillTooltip(tooltip, built, tally, byEst, seenLine, coins)
         end
     end
     tooltip:AddLine(" ")
-    local rule = #built.ests > 0 and sformat(L["NET_WORTH_RULE"], mfloor((1 - AUCTION_SHARE) * 100 + 0.5)) or L["NET_WORTH_RULE_VENDOR"]
+    local rule = #built.ests > 0 and sformat(L["NET_WORTH_RULE"], NetWorth.CUT_PERCENT) or L["NET_WORTH_RULE_VENDOR"]
     tooltip:AddLine(rule, 0.6, 0.6, 0.6, true)
 end

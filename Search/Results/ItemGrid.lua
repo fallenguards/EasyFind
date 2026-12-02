@@ -33,8 +33,6 @@ local TEXT_STRIP_EXTRA = 14
 local GLOW_TEX = "Interface\\Buttons\\UI-ActionButton-Border"
 local CHIP_CLEAR = "  |TInterface\\AddOns\\EasyFind\\textures\\clear-button:0|t"
 local GOLD, SILVER, COPPER = { 1, 0.84, 0 }, { 0.86, 0.86, 0.9 }, { 0.93, 0.59, 0.35 }
--- Bind kinds never sold once owned: on pickup, quest, warbound (Enum.ItemBind).
-local BOUND_KINDS = { [1] = true, [4] = true, [7] = true, [8] = true }
 
 local host, page, slots
 local gridCols, gridRows, rowH = 0, 0, 1
@@ -102,28 +100,32 @@ end
 
 -- ==== prices ================================================================
 
-local priceRow = {}
+-- How the grid values items (Search/NetWorth.lua): set as it shows.
+local valueCtx
+local enchanters = {}
 
--- A cell's unit price from the row price spot (an auction addon) and its
--- word ("dim"): nil for a bound item, worn ones too, as none can be sold.
-local function CellPrice(cell)
+local function Enchanter(owner)
+    if not owner then return false end
+    local known = enchanters[owner]
+    if known == nil then
+        known = ns.NetWorth.KnowsEnchanting(Data.Get and Data.Get(owner)) and true or false
+        enchanters[owner] = known
+    end
+    return known
+end
+
+-- One of a cell's item at the most it fetches, as net worth counts it:
+-- auction value less the cut, vendor price or disenchant value; nil for
+-- none or while the item loads. Kept until prices change.
+local function CellPrice(cell, owner)
+    if not (valueCtx and ns.NetWorth) then return nil end
     local Ext = ns.Extensions
-    if not (Ext and Ext.DecoratorText) then return nil end
-    local gen = Ext.Decorators.generation
-    if cell.priceGen == gen then return cell.price, cell.priceWord end
-    local bindType = GetItemInfo and select(14, GetItemInfo(cell.itemID))
-    local value, word
-    if not (cell.bound or cell.place == "gear" or BOUND_KINDS[bindType]) then
-        priceRow.itemID, priceRow.bagItemLink = cell.itemID, cell.link
-        priceRow.category = cell.place == "bags" and "Bag" or "Bank"
-        value, word = Ext.DecoratorText("price", priceRow)
-        if type(value) ~= "number" or value <= 0 then value, word = nil, nil end
-    end
-    -- An item the client has not loaded yet may still turn out bound.
-    if bindType ~= nil or cell.bound or cell.place == "gear" then
-        cell.price, cell.priceWord, cell.priceGen = value, word, gen
-    end
-    return value, word
+    local gen = Ext and Ext.Decorators and Ext.Decorators.generation or 0
+    if cell.priceGen == gen then return cell.price end
+    local value = ns.NetWorth.UnitValue(cell, valueCtx, cell.place ~= "warband" and Enchanter(owner))
+    if value == nil then return nil end
+    cell.price, cell.priceGen = value > 0 and value or nil, gen
+    return cell.price
 end
 
 -- "45s", "2.3g", "12g", "1.5k": the price in its biggest coin, that coin's color.
@@ -193,7 +195,7 @@ local function Build(sections, query)
             -- What the shown items fetch: unit price times count.
             local total = 0
             for f = start, #flat do
-                local price = CellPrice(flat[f])
+                local price = CellPrice(flat[f], flatOwner[f] or (shownDef and shownDef.charKey))
                 if price then total = total + price * (flat[f].count or 1) end
             end
             head.total = total > 0 and total or nil
@@ -450,11 +452,11 @@ local function PaintCell(btn, cell, f)
     else
         btn.glow:Hide()
     end
-    local price, word = CellPrice(cell)
+    local price = CellPrice(cell, flatOwner[f] or (shownDef and shownDef.charKey))
     if price then
         local text, coin = ShortPrice(price)
         btn.priceText:SetText(text)
-        btn.priceText:SetTextColor(coin[1], coin[2], coin[3], word == "dim" and 0.6 or 1)
+        btn.priceText:SetTextColor(coin[1], coin[2], coin[3], 1)
         btn.priceText:Show()
     else
         btn.priceText:Hide()
@@ -491,8 +493,10 @@ function Repaint()
         if line and line.total and GetCoinTextureString then
             slot.total:SetText(GetCoinTextureString(line.total))
             slot.total:Show()
+            slot.totalHit:Show()
         else
             slot.total:Hide()
+            slot.totalHit:Hide()
         end
         for c = 1, #slot.cells do
             local btn = slot.cells[c]
@@ -617,6 +621,19 @@ local function NewCell(parent)
     return btn
 end
 
+-- A section total's hover: what it adds up, by whose prices.
+local function TotalTooltip(self)
+    local est = valueCtx and valueCtx.est
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L["ITEM_GRID_TOTAL"], 1, 1, 1)
+    if est then
+        GameTooltip:AddLine(sformat(L["ITEM_GRID_TOTAL_TT_FMT"], est.name, ns.NetWorth.CUT_PERCENT), 1, 0.82, 0, true)
+    else
+        GameTooltip:AddLine(L["ITEM_GRID_TOTAL_VENDOR"], 1, 0.82, 0, true)
+    end
+    GameTooltip:Show()
+end
+
 -- One line slot per visible line plus one: eased scrolling shows a sliver
 -- of the next.
 local function EnsureSlots(cellSize)
@@ -629,6 +646,11 @@ local function EnsureSlots(cellSize)
             slot.header:SetWordWrap(false)
             slot.total = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             slot.total:SetJustifyH("RIGHT")
+            slot.totalHit = CreateFrame("Frame", nil, page)
+            slot.totalHit:SetAllPoints(slot.total)
+            slot.totalHit:EnableMouse(true)
+            slot.totalHit:SetScript("OnEnter", TotalTooltip)
+            slot.totalHit:SetScript("OnLeave", function(self) if GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
             slots[s] = slot
         end
         local y = -(s - 1) * rowH
@@ -653,6 +675,7 @@ local function EnsureSlots(cellSize)
     for s = gridRows + 2, #slots do
         slots[s].header:Hide()
         slots[s].total:Hide()
+        slots[s].totalHit:Hide()
         for _, btn in ipairs(slots[s].cells) do btn:Hide() end
     end
 end
@@ -679,6 +702,8 @@ function Results:ShowItemGrid(def, query)
     if not same then navIndex = 0 end
     shownDef, shownQuery = def, query
     ownKey = ns.CurrentCharacterKey()
+    valueCtx = ns.NetWorth and ns.NetWorth.Context()
+    wipe(enchanters)
     Build(Data.Sections(def.charKey, def.gridKind), query)
     EnsureSlots(cellSize)
 
