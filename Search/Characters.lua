@@ -155,6 +155,7 @@ local function Defs()
         def.aliases = { canonical .. "-" .. NoSpaces(Data.Fold(entry.realm or "")) }
         def.unique = counts[canonical] == 1
         def.label = entry.name
+        def.openHint = L["HINT_CHARACTER_PAGE"]
         def.token = "@" .. shown
         def.displayToken = def.token
         def.completionTokens = { "@" .. NoSpaces(shown) }
@@ -233,6 +234,18 @@ local function PageDef(charDef, kind)
     def.pageWords = PAGE_KIND[kind].words
     def.label = PAGE_TITLE[kind]()
     def.glyph = GLYPH[kind]
+    -- What a click on the row leading here opens, for its hover line.
+    if charDef then
+        def.openHint = kind == "items" and L["HINT_BAGS_AND_BANK"] or def.label
+    else
+        if kind == "items" then
+            def.openHint = L["HINT_ALL_ITEMS"]
+        elseif kind == "chars" then
+            def.openHint = L["HINT_EVERY_CHARACTER"]
+        else
+            def.openHint = sformat(L["HINT_EACH_CHARACTERS_FMT"], def.label)
+        end
+    end
     return def
 end
 

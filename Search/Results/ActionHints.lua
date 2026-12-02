@@ -89,6 +89,12 @@ function Handlers:GetActionHint(data)
     local mapped = Gestures.Hint(data)
     if mapped then return mapped end
     if data.calculatorResult then return HINTS.copyResult end
+    -- A row opening a page says which (@alts' Money: By Character).
+    local opens = data.quickFilterDef and data.quickFilterDef.openHint
+    if opens then
+        if data.copyText then return Hint(V.click, opens, "Ctrl+C", V.copyResult) end
+        return Hint(V.click, opens)
+    end
     if data.copyText then return HINTS.copyChord end
     if data.quickFilterDef then return HINTS.filterResults end
     -- A recipe: its profession at it (another's: its item's sources), its mats on Shift.

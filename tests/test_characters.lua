@@ -567,6 +567,12 @@ function tests.altsMoney_opensEachCharactersGold()
     local page = money.quickFilterDef
     H.assertNotNil(page, "the row opens a page")
     H.assertEq(page.parentDef, alts)
+    -- Its hover says what the click opens, the copy beside it (2026-12-02).
+    H.assertEq(page.openHint, string.format(ns.L["HINT_EACH_CHARACTERS_FMT"], page.label), "each character's money")
+    H.assertEq(shown[1].data.quickFilterDef.openHint, ns.L["HINT_ALL_ITEMS"], "Items: every character's")
+    local hints = Source("Search/Results/ActionHints.lua"):gsub("\r\n", "\n")
+    local opens = assert(hints:find("data.quickFilterDef.openHint", 1, true))
+    H.assertTrue(opens < assert(hints:find("return HINTS.copyChord", 1, true)), "the click named before the copy alone")
     ns.Characters:ShowView(page, "")
     local rows = {}
     for i, e in ipairs(shown) do rows[i] = e.name .. " " .. e.data.searchCommandDesc end
