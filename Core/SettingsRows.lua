@@ -632,6 +632,9 @@ local function MapRows()
                         db.foreverInstancePins = on and true or false
                         ns.RefreshInstancePins()
                     end))
+                table.insert(rows, i + 2, Check(L["OPT_INSTANCE_PIN_GPS_TIP"], nil,
+                    function() return db.instancePinGpsTip ~= false end,
+                    function(on) db.instancePinGpsTip = on and true or false end))
                 break
             end
         end

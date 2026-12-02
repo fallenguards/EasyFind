@@ -40,5 +40,53 @@ function tests.aChange_redrawsTheMapsIcons()
         "and after a reset")
 end
 
+-- The icon's tooltip says what a click does: with no GPS loaded a click
+-- marks the door, and a tip (its own switch) says where to get the GPS.
+local function Tooltip(gps, navigates, tipOff)
+    local src = Read("MapSearch/InstancePins.lua")
+    local s = assert(src:find("-- The GPS extension's store name", 1, true))
+    local e = assert(src:find("-- A click leads there", s, true))
+    local lines = {}
+    local tip = {
+        SetOwner = function() end, SetText = function(_, t) lines[#lines + 1] = t end,
+        AddLine = function(_, t) lines[#lines + 1] = t end, Show = function() end,
+    }
+    local db = {}
+    if tipOff then db.instancePinGpsTip = false end
+    local env = setmetatable({
+        GameTooltip = tip,
+        L = setmetatable({ INSTANCE_PIN_GET_GPS_FMT = "Get %s" }, { __index = function(_, k) return k end }),
+        ns = { FirstPartyExtensions = { { addon = "EasyFind_Notes", project = "Notes Project" },
+                                        { addon = "EasyFind_GPS", project = "GPS Project" } } },
+        EasyFind = {
+            db = db,
+            API = {
+                HasAction = function(id, name) return gps and id == "gps" and name == "navigate" end,
+                CallAction = function(id, name) return gps and navigates and id == "gps" and name == "mapClickNavigates" end,
+            },
+        },
+    }, { __index = _G })
+    local enter = assert(load(src:sub(s, e - 1) .. "\nreturn PinOnEnter", "=InstancePins tooltip", "t", env))()
+    enter({ entry = { name = "Shadowfang Keep" } })
+    return table.concat(lines, " | ")
+end
+
+function tests.theTooltip_saysWhatAClickDoes()
+    H.assertEq(Tooltip(true, true), "Shadowfang Keep | Dungeon | INSTANCE_PIN_TT", "the GPS leads there")
+    H.assertEq(Tooltip(false), "Shadowfang Keep | Dungeon | INSTANCE_PIN_WAYPOINT_TT | Get GPS Project",
+        "no GPS: a waypoint, and where to get it")
+    H.assertEq(Tooltip(false, false, true), "Shadowfang Keep | Dungeon | INSTANCE_PIN_WAYPOINT_TT", "the tip turned off")
+    H.assertEq(Tooltip(true, false), "Shadowfang Keep | Dungeon | INSTANCE_PIN_WAYPOINT_TT",
+        "the GPS there but map clicks set to a waypoint: no tip to get it")
+end
+
+function tests.theTip_hasItsSwitch_inTheWindowAndTheBar()
+    H.assertTrue(Read("Core/Main.lua"):find("instancePinGpsTip = true,", 1, true) ~= nil, "on by default")
+    local panel = Read("Apps/Options/OptionsPanel.lua")
+    H.assertTrue(panel:find('CreateCheckbox(mapIconSettings, "InstancePinGpsTip", L["OPT_INSTANCE_PIN_GPS_TIP"]', 1, true) ~= nil)
+    H.assertTrue(panel:find('"foreverInstancePins", "instancePinGpsTip",', 1, true) ~= nil, "the map's reset puts it back")
+    H.assertTrue(Read("Core/SettingsRows.lua"):find('Check(L["OPT_INSTANCE_PIN_GPS_TIP"], nil,', 1, true) ~= nil)
+end
+
 local pass, fail, failures = H.runSuite("InstancePinsSwitch", tests)
 return { pass = pass, fail = fail, failures = failures }

@@ -82,7 +82,12 @@ end
 local function DeclaredRows(forever)
     local env, ns = Setup()
     for _, ext in ipairs(ExtensionRows(env, ns)) do ns.SettingsRows.AddExtension(ext[1], ext[2], ext[3]) end
-    if forever then ns.Caps = setmetatable({ forever = true }, { __index = ns.Caps or {} }) end
+    if forever then
+        ns.Caps = setmetatable({ forever = true }, { __index = ns.Caps or {} })
+        -- Forever's map draws EasyFind's entrance icons (MapSearch/InstancePins.lua).
+        ns.RefreshInstancePins = ns.RefreshInstancePins or function() end
+        ns.InstancePinsLabel = ns.InstancePinsLabel or function() return "Instance Entrances" end
+    end
     return ns.SettingsRows.Rows(), env, ns
 end
 

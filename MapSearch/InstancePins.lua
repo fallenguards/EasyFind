@@ -37,13 +37,27 @@ local function HasAtlas(name)
     return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) ~= nil
 end
 
+-- The GPS extension's store name, for the tip to get it.
+local function GPSProject()
+    for _, e in ipairs(ns.FirstPartyExtensions or {}) do
+        if e.addon == "EasyFind_GPS" then return e.project end
+    end
+    return nil
+end
+
 local function PinOnEnter(self)
     local e = self.entry
     if not e then return end
+    local API = EasyFind.API
+    local navigates = API.CallAction("gps", "mapClickNavigates")
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText(e.name or "")
     GameTooltip:AddLine(e.isRaid and (_G["RAID"] or "Raid") or (_G["LFG_TYPE_DUNGEON"] or "Dungeon"), 1, 1, 1)
-    GameTooltip:AddLine(L["INSTANCE_PIN_TT"], 0.6, 0.6, 0.6, true)
+    GameTooltip:AddLine(L[navigates and "INSTANCE_PIN_TT" or "INSTANCE_PIN_WAYPOINT_TT"], 0.6, 0.6, 0.6, true)
+    -- Without the GPS a click only marks the door: where to get it.
+    local db = EasyFind.db
+    local project = not API.HasAction("gps", "navigate") and not (db and db.instancePinGpsTip == false) and GPSProject()
+    if project then GameTooltip:AddLine(L["INSTANCE_PIN_GET_GPS_FMT"]:format(project), 0.45, 0.75, 1, true) end
     GameTooltip:Show()
 end
 

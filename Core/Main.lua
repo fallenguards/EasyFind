@@ -117,6 +117,7 @@ local DB_DEFAULTS = {
     autoTrackPins = true,
     mapWaypointOnly = false,
     foreverInstancePins = true,
+    instancePinGpsTip = true,
     uiResultsAbove = false,
     showResultShortcutHints = true,
     showMinimapButton = true,
