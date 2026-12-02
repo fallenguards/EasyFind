@@ -119,6 +119,22 @@ function tests.theBarsScoring_keepsTheFlightMaster()
     H.assertTrue(score >= 50, "scored " .. score .. " on " .. table.concat(kwLower, ", "))
 end
 
+-- A zone's whole name and nothing else (5.9.0, 2026-12-02: "Npcs.lua:465:
+-- bad argument #2 to 'sfind'"): every word was the place, none left to name
+-- a creature. The whole query naming the zone is no place asked for.
+function tests.aZonesNameAlone_isASearchLikeAnyOther()
+    local find = Catalog()
+    for _, z in ipairs(ZONES) do
+        local name = z.nameLower
+        for n = 3, #name do
+            local query = name:sub(1, n)
+            local ok, err = pcall(find, query)
+            H.assertTrue(ok, query .. ": " .. tostring(err))
+        end
+    end
+    H.assertTrue(Holds(find("thousand needles fp"), "Nyse", 1441), "a service beside it still asks there")
+end
+
 function tests.aShortServiceWord_onlyWhole()
     local find = Catalog()
     H.assertFalse(Holds(find("thousand needles f"), "Nyse", 1441), "f asks for no flight master")

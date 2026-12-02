@@ -1293,6 +1293,12 @@ local function Places()
             end
         end
     end
+    -- The zone's name alone: no place asked for, nothing left to name a creature.
+    local every = lshift(1, #words) - 1
+    if band(mask, every) == every then
+        wipe(mapSet)
+        return nil
+    end
     for w = 1, #words do wordPlace[w] = band(mask, lshift(1, w - 1)) ~= 0 or nil end
     return town, true
 end
