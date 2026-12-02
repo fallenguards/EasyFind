@@ -62,6 +62,7 @@ local PROVIDERS = {
     { key = "charGold", words = { "gold", "money" }, loadWhenEnabled = true },
     { key = "charLevel", words = { "level", "lvl" }, loadWhenEnabled = true },
     { key = "charRested", words = { "rested", "rest" }, loadWhenEnabled = true },
+    { key = "charWorth", words = { "worth", "networth", "wealth" } },
     { key = "mounts", words = { "mount", "mounts" }, loadOnLowResults = true },
     { key = "toys", words = { "toy", "toys" }, loadOnLowResults = true },
     -- loadWhenEnabled: decor is searched by arbitrary item names ("cozy

@@ -30,6 +30,7 @@ local GLYPH = {
     lockouts = { tex = "Interface\\Icons\\INV_Misc_Key_03" },
     mail = { tex = "Interface\\Icons\\INV_Letter_15" },
     rested = { tex = "Interface\\Icons\\Spell_Nature_Sleep" },
+    worth = { tex = "Interface\\Icons\\INV_Misc_Coin_02" },
 }
 GLYPH.money = GLYPH.gold
 local HAS_UPGRADES = ns.Caps and ns.Caps.Has and ns.Caps.Has("upgrades")
@@ -202,6 +203,7 @@ local PAGE_KIND = {
     lockouts = { view = "lockouts", token = "@lockouts", words = { "lockouts", "lockout", "saved" } },
     mail = { view = "mail", token = "@mail", words = { "mail", "mailbox" } },
     rested = { view = "rested", token = "@rested", words = { "rested", "rest" } },
+    worth = { view = "worth", token = "@worth", words = { "worth", "networth", "wealth" } },
 }
 local PAGE_TITLE = {
     items = function() return _G["ITEMS"] or "Items" end,
@@ -213,6 +215,7 @@ local PAGE_TITLE = {
     lockouts = function() return L["CHAR_LOCKOUTS"] end,
     mail = function() return _G["MAIL_LABEL"] or "Mail" end,
     rested = function() return L["CHAR_RESTED"] end,
+    worth = function() return L["NET_WORTH"] end,
 }
 
 local function PageDef(charDef, kind)
@@ -359,6 +362,47 @@ function Characters.ShowHolders(data)
     ns.RowsPage:Show("Character", name, Characters.HolderRows(data.itemID))
 end
 
+-- ==== net worth (Search/NetWorth.lua) ======================================
+
+local function SeenLine(entry)
+    if entry.isCurrent then return L["CHAR_PLAYING_NOW"] end
+    return entry.seenAt and Ago(entry.seenAt) or nil
+end
+
+-- A net worth row: the estimate, its split by place on hover.
+local function WorthExtra(built, tally, byEst, seen, extra)
+    extra = extra or {}
+    extra.copyText = PlainCoins(tally.total)
+    extra.fillTooltip = function(tooltip)
+        ns.NetWorth.FillTooltip(tooltip, built, tally, byEst, seen, Coins)
+    end
+    return extra
+end
+
+local function AllWorthRow(built, name)
+    return Row(name, ns.NetWorth.Line(built, built.all.total, Coins), GLYPH.worth,
+        WorthExtra(built, built.all, built.allByEst, nil, { quickFilterDef = PageDef(nil, "worth") }))
+end
+
+-- Each character's net worth, the richest first, then the warband bank's.
+local function WorthLess(a, b) return a.tally.total > b.tally.total end
+local function WorthPage()
+    local built = ns.NetWorth.Build()
+    local rich = {}
+    for _, row in ipairs(built.chars) do rich[#rich + 1] = row end
+    tsort(rich, WorthLess)
+    local out = {}
+    for _, row in ipairs(rich) do
+        out[#out + 1] = CharacterRow(row.entry, Coins(row.tally.total),
+            WorthExtra(built, row.tally, row.byEst, SeenLine(row.entry)))
+    end
+    if built.all.warband > 0 then
+        local label = ns.WarbandBankLabel and ns.WarbandBankLabel() or "Warband Bank"
+        out[#out + 1] = CopyRow(label, Coins(built.all.warband), GLYPH.items, PlainCoins(built.all.warband))
+    end
+    return out
+end
+
 local function AltsPage(list)
     local out = {}
     out[#out + 1] = Row(_G["ITEMS"] or "Items", L["CHAR_ITEMS_ALL"], GLYPH.items, { quickFilterDef = PageDef(nil, "items") })
@@ -386,6 +430,7 @@ local function AltsPage(list)
     end
     out[#out + 1] = Row(_G["MONEY"] or "Money", Coins(money), GLYPH.gold,
         { quickFilterDef = PageDef(nil, "money"), copyText = PlainCoins(money) })
+    if ns.NetWorth then out[#out + 1] = AllWorthRow(ns.NetWorth.Build(), L["NET_WORTH"]) end
     local leveling, fullyRested = 0, 0
     for _, entry in ipairs(list) do
         local share, full = Data.Rested(entry)
@@ -587,6 +632,12 @@ local function CharacterPage(def, entry)
     if entry.money then
         out[#out + 1] = CopyRow(_G["MONEY"] or "Money", Coins(entry.money), GLYPH.gold, PlainCoins(entry.money))
     end
+    if ns.NetWorth then
+        local built = ns.NetWorth.Build(entry)
+        local row = built.chars[1]
+        out[#out + 1] = Row(L["NET_WORTH"], ns.NetWorth.Line(built, row.tally.total, Coins), GLYPH.worth,
+            WorthExtra(built, row.tally, row.byEst, SeenLine(entry)))
+    end
     local played = entry.played and Duration(entry.played)
     out[#out + 1] = CopyRow(L["CHAR_PLAYED"], played or L["CHAR_PLAYED_UNKNOWN"], GLYPH.played, played)
     if entry.level then
@@ -686,6 +737,20 @@ local FACTS = {
           local className = ClassName(entry)
           return className and (LevelText(entry.level) .. ", " .. className) or LevelText(entry.level)
       end },
+    -- Built once per populate (prepare); "All characters" heads the rows.
+    { fn = "PopulateDynamicCharWorth", category = "Character Worth", words = { "net worth", "networth", "worth", "wealth" },
+      asks = { "worth", "networth", "wealth" }, label = function() return L["NET_WORTH"] end,
+      prepare = function() return ns.NetWorth and ns.NetWorth.Build() end,
+      line = function(entry, built)
+          local row = built and built.byKey[entry.key]
+          if not row then return nil end
+          return L["NET_WORTH"] .. ": " .. ns.NetWorth.Line(built, row.tally.total, Coins)
+      end,
+      extra = function(entry, built)
+          local row = built.byKey[entry.key]
+          return WorthExtra(built, row.tally, row.byEst, SeenLine(entry))
+      end,
+      total = function(built) return built and AllWorthRow(built, L["NET_WORTH_ALL"]) end },
     { fn = "PopulateDynamicCharRested", category = "Character Rested", words = { "rested", "rested xp", "rest" },
       asks = { "rested", "rest" }, label = function() return L["CHAR_RESTED"] end,
       line = function(entry)
@@ -716,19 +781,32 @@ local function PopulateFact(fact)
     Database.RemoveEntriesByCategory(fact.category)
     local rows = Database.uiSearchData
     local words, asks = FactWords(fact)
+    local built = fact.prepare and fact.prepare()
     for _, entry in ipairs(Data.List()) do
-        local line = fact.line(entry)
+        local line = fact.line(entry, built)
         if line then
             local nameLower = Normalize(entry.name)
             local kw = { nameLower }
             for i = 1, #words do kw[#kw + 1] = words[i] end
-            rows[#rows + 1] = {
+            local row = {
                 name = entry.name, nameLower = nameLower, nameHex = ClassHex(entry.class),
                 category = fact.category, keywords = kw, keywordsLower = kw,
                 searchCommandDesc = line, glyph = Glyph(entry), quickFilterDef = DefOf(entry.key), noPin = true,
                 factWords = asks,
             }
+            if fact.extra then
+                for k, v in pairs(fact.extra(entry, built)) do row[k] = v end
+            end
+            rows[#rows + 1] = row
         end
+    end
+    local total = fact.total and fact.total(built)
+    if total then
+        local kw = { Normalize(total.name) }
+        for i = 1, #words do kw[#kw + 1] = words[i] end
+        total.nameLower, total.keywords, total.keywordsLower = kw[1], kw, kw
+        total.category, total.factWords, total.noPin = fact.category, asks, true
+        rows[#rows + 1] = total
     end
     if Database.ResetSearchCache then Database:ResetSearchCache() end
     return true
@@ -776,6 +854,8 @@ local function PageRows(def)
         page.rows = MoneyPage(list)
     elseif def.charView == "rested" then
         page.rows = RestedPage(list)
+    elseif def.charView == "worth" then
+        page.rows = WorthPage()
     elseif def.charView == "lockouts" then
         page.rows = LockoutsPage(def.charKey and { Data.Get(def.charKey) } or list)
     elseif def.charView == "mail" then
@@ -803,6 +883,7 @@ local function SubPages(def)
         out[1], out[2], out[3], out[4] = PageDef(nil, "items"), PageDef(nil, "chars"), PageDef(nil, "profs"),
             PageDef(nil, "money")
         out[5], out[6], out[7] = PageDef(nil, "lockouts"), PageDef(nil, "mail"), PageDef(nil, "rested")
+        out[8] = PageDef(nil, "worth")
         for _, charDef in ipairs(Defs()) do out[#out + 1] = charDef end
     elseif def.charView == "char" then
         out[1], out[2] = PageDef(def, "items"), PageDef(def, "gear")

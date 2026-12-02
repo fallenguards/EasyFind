@@ -58,6 +58,7 @@ local dynamicProviders = {
     { key = "charGold", category = providerCategory["charGold"],     fn = "PopulateDynamicCharGold", eager = true },
     { key = "charLevel", category = providerCategory["charLevel"],   fn = "PopulateDynamicCharLevel", eager = true },
     { key = "charRested", category = providerCategory["charRested"], fn = "PopulateDynamicCharRested", eager = true },
+    { key = "charWorth", category = providerCategory["charWorth"],   fn = "PopulateDynamicCharWorth" },
     { key = "mounts", category = providerCategory["mounts"],          fn = "PopulateDynamicMounts", asyncFn = "PopulateDynamicMountsAsync", keepOnTrim = true },
     { key = "toys", category = providerCategory["toys"],            fn = "PopulateDynamicToys" },
     { key = "housing", category = providerCategory["housing"],      asyncFn = "PopulateDynamicHousingAsync" },

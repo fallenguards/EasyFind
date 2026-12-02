@@ -83,6 +83,13 @@ function Rows.InstallTooltips(resultRow)
             if ok and filled then GameTooltip:Show() else GameTooltip:Hide() end
             return
         end
+        -- A row that writes its own lines (net worth, split by place).
+        if self.data and self.data.fillTooltip then
+            AnchorRowTooltip(GameTooltip, self)
+            self.data.fillTooltip(GameTooltip)
+            GameTooltip:Show()
+            return
+        end
         -- Housing decor: quality-colored name, owned/placed/stored counts
         -- (Blizzard's own format string), and the acquisition source.
         if self.data and self.data.housingEntryID and self.data.category == "Housing" then

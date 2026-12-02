@@ -1644,6 +1644,7 @@ end
 -- The extension's prices changed (a scan finished): the lists show them.
 function API.RefreshPrices(id)
     if ns.Notes and ns.Notes.PricesChanged then ns.Notes.PricesChanged(id) end
+    if ns.Database and ns.Database.MarkDynamicCategoryDirty then ns.Database:MarkDynamicCategoryDirty("charWorth") end
 end
 
 -- fn(link, name): the player asked to search an item at an open auction

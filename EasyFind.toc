@@ -238,6 +238,7 @@ Search/Results/Rows/ResultButton.lua
 Search/Results/Navigation.lua
 Search/Results/Grids.lua
 Search/Results/ItemGrid.lua
+Search/NetWorth.lua
 Search/Characters.lua
 Search/Upgrades.lua
 Search/ItemSources.lua

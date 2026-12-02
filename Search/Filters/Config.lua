@@ -99,6 +99,7 @@ local UI_FILTER_OPTIONS = {
           { key = "charLevel",  label = _G["LEVEL"] or "Level", iconTex = ns.STAT_CATEGORY_ICON_TEX,
             iconCoords = ns.STAT_CATEGORY_ICON_COORDS },
           { key = "charRested", label = L["CHAR_RESTED"], iconTex = "Interface\\Icons\\Spell_Nature_Sleep" },
+          { key = "charWorth",  label = L["NET_WORTH"], iconTex = "Interface\\Icons\\INV_Misc_Coin_02" },
       } },
     -- Items: the full game item catalog is the default ("everything else").
     -- Bags and Bank are owned-item overlays nested under it -- turning Items

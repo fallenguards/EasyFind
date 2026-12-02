@@ -478,7 +478,7 @@ function Data.Snapshot(atLogout)
 end
 
 -- The Character info rows (Search/Characters.lua) are built from these.
-local FACT_PROVIDERS = { "charRows", "charPlayed", "charSeen", "charGold", "charLevel", "charRested" }
+local FACT_PROVIDERS = { "charRows", "charPlayed", "charSeen", "charGold", "charLevel", "charRested", "charWorth" }
 
 function Data.Changed()
     Data.Invalidate()

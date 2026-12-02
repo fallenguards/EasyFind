@@ -215,6 +215,7 @@ local DB_DEFAULTS = {
         charGold       = true,
         charLevel      = true,
         charRested     = true,
+        charWorth      = true,
         currencies     = true,
         reputations    = true,
         collections    = true,
