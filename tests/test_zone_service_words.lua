@@ -10,6 +10,27 @@ local ZONES = {
     { mapID = 1413, nameLower = "the barrens" },
 }
 
+-- The game's own zone lookup (MapSearch/Zones/Catalog.lua ZonesNamed) over
+-- ZONES: a word names a zone only by its name's start ("needles" alone
+-- names nothing), so a stand-in that matched any whole word hid the miss.
+local function RealZonesNamed()
+    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/Zones/Catalog.lua", "rb"))
+    local src = f:read("*a"):gsub("\r\n", "\n")
+    f:close()
+    local s = assert(src:find("local function AddWorldZonePrefix", 1, true))
+    local e = assert(src:find("-- Sliced: the world walk", s, true))
+    local zones = {}
+    for i, z in ipairs(ZONES) do zones[i] = { mapID = z.mapID, name = z.nameLower, nameLower = z.nameLower } end
+    local env = setmetatable({
+        MapSearch = {}, cachedWorldZones = zones, ZONE_ABBREVIATIONS = {},
+        worldZonePrefixSeen = {}, worldZonePrefixIndex = {}, worldZoneByName = {},
+        ssub = string.sub, slower = string.lower, sfind = string.find, smatch = string.match,
+        wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
+    }, { __index = _G })
+    local chunk = "local worldZonePrefixReady\n" .. src:sub(s, e - 1) .. "\nreturn MapSearch"
+    return assert(load(chunk, "=Catalog.lua ZonesNamed", "t", env))().ZonesNamed
+end
+
 local function Catalog()
     local env = H.newEnv()
     local ns = H.newNs(env)
@@ -26,16 +47,7 @@ local function Catalog()
         GetMapInfo = function(m) return { name = "Map " .. m } end,
         GetMapChildrenInfo = function() return {} end,
     }
-    ns.MapSearch = {
-        ZonesNamed = function(_, word)
-            local out = {}
-            for _, z in ipairs(ZONES) do
-                local whole = (" " .. z.nameLower .. " "):find(" " .. word .. " ", 1, true)
-                if whole or (#word >= 4 and z.nameLower:find(word, 1, true) == 1) then out[#out + 1] = z end
-            end
-            return #out > 0 and out or nil
-        end,
-    }
+    ns.MapSearch = { ZonesNamed = RealZonesNamed() }
     ns.MapSearchSearch = { PreparePOI = function(p) p.nameLower = string.lower(p.name) return p end }
     ns.FOREVER_INSTANCES = {}
     env.EasyFind.db = {}
@@ -65,6 +77,13 @@ end
 
 local tests = {}
 
+function tests.theGamesLookup_namesAZoneByItsStartOnly()
+    local ZonesNamed = RealZonesNamed()
+    local m = {}
+    H.assertEq(ZonesNamed(m, "thousand")[1].mapID, 1441)
+    H.assertNil(ZonesNamed(m, "needles"), "the second word alone names nothing")
+end
+
 function tests.aZoneAndFp_findsItsFlightMaster()
     local find = Catalog()
     for _, word in ipairs({ "fp", "fm", "taxi", "flight" }) do
@@ -72,6 +91,32 @@ function tests.aZoneAndFp_findsItsFlightMaster()
         H.assertTrue(Holds(rows, "Nyse", 1441), word .. ": Nyse among " .. #rows)
         H.assertTrue(AllOn(rows, 1441), word .. ": in Thousand Needles only")
     end
+end
+
+-- The bar scores the creature rows again (Results.lua SearchPOIs): with a
+-- place typed, the rest of the query ("fp") against name and keywords, less
+-- one, must reach 50, and the row's letters must hold the query's.
+function tests.theBarsScoring_keepsTheFlightMaster()
+    local find = Catalog()
+    local nyse
+    for _, row in ipairs(find("thousand needles fp")) do
+        if row.name == "Nyse" then nyse = row end
+    end
+    H.assertNotNil(nyse, "the creature step finds her")
+    local env = H.newEnv()
+    local ns = H.newNs(env)
+    ns.Database.uiSearchData = {}
+    ns.Database.IsLootStatSearchWord = function() return false end
+    ns.Database.IsLootSlotSearchWord = function() return false end
+    H.loadModule("Shared/SearchText.lua", env, ns)
+    local Database = H.loadModule("Database/Search.lua", env, ns)
+    local kwLower = {}
+    for i, k in ipairs(nyse.keywords or {}) do kwLower[i] = k:lower() end
+    local function Score(q)
+        return math.max(Database:ScoreName(nyse.name:lower(), q, #q), Database:ScoreKeywords(kwLower, q, #q))
+    end
+    local score = math.max(Score("thousand needles fp"), Score("fp") - 1)
+    H.assertTrue(score >= 50, "scored " .. score .. " on " .. table.concat(kwLower, ", "))
 end
 
 function tests.aShortServiceWord_onlyWhole()

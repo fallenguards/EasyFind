@@ -1284,9 +1284,9 @@ local function Places()
             if hit[place] == most then
                 AddMaps(mapSet, place.mapID)
                 mask = bor(mask, wordsOf[place])
-                -- A short first word of the zone's name typed too (the barrens).
+                -- The rest of the zone's name typed too (the barrens, thousand needles).
                 for w = 1, #words do
-                    if not wordRole[w] and #words[w] <= 3 and sfind(place.nameLower or "", words[w] .. " ", 1, true) == 1 then
+                    if not wordRole[w] and HasWord(place.nameLower or "", words[w]) then
                         mask = bor(mask, lshift(1, w - 1))
                     end
                 end
