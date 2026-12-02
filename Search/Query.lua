@@ -556,7 +556,7 @@ function Search:OnSearchTextChangedNow(text, force)
     -- A rows-only rerun (a chat line) keeps the hovered row's tooltip, and
     -- so does a rerun of the same text (the bags changing under a hovered
     -- recipe row): the redraw draws it again; hidden here, it blinked out
-    -- while the search ran (2026-11-17, /efd craftrow).
+    -- while the search ran (measured 2026-11-17).
     if not rowsOnly and text ~= tipText then Tooltips:ClearResultTooltips() end
     tipText = text
     local quickFilter = self:GetQuickFilter()

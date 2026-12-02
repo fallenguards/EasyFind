@@ -488,7 +488,7 @@ craft.events:SetScript("OnEvent", function()
 end)
 
 -- The hovered control's leave fires inside the hide: a show from there
--- left the later buttons unseen (EasyFindDev craftrow, 2026-11-17).
+-- left the later buttons unseen (measured 2026-11-17).
 local function HideCraft(row)
     craft.hiding = true
     row.craftGroup:Hide()

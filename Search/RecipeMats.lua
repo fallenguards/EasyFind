@@ -2,8 +2,8 @@ local _, ns = ...
 
 -- A recipe's mats as a page in the bar, as a boss's loot is: Shift on a
 -- recipe row. The game's recipe data hands any recipe's reagents with the
--- profession closed, known or not, enchants too (EasyFindDev /efd
--- reagents, Forever, 2026-11-23). A reagent's row says how many the recipe
+-- profession closed, known or not, enchants too (measured on Forever,
+-- 2026-11-23). A reagent's row says how many the recipe
 -- takes and how many the character has; a click opens its sources page.
 -- Typing narrows the rows.
 local RecipeMats = {}

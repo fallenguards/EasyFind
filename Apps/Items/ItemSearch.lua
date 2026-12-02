@@ -92,7 +92,7 @@ local pendingCount = 0
 -- Items the server refused to describe: the client tables list them, the
 -- server does not serve them (Season of Discovery's on Forever, content not
 -- open yet), so their rows could only say "Retrieving item information"
--- (2026-11-23, /efd itemexists). Left out per game build for a few days, so
+-- (measured 2026-11-23). Left out per game build for a few days, so
 -- what the server opens later comes back.
 local REFUSAL_SECONDS = 3 * 86400
 local refusedIDs

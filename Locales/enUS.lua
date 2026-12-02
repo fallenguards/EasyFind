@@ -331,12 +331,12 @@ L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Shift on a recipe lists its reagents and how many you have; on WoW Forever every profession's recipes are found\n" ..
-    "    |cff999999-|r Alt on an item lists which of your characters hold it, and how many\n" ..
-    "    |cff999999-|r WoW Forever: Mining, weapon skills and languages are rows with their bars\n" ..
+    "    |cff999999-|r Net worth for each character and all of them, from \"net worth\" or @alts\n" ..
+    "    |cff999999-|r Auction prices on your items, with EasyFind: Auctionator Extension or EasyFind: TradeSkillMaster Extension\n" ..
+    "    |cff999999-|r Rested XP for each of your leveling characters on @alts\n" ..
+    "    |cff999999-|r With EasyFind: Questie Extension, Ctrl on a quest lists its whole chain and Shift its item rewards\n" ..
     "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r No more cooldown errors in a fight\n" ..
-    "    |cff999999-|r WoW Forever: Season of Discovery items that never loaded are gone\n"
+    "    |cff999999-|r Searches like \"thousand needles fp\" find their creatures\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

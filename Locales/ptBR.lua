@@ -300,12 +300,12 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo par
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Shift em uma receita mostra seus reagentes e quantos você tem; no WoW Forever as receitas de todas as profissões são encontradas\n" ..
-    "    |cff999999-|r Alt em um item mostra quais dos seus personagens o têm, e quantos\n" ..
-    "    |cff999999-|r WoW Forever: Mineração, habilidades com armas e idiomas são linhas com sua barra\n" ..
+    "    |cff999999-|r Patrimônio de cada personagem e de todos juntos, em @alts\n" ..
+    "    |cff999999-|r Preços de leilão dos seus itens, com EasyFind: Auctionator Extension ou EasyFind: TradeSkillMaster Extension\n" ..
+    "    |cff999999-|r Experiência descansada de cada personagem que ainda sobe de nível, em @alts\n" ..
+    "    |cff999999-|r Com EasyFind: Questie Extension, Ctrl em uma missão mostra toda a sua cadeia e Shift os itens de recompensa\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r Sem mais erros de recarga em combate\n" ..
-    "    |cff999999-|r WoW Forever: os itens de Season of Discovery que nunca carregavam sumiram\n"
+    "    |cff999999-|r Buscar uma zona com um serviço (mestre de voo, instrutor) encontra suas criaturas\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

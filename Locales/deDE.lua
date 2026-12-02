@@ -302,12 +302,12 @@ L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließ
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Shift auf einem Rezept zeigt seine Reagenzien und wie viele du hast; in WoW Forever werden die Rezepte aller Berufe gefunden\n" ..
-    "    |cff999999-|r Alt auf einem Gegenstand zeigt, welche deiner Charaktere ihn haben, und wie viele\n" ..
-    "    |cff999999-|r WoW Forever: Bergbau, Waffenfertigkeiten und Sprachen sind Zeilen mit ihrem Balken\n" ..
+    "    |cff999999-|r Nettovermögen jedes Charakters und aller zusammen, auf @alts\n" ..
+    "    |cff999999-|r Auktionspreise deiner Gegenstände, mit EasyFind: Auctionator Extension oder EasyFind: TradeSkillMaster Extension\n" ..
+    "    |cff999999-|r Erholungsbonus jedes deiner Charaktere, die noch leveln, auf @alts\n" ..
+    "    |cff999999-|r Mit EasyFind: Questie Extension zeigt Ctrl auf einer Quest ihre ganze Questreihe und Shift ihre Gegenstandsbelohnungen\n" ..
     "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Keine Abklingzeit-Fehler mehr im Kampf\n" ..
-    "    |cff999999-|r WoW Forever: Gegenstände aus Season of Discovery, die nie geladen wurden, sind weg\n"
+    "    |cff999999-|r Die Suche nach einer Zone mit einem Dienst (Flugmeister, Lehrer) findet ihre Kreaturen\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

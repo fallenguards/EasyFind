@@ -78,7 +78,7 @@ function MapSearch.TurnMap(mapID)
 end
 -- Opening is the client's own open too: a bare ToggleWorldMap from addon
 -- code runs the open, the waypoint pin built, in our name, and the pin's
--- Shift-click share is refused (Questie's open, /efd pinshare, 2026-11-14).
+-- Shift-click share is refused (measured 2026-11-14).
 -- From a click or key the open is inside the call; from a timer, in a fight
 -- or on the classic clients the map stays shut, and the toggle opens it.
 function MapSearch.OpenMap(mapID)
@@ -105,7 +105,7 @@ end)
 
 -- Our waypoint and super-track changes wait out an open world map: one made
 -- under it rebuilds the game's pin in our name, and Shift-click is refused.
--- A clear goes at once: the next pin still shared (/efd pinopenclear, 2026-11-17).
+-- A clear goes at once: the next pin still shared (measured 2026-11-17).
 local WAYPOINT_WAIT_ORDER = { "clear", "place", "quest", "vignette", "track" }
 local waypointWaits = {}
 function MapSearch.WaypointChange(kind, fn)

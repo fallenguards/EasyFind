@@ -4,6 +4,34 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.9.0] - 2026-12-02
+
+### Added
+- **Net worth**: each character's gold and goods (bags, bank, mail, worn gear) on @alts, and "net worth" finds the total for all your characters, with each place in its tooltip. Items count at their auction price less the auction house cut, or what a vendor pays; a bound item never at its auction price. Estimated; auction prices come from EasyFind: Auctionator Extension or EasyFind: TradeSkillMaster Extension
+- **Auction prices on your items**: with EasyFind: Auctionator Extension or EasyFind: TradeSkillMaster Extension, @bags, bank and alts' item cells show each item's price, and each section its total
+- **Rested XP for your characters**: @alts lists how rested each leveling character is and when it fills, counting the Legacy talent Well Rested; a character's own row says it too
+- **Choose the note click**: the click that makes a note can be changed in the Notes settings
+- **Instance Entrances switch**: the dungeon and raid icons EasyFind draws on the map can be turned off (Map > Map Pins)
+
+### Changed
+- **Settings window and search bar in step**: a setting changed from the bar shows at once in the window; Alt-click on a setting row opens the window at that setting, and the row lights up
+- **Notes and Clipboard History settings**: laid out in sections, related switches as one row of checkboxes
+- **Map tabs on WoW Forever**: they move clear of other addons' map buttons; Ctrl+drag moves them along the map's right, top or bottom edge, and Ctrl+right-click puts them back
+- **Entrance icons say what a click does**: without EasyFind: GPS Navigation Extension a click places a waypoint, and the tooltip says where to get it (a switch hides that tip)
+- **Item filters**: only the item types and crafting ranks your game version has
+
+### Fixed
+- **A zone and a service**: "thousand needles fp" and "feralas trainer" find their creatures
+- **Zone short names**: epl, wpl, stv, hfp and others find their zones
+- **WoW Forever quest rewards**: the rewards of Forever's own quests are listed, with their names
+- **Ctrl+C in some text boxes**: no error when copying from a box the game keeps to itself
+- **Item rows**: the second line no longer runs under the item's icon
+
+### Technical Notes
+- **For extensions**: a settings page's sections and rows of checkboxes, folding headings on rows pages, a provider's own pages under its @ word, and a gear list (quest, crafted, world drop and vendor gear)
+
+---
+
 ## [5.8.0] - 2026-11-26
 
 ### Added

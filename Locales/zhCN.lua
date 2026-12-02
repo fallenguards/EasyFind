@@ -300,12 +300,12 @@ L["SHOWME_SAY_TOGGLE"]                  = "点击打开，再点关闭"
 L["SHOWME_SAY_REMOVE"]                  = "拖到这里即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r 在配方上按 Shift 会列出所需材料和你拥有的数量；WoW Forever 中可以搜到所有专业的配方\n" ..
-    "    |cff999999-|r 在物品上按 Alt 会列出你的哪些角色拥有它，以及数量\n" ..
-    "    |cff999999-|r WoW Forever：采矿、武器技能和语言会以带进度条的条目显示\n" ..
+    "    |cff999999-|r @alts 中显示每个角色及全部角色的净资产\n" ..
+    "    |cff999999-|r 配合 EasyFind: Auctionator Extension 或 EasyFind: TradeSkillMaster Extension 显示物品的拍卖价格\n" ..
+    "    |cff999999-|r @alts 中显示每个仍在升级的角色的休息经验\n" ..
+    "    |cff999999-|r 配合 EasyFind: Questie Extension，在任务上按 Ctrl 列出整条任务链，按 Shift 列出物品奖励\n" ..
     "|cffFFD100\226\128\162|r |cffffffff修复|r\n" ..
-    "    |cff999999-|r 战斗中不再出现冷却错误\n" ..
-    "    |cff999999-|r WoW Forever：一直无法载入的 Season of Discovery 物品已移除\n"
+    "    |cff999999-|r 搜索区域加服务（飞行管理员、训练师）可以找到对应的NPC\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "添加别名"

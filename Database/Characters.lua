@@ -423,7 +423,7 @@ end
 local sessionStart
 
 -- atLogout: a logout to the character list reads 0 money and no realm
--- (Forever, /efd goldwatch, 2026-11-14), so only the time is taken then.
+-- (Forever, measured 2026-11-14), so only the time is taken then.
 function Data.Snapshot(atLogout)
     local profiles = Profiles()
     if not profiles then return end

@@ -4617,7 +4617,7 @@ end
 Database.OTHER_PROFESSION_RANK = -60
 -- Whose they are is the scope's alone: Show Unlearned mirrors the game's
 -- own window and is about the character's professions (off, it hid every
--- enchant from "crusader enchant", /efd recipes, 2026-11-24).
+-- enchant from "crusader enchant", measured 2026-11-24).
 -- Every profession takes in the character's own too: the recipes Show
 -- Learned/Unlearned kept off its own rows (shown), an unlearned enchant.
 function Database.AddOtherProfessionRecipes(known, shown)

@@ -290,7 +290,7 @@ local function OpenProfessionTarget(data)
 end
 
 -- Crafting from a recipe row, as its window's Create. The game crafts only
--- in an open profession, inside the player's press (EasyFindDev craftquiet).
+-- in an open profession, inside the player's press (measured).
 local craft = { events = CreateFrame("Frame"), run = CreateFrame("Frame"), open = false }
 
 -- Is the recipe's profession the one open now?

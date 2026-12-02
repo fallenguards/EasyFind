@@ -300,12 +300,12 @@ L["SHOWME_SAY_TOGGLE"]                  = "클릭하면 열리고 다시 클릭�
 L["SHOWME_SAY_REMOVE"]                  = "여기로 드래그하면 제거됩니다"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff새 기능|r\n" ..
-    "    |cff999999-|r 제조법에서 Shift를 누르면 재료와 보유 수량이 표시되며, WoW Forever에서는 모든 전문 기술의 제조법이 검색됩니다\n" ..
-    "    |cff999999-|r 아이템에서 Alt를 누르면 어느 캐릭터가 몇 개 가지고 있는지 표시됩니다\n" ..
-    "    |cff999999-|r WoW Forever: 채광, 무기 숙련, 언어가 막대와 함께 줄로 표시됩니다\n" ..
+    "    |cff999999-|r @alts에서 각 캐릭터와 전체 캐릭터의 순자산을 확인할 수 있습니다\n" ..
+    "    |cff999999-|r EasyFind: Auctionator Extension 또는 EasyFind: TradeSkillMaster Extension으로 아이템의 경매장 가격이 표시됩니다\n" ..
+    "    |cff999999-|r @alts에서 레벨업 중인 각 캐릭터의 휴식 경험치를 확인할 수 있습니다\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension과 함께 퀘스트에서 Ctrl을 누르면 연계 퀘스트 전체가, Shift를 누르면 보상 아이템이 표시됩니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff수정|r\n" ..
-    "    |cff999999-|r 전투 중 재사용 대기시간 오류가 더 이상 발생하지 않습니다\n" ..
-    "    |cff999999-|r WoW Forever: 불러와지지 않던 Season of Discovery 아이템이 사라졌습니다\n"
+    "    |cff999999-|r 지역과 서비스(비행 조련사, 상급자)를 함께 검색하면 해당 NPC가 검색됩니다\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "별칭 추가"
