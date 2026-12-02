@@ -41,9 +41,10 @@ local function Cell(name, place, id)
     return { itemID = id, name = name, count = 1, place = place, folded = name:lower(), icon = 1 }
 end
 
-local function Grid(sections)
+local function Grid(sections, setup)
     local env = H.newEnv()
     local ns = H.newNs(env)
+    if setup then setup(env, ns) end
     env.combat, env.shift = false, false
     env.InCombatLockdown = function() return env.combat end
     env.IsShiftKeyDown = function() return env.shift end
@@ -248,6 +249,90 @@ function tests.ownItems_showTheirCooldown_andTheBagSlotsTooltip()
     H.assertEq(env.GameTooltip._bagItem, "0/1", "the bag slot's tooltip")
     alt._scripts.OnEnter(alt)
     H.assertNil(env.GameTooltip._bagItem, "the item's, for another character")
+end
+
+-- ==== prices ================================================================
+
+-- The row price spot answers 2.3g for item 1 and 45s for 2; nothing for 3.
+-- Item 4 binds on pickup.
+local function Priced(env, ns)
+    local prices = { [1] = 23000, [2] = 4500, [4] = 90000, [5] = 70000 }
+    ns.Extensions = { Decorators = { generation = 1 }, asked = 0 }
+    ns.Extensions.DecoratorText = function(slot, row)
+        ns.Extensions.asked = ns.Extensions.asked + 1
+        if slot ~= "price" then return nil end
+        return prices[row.itemID]
+    end
+    ns.Extensions.prices = prices
+    env.C_CurrencyInfo = { GetCoinTextureString = function(c) return c .. " coins" end }
+    env.C_Item = { GetItemInfo = function(id)
+        return "Item", "link", 1, 1, 1, "t", "s", 1, "", 1, 1, 1, 1, id == 4 and 1 or 2
+    end }
+end
+
+local function Texts()
+    local out = {}
+    for _, w in ipairs(made) do
+        if w._text and w._shown ~= false then out[w._text] = true end
+    end
+    return out
+end
+
+local function PriceOf(name)
+    local btn = CellButton(name)
+    return btn and btn.priceText._shown and btn.priceText._text or nil
+end
+
+local function PricedSections()
+    local potions = Cell("Mana Potion", "bags", 2)
+    potions.count = 5
+    return {
+        { header = "Backpack", place = "bags", cells = { Cell("Bank Voucher", "bags", 1), potions } },
+        { header = "Bank", place = "bank", cells = { Cell("Silk Cloth", "bank", 3) } },
+    }
+end
+
+function tests.prices_eachCellItsShortPrice_eachHeaderItsTotal()
+    local ns = Grid(PricedSections(), Priced)
+    ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
+    H.assertEq(PriceOf("Bank Voucher"), "2.3g")
+    H.assertEq(PriceOf("Mana Potion"), "45s", "the unit price")
+    H.assertNil(PriceOf("Silk Cloth"), "unpriced: nothing")
+    H.assertTrue(Texts()["45500 coins"], "the backpack: 2.3g plus 5 x 45s")
+end
+
+-- Soulbound, warbound, bind on pickup or worn: none can be sold.
+function tests.prices_boundItems_none()
+    local soulbound = Cell("Bound Blade", "bags", 5)
+    soulbound.bound = true
+    local sections = {
+        { header = "Backpack", place = "bags", cells = { soulbound, Cell("Pickup Ring", "bags", 4) } },
+        { header = "Equipped", place = "gear", cells = { Cell("Worn Voucher", "gear", 1) } },
+    }
+    local ns = Grid(sections, Priced)
+    ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
+    H.assertNil(PriceOf("Bound Blade"), "bound in the bags")
+    H.assertNil(PriceOf("Pickup Ring"), "binds on pickup")
+    H.assertNil(PriceOf("Worn Voucher"), "worn")
+    H.assertEq(ns.Extensions.asked, 0, "no auction addon asked")
+end
+
+-- Typing narrows the total to the items shown.
+function tests.prices_theTotal_ofTheShownItems()
+    local ns = Grid(PricedSections(), Priced)
+    ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "potion")
+    H.assertTrue(Texts()["22500 coins"], "the potions alone")
+end
+
+function tests.prices_aNewScan_repaintsTheGrid()
+    local ns = Grid(PricedSections(), Priced)
+    ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
+    ns.Extensions.prices[1] = 50
+    ns.Results:ShowItemGrid({ charKey = "Jaina-Realm", gridKind = "items" }, "")
+    H.assertEq(PriceOf("Bank Voucher"), "2.3g", "kept while the prices stand")
+    ns.Extensions.Decorators.generation = 2
+    ns.Results:RefreshItemGrid()
+    H.assertEq(PriceOf("Bank Voucher"), "50c", "the new price")
 end
 
 local pass, fail, failures = H.runSuite("ItemGrid", tests)

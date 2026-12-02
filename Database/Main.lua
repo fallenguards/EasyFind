@@ -5839,9 +5839,11 @@ end
 -- One layout for every stored-item cache (bank tabs, bag slots): "tab" is the
 -- container id in both cases. Shared deliberately -- a field added for one has
 -- to exist in the other or the two caches drift apart silently.
+-- bound: any copy soulbound or warbound, so it has no auction price (last:
+-- a record from before it reads nil).
 Stored.STORED_ITEM_ROW_SPEC = {
     { "itemID" }, { "count" }, { "tab" }, { "slot" },
-    { "name" }, { "icon" }, { "quality" },
+    { "name" }, { "icon" }, { "quality" }, { "bound" },
 }
 
 -- A container's name for a grid header: the bag's own item, or the bank.
@@ -6064,14 +6066,15 @@ function Stored.WalkPlayerBags()
         for slot = 1, slots do
             local raw = getItemInfo(bag, slot)
             if raw then
-                local itemID, texture, link, count
+                local itemID, texture, link, count, bound
                 if type(raw) == "table" then
                     itemID, texture, link, count = raw.itemID, raw.iconFileID, raw.hyperlink, raw.stackCount
+                    bound = raw.isBound
                 else
                     -- Classic-era multi-return layout.
                     texture = raw
                     local _
-                    _, count, _, _, _, _, link, _, _, itemID = getItemInfo(bag, slot)
+                    _, count, _, _, _, _, link, _, _, itemID, bound = getItemInfo(bag, slot)
                 end
                 if itemID then
                     local entry = itemMap[itemID]
@@ -6081,6 +6084,7 @@ function Stored.WalkPlayerBags()
                         order[#order + 1] = itemID
                     end
                     entry.totalCount = entry.totalCount + (count or 1)
+                    entry.bound = entry.bound or bound or nil
                     entry.locations[#entry.locations + 1] = { bag = bag, slot = slot, count = count or 1 }
                 end
             end
@@ -6398,6 +6402,7 @@ function Database:PersistBagContents(itemMap, order, sizes)
             name = info.link and info.link:match("%[(.-)%]"),
             icon = info.texture,
             quality = quality,
+            bound = info.bound,
         }
     end
 
@@ -6488,6 +6493,7 @@ function Stored.WalkBankTabs(tabs)
                     rowOf[itemID] = #order
                 end
                 row.count = row.count + (info.stackCount or 1)
+                row.bound = row.bound or info.isBound or nil
                 slotRows[#slotRows + 1] = { tab = tabID, slot = slot, row = rowOf[itemID], count = info.stackCount or 1 }
             end
         end

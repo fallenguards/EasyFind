@@ -981,6 +981,7 @@ function API.RefreshRowDecorations()
     Decorators.generation = Decorators.generation + 1
     wipe(Decorators.candidates)
     if ns.Results and ns.Results.RefreshShownResults then ns.Results:RefreshShownResults(true) end
+    if ns.Results and ns.Results.RefreshItemGrid then ns.Results:RefreshItemGrid() end
 end
 
 -- The hovered row's tooltip drawn again (MINOR 8): a decorator's lines

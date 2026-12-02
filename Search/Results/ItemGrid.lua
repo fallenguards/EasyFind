@@ -25,12 +25,16 @@ local GetItemCooldown = (C_Item and C_Item.GetItemCooldown) or (C_Container and 
 local GetContainerItemID = C_Container and C_Container.GetContainerItemID
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local IsDressableItem = (C_Item and C_Item.IsDressableItemByID) or IsDressableItem
+local GetCoinTextureString = (C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString) or GetCoinTextureString
 
 local CELL_GAP = 4
 local SIDE_PAD = 10
 local TEXT_STRIP_EXTRA = 14
 local GLOW_TEX = "Interface\\Buttons\\UI-ActionButton-Border"
 local CHIP_CLEAR = "  |TInterface\\AddOns\\EasyFind\\textures\\clear-button:0|t"
+local GOLD, SILVER, COPPER = { 1, 0.84, 0 }, { 0.86, 0.86, 0.9 }, { 0.93, 0.59, 0.35 }
+-- Bind kinds never sold once owned: on pickup, quest, warbound (Enum.ItemBind).
+local BOUND_KINDS = { [1] = true, [4] = true, [7] = true, [8] = true }
 
 local host, page, slots
 local gridCols, gridRows, rowH = 0, 0, 1
@@ -96,6 +100,50 @@ local function ReadQuery(sections, query)
     return nil
 end
 
+-- ==== prices ================================================================
+
+local priceRow = {}
+
+-- A cell's unit price from the row price spot (an auction addon) and its
+-- word ("dim"): nil for a bound item, worn ones too, as none can be sold.
+local function CellPrice(cell)
+    local Ext = ns.Extensions
+    if not (Ext and Ext.DecoratorText) then return nil end
+    local gen = Ext.Decorators.generation
+    if cell.priceGen == gen then return cell.price, cell.priceWord end
+    local bindType = GetItemInfo and select(14, GetItemInfo(cell.itemID))
+    local value, word
+    if not (cell.bound or cell.place == "gear" or BOUND_KINDS[bindType]) then
+        priceRow.itemID, priceRow.bagItemLink = cell.itemID, cell.link
+        priceRow.category = cell.place == "bags" and "Bag" or "Bank"
+        value, word = Ext.DecoratorText("price", priceRow)
+        if type(value) ~= "number" or value <= 0 then value, word = nil, nil end
+    end
+    -- An item the client has not loaded yet may still turn out bound.
+    if bindType ~= nil or cell.bound or cell.place == "gear" then
+        cell.price, cell.priceWord, cell.priceGen = value, word, gen
+    end
+    return value, word
+end
+
+-- "45s", "2.3g", "12g", "1.5k": the price in its biggest coin, that coin's color.
+local function ShortPrice(copper)
+    if copper < 100 then return sformat("%dc", copper), COPPER end
+    if copper < 10000 then return sformat("%ds", mfloor(copper / 100)), SILVER end
+    local g = copper / 10000
+    local text
+    if g < 10 then
+        text = sformat("%.1fg", mfloor(g * 10) / 10)
+    elseif g < 1000 then
+        text = sformat("%dg", mfloor(g))
+    elseif g < 10000 then
+        text = sformat("%.1fk", mfloor(g / 100) / 10)
+    else
+        text = sformat("%dk", mfloor(g / 1000))
+    end
+    return (text:gsub("%.0([gk])$", "%1")), GOLD
+end
+
 -- ==== lines =================================================================
 
 local function Line(n)
@@ -104,7 +152,7 @@ local function Line(n)
         line = {}
         lines[n] = line
     end
-    line.header, line.hex, line.first, line.count = nil, nil, nil, nil
+    line.header, line.hex, line.first, line.count, line.total = nil, nil, nil, nil, nil
     return line
 end
 
@@ -142,6 +190,13 @@ local function Build(sections, query)
             local head = Line(lineN)
             head.header = section.header or ""
             head.hex = ClassHex(section.class)
+            -- What the shown items fetch: unit price times count.
+            local total = 0
+            for f = start, #flat do
+                local price = CellPrice(flat[f])
+                if price then total = total + price * (flat[f].count or 1) end
+            end
+            head.total = total > 0 and total or nil
             for c = 0, count - 1, gridCols do
                 lineN = lineN + 1
                 local line = Line(lineN)
@@ -395,6 +450,15 @@ local function PaintCell(btn, cell, f)
     else
         btn.glow:Hide()
     end
+    local price, word = CellPrice(cell)
+    if price then
+        local text, coin = ShortPrice(price)
+        btn.priceText:SetText(text)
+        btn.priceText:SetTextColor(coin[1], coin[2], coin[3], word == "dim" and 0.6 or 1)
+        btn.priceText:Show()
+    else
+        btn.priceText:Hide()
+    end
     btn._efCopyText = cell.name
     PaintCooldown(btn)
     btn:Show()
@@ -423,6 +487,12 @@ function Repaint()
             slot.header:Show()
         else
             slot.header:Hide()
+        end
+        if line and line.total and GetCoinTextureString then
+            slot.total:SetText(GetCoinTextureString(line.total))
+            slot.total:Show()
+        else
+            slot.total:Hide()
         end
         for c = 1, #slot.cells do
             local btn = slot.cells[c]
@@ -534,6 +604,10 @@ local function NewCell(parent)
     btn.cooldown:SetAllPoints()
     btn.countText = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
     btn.countText:SetPoint("BOTTOMRIGHT", -1, 1)
+    btn.priceText = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    btn.priceText:SetPoint("TOPLEFT", 2, -1)
+    btn.priceText:SetWordWrap(false)
+    btn.priceText:Hide()
     btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     btn:SetScript("OnClick", OnCellClick)
     btn:SetScript("OnEnter", OnCellHover)
@@ -553,17 +627,24 @@ local function EnsureSlots(cellSize)
             slot.header = page:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             slot.header:SetJustifyH("LEFT")
             slot.header:SetWordWrap(false)
+            slot.total = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            slot.total:SetJustifyH("RIGHT")
             slots[s] = slot
         end
         local y = -(s - 1) * rowH
         slot.header:ClearAllPoints()
         slot.header:SetPoint("TOPLEFT", page, "TOPLEFT", 2, y)
         slot.header:SetPoint("BOTTOMRIGHT", page, "TOPLEFT", gridCols * (cellSize + CELL_GAP) - CELL_GAP, y - cellSize)
+        slot.total:ClearAllPoints()
+        slot.total:SetPoint("RIGHT", page, "TOPLEFT", gridCols * (cellSize + CELL_GAP) - CELL_GAP - 2, y - cellSize / 2)
         for c = 1, gridCols do
             local btn = slot.cells[c] or NewCell(page)
             slot.cells[c] = btn
             btn:SetSize(cellSize, cellSize)
             btn.glow:SetSize(cellSize * 1.8, cellSize * 1.8)
+            -- Just under the stack count's size: readable at any cell size.
+            local font, countSize = btn.countText:GetFont()
+            if font then btn.priceText:SetFont(font, mmax(10, mfloor((countSize or 14) * 0.85 + 0.5)), "OUTLINE") end
             btn:ClearAllPoints()
             btn:SetPoint("TOPLEFT", page, "TOPLEFT", (c - 1) * (cellSize + CELL_GAP), y)
         end
@@ -571,6 +652,7 @@ local function EnsureSlots(cellSize)
     end
     for s = gridRows + 2, #slots do
         slots[s].header:Hide()
+        slots[s].total:Hide()
         for _, btn in ipairs(slots[s].cells) do btn:Hide() end
     end
 end
@@ -623,6 +705,11 @@ function Results:ShowItemGrid(def, query)
     Render:ApplyResultsFrameLayout(resultsFrame, virtualH, gridH, padT, stripH, 0, wasShown and same)
     rowOffset = mmax(0, mfloor(resultsFrame.scrollFrame:GetVerticalScroll() / rowH))
     Repaint()
+end
+
+-- New prices (a finished scan, a price setting): the shown grid repaints.
+function Results:RefreshItemGrid()
+    if host and host:IsShown() and shownDef then Results:ShowItemGrid(shownDef, shownQuery) end
 end
 
 -- ==== the grid layer's handlers (Search/Results/Grids.lua) ===================

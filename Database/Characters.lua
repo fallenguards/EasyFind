@@ -730,7 +730,7 @@ local function Cell(itemID, count, info, place, link)
     return {
         itemID = itemID, count = count or 1, name = name, link = link, place = place,
         icon = info and info.icon or Stored.ItemIcon(itemID), quality = quality,
-        folded = Data.Fold(name),
+        bound = info and info.bound or nil, folded = Data.Fold(name),
     }
 end
 
