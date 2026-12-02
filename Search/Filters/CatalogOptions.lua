@@ -29,6 +29,24 @@ local TYPE_BUCKETS = {
     { key = "misc",       class = 15, fallback = "Miscellaneous" },
 }
 
+-- What a client's catalog holds none of (Apps/Items/Data_*.lua, recounted by
+-- tests/test_catalog_lacks.lua): never offered there. tiers: crafting ranks.
+local LACKS = {
+    forever = { gem = true, glyph = true, housing = true, tiers = true },
+    era = { gem = true, glyph = true, housing = true, tiers = true },
+    tbc = { glyph = true, housing = true, tiers = true },
+    mists = { housing = true, tiers = true },
+}
+Filters.CATALOG_LACKS = LACKS
+
+local function Lacks(key)
+    local caps = ns.Caps or {}
+    for client, lacks in pairs(LACKS) do
+        if caps[client] and lacks[key] then return true end
+    end
+    return false
+end
+
 local function ClassName(classID, fallback)
     local n = GetItemClassInfo and GetItemClassInfo(classID)
     return (type(n) == "string" and n ~= "") and n or fallback
@@ -138,11 +156,13 @@ function Filters:BuildCatalogOptionsPopup(StylePopup, CHECK_SIZE, dropdownGuardF
     toggleAllRow:SetScript("OnClick", function()
         local tf = EnsureTypeFilters()
         local allOn = true
-        for _, b in ipairs(TYPE_BUCKETS) do
-            if tf[b.key] == false then allOn = false; break end
+        for i = 1, #typeRows do
+            if tf[typeRows[i]._bucket] == false then allOn = false; break end
         end
-        for _, b in ipairs(TYPE_BUCKETS) do tf[b.key] = not allOn end
-        for i = 1, #typeRows do typeRows[i]:SetChecked(tf[typeRows[i]._bucket] ~= false) end
+        for i = 1, #typeRows do
+            tf[typeRows[i]._bucket] = not allOn
+            typeRows[i]:SetChecked(not allOn)
+        end
         ApplyCatalog()
     end)
     y = y - ROW_H
@@ -151,18 +171,22 @@ function Filters:BuildCatalogOptionsPopup(StylePopup, CHECK_SIZE, dropdownGuardF
     y = y - HEADER_H
 
     for _, bucket in ipairs(TYPE_BUCKETS) do
-        typeRows[#typeRows + 1] = CreateCheckRow(bucket.key, ClassName(bucket.class, bucket.fallback), y)
-        y = y - ROW_H
+        if not Lacks(bucket.key) then
+            typeRows[#typeRows + 1] = CreateCheckRow(bucket.key, ClassName(bucket.class, bucket.fallback), y)
+            y = y - ROW_H
+        end
     end
 
-    y = y - SECTION_GAP
-    AddHeader(L["FILTER_ITEM_QUALITY"], y)
-    y = y - HEADER_H
-
     -- Quality bar (shared single-select template): "Quality: All", or
-    -- "Quality: <star>" once a tier is chosen.
+    -- "Quality: <star>" once a tier is chosen; only where items have ranks.
     local QUALITY_FMT = L["FILTER_QUALITY_FORMAT"]
-    local qualityDrop = Filters:BuildSelectDropdown({
+    local tiers = not Lacks("tiers")
+    if tiers then
+        y = y - SECTION_GAP
+        AddHeader(L["FILTER_ITEM_QUALITY"], y)
+        y = y - HEADER_H
+    end
+    local qualityDrop = tiers and Filters:BuildSelectDropdown({
         parent = optionsPopup,
         name = "EasyFindCatalogQualityPopup",
         width = 140,
@@ -179,10 +203,12 @@ function Filters:BuildCatalogOptionsPopup(StylePopup, CHECK_SIZE, dropdownGuardF
         stylePopup = StylePopup,
         guardFrames = dropdownGuardFrames,
     })
-    local qualityBtn = qualityDrop.button
-    qualityBtn:ClearAllPoints()
-    qualityBtn:SetPoint("TOPLEFT", optionsPopup, "TOPLEFT", PAD, y)
-    y = y - BTN_H
+    local qualityBtn = qualityDrop and qualityDrop.button
+    if qualityBtn then
+        qualityBtn:ClearAllPoints()
+        qualityBtn:SetPoint("TOPLEFT", optionsPopup, "TOPLEFT", PAD, y)
+        y = y - BTN_H
+    end
 
     local hideTipRow = CreateFrame("CheckButton", nil, optionsPopup)
     hideTipRow:SetSize(100, ROW_H)
@@ -214,15 +240,17 @@ function Filters:BuildCatalogOptionsPopup(StylePopup, CHECK_SIZE, dropdownGuardF
         local hw = 8 + headers[i]:GetStringWidth()
         if hw > contentW then contentW = hw end
     end
-    qualityDrop.setLabel(sformat(QUALITY_FMT, QualityLabel(3)))
-    local qBtnW = 14 + qualityBtn._label:GetStringWidth() + 2 + 22 + 10
-    if qBtnW > contentW then contentW = qBtnW end
-    qualityDrop.Refresh()
+    if qualityDrop then
+        qualityDrop.setLabel(sformat(QUALITY_FMT, QualityLabel(3)))
+        local qBtnW = 14 + qualityBtn._label:GetStringWidth() + 2 + 22 + 10
+        if qBtnW > contentW then contentW = qBtnW end
+        qualityDrop.Refresh()
+    end
 
     local popupW = Utils.FlyoutWidthFor(contentW, PAD)
     for i = 1, #typeRows do typeRows[i]:SetWidth(popupW - PAD * 2) end
     toggleAllRow:SetWidth(popupW - PAD * 2)
-    qualityBtn:SetWidth(popupW - PAD * 2)
+    if qualityBtn then qualityBtn:SetWidth(popupW - PAD * 2) end
     hideTipRow:SetWidth(popupW - PAD * 2)
     optionsPopup:SetSize(popupW, -y + PAD)
 
@@ -231,8 +259,10 @@ function Filters:BuildCatalogOptionsPopup(StylePopup, CHECK_SIZE, dropdownGuardF
     local function SyncOptions()
         local chainEnabled = ChainEnabled()
         RestyleHeaders()
-        qualityDrop.Refresh()
-        Utils.SetFlyoutRowEnabled(qualityBtn, chainEnabled)
+        if qualityDrop then
+            qualityDrop.Refresh()
+            Utils.SetFlyoutRowEnabled(qualityBtn, chainEnabled)
+        end
         Utils.SetFlyoutRowEnabled(toggleAllRow, chainEnabled)
         local ht = EasyFind.db.hideTooltips
         hideTipRow:SetChecked(ht and ht.items or false)
@@ -244,6 +274,6 @@ function Filters:BuildCatalogOptionsPopup(StylePopup, CHECK_SIZE, dropdownGuardF
         end
     end
 
-    optionsPopup:HookScript("OnHide", function() qualityDrop.popup:Hide() end)
-    return optionsPopup, SyncOptions, qualityDrop.popup
+    optionsPopup:HookScript("OnHide", function() if qualityDrop then qualityDrop.popup:Hide() end end)
+    return optionsPopup, SyncOptions, qualityDrop and qualityDrop.popup
 end
