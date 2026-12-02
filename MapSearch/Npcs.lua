@@ -44,7 +44,7 @@ local SERVICES = {
     { bits = 8192, en = "mana", key = "NPC_WORDS_MANA", beside = true },
     { bits = 1024, en = "ammo arrows bullets restock", key = "NPC_WORDS_AMMO" },
     { bits = 2048, en = "reagents restock", key = "NPC_WORDS_REAGENTS" },
-    { bits = 8, en = "flight", key = "NPC_WORDS_FLIGHT" },
+    { bits = 8, en = "flight taxi", short = "fp fm", key = "NPC_WORDS_FLIGHT" },
     { bits = 16, en = "inn innkeeper", key = "NPC_WORDS_INN" },
     { bits = 32, en = "bank banker", key = "NPC_WORDS_BANK" },
     { bits = 64, en = "auction auctioneer", key = "NPC_WORDS_AUCTION" },
@@ -280,7 +280,8 @@ function N.ByName(name)
     return { name = Name(i), npcID = Rec.id(i), displayID = display ~= 0 and display or nil }
 end
 
--- Every service word with its bits, from SERVICES and the locale.
+-- Every service word with its bits, from SERVICES and the locale; a short
+-- one (fp) matched only whole.
 local serviceWords
 local function ServiceWords()
     if serviceWords then return serviceWords end
@@ -293,8 +294,17 @@ local function ServiceWords()
                 serviceWords[#serviceWords + 1] = { word = w, bits = s.bits, beside = s.beside }
             end
         end
+        for w in sgmatch(s.short or "", "%S+") do
+            serviceWords[#serviceWords + 1] = { word = w, bits = s.bits, whole = true }
+        end
     end
     return serviceWords
+end
+
+-- Whether a typed word asks for service word s.
+local function ServiceWordMatch(s, word)
+    if s.whole then return s.word == word end
+    return #word >= MIN_QUERY and sfind(s.word, word, 1, true) == 1
 end
 
 local function Unpack(s)
@@ -1134,6 +1144,16 @@ local function WordStarts(low, word)
     return false
 end
 
+local function HasWord(low, word)
+    local p = sfind(low, word, 1, true)
+    while p do
+        local after = sbyte(low, p + #word)
+        if (p == 1 or sbyte(low, p - 1) == 32) and (not after or after == 32) then return true end
+        p = sfind(low, word, p + 1, true)
+    end
+    return false
+end
+
 -- Whether a title's word starts with word, in either language.
 local function TitleWord(word)
     local titleLow, titleLowEnglish = N.titleLow, N.titleLowEnglish
@@ -1155,7 +1175,7 @@ function N.KindQuery(query)
         local kind = TitleWord(word)
         local plain, beside = false, false
         for _, s in ipairs(ServiceWords()) do
-            if sfind(s.word, word, 1, true) == 1 then
+            if ServiceWordMatch(s, word) then
                 if s.beside then beside = true else plain = true end
                 if band(s.bits, VENDOR) ~= 0 then sellerAsked = true end
             end
@@ -1212,7 +1232,7 @@ end
 -- a town over a zone. N.wordPlace marks the words taken; the zones' maps
 -- fill N.mapSet, a town comes back. Nothing when every word named one.
 local function Places()
-    local words, wordRole, wordPlace = N.words, N.wordRole, N.wordPlace
+    local words, wordRole, wordPlace, wordBits = N.words, N.wordRole, N.wordPlace, N.wordBits
     local hit, wordsOf, list, mapSet = N.placeHit, N.placeWordsOf, N.placeList, N.mapSet
     wipe(hit)
     wipe(wordsOf)
@@ -1221,19 +1241,23 @@ local function Places()
     local placeWords = 0
     for w = 1, #words do
         local word = words[w]
-        if not wordRole[w] then
+        -- A title's word (Guardian of Feralas) names a place by a whole word.
+        local titled = wordRole[w] and wordBits[w] == 0
+        if not wordRole[w] or titled then
             local named = false
-            local prefix = #word >= 4
+            local prefix = #word >= 4 and not titled
             for _, t in ipairs(Towns()) do
-                if t.low == word or (prefix and WordStarts(t.low, word)) then
+                if t.low == word or (prefix and WordStarts(t.low, word)) or (titled and HasWord(t.low, word)) then
                     Named(t, w)
                     named = true
                 end
             end
             local zones = MapSearch.ZonesNamed and MapSearch:ZonesNamed(word)
             for z = 1, zones and #zones or 0 do
-                Named(zones[z], w)
-                named = true
+                if not titled or HasWord(zones[z].nameLower or "", word) then
+                    Named(zones[z], w)
+                    named = true
+                end
             end
             if named then placeWords = placeWords + 1 end
         end
@@ -1422,11 +1446,9 @@ function N.Append(out, nameSet, query, onlyMap, nearMap, along)
     local wordBeside = N.wordBeside
     for w = 1, #words do
         local bits, beside = 0, 0
-        if #words[w] >= MIN_QUERY then
-            for _, s in ipairs(ServiceWords()) do
-                if sfind(s.word, words[w], 1, true) == 1 then
-                    if s.beside then beside = bor(beside, s.bits) else bits = bor(bits, s.bits) end
-                end
+        for _, s in ipairs(ServiceWords()) do
+            if ServiceWordMatch(s, words[w]) then
+                if s.beside then beside = bor(beside, s.bits) else bits = bor(bits, s.bits) end
             end
         end
         wordBits[w], wordBeside[w] = bits, beside
