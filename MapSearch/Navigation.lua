@@ -662,6 +662,17 @@ function MapSearch:HookWorldMap()
 
     HookMapModeChanges(self)
 
+    -- Marks keep their size on screen: resized at each step of the zoom.
+    if type(WorldMapFrame.OnCanvasScaleChanged) == "function" then
+        local hold = 1
+        hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", function()
+            local now = ns.MapMarkHold()
+            if now == hold then return end
+            hold = now
+            self:UpdateIconScales()
+        end)
+    end
+
     hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
         local newMapID = WorldMapFrame:GetMapID()
         local newMapInfo = newMapID and GetMapInfo(newMapID)

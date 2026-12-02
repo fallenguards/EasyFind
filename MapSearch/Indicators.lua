@@ -93,8 +93,74 @@ ns.ZONE_ICON_GLOW_SIZE = 68
 
 ns.BREADCRUMB_SIZE = 48
 
--- WoW's map zooms by enlarging the canvas, not by changing scale, so the
--- conversion is canvasWidth / viewportWidth.
+-- Marks keep their size on screen at every zoom, as the game's own pins do
+-- (MapCanvasPinMixin:ApplyCurrentScale, limits 1 to 1.2 over the game's own
+-- zoom range), whatever zoom a map addon reaches. In 5% steps, so marks are
+-- resized only on a step.
+local mlog, mexp, mfloor, mmin, mmax = math.log, math.exp, math.floor, math.min, math.max
+local HOLD_STEP = mlog(1.05)
+local GetMapArtLayers = C_Map and C_Map.GetMapArtLayers
+local range = { lo = 0, hi = 0, w = 0, h = 0 }
+
+-- Built from the map's art layers as the client's CreateZoomLevels does:
+-- a map addon writes zoom levels of its own (Open Map's reach the world).
+local function GameRange(sc)
+    if not (sc and sc.Child and GetMapArtLayers) then return nil end
+    local mapID, w, h = WorldMapFrame:GetMapID(), sc:GetWidth(), sc:GetHeight()
+    if not (mapID and w > 0 and h > 0) then return nil end
+    if range.map == mapID and range.w == w and range.h == h then return range.lo, range.hi end
+    local layers = GetMapArtLayers(mapID)
+    local first = layers and layers[1]
+    if not (first and first.layerWidth > 0 and first.layerHeight > 0) then return nil end
+    local base = mmin(w / first.layerWidth, h / first.layerHeight)
+    local cur, lo = 0, nil
+    for i = 1, #layers do
+        local layer = layers[i]
+        local delta, n, step = layer.maxScale - layer.minScale, 1, 1
+        if delta > 0 then
+            n = 2 + (layer.additionalZoomSteps or 0)
+            step = delta / (n - 1)
+        end
+        for k = 0, n - 1 do
+            cur = mmax(layer.minScale + step * k, cur + 0.01)
+            lo = lo or cur
+        end
+    end
+    range.map, range.w, range.h, range.lo, range.hi = mapID, w, h, lo * base, cur * base
+    return range.lo, range.hi
+end
+ns.MapGameZoomRange = GameRange
+
+local PIN_START, PIN_END = 1.0, 1.2
+function ns.MapMarkHold()
+    local sc = WorldMapFrame and WorldMapFrame.ScrollContainer
+    local lo, hi = GameRange(sc)
+    if not lo then return 1 end
+    local scale = sc:GetCanvasScale()
+    if not (scale and scale > 0) then return 1 end
+    local zoomed = hi > lo and mmin(1, mmax(0, (scale - lo) / (hi - lo))) or 0
+    local k = lo / scale * (PIN_START + (PIN_END - PIN_START) * zoomed)
+    return mexp(mfloor(mlog(k) / HOLD_STEP + 0.5) * HOLD_STEP)
+end
+
+-- The view zoomed or panned past what the game's own map allows: another
+-- addon's world drawn around the map underneath.
+local PAST = 1e-3
+function ns.MapViewPast()
+    local sc = WorldMapFrame and WorldMapFrame.ScrollContainer
+    local lo, hi = GameRange(sc)
+    if not (lo and sc.CalculateScrollExtentsAtScale) then return false end
+    local scale, w, h = sc:GetCanvasScale(), sc.Child:GetWidth(), sc.Child:GetHeight()
+    if not (scale > 0 and w > 0 and h > 0) then return false end
+    if scale < lo * (1 - PAST) or scale > hi * (1 + PAST) then return true end
+    local x0, x1, y0, y1 = sc:CalculateScrollExtentsAtScale(scale)
+    local cx = (sc:GetHorizontalScroll() + sc:GetWidth() / scale / 2) / w
+    local cy = (sc:GetVerticalScroll() + sc:GetHeight() / scale / 2) / h
+    return cx < x0 - PAST or cx > x1 + PAST or cy < y0 - PAST or cy > y1 + PAST
+end
+
+-- The map zooms by scaling a canvas of fixed size: a UI size in canvas
+-- units is canvasWidth / viewportWidth of it, times the hold above.
 function ns.UIToCanvas(uiSize)
     local sc = WorldMapFrame and WorldMapFrame.ScrollContainer
     if not sc or not sc.Child then return uiSize end
@@ -103,7 +169,7 @@ function ns.UIToCanvas(uiSize)
     if not canvasW or canvasW == 0 or not viewportW or viewportW == 0 then
         return uiSize
     end
-    return uiSize * (canvasW / viewportW)
+    return uiSize * (canvasW / viewportW) * ns.MapMarkHold()
 end
 
 -- Two chevrons half a cycle apart, each sliding fast then easing toward the

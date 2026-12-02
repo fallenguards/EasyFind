@@ -19,7 +19,7 @@ local FALLBACK_TEX = "Interface\\Minimap\\Dungeon"
 
 local overlay
 local pins = {}
-local shownMap, shownWidth
+local shownMap, shownWidth, shownHold
 local since = 0
 
 local function Canvas()
@@ -120,16 +120,18 @@ local function Refresh(mapID)
     end
 end
 
--- The watch: a new map or a new zoom redraws; nothing else does.
+-- The watch: a new map or a new zoom redraws; nothing else does. A zoom
+-- is looked at the next frame, so no icon shows a tick at the old size.
 local function Watch(_, elapsed)
     since = since + elapsed
-    if since < CHECK_EVERY then return end
+    local hold = ns.MapMarkHold()
+    if since < CHECK_EVERY and hold == shownHold then return end
     since = 0
     local canvas = Canvas()
     local mapID = WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
     local width = canvas and canvas:GetWidth()
-    if mapID == shownMap and width == shownWidth then return end
-    shownMap, shownWidth = mapID, width
+    if mapID == shownMap and width == shownWidth and hold == shownHold then return end
+    shownMap, shownWidth, shownHold = mapID, width, hold
     Refresh(mapID)
 end
 
