@@ -37,6 +37,8 @@ PlaceList.PAGE = PAGE
 local SetPortraitTextureFromCreatureDisplayID = _G.SetPortraitTextureFromCreatureDisplayID
 local SHOW_MORE = { isShowMore = true }
 
+local function PaintRowFace(row, face) SetPortraitTextureFromCreatureDisplayID(row.icon, face) end
+
 local function NameLess(a, b) return a.name < b.name end
 local function ZoneMapIDDesc(a, b) return (a.zoneMapID or 0) > (b.zoneMapID or 0) end
 
@@ -406,6 +408,10 @@ function List:SetRowIcon(row, data)
     -- A creature wears its own face, drawn by the client from its model.
     if data.displayID and SetPortraitTextureFromCreatureDisplayID then
         SetPortraitTextureFromCreatureDisplayID(row.icon, data.displayID)
+    end
+    -- A creature with no model yet: its face once the game tells it.
+    if ns.NpcFaces and SetPortraitTextureFromCreatureDisplayID then
+        ns.NpcFaces.Watch(row, not data.displayID and data.npcID or nil, data, PaintRowFace)
     end
     -- A place it can navigate to: the GPS button first, the icon after it.
     local gps = self.host.routeButton and EasyFind.API.CallAction("gps", "rowButton", row, data, size)

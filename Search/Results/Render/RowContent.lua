@@ -197,6 +197,7 @@ function Render.RowContent(owner, resultRow, entry, state, isInertRow)
     -- without this clear a recycled row keeps the previous sweep.
     if resultRow.iconCooldown then resultRow.iconCooldown:Hide() end
     resultRow._efFacePending = nil
+    if ns.NpcFaces then ns.NpcFaces.Watch(resultRow, nil) end
     -- Same recycled-row rule for the overlays that only ONE branch
     -- manages: the gear-set spec badge and the outfit lock overlay were
     -- cleared inside their own branch, so a row reused by any OTHER
@@ -857,6 +858,10 @@ function Render.RowContent(owner, resultRow, entry, state, isInertRow)
                 elseif face then
                     DrawFace(resultRow, face)
                 end
+            end
+            -- A creature with no model yet: its face once the game tells it.
+            if not face and data.npcID and ns.NpcFaces and SetPortraitTextureFromCreatureDisplayID then
+                ns.NpcFaces.Watch(resultRow, data.npcID, data, DrawFace)
             end
             resultRow.icon:SetVertexColor(1, 1, 1, 1)
             resultRow.icon:SetSize(rowIconSize, rowIconSize)

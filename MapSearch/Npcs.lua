@@ -237,6 +237,13 @@ local function Roles(i)
 end
 N.Rec, N.Spot, N.Kind, N.Title = Rec, Spot, Kind, Title
 
+-- Creature i's model: the catalog's, else one the game told us (MapSearch/NpcFaces.lua); nil for none.
+local function Display(i)
+    local display = Rec.display(i)
+    if display ~= 0 then return display end
+    return ns.NpcFaces and ns.NpcFaces.Known(Rec.id(i)) or nil
+end
+
 -- The line holding byte position p of a text whose n line starts are at.
 local function LineAt(at, n, p)
     local lo, hi = 1, n
@@ -276,8 +283,7 @@ function N.ByName(name)
     if not p and N.enLow then p, at = sfind(N.enLow, key, 1, true), N.enAt end
     if not p then return nil end
     local i = LineAt(at, N.n, p + 1)
-    local display = Rec.display(i)
-    return { name = Name(i), npcID = Rec.id(i), displayID = display ~= 0 and display or nil }
+    return { name = Name(i), npcID = Rec.id(i), displayID = Display(i) }
 end
 
 -- Every service word with its bits, from SERVICES and the locale; a short
@@ -684,8 +690,7 @@ end
 function N.DisplayOfID(npcID)
     if not Load() then return nil end
     local i = IndexOfID(npcID)
-    local display = i and Rec.display(i)
-    return display and display ~= 0 and display or nil
+    return i and Display(i) or nil
 end
 
 -- A creature's name in the client's language; nil when the catalog lacks it.
@@ -827,8 +832,7 @@ function N.SpotOfID(npcID)
     local m, x, y
     if k then m, x, y = SpotPoint(k) end
     if not m then return nil end
-    local display = Rec.display(i)
-    return { name = Name(i), npcID = Rec.id(i), displayID = display ~= 0 and display or nil,
+    return { name = Name(i), npcID = Rec.id(i), displayID = Display(i),
              mapID = m, x = x, y = y, category = "npc" }
 end
 
@@ -1026,10 +1030,9 @@ local function Row(i, k)
                 end
             end
         end
-        local display = Rec.display(i)
         local title = N.titleName[t]
         poi = { name = Name(i), category = "npc", isStatic = true, npcID = Rec.id(i), catalog = true,
-                displayID = display ~= 0 and display or nil,
+                displayID = Display(i),
                 -- What it is ("Journeyman Enchanter"), for the row's subtext.
                 npcTitle = title and title ~= "" and title or nil,
                 keywords = #keywords > 0 and keywords or nil }
