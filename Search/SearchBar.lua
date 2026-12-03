@@ -1333,15 +1333,7 @@ function Search:CreateSearchFrame()
             return
         end
 
-        -- Match the keybind capture's combo format: ALT-CTRL-SHIFT-key.
-        -- GetBindingAction is the correct API (GetBindingByKey doesn't
-        -- exist) and returns the binding name for a given key combo.
-        local mod = ""
-        if IsAltKeyDown()     then mod = mod .. "ALT-"  end
-        if IsControlKeyDown() then mod = mod .. "CTRL-" end
-        if IsShiftKeyDown()   then mod = mod .. "SHIFT-" end
-        local boundAction = GetBindingAction and GetBindingAction(mod .. key)
-        if boundAction and string.sub(boundAction, 1, 9) == "EASYFIND_" then
+        if EasyFind:IsOwnKey(Utils.ModifierCombo(key)) then
             Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", true)
             return
         end
@@ -1894,6 +1886,10 @@ function Search:CreateSearchFrame()
                 Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", true)
                 return
             end
+        end
+        if EasyFind:IsOwnKey(Utils.ModifierCombo(key)) then
+            Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", true)
+            return
         end
         -- Decide whether this key is one we actually use for nav. If
         -- not (e.g. WASD movement, plain SPACE for jumping, ability

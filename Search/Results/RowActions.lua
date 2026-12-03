@@ -99,8 +99,7 @@ function RowActions.Refusal(combo)
     if TAKEN[combo] or combo:match("^ALT%-%d$") or combo:match("^ALT%-NUMPAD%d$") then
         return L["ROWACT_TAKEN"]
     end
-    local bound = GetBindingAction and GetBindingAction(combo)
-    if bound and bound:sub(1, 9) == "EASYFIND_" then return L["ROWACT_TAKEN"] end
+    if EasyFind:IsOwnKey(combo) then return L["ROWACT_TAKEN"] end
     return nil
 end
 

@@ -1108,6 +1108,18 @@ EasyFind.GetAccountKeybind = function(_, action)
     return EasyFindDB and EasyFindDB.accountKeybinds and EasyFindDB.accountKeybinds[action]
 end
 
+-- A combo ("CTRL-SPACE") EasyFind runs: an account key or a named binding.
+function EasyFind:IsOwnKey(combo)
+    local store = EasyFindDB and EasyFindDB.accountKeybinds
+    if store then
+        for i = 1, #EASYFIND_BINDINGS do
+            if store[EASYFIND_BINDINGS[i]] == combo then return true end
+        end
+    end
+    local action = GetBindingAction and GetBindingAction(combo)
+    return action ~= nil and action:sub(1, 9) == "EASYFIND_"
+end
+
 -- Reset All restores the suggested account binds and re-applies the
 -- override clicks immediately, so the keys work without a rebind.
 function EasyFind:ResetAccountKeybindsToDefaults()

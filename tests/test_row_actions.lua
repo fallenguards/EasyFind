@@ -18,7 +18,7 @@ local function World()
     env.IsAltKeyDown = function() return held.alt end
     env.IsControlKeyDown = function() return held.ctrl end
     env.IsShiftKeyDown = function() return held.shift end
-    env.GetBindingAction = function() return "" end
+    env.EasyFind.IsOwnKey = function(_, combo) return combo == "CTRL-SPACE" end
     local Utils = ns.Utils
     Utils.IsModifierKey = function(k) return k == "LALT" or k == "LCTRL" or k == "LSHIFT" end
     Utils.ModifierCombo = function(key)
@@ -49,6 +49,7 @@ function tests.aChordHoldsAltOrCtrlAndIsNotTheBoxs()
     H.assertNotNil(RA.Refusal("ALT-3"), "a row shortcut")
     H.assertNotNil(RA.Refusal("CTRL-C"), "copy")
     H.assertNotNil(RA.Refusal("CTRL-SHIFT-C"), "the EasyFind link")
+    H.assertNotNil(RA.Refusal("CTRL-SPACE"), "one of EasyFind's own keys")
     H.assertNil(RA.Refusal("ALT-N"))
     H.assertNil(RA.Refusal("CTRL-SHIFT-N"))
 end
