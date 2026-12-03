@@ -7,6 +7,7 @@ local Icons = ns.ResultIcons
 
 local sformat = Utils.sformat
 local mfloor = Utils.mfloor
+local mmin, mmax = Utils.mmin, Utils.mmax
 local AbbrevBinding = Render.AbbrevBinding
 local SetClippedText = Render.SetClippedText
 
@@ -82,8 +83,10 @@ function Render.SettingsWidget(resultRow, data, entry)
             local sliderVar = data.sliderVariable
             local rawVal = ns.ResultRows:ReadSettingVariable(sliderVar)
             local numVal = tonumber(rawVal) or data.settingMin or 0
-            local sMin = data.settingMin or 0
-            local sMax = data.settingMax or 1
+            -- Never under the value set: a range we hold that the game exceeds
+            -- would show it cut and write the cut on any touch.
+            local sMin = mmin(data.settingMin or 0, numVal)
+            local sMax = mmax(data.settingMax or 1, numVal)
             local stepVal = data.settingStep or 1
             if sMax <= sMin then sMax = sMin + 1 end
             local slider = resultRow.settingSlider
@@ -210,7 +213,8 @@ function Render.SettingsWidget(resultRow, data, entry)
             local rawVal = ns.ResultRows:ReadSettingVariable(data.settingVariable)
             local numVal = tonumber(rawVal) or data.settingMin
 
-            local sMin, sMax = data.settingMin, data.settingMax
+            -- Never under the value set (nameplate distance: 41 here, 45 in the game).
+            local sMin, sMax = mmin(data.settingMin, numVal), mmax(data.settingMax, numVal)
             local stepVal = data.settingStep or 1
             if sMax <= sMin then sMax = sMin + 1 end
             local slider = resultRow.settingSlider

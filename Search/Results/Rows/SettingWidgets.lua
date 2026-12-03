@@ -9,7 +9,7 @@ local L = ns.L
 
 local sformat = Utils.sformat
 local mfloor = Utils.mfloor
-local mmax = Utils.mmax
+local mmin, mmax = Utils.mmin, Utils.mmax
 
 local CreateFrame = CreateFrame
 local GameTooltip = GameTooltip
@@ -152,22 +152,25 @@ function Rows.CreateSettingWidgets(resultRow)
     -- which would be too expensive to refresh on; OnMouseUp fires once.
     settingSlider:HookScript("OnMouseUp", function() Search:RefreshResults() end)
 
-    stepBack:SetScript("OnClick", function()
+    -- A step from the game's value now, not the one drawn: another addon may
+    -- have changed it since, and stepping the drawn one wrote it back.
+    local function Step(direction)
         local slider = resultRow.settingSlider
         if not slider:IsShown() then return end
-        local cur = slider:GetValue()
+        local cur = tonumber(Rows:ReadSettingVariable(slider._settingVar)) or slider:GetValue()
+        local lo, hi = slider:GetMinMaxValues()
+        if cur < lo or cur > hi then
+            slider._updating = true
+            slider:SetMinMaxValues(mmin(lo, cur), mmax(hi, cur))
+            slider:SetValue(cur)
+            slider._updating = false
+        end
         local step = slider:GetValueStep()
         if step == 0 then step = 1 end
-        slider:SetValue(clampToRange(cur - step, slider))
-    end)
-    stepFwd:SetScript("OnClick", function()
-        local slider = resultRow.settingSlider
-        if not slider:IsShown() then return end
-        local cur = slider:GetValue()
-        local step = slider:GetValueStep()
-        if step == 0 then step = 1 end
-        slider:SetValue(clampToRange(cur + step, slider))
-    end)
+        slider:SetValue(clampToRange(cur + direction * step, slider))
+    end
+    stepBack:SetScript("OnClick", function() Step(-1) end)
+    stepFwd:SetScript("OnClick", function() Step(1) end)
 
     -- Slider/stepper clicks bypass resultRow's PostClick (clicks on a
     -- child frame don't bubble to the parent button) so the row's own
