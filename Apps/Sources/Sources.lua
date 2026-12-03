@@ -166,10 +166,14 @@ local function Profession(skill)
     return name or nil
 end
 
-local function RecipeSkill(r)
-    local name = Profession(r.skill) or ""
-    if r.rank and r.rank > 1 then return sformat("%s %d", name, r.rank) end
+local function ProfessionRank(skill, rank)
+    local name = Profession(skill) or ""
+    if rank and rank > 1 then return sformat("%s %d", name, rank) end
     return name
+end
+
+local function RecipeSkill(r)
+    return ProfessionRank(r.skill, r.rank)
 end
 
 local function CreatureName(id)
@@ -295,6 +299,37 @@ function SourceData.QuestRewards(questID)
     return rewardsOf[questID]
 end
 
+-- An item's gear row from its data string: only the quest, craft and world
+-- drop parts are read (a record would parse its drop lists too).
+local function GearRow(itemID, s)
+    local quests = s:match("^q([%d,]+)") or s:match(";q([%d,]+)")
+    for q in (quests or ""):gmatch("%d+") do
+        local quest = Quest(tonumber(q))
+        if quest then
+            local level = quest.level and quest.level > 0 and quest.level or nil
+            return { itemID = itemID, kind = "quest", questID = quest.id, level = level, keywords = { quest.title },
+                     note = L["SOURCES_QUEST_REWARD"] .. ": "
+                         .. Join(quest.title, level and sformat(L["SOURCES_LEVEL_FMT"], level)) }
+        end
+    end
+    local spell = s:match("^c(%d+)") or s:match(";c(%d+)")
+    local recipe = spell and D.recipes[tonumber(spell)]
+    if recipe then
+        local skill, rank = recipe:match("^(%d+),(%d+)")
+        skill, rank = tonumber(skill), tonumber(rank)
+        return { itemID = itemID, kind = "crafted", skill = skill, rank = rank, keywords = { Profession(skill) },
+                 note = sformat(L["SOURCES_CRAFTED_FMT"], ProfessionRank(skill, rank)) }
+    end
+    -- Creatures of these levels drop it from a world-drop pool.
+    local lo, hi = s:match("^w(%d+)%-(%d+)")
+    if not lo then lo, hi = s:match(";w(%d+)%-(%d+)") end
+    if lo then
+        lo, hi = tonumber(lo), tonumber(hi)
+        return { itemID = itemID, kind = "world", minLevel = lo, maxLevel = hi, keywords = { L["SOURCES_WORLD_DROP"] },
+                 note = L["SOURCES_WORLD_DROP"] .. ": " .. sformat(L["SOURCES_LEVELS_FMT"], lo, hi) }
+    end
+end
+
 -- The gear the player's side gets from a quest, else a craft, else a world
 -- drop (the sources gear action, Search/SourceGear.lua): { itemID, kind,
 -- note, keywords, questID, level, skill, rank, minLevel, maxLevel };
@@ -305,29 +340,7 @@ function SourceData.Gear(isGear)
     local out = {}
     for itemID, s in pairs(D.items) do
         if (s:find("^[qcw]") or s:find(";[qcw]")) and isGear(itemID) then
-            local rec = Record(itemID)
-            local row
-            for _, e in ipairs(rec.q or NONE) do
-                local quest = Quest(e[1])
-                if quest then
-                    local level = quest.level and quest.level > 0 and quest.level or nil
-                    row = { itemID = itemID, kind = "quest", questID = quest.id, level = level, keywords = { quest.title },
-                            note = L["SOURCES_QUEST_REWARD"] .. ": "
-                                .. Join(quest.title, level and sformat(L["SOURCES_LEVEL_FMT"], level)) }
-                    break
-                end
-            end
-            local r = not row and rec.c and rec.c[1] and Recipe(rec.c[1][1])
-            if r then
-                row = { itemID = itemID, kind = "crafted", skill = r.skill, rank = r.rank, keywords = { Profession(r.skill) },
-                        note = sformat(L["SOURCES_CRAFTED_FMT"], RecipeSkill(r)) }
-            end
-            -- Creatures of these levels drop it from a world-drop pool.
-            if not row and rec.w then
-                local lo, hi = rec.w[1], rec.w[2]
-                row = { itemID = itemID, kind = "world", minLevel = lo, maxLevel = hi, keywords = { L["SOURCES_WORLD_DROP"] },
-                        note = L["SOURCES_WORLD_DROP"] .. ": " .. sformat(L["SOURCES_LEVELS_FMT"], lo, hi) }
-            end
+            local row = GearRow(itemID, s)
             if row then out[#out + 1] = row end
         end
     end
