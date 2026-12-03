@@ -19,6 +19,8 @@ local L = ns.L
 local ipairs, pairs, type, tonumber = Utils.ipairs, Utils.pairs, Utils.type, Utils.tonumber
 local sformat, tsort = Utils.sformat, Utils.tsort
 local C_Map = C_Map
+local GetItemInfoInstant = C_Item and C_Item.GetItemInfoInstant
+local QUEST_ITEM = Enum and Enum.ItemClass and Enum.ItemClass.Questitem or 12
 
 local NONE = {}
 -- The spell of each profession: its name in the client's language.
@@ -429,7 +431,12 @@ function SourceData.Sections(itemID)
     end
     local needs = {}
     QuestRows(rec.u, needs)
-    Add(out, L["SOURCES_NEEDED_FOR"], needs)
+    -- A quest item's page opens with the quests it is for, above its drops.
+    if #needs > 0 and GetItemInfoInstant and select(6, GetItemInfoInstant(itemID)) == QUEST_ITEM then
+        table.insert(out, 1, { label = L["SOURCES_NEEDED_FOR"], rows = needs })
+    else
+        Add(out, L["SOURCES_NEEDED_FOR"], needs)
+    end
     return out
 end
 

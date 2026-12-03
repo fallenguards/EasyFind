@@ -48,6 +48,10 @@ local function Load(opts)
     env.C_QuestLog = { GetTitleForQuestID = function() return nil end }
     env.C_TradeSkillUI = nil
     env.UnitFactionGroup = function() return opts.faction or "Alliance" end
+    -- opts.questItems: the items the game classes as quest items.
+    env.C_Item = setmetatable({ GetItemInfoInstant = function(id)
+        return id, nil, nil, nil, nil, (opts.questItems or {})[id] and 12 or 7, 0
+    end }, { __index = env.C_Item })
     local own = {}
     for _, f in ipairs({ "Sources.lua", "Data_Era.lua", "Data_TBC.lua", "Data_Forever.lua" }) do
         local chunk = assert(loadfile(H.ADDON_ROOT .. "/Apps/Sources/" .. f, "t", env))
@@ -145,6 +149,27 @@ function tests.linenCloth_dropsFromCreatures_andIsAReagent()
     end
     local bandage = Find(page["Reagent for"], "item", HEAVY_LINEN_BANDAGE)
     H.assertEq(bandage and bandage.note, "First Aid 40, 2 needed")
+end
+
+-- Forever's own quest item: the quest needing it is known only from the item's public page.
+function tests.forevers_ownQuestItem_namesTheQuestNeedingIt()
+    local _, Page = Load({ client = "forever", faction = "Horde" })
+    local page = Page(275997)
+    local need = page["Needed for quests"]
+    H.assertTrue(need ~= nil and need[1] ~= nil and need[1].name == "Source of Power", "Cracked Sentry Core: Source of Power")
+    H.assertNotNil(Find(page["Dropped by"], "creature", 246664), "and the Fragmented Sentry that drops it")
+end
+
+-- A quest item's quest sat under its drops, out of sight past eleven
+-- creatures (Intact Limbs, 2026-12-04: "absolute lie"): it opens the page.
+function tests.aQuestItemsPage_opensWithTheQuestItIsFor()
+    local INTACT_LIMBS = 268580
+    local ns = Load({ client = "forever", faction = "Horde", questItems = { [INTACT_LIMBS] = true } })
+    local sections = ns.SourceData.Sections(INTACT_LIMBS)
+    H.assertEq(sections[1].label, "Needed for quests", "first")
+    H.assertEq(sections[1].rows[1].name, "Light's Justice")
+    local plain = Load({ client = "forever", faction = "Horde" }).SourceData.Sections(INTACT_LIMBS)
+    H.assertEq(plain[#plain].label, "Needed for quests", "an item the game does not class a quest item: last, as before")
 end
 
 function tests.copperOre_isGatheredFromVeins_eachWithItsSpots()
