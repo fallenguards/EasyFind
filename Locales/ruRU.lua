@@ -419,6 +419,7 @@ L["INSTANCE_PIN_WAYPOINT_TT"]           = "Щелкните, чтобы пост
 L["INSTANCE_PIN_GET_GPS_FMT"]           = "Установите %s, чтобы прокладывать сюда маршрут щелчком."
 L["OPT_INSTANCE_PIN_GPS_TIP"]           = "Подсказка GPS у входов"
 L["FILTER_EXTENSIONS"]                  = "Расширения"
+L["ROW_SETTINGS_FMT"]                   = "Настройки: %s"
 L["OPT_CLIPBOARD_HINT"]                 = "Что записывает история, сколько хранит и как долго. Записи общие для всех персонажей этого аккаунта."
 L["EXTBTN_LOCK"]                        = "Закрепить"
 L["EXTBTN_UNLOCK"]                      = "Открепить"

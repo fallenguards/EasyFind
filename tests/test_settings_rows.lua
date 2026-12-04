@@ -199,5 +199,63 @@ function tests.feedNeverLoadsTheOptionsWindow()
     H.assertTrue(feed:find("SettingsRows.Rows", 1, true) ~= nil, "feed reads the declarations")
 end
 
+-- Typing "settings" found no row opening EasyFind's window near the top,
+-- and "gps settings" none for the extension's page (2026-12-04): a
+-- settings word offers that row, the other words naming the page.
+local function Openers()
+    local _, ns = Setup()
+    local opened = {}
+    ns.RequestOptionsPanel = function() return true end
+    ns.Options = { Show = function() opened[#opened + 1] = "window" end,
+                   OpenAtExtension = function(_, id) opened[#opened + 1] = id end }
+    ns.Extensions = { Get = function(id) if id == "notes" then return { keywords = { "journal" } } end end }
+    local function Names(text)
+        local out = {}
+        for _, row in ipairs(ns.SettingsRows.OpenerMatches(text, {})) do out[#out + 1] = row.name end
+        return table.concat(out, "|")
+    end
+    return ns, Names, opened
+end
+
+function tests.aSettingsWord_offersTheRowOpeningEasyFindsWindow()
+    local ns, Names, opened = Openers()
+    for _, text in ipairs({ "settings", "Settings", "sett", "options", "config", "easyfind settings",
+                            "settings easyfind", "ef options", "easy find settings", "easyf sett" }) do
+        H.assertEq(Names(text), "EasyFind Settings", text)
+    end
+    local row = ns.SettingsRows.OpenerMatches("settings", {})[1]
+    H.assertTrue(row.settingsRow and row.noPin and row.noLearn, "a row of its own kind, never pinned or learned")
+    row.nativeRun()
+    H.assertEq(opened[1], "window", "the click opens the window")
+    for _, text in ipairs({ "set", "settle", "setup", "option", "bank", "" }) do
+        H.assertEq(Names(text), text == "option" and "EasyFind Settings" or "", text)
+    end
+end
+
+function tests.anExtensionsNameAndASettingsWord_offerItsPage()
+    local ns, Names, opened = Openers()
+    H.assertEq(Names("notes settings"), "Notes Settings")
+    H.assertEq(Names("settings notes"), "Notes Settings")
+    H.assertEq(Names("chat options"), "Chat Settings")
+    H.assertEq(Names("journal settings"), "Notes Settings", "one of its words")
+    H.assertEq(Names("clipboard settings"), "Clipboard History Settings")
+    H.assertEq(Names("history settings"), "Clipboard History Settings", "a word of its name")
+    H.assertEq(Names("bank settings"), "", "no page named so: no row")
+    H.assertEq(Names("notes"), "", "no settings word: the launcher's, not this")
+    H.assertEq(Names("menu settings"), "", "the menu's own page is no extension")
+    local row = ns.SettingsRows.OpenerMatches("notes settings", {})[1]
+    H.assertEq(row.settingsOf, "notes", "its glyph the extension's")
+    row.nativeRun()
+    H.assertEq(opened[1], "notes", "the click opens its page")
+end
+
+function tests.theOpenerRows_sitInTheLaunchersNameBand()
+    local query = source("Search/Query.lua")
+    H.assertTrue(query:find("ns.SettingsRows.OpenerMatches(text, wipe(SCRATCH.settingOpeners))", 1, true) ~= nil, "asked each query")
+    H.assertTrue(query:find("combined[#combined + 1] = { data = openers[oi], score = LAUNCHER_NAME_SCORE }", 1, true) ~= nil,
+        "scored as a launcher's name")
+    H.assertTrue(source("Search/Results/ResultState.lua"):find("settingOpeners = {}", 1, true) ~= nil, "its scratch list")
+end
+
 local pass, fail, failures = H.runSuite("SettingsRows", tests)
 return { pass = pass, fail = fail, failures = failures }

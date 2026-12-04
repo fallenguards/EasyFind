@@ -129,6 +129,8 @@ local function IsRightSideIconData(d)
         -- An extension's row: its own icon at the right, its extension's
         -- glyph at the left (EasyFind.API, a row's icon).
         or ((d.icon or d.iconAtlas) and ns.Extensions and ns.Extensions.ProviderOf(d) ~= nil)
+        -- A row opening settings: EasyFind's or the extension's glyph.
+        or d.settingsRow
 end
 
 local function SetButtonFrameIcon(resultRow, frameName, iconSize)
@@ -224,7 +226,7 @@ function Icons:GetAppGlyphIcon(data)
     if not data then return nil end
     if data.calculatorResult then return FLAT_CATEGORY_ICONS.calculator end
     if data.quicklistID then return FLAT_CATEGORY_ICONS.quicklist end
-    local def = ns.Extensions and ns.Extensions.Get(ns.ApplicationEntryID and ns.ApplicationEntryID(data))
+    local def = ns.Extensions and ns.Extensions.Get(data.settingsOf or (ns.ApplicationEntryID and ns.ApplicationEntryID(data)))
     if not (def and def.icon) then return nil end
     local glyph = appGlyphs[def]
     if not glyph or glyph.tex ~= def.icon then
@@ -252,6 +254,8 @@ function Icons:GetFlatCategoryIcon(data)
     if not data then return nil end
     -- A row that brings its own (the character pages).
     if data.glyph then return data.glyph end
+    -- The row opening EasyFind's window or an extension's page.
+    if data.settingsRow then return FLAT_CATEGORY_ICONS.settingAddon end
     if data.calculatorResult then return FLAT_CATEGORY_ICONS.calculator end
     -- App launcher rows wear the apps-button waffle as their general glyph;
     -- the app's own glyph renders on the row's right via GetAppGlyphIcon.

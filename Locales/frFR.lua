@@ -419,6 +419,7 @@ L["INSTANCE_PIN_WAYPOINT_TT"]           = "Cliquez pour placer un point de passa
 L["INSTANCE_PIN_GET_GPS_FMT"]           = "Obtenez %s pour vous y rendre d'un clic."
 L["OPT_INSTANCE_PIN_GPS_TIP"]           = "Astuce GPS sur les entrées"
 L["FILTER_EXTENSIONS"]                  = "Extensions"
+L["ROW_SETTINGS_FMT"]                   = "Paramètres de %s"
 L["OPT_CLIPBOARD_HINT"]                 = "Ce que l'historique enregistre, combien il conserve et pendant combien de temps. Les entrées sont partagées par tous les personnages de ce compte."
 L["EXTBTN_LOCK"]                        = "Verrouiller"
 L["EXTBTN_UNLOCK"]                      = "Déverrouiller"

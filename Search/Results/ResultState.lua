@@ -25,6 +25,7 @@ local SCRATCH = {
     currencyInfoCache = {},
     renderState = {},
     launchers = {},
+    settingOpeners = {},
     -- The rendered list's geometry and the frames its rows hold.
     rowTops = {},
     rowHeights = {},

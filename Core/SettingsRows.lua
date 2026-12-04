@@ -191,6 +191,82 @@ function SettingsRows.ExtensionPages()
     return pages
 end
 
+-- Rows that open the window: "settings" EasyFind's, "gps settings" (or
+-- "settings gps") that extension's page. A settings word whole or from
+-- its fourth letter; the other words name the page.
+local SETTING_WORDS = { "settings", "setting", "options", "option", "config", "configure", "preferences" }
+local LOGO_TEX = "Interface\\AddOns\\EasyFind\\textures\\SpyglassMinimap"
+local openerRows, restWords = {}, {}
+
+local function SettingWord(word)
+    if #word < 4 then return false end
+    for i = 1, #SETTING_WORDS do
+        if SETTING_WORDS[i]:sub(1, #word) == word then return true end
+    end
+    local own, opts = _G["SETTINGS"], _G["OPTIONS"]
+    return (own ~= nil and own:lower() == word) or (opts ~= nil and opts:lower() == word)
+end
+
+local function StartsWord(hay, q)
+    return hay:sub(1, #q) == q or hay:find(" " .. q, 1, true) ~= nil
+end
+
+local function OpenWindow()
+    if ns.RequestOptionsPanel and ns.RequestOptionsPanel() and ns.Options then ns.Options:Show() end
+end
+
+local function OpenerRow(key, name)
+    local row = openerRows[key]
+    if not row then
+        row = { settingsRow = true, noPin = true, noLearn = true }
+        if key == "easyfind" then
+            row.nativeRun, row.icon, row.searchCommandDesc = OpenWindow, LOGO_TEX, "/ef"
+        else
+            row.settingsOf, row.searchCommandDesc = key, "EasyFind: " .. L["FILTER_EXTENSIONS"]
+            row.nativeRun = function()
+                if ns.RequestOptionsPanel and ns.RequestOptionsPanel() and ns.Options then ns.Options:OpenAtExtension(key) end
+            end
+        end
+        openerRows[key] = row
+    end
+    row.name = sformat(L["ROW_SETTINGS_FMT"], name)
+    row.nameLower = row.name:lower()
+    return row
+end
+
+function SettingsRows.OpenerMatches(text, out)
+    if not text or #text < 4 then return out end
+    local n, said = 0, false
+    for word in text:lower():gmatch("%S+") do
+        if not said and SettingWord(word) then
+            said = true
+        else
+            n = n + 1
+            restWords[n] = word
+        end
+    end
+    for i = #restWords, n + 1, -1 do restWords[i] = nil end
+    if not said then return out end
+    local rest = table.concat(restWords, " ")
+    if rest == "" or rest == "ef" or rest == "easy find" or (#rest >= 3 and ("easyfind"):sub(1, #rest) == rest) then
+        out[#out + 1] = OpenerRow("easyfind", "EasyFind")
+        return out
+    end
+    if #rest < 2 then return out end
+    local Extensions = ns.Extensions
+    for _, page in ipairs(SettingsRows.ExtensionPages()) do
+        if page.id ~= "menu" then
+            local def = Extensions and Extensions.Get and Extensions.Get(page.id)
+            local hit = page.id == rest or StartsWord(page.name:lower(), rest)
+            for i = 1, def and def.keywords and #def.keywords or 0 do
+                hit = hit or StartsWord(def.keywords[i]:lower(), rest)
+            end
+            if hit then out[#out + 1] = OpenerRow(page.id, page.name) end
+        end
+    end
+    return out
+end
+
 local function Check(name, tooltip, get, set)
     return { name = name, control = { kind = "check", tooltip = tooltip, get = get, set = set } }
 end

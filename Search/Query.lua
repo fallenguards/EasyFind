@@ -1286,6 +1286,12 @@ function Search:OnSearchTextChangedNow(text, force)
             combined[#combined + 1] = { data = launcher, score = byName and LAUNCHER_NAME_SCORE or LAUNCHER_WORD_SCORE }
         end
     end
+    -- "settings", "gps settings": the row opening EasyFind's window or that
+    -- extension's page, in the launchers' name band.
+    if not quickFilter and not calculatorData and not calculatorLauncher and ns.SettingsRows then
+        local openers = ns.SettingsRows.OpenerMatches(text, wipe(SCRATCH.settingOpeners))
+        for oi = 1, #openers do combined[#combined + 1] = { data = openers[oi], score = LAUNCHER_NAME_SCORE } end
+    end
     -- Under @notes a query that is no note's title offers to make one so
     -- titled, last in the list.
     if quickFilter and quickFilter.key == "notes" and text ~= "" and ns.Notes and ns.Notes.NewFromSearch then

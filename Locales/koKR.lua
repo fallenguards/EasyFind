@@ -419,6 +419,7 @@ L["INSTANCE_PIN_WAYPOINT_TT"]           = "클릭하면 이곳에 웨이포인�
 L["INSTANCE_PIN_GET_GPS_FMT"]           = "클릭 한 번으로 이곳까지 경로를 안내받으려면 %s을(를) 설치하세요."
 L["OPT_INSTANCE_PIN_GPS_TIP"]           = "입구 아이콘에 GPS 안내 표시"
 L["FILTER_EXTENSIONS"]                  = "확장 기능"
+L["ROW_SETTINGS_FMT"]                   = "%s 설정"
 L["OPT_CLIPBOARD_HINT"]                 = "기록이 무엇을 저장하고 얼마나, 얼마 동안 보관하는지 정합니다. 항목은 이 계정의 모든 캐릭터가 공유합니다."
 L["EXTBTN_LOCK"]                        = "잠금"
 L["EXTBTN_UNLOCK"]                      = "잠금 해제"
