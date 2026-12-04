@@ -300,12 +300,13 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic per aprire, di nuovo per chiuder
 L["SHOWME_SAY_REMOVE"]                  = "Trascina qui per rimuovere"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovità|r\n" ..
-    "    |cff999999-|r Patrimonio di ogni personaggio e di tutti insieme, in @alts\n" ..
-    "    |cff999999-|r Prezzi d'asta dei tuoi oggetti, con EasyFind: Auctionator Extension o EasyFind: TradeSkillMaster Extension\n" ..
-    "    |cff999999-|r Esperienza di riposo di ogni tuo personaggio che sale ancora di livello, in @alts\n" ..
-    "    |cff999999-|r Con EasyFind: Questie Extension, Ctrl su una missione mostra tutta la sua catena e Shift le ricompense in oggetti\n" ..
+    "    |cff999999-|r Mostra solo la mia fazione: le ricerche come \"banca\" o \"locanda\" saltano quelli dell'altra fazione (attivo di base)\n" ..
+    "    |cff999999-|r Digita \"settings\": una riga apre le impostazioni di EasyFind; con il nome di un'estensione, la sua pagina\n" ..
+    "    |cff999999-|r Su WoW Forever, le righe dei PNG mostrano il volto di ogni PNG, anche di quelli che non hai mai incontrato\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffModificato|r\n" ..
+    "    |cff999999-|r Le icone della mappa mantengono la loro dimensione a ogni zoom\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorretto|r\n" ..
-    "    |cff999999-|r Cercare una zona con un servizio (maestro di volo, istruttore) trova le sue creature\n"
+    "    |cff999999-|r Scrivere solo il nome di una zona non mostra più un errore\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Aggiungi alias"

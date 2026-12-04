@@ -300,12 +300,13 @@ L["SHOWME_SAY_TOGGLE"]                  = "点击打开，再点关闭"
 L["SHOWME_SAY_REMOVE"]                  = "拖到这里即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r @alts 中显示每个角色及全部角色的净资产\n" ..
-    "    |cff999999-|r 配合 EasyFind: Auctionator Extension 或 EasyFind: TradeSkillMaster Extension 显示物品的拍卖价格\n" ..
-    "    |cff999999-|r @alts 中显示每个仍在升级的角色的休息经验\n" ..
-    "    |cff999999-|r 配合 EasyFind: Questie Extension，在任务上按 Ctrl 列出整条任务链，按 Shift 列出物品奖励\n" ..
+    "    |cff999999-|r 仅显示本阵营：搜索“银行”或“旅店”等时跳过另一阵营的（默认开启）\n" ..
+    "    |cff999999-|r 输入“settings”会出现打开EasyFind设置的一行；加上扩展名称则打开该扩展的页面\n" ..
+    "    |cff999999-|r 在 WoW Forever 中，NPC 行会显示每个 NPC 的头像，包括从未遇到过的 NPC\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff变更|r\n" ..
+    "    |cff999999-|r 地图图标在任何缩放下都保持相同大小\n" ..
     "|cffFFD100\226\128\162|r |cffffffff修复|r\n" ..
-    "    |cff999999-|r 搜索区域加服务（飞行管理员、训练师）可以找到对应的NPC\n"
+    "    |cff999999-|r 只输入区域名称不再报错\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "添加别名"

@@ -4,6 +4,25 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.10.0] - 2026-12-04
+
+### Added
+- **Show own faction only**: searches like "bank" or "inn" skip the other faction's. On by default, the last row of the Map filter; towns, zones and anyone you search by name are still found
+- **NPC faces on WoW Forever**: an NPC row with a blank face asks the game for it and keeps it, so Forever's own NPCs show their faces too, even ones you have never met
+- **Settings from the search bar**: type "settings" for a row that opens EasyFind's settings, or an extension's name with it ("gps settings", "notes settings") for that extension's page
+
+### Changed
+- **Map icons keep their size**: EasyFind's pins, highlights and icons on the map stay about the same size on screen at every zoom, as the game's own icons do, also under map addons that zoom further than the game, with no flash of the old size as the zoom jumps
+- **Gear in item sources**: the gear list opens faster
+
+### Fixed
+- **A zone's name alone**: typing only a zone's name ("thousand needles") no longer shows an error
+- **The toggle key**: with the search bar always shown, the key that opens it closes it again
+- **Right-click menus in a fight**: the target's and a player's right-click menu no longer show an error in battlegrounds
+- **Setting sliders in search results**: a slider shows the setting's real value even past its usual range, and its arrows step from the setting as it is now
+
+---
+
 ## [5.9.0] - 2026-12-02
 
 ### Added

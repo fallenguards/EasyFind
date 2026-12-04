@@ -331,12 +331,13 @@ L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Net worth for each character and all of them, from \"net worth\" or @alts\n" ..
-    "    |cff999999-|r Auction prices on your items, with EasyFind: Auctionator Extension or EasyFind: TradeSkillMaster Extension\n" ..
-    "    |cff999999-|r Rested XP for each of your leveling characters on @alts\n" ..
-    "    |cff999999-|r With EasyFind: Questie Extension, Ctrl on a quest lists its whole chain and Shift its item rewards\n" ..
+    "    |cff999999-|r Show own faction only: searches like \"bank\" or \"inn\" skip the other faction's (on by default)\n" ..
+    "    |cff999999-|r Type \"settings\" for a row that opens EasyFind's settings; add an extension's name for its page\n" ..
+    "    |cff999999-|r On WoW Forever, NPC rows show every NPC's face, even ones you have never met\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffChanged|r\n" ..
+    "    |cff999999-|r Map icons stay the same size at every zoom\n" ..
     "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r Searches like \"thousand needles fp\" find their creatures\n"
+    "    |cff999999-|r Typing only a zone's name no longer shows an error\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

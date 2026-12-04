@@ -302,12 +302,13 @@ L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließ
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Nettovermögen jedes Charakters und aller zusammen, auf @alts\n" ..
-    "    |cff999999-|r Auktionspreise deiner Gegenstände, mit EasyFind: Auctionator Extension oder EasyFind: TradeSkillMaster Extension\n" ..
-    "    |cff999999-|r Erholungsbonus jedes deiner Charaktere, die noch leveln, auf @alts\n" ..
-    "    |cff999999-|r Mit EasyFind: Questie Extension zeigt Ctrl auf einer Quest ihre ganze Questreihe und Shift ihre Gegenstandsbelohnungen\n" ..
+    "    |cff999999-|r Nur eigene Fraktion zeigen: Suchen wie \"Bank\" oder \"Gasthaus\" überspringen die der anderen Fraktion (standardmäßig an)\n" ..
+    "    |cff999999-|r Tippe \"settings\": eine Zeile öffnet die Einstellungen von EasyFind, mit dem Namen einer Erweiterung deren Seite\n" ..
+    "    |cff999999-|r Auf WoW Forever zeigen NSC-Zeilen das Gesicht jedes NSCs, auch von denen, die du noch nie getroffen hast\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffGeändert|r\n" ..
+    "    |cff999999-|r Kartensymbole behalten bei jedem Zoom ihre Größe\n" ..
     "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Die Suche nach einer Zone mit einem Dienst (Flugmeister, Lehrer) findet ihre Kreaturen\n"
+    "    |cff999999-|r Nur den Namen einer Zone einzugeben zeigt keinen Fehler mehr\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

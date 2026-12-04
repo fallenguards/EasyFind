@@ -300,12 +300,13 @@ L["SHOWME_SAY_TOGGLE"]                  = "클릭하면 열리고 다시 클릭�
 L["SHOWME_SAY_REMOVE"]                  = "여기로 드래그하면 제거됩니다"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff새 기능|r\n" ..
-    "    |cff999999-|r @alts에서 각 캐릭터와 전체 캐릭터의 순자산을 확인할 수 있습니다\n" ..
-    "    |cff999999-|r EasyFind: Auctionator Extension 또는 EasyFind: TradeSkillMaster Extension으로 아이템의 경매장 가격이 표시됩니다\n" ..
-    "    |cff999999-|r @alts에서 레벨업 중인 각 캐릭터의 휴식 경험치를 확인할 수 있습니다\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension과 함께 퀘스트에서 Ctrl을 누르면 연계 퀘스트 전체가, Shift를 누르면 보상 아이템이 표시됩니다\n" ..
+    "    |cff999999-|r 내 진영만 표시: \"은행\"이나 \"여관\" 같은 검색에서 상대 진영의 것을 건너뜁니다 (기본값 켜짐)\n" ..
+    "    |cff999999-|r \"settings\"를 입력하면 EasyFind 설정을 여는 줄이, 확장 기능 이름을 더하면 그 페이지를 여는 줄이 나옵니다\n" ..
+    "    |cff999999-|r WoW Forever에서 한 번도 만나지 않은 NPC까지 모든 NPC 줄에 얼굴이 표시됩니다\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff변경|r\n" ..
+    "    |cff999999-|r 지도 아이콘이 확대 수준과 관계없이 같은 크기를 유지합니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff수정|r\n" ..
-    "    |cff999999-|r 지역과 서비스(비행 조련사, 상급자)를 함께 검색하면 해당 NPC가 검색됩니다\n"
+    "    |cff999999-|r 지역 이름만 입력해도 더 이상 오류가 표시되지 않습니다\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "별칭 추가"

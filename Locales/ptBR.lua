@@ -300,12 +300,13 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo par
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Patrimônio de cada personagem e de todos juntos, em @alts\n" ..
-    "    |cff999999-|r Preços de leilão dos seus itens, com EasyFind: Auctionator Extension ou EasyFind: TradeSkillMaster Extension\n" ..
-    "    |cff999999-|r Experiência descansada de cada personagem que ainda sobe de nível, em @alts\n" ..
-    "    |cff999999-|r Com EasyFind: Questie Extension, Ctrl em uma missão mostra toda a sua cadeia e Shift os itens de recompensa\n" ..
+    "    |cff999999-|r Mostrar apenas minha facção: buscas como \"banco\" ou \"estalagem\" pulam os da outra facção (ativado por padrão)\n" ..
+    "    |cff999999-|r Digite \"settings\": uma linha abre as configurações do EasyFind; com o nome de uma extensão, a página dela\n" ..
+    "    |cff999999-|r No WoW Forever, as linhas de PNJ mostram o rosto de cada PNJ, mesmo dos que você nunca encontrou\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffAlterado|r\n" ..
+    "    |cff999999-|r Os ícones do mapa mantêm o tamanho em qualquer zoom\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r Buscar uma zona com um serviço (mestre de voo, instrutor) encontra suas criaturas\n"
+    "    |cff999999-|r Digitar só o nome de uma zona não mostra mais um erro\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

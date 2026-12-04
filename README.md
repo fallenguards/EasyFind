@@ -38,6 +38,7 @@ Search from the world map with nested results built for location-first browsing:
 - **"This Zone"** shows matches on the map currently being viewed.
 - **"Across the World"** groups broader matches by continent and zone.
 - Hover map results for POI previews, navigate between zones, place pins, and track destinations.
+- **Show own faction only** (on by default): searches like "bank" or "inn" skip the other faction's; towns, zones and anyone you search by name are still found.
 - The same map results can also be found from the main search bar, just without the nested map layout.
 
 ### Search Tools
