@@ -1190,13 +1190,15 @@ function N.KindQuery(query)
     return any and (sellerAsked or not needsSeller)
 end
 
--- Forever's towns (ns.GPSData.binds: each inn by area id), as places a
--- word can name; retail has none here.
+-- The towns (each inn by area id: EasyFind's own MapSearch/Areas*.lua, the
+-- GPS extension's where a client has none here), as places a word can
+-- name; retail has none.
 local towns
 local function Towns()
     if towns then return towns end
     towns = {}
-    local binds = ns.GPSData and ns.GPSData.binds
+    local own = ns.MapAreas and ns.MapAreas.binds
+    local binds = own and next(own) and own or (ns.GPSData and ns.GPSData.binds)
     if not (binds and C_Map.GetAreaInfo) then return towns end
     for area, p in pairs(binds) do
         local ok, name = pcall(C_Map.GetAreaInfo, area)

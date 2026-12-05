@@ -679,7 +679,8 @@ end
 -- a vendor on a third map; "org" names map 1433, Auberdine's inn is where
 -- Bea stands.
 local INN = 7 + 16 + 16 * 256
-local function places()
+-- ownTowns: the towns in EasyFind's own data, no GPS extension.
+local function places(ownTowns)
     local list, names = {}, {}
     local function add(name, kind, m, x, y)
         list[#list + 1] = { #list + 1, 0, kind, 0, 0, { m, xy(x, y), 1 } }
@@ -697,7 +698,8 @@ local function places()
         if word == "org" then return { { mapID = 1433, name = "Orgrimmar", nameLower = "orgrimmar" } } end
         return nil
     end
-    ns.GPSData = { binds = { [1] = { m = 1433, x = 0.1, y = 0.1, ci = 0, wx = 1533, wy = 100 } } }
+    local binds = { [1] = { m = 1433, x = 0.1, y = 0.1, ci = 0, wx = 1533, wy = 100 } }
+    if ownTowns then ns.MapAreas = { binds = binds } else ns.GPSData = { binds = binds } end
     env.C_Map.GetAreaInfo = function(a) return a == 1 and "Auberdine" or nil end
     return function(query, onlyMap, nearMap)
         local out = {}
@@ -764,6 +766,14 @@ function tests.aTownWordNarrowsToItsInn()
     H.assertEq(rows[1].name, "Bea")
     H.assertEq(find("auberdine inn")[1].name, "Dana", "inn is a service word")
     H.assertEq(#find("aube inn"), 1, "a prefix names it")
+end
+
+-- Towns came only from the GPS extension's data: without it "tarren mill
+-- inn" found nothing (2026-12-04). EasyFind carries its own (MapSearch/Areas*.lua).
+function tests.aTownWord_withoutTheGPS_narrowsToItsInnToo()
+    local find = places(true)
+    H.assertEq(find("auberdine inn")[1].name, "Dana")
+    H.assertEq(#find("auberdine repair"), 1)
 end
 
 -- "greater dusk" lost the Greater Duskbat that "greater dus" found

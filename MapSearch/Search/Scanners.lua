@@ -206,13 +206,30 @@ end
 local subzones
 local subzonePOIs = setmetatable({}, { __mode = "v" })
 local SUBZONE_KEYWORDS = { "subzone", "area" }
+-- The sub-zones by zone map: EasyFind's own (MapSearch/Areas*.lua), so the
+-- map search finds them without the GPS extension; the GPS's where a client
+-- has none here.
+local function AreaTable()
+    local own = ns.MapAreas and ns.MapAreas.areas
+    if own and next(own) then return own end
+    return ns.GPSData and ns.GPSData.areas
+end
+
+-- The towns: each inn's area and where it lies, EasyFind's own else the GPS's.
+local function TownTable()
+    local own = ns.MapAreas and ns.MapAreas.binds
+    if own and next(own) then return own end
+    return ns.GPSData and ns.GPSData.binds
+end
+
 function MapSearch:GetSubzones()
     if subzones then return subzones end
     -- at: the place's first slot in its map's area list (id, x, y).
-    local packed = { n = 0, lower = {}, mask = {}, map = {}, at = {} }
+    local packed = { n = 0, lower = {}, mask = {}, map = {}, at = {}, src = {} }
     local LetterMask, bor = Search.LetterMask, bit.bor
     local kwMask = bor(LetterMask(SUBZONE_KEYWORDS[1]), LetterMask(SUBZONE_KEYWORDS[2]))
-    local areas = ns.GPSData and ns.GPSData.areas
+    local areas = AreaTable()
+    packed.areas = areas
     local GetAreaInfo = C_Map and C_Map.GetAreaInfo
     local mapNames = {}
     local function NamesUnder(parentMapID)
@@ -225,22 +242,40 @@ function MapSearch:GetSubzones()
         mapNames[parentMapID] = names
         return names
     end
+    local named = {}   -- "map:name" listed, so a town is never listed twice
+    -- src: a town's own { area, x, y }, past the area lists.
+    local function Add(mapID, info, area, at, src)
+        local name = GetAreaInfo(area)
+        local zoneName = info and info.name
+        local parentMapID = info and info.parentMapID
+        if name and name ~= "" and name ~= zoneName
+           and not NamesUnder(mapID)[name] and not (parentMapID and NamesUnder(parentMapID)[name]) then
+            local lower = slower(name)
+            local key = mapID .. ":" .. lower
+            if named[key] then return end
+            named[key] = true
+            local n = packed.n + 1
+            packed.n = n
+            packed.lower[n], packed.map[n], packed.at[n], packed.src[n] = lower, mapID, at, src
+            packed.mask[n] = bor(LetterMask(lower), kwMask)
+        end
+    end
     if areas and GetAreaInfo then
         for mapID, list in pairs(areas) do
             local info = GetMapInfo(mapID)
-            local zoneName = info and info.name
-            local parentMapID = info and info.parentMapID
-            for i = 1, #list, 3 do
-                local name = GetAreaInfo(list[i])
-                if name and name ~= "" and name ~= zoneName
-                   and not NamesUnder(mapID)[name] and not (parentMapID and NamesUnder(parentMapID)[name]) then
-                    local n = packed.n + 1
-                    local lower = slower(name)
-                    packed.n = n
-                    packed.lower[n], packed.map[n], packed.at[n] = lower, mapID, i
-                    packed.mask[n] = bor(LetterMask(lower), kwMask)
-                end
-            end
+            for i = 1, #list, 3 do Add(mapID, info, list[i], i) end
+        end
+    end
+    -- The towns the area lists lack (Shady Rest Inn, Stormwind Harbor), as
+    -- their map's sub-zones too: the GPS's window listed them alone (2026-12-06).
+    local towns = TownTable()
+    if towns and GetAreaInfo then
+        local listed = {}
+        for _, list in pairs(areas or {}) do
+            for i = 1, #list, 3 do listed[list[i]] = true end
+        end
+        for area, p in pairs(towns) do
+            if not listed[area] and p.m and p.x then Add(p.m, GetMapInfo(p.m), area, 1, { area, p.x, p.y }) end
         end
     end
     subzones = packed
@@ -252,7 +287,7 @@ function MapSearch:SubzonePOI(i)
     if poi then return poi end
     local s = subzones
     local mapID, at = s.map[i], s.at[i]
-    local list = ns.GPSData.areas[mapID]
+    local list = s.src[i] or s.areas[mapID]
     local info = GetMapInfo(mapID)
     poi = PreparePOI({
         name = C_Map.GetAreaInfo(list[at]) or s.lower[i], nameLower = s.lower[i],
