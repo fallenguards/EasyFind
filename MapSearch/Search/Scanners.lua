@@ -35,7 +35,7 @@ Search.emptyStaticLocations = Search.emptyStaticLocations or {}
 local staticLocationCache = Search.staticLocationCache
 local emptyStaticLocations = Search.emptyStaticLocations
 function MapSearch:ScanFlightMasters(mapID)
-    mapID = mapID or WorldMapFrame:GetMapID()
+    mapID = mapID or MapSearch.ViewedMapID()
     if not mapID then return {} end
     if not C_TaxiMap or not C_TaxiMap.GetTaxiNodesForMap then return {} end
 
@@ -315,7 +315,7 @@ local function TitledCreature(entry, loc)
 end
 
 function MapSearch:GetStaticLocations(mapID)
-    mapID = mapID or (WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID())
+    mapID = mapID or MapSearch.ViewedMapID()
     if not mapID then return emptyStaticLocations end
 
     local cached = staticLocationCache[mapID]
@@ -384,7 +384,7 @@ function MapSearch:ScanVignettes(mapID)
     local rares = {}
     if not GetVignettes or not GetVignettePosition then return rares end
 
-    mapID = mapID or WorldMapFrame:GetMapID()
+    mapID = mapID or MapSearch.ViewedMapID()
     if not mapID then return rares end
     local guids = GetVignettes()
     if not guids then return rares end
@@ -491,7 +491,7 @@ end
 
 function MapSearch:ScanMapPOIs(mapID)
     local pois = {}
-    mapID = mapID or WorldMapFrame:GetMapID()
+    mapID = mapID or MapSearch.ViewedMapID()
     if not mapID then return pois end
 
     local canvas = WorldMapFrame.ScrollContainer and WorldMapFrame.ScrollContainer.Child

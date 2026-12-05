@@ -45,7 +45,7 @@ function MapSearch:HasWorldZoneCache()
     return cachedWorldZones ~= nil
 end
 function MapSearch:GetDirectChildZones(mapID)
-    mapID = mapID or (WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID())
+    mapID = mapID or MapSearch.ViewedMapID()
     if not mapID then return {} end
 
     local zones = {}
@@ -136,6 +136,9 @@ local SEARCH_CACHE_MAX = 32
 local searchZonesCache = {
     local_  = { entries = {}, order = {}, lastQuery = "" },
     global_ = { entries = {}, order = {}, lastQuery = "" },
+    -- A search under another map than the one shown (MapSearch.SearchUnder):
+    -- its own, emptied when that map changes.
+    under_  = { entries = {}, order = {}, lastQuery = "" },
 }
 local function ResetSearchZonesCache()
     for _, c in pairs(searchZonesCache) do
@@ -320,7 +323,7 @@ function MapSearch:SearchZones(query)
         -- Also let the currently-viewed map match its own name, so searching
         -- e.g. "Northrend" while viewing Northrend surfaces it (selecting it
         -- navigates in to reveal its children) instead of returning nothing.
-        local viewedMapID = WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
+        local viewedMapID = MapSearch.ViewedMapID()
         local viewedInfo = viewedMapID and GetMapInfo(viewedMapID)
         if viewedInfo and viewedInfo.name then
             zones[#zones + 1] = {
@@ -334,6 +337,14 @@ function MapSearch:SearchZones(query)
     end
 
     local cacheKey = isGlobal and "global_" or "local_"
+    local under = MapSearch.searchUnder
+    if under and not isGlobal then
+        cacheKey = "under_"
+        local c = searchZonesCache.under_
+        if c.map ~= under then
+            wipe(c.entries); wipe(c.order); c.lastQuery = ""; c.map = under
+        end
+    end
     local cache = searchZonesCache[cacheKey]
     local cachedHit = cache.entries[query]
     if cachedHit then

@@ -726,8 +726,7 @@ local function FilterAndDedupe(results, seen, isLocal)
     local filters = EasyFind.db.mapTabFilters or {}
     -- The continent exclusion keeps OTHER continents out of "This Zone";
     -- the viewed map itself must stay so searching its own name matches.
-    local viewedMapID = isLocal and WorldMapFrame and WorldMapFrame.GetMapID
-        and WorldMapFrame:GetMapID() or nil
+    local viewedMapID = isLocal and ns.MapSearch.ViewedMapID() or nil
     local out = {}
     if not results then return out end
     for i = 1, #results do
@@ -833,6 +832,66 @@ local function BuildMultiTokenResults(tokens, isGlobal)
     return out
 end
 
+-- The map tab's places for text, as it lists them: the shown map's own
+-- first, then the world's, filtered and deduped (aliases in). viewedMapID
+-- searches as if that map were shown: the GPS pop-out lists the same
+-- places under the player's map (2026-12-05: the two lists differed, two
+-- searches). Returns the shown map's raw rows too (its zone headers).
+function MapTab.Results(text, viewedMapID, aliasMatches)
+    local MapSearch = ns.MapSearch
+    if not (MapSearch and MapSearch.BuildResults) then return {}, {}, {} end
+    if aliasMatches == nil and ns.Aliases and text ~= "" then aliasMatches = ns.Aliases:GetMatches(text:lower()) end
+    local function Run()
+        -- Multi-token queries switch to per-token matching with ancestor
+        -- awareness so "northrend raid" means "raids under Northrend".
+        local tokens = SEARCH_SCRATCH.tokens
+        wipe(tokens)
+        for tok in text:gmatch("%S+") do tokens[#tokens + 1] = tok end
+        local multiToken = #tokens > 1
+        -- BuildResults returns a reusable module-level table; the second
+        -- call wipes it. Shallow-copy before calling again.
+        local seen = SEARCH_SCRATCH.seen
+        wipe(seen)
+        local localRaw
+        if multiToken then
+            localRaw = BuildMultiTokenResults(tokens, false)
+        else
+            local localRawRef = MapSearch:BuildResults(text, false, true)
+            localRaw = {}
+            for i = 1, #localRawRef do localRaw[i] = localRawRef[i] end
+        end
+        -- Local-first dedup so a POI in the current zone wins local ownership.
+        local localFiltered = FilterAndDedupe(localRaw, seen, true)
+        local globalRaw
+        if multiToken then
+            globalRaw = BuildMultiTokenResults(tokens, true)
+        else
+            globalRaw = MapSearch:BuildResults(text, true, true)
+        end
+        local globalFiltered = FilterAndDedupe(globalRaw, seen, false)
+        if aliasMatches then
+            local shown = MapSearch.ViewedMapID()
+            for i = #aliasMatches, 1, -1 do
+                local data = aliasMatches[i] and aliasMatches[i].data
+                if IsMapTabAliasData(data) then
+                    local key = ResultDedupeKey(data)
+                    if not seen[key] then
+                        seen[key] = true
+                        if ResultIsOnViewedMap(data, shown) then
+                            tinsert(localFiltered, 1, data)
+                        else
+                            tinsert(globalFiltered, 1, data)
+                        end
+                    end
+                end
+            end
+        end
+        return localRaw, localFiltered, globalFiltered
+    end
+    if viewedMapID then return MapSearch.SearchUnder(viewedMapID, Run) end
+    return Run()
+end
+
 function MapTab:RunSearch(text)
     if not panel then return end
     text = text or ""
@@ -895,55 +954,9 @@ function MapTab:RunSearch(text)
         list:Clear(); return
     end
 
-    -- Multi-token queries switch to per-token matching with ancestor
-    -- awareness so "northrend raid" means "raids under Northrend".
-    local tokens = SEARCH_SCRATCH.tokens
-    wipe(tokens)
-    for tok in text:gmatch("%S+") do tokens[#tokens + 1] = tok end
-    local multiToken = #tokens > 1
-
-    -- BuildResults returns a reusable module-level table; the second
-    -- call wipes it. Shallow-copy before calling again.
-    local seen = SEARCH_SCRATCH.seen
-    wipe(seen)
-    local localRaw
-    if multiToken then
-        localRaw = BuildMultiTokenResults(tokens, false)
-    else
-        local localRawRef = MapSearch:BuildResults(text, false, true)
-        localRaw = {}
-        for i = 1, #localRawRef do localRaw[i] = localRawRef[i] end
-    end
+    local localRaw, localFiltered, globalFiltered = MapTab.Results(text, nil, aliasMatches)
     if myGen ~= lastQueryGen then return end
-    -- Local-first dedup so a POI in the current zone wins local ownership.
-    local localFiltered = FilterAndDedupe(localRaw, seen, true)
     local localEntries
-    local globalRaw
-    if multiToken then
-        globalRaw = BuildMultiTokenResults(tokens, true)
-    else
-        globalRaw = MapSearch:BuildResults(text, true, true)
-    end
-    if myGen ~= lastQueryGen then return end
-    local globalFiltered = FilterAndDedupe(globalRaw, seen, false)
-
-    if aliasMatches then
-        local viewedMapID = WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
-        for i = #aliasMatches, 1, -1 do
-            local data = aliasMatches[i] and aliasMatches[i].data
-            if IsMapTabAliasData(data) then
-                local key = ResultDedupeKey(data)
-                if not seen[key] then
-                    seen[key] = true
-                    if ResultIsOnViewedMap(data, viewedMapID) then
-                        tinsert(localFiltered, 1, data)
-                    else
-                        tinsert(globalFiltered, 1, data)
-                    end
-                end
-            end
-        end
-    end
 
     -- When viewing a single zone, every "This Zone" result is in that zone and
     -- the section header already names it, so a continent > zone tree just

@@ -194,8 +194,8 @@ function MapSearch:BuildResults(text, isGlobal, skipPins)
     -- (with full breadcrumb paths) using a mapID-to-path lookup.
     if isGlobal then
         AppendGlobalInstanceSearchSources(self, allPOIs, zoneNames, fresh)
-        AppendAlwaysFindableLocations(self, allPOIs, zoneNames, WorldMapFrame and WorldMapFrame:GetMapID())
-        AppendSubzones(self, allPOIs, zoneNames, WorldMapFrame and WorldMapFrame:GetMapID(), text)
+        AppendAlwaysFindableLocations(self, allPOIs, zoneNames, MapSearch.ViewedMapID())
+        AppendSubzones(self, allPOIs, zoneNames, MapSearch.ViewedMapID(), text)
         if self.AppendNpcRows then self.AppendNpcRows(fresh, zoneNames, text) end
         AppendProviderRows(fresh, text, nil)
 
@@ -216,9 +216,9 @@ function MapSearch:BuildResults(text, isGlobal, skipPins)
         local existingNames = reuseExistingNames
         local dungeonEntrances = AppendLocalSearchSources(self, allPOIs, existingNames, zoneNames, nil, false)
         if self.AppendNpcRows then
-            self.AppendNpcRows(fresh, existingNames, text, WorldMapFrame and WorldMapFrame:GetMapID())
+            self.AppendNpcRows(fresh, existingNames, text, MapSearch.ViewedMapID())
         end
-        AppendProviderRows(fresh, text, WorldMapFrame and WorldMapFrame:GetMapID())
+        AppendProviderRows(fresh, text, MapSearch.ViewedMapID())
 
         local entranceLookup = BuildEntranceLookup(dungeonEntrances)
         for _, poi in ipairs(fresh) do
@@ -643,7 +643,7 @@ end
 -- A provider row's spots fold under it: those on the viewed map in the
 -- map's own list, all of them in a global search.
 local function AttachProviderSpots(results)
-    local viewed = not Search.isGlobalSearch and WorldMapFrame and WorldMapFrame:GetMapID()
+    local viewed = not Search.isGlobalSearch and MapSearch.ViewedMapID()
     for i = 1, #results do
         local r = results[i]
         if r.spots and not r.allInstances then
@@ -714,7 +714,13 @@ function MapSearch:SearchPOIs(pois, query, fresh, cacheKey)
     local placeCategory = place and self:GetCategoryMatch(place.query)
     local placeRelated = placeCategory and self:GetRelatedCategories(placeCategory) or nil
 
-    if cacheKey == nil then cacheKey = Search.isGlobalSearch and "global_" or "local_" end
+    if cacheKey == nil then
+        if MapSearch.searchUnder then
+            cacheKey = false
+        else
+            cacheKey = Search.isGlobalSearch and "global_" or "local_"
+        end
+    end
     local cache = cacheKey and searchPoisCache[cacheKey]
     local hit, candidates, narrowed
     if cache then

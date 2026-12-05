@@ -238,6 +238,25 @@ local Search = ns.MapSearchSearch or {}
 ns.MapSearchSearch = Search
 Search.isGlobalSearch = Search.isGlobalSearch or false
 
+-- The map a search treats as shown: the world map's, or the one a caller
+-- searches under (MapSearch.SearchUnder: the GPS pop-out, the player's).
+function MapSearch.ViewedMapID()
+    local under = MapSearch.searchUnder
+    if under then return under end
+    return WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
+end
+
+-- fn run as if mapID were the map shown; its results stay out of the
+-- searches' query cache (that one is the shown map's).
+function MapSearch.SearchUnder(mapID, fn, ...)
+    local was = MapSearch.searchUnder
+    MapSearch.searchUnder = mapID
+    local ok, a, b, c = pcall(fn, ...)
+    MapSearch.searchUnder = was
+    if not ok then error(a, 0) end
+    return a, b, c
+end
+
 function MapSearch:IsGlobalSearchActive()
     return Search.isGlobalSearch
 end

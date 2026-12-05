@@ -85,7 +85,7 @@ function tests.theSpotsFoldUnderTheRow_theViewedMapsInTheLocalList()
     local search = { isGlobalSearch = false }
     local attach = Chunk("MapSearch/Search/Results.lua", "local function AttachDuplicateSets",
         "-- The rows with their scores", "AttachProviderSpots",
-        { Search = search, WorldMapFrame = { GetMapID = function() return 10 end }, MapSearch = { SpotsOnMap = OnMap } })
+        { Search = search, MapSearch = { SpotsOnMap = OnMap, ViewedMapID = function() return 10 end } })
     attach({ head })
     H.assertEq(#head.allInstances, 2, "the two spots on map 10 fold under it")
     head.allInstances = nil

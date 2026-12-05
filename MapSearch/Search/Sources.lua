@@ -206,7 +206,7 @@ function MapSearch:FindEntranceOnMap(name, mapID)
 end
 
 function MapSearch:ScanDungeonEntrances(mapID)
-    mapID = mapID or WorldMapFrame:GetMapID()
+    mapID = mapID or MapSearch.ViewedMapID()
     if not mapID then return {} end
     if not GetDungeonEntrancesForMap then return {} end
 
@@ -303,7 +303,7 @@ end
 -- Caches all local-mode scans by mapID. Per-keystroke scans without this
 -- run hundreds of ms in busy zones.
 local function GetLocalScans(self, mapID)
-    mapID = mapID or (WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()) or 0
+    mapID = mapID or MapSearch.ViewedMapID() or 0
     local includeFlightMasters = FlightPathsEnabledAnywhere()
     local cache = localScanCache
     if cache and cache.mapID == mapID and cache.includeFlightMasters == includeFlightMasters then
