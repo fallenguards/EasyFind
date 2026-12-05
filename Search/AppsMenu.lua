@@ -511,13 +511,10 @@ local function EnsureTile(dropdown, i)
     row:HookScript("OnEnter", function(self)
         local item = self.item
         if not item or item.back then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(item.name or "")
         local desc = item.app and ns.ApplicationDescription(item.app)
-        if desc then GameTooltip:AddLine(desc, 1, 1, 1, true) end
-        GameTooltip:Show()
+        ns.ShowHintTooltip(self, "ANCHOR_RIGHT", item.name or "", desc, item.app and L["EXTMENU_CONFIGURE_TT"] or nil)
     end)
-    row:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    row:HookScript("OnLeave", function(self) ns.HideHintTooltip(self) end)
     -- A drag moves the tile within the menu; carried past the menu's edge
     -- it becomes a button on the screen (Search/ExtensionButtons.lua).
     -- Press-and-move, not the frame drag events (those depend on the row

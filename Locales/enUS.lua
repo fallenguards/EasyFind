@@ -1378,6 +1378,7 @@ L["OPT_EXT_SHOWN_HINT"]                 = "A hidden extension still opens from t
 L["OPT_EXT_SHOW_FMT"]                   = "%s in the menu"
 L["EXTMENU_HIDE"]                       = "Hide"
 L["EXTMENU_HIDE_TT"]                    = "Gone from the menu, not from the search bar. Back from the menu's settings page."
+L["EXTMENU_CONFIGURE_TT"]               = "Right-click to configure."
 L["APP_DESC_CALCULATOR"]                = "Sums and gold math, typed into the bar or in its own window."
 L["APP_DESC_ICONS"]                     = "Every game icon, searchable by name."
 L["APP_DESC_SNIPPETS"]                  = "Text you type often, expanded from a keyword in any chat box."

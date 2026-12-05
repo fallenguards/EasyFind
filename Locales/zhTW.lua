@@ -1228,6 +1228,7 @@ L["OPT_EXT_SHOWN_HINT"]                 = "隱藏的擴充仍可從搜尋列和�
 L["OPT_EXT_SHOW_FMT"]                   = "選單中的%s"
 L["EXTMENU_HIDE"]                       = "隱藏"
 L["EXTMENU_HIDE_TT"]                    = "僅從選單中消失，搜尋列不受影響。可在選單設定頁中恢復。"
+L["EXTMENU_CONFIGURE_TT"]               = "右鍵點擊進行設定。"
 L["APP_DESC_CALCULATOR"]                = "在搜尋列或獨立視窗中計算算式與金幣。"
 L["APP_DESC_ICONS"]                     = "遊戲中的所有圖示，可依名稱搜尋。"
 L["APP_DESC_SNIPPETS"]                  = "常用文字，在任何聊天框中由關鍵字展開。"

@@ -1228,6 +1228,7 @@ L["OPT_EXT_SHOWN_HINT"]                 = "숨긴 확장 기능도 검색창과 
 L["OPT_EXT_SHOW_FMT"]                   = "메뉴의 %s"
 L["EXTMENU_HIDE"]                       = "숨기기"
 L["EXTMENU_HIDE_TT"]                    = "메뉴에서만 사라지고 검색창에서는 그대로입니다. 메뉴 설정 페이지에서 되돌릴 수 있습니다."
+L["EXTMENU_CONFIGURE_TT"]               = "오른쪽 클릭으로 설정합니다."
 L["APP_DESC_CALCULATOR"]                = "검색창이나 전용 창에서 계산과 골드 합산을 합니다."
 L["APP_DESC_ICONS"]                     = "게임의 모든 아이콘을 이름으로 검색합니다."
 L["APP_DESC_SNIPPETS"]                  = "자주 입력하는 문구를 어느 대화창에서나 키워드로 펼칩니다."

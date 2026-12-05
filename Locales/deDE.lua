@@ -1230,6 +1230,7 @@ L["OPT_EXT_SHOWN_HINT"]                 = "Eine ausgeblendete Erweiterung öffne
 L["OPT_EXT_SHOW_FMT"]                   = "%s im Menü"
 L["EXTMENU_HIDE"]                       = "Ausblenden"
 L["EXTMENU_HIDE_TT"]                    = "Verschwindet aus dem Menü, nicht aus der Suchleiste. Zurück über die Einstellungsseite des Menüs."
+L["EXTMENU_CONFIGURE_TT"]               = "Rechtsklick zum Einstellen."
 L["APP_DESC_CALCULATOR"]                = "Rechnungen und Goldbeträge, in die Leiste getippt oder im eigenen Fenster."
 L["APP_DESC_ICONS"]                     = "Jedes Spielsymbol, nach Namen durchsuchbar."
 L["APP_DESC_SNIPPETS"]                  = "Text, den du oft tippst, per Schlüsselwort in jedem Chatfeld erweitert."

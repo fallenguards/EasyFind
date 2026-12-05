@@ -1228,6 +1228,7 @@ L["OPT_EXT_SHOWN_HINT"]                 = "隐藏的扩展仍可从搜索栏和�
 L["OPT_EXT_SHOW_FMT"]                   = "菜单中的%s"
 L["EXTMENU_HIDE"]                       = "隐藏"
 L["EXTMENU_HIDE_TT"]                    = "仅从菜单中消失，搜索栏不受影响。可在菜单设置页中恢复。"
+L["EXTMENU_CONFIGURE_TT"]               = "右键点击进行设置。"
 L["APP_DESC_CALCULATOR"]                = "在搜索栏或独立窗口中计算算式与金币。"
 L["APP_DESC_ICONS"]                     = "游戏中的所有图标，可按名称搜索。"
 L["APP_DESC_SNIPPETS"]                  = "常用文字，在任意聊天框中由关键词展开。"

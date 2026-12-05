@@ -1228,6 +1228,7 @@ L["OPT_EXT_SHOWN_HINT"]                 = "Uma extensão oculta continua abrindo
 L["OPT_EXT_SHOW_FMT"]                   = "%s no menu"
 L["EXTMENU_HIDE"]                       = "Ocultar"
 L["EXTMENU_HIDE_TT"]                    = "Some do menu, não da barra de busca. Volta pela página de configurações do menu."
+L["EXTMENU_CONFIGURE_TT"]               = "Clique com o botão direito para configurar."
 L["APP_DESC_CALCULATOR"]                = "Contas e somas de ouro, digitadas na barra ou em sua própria janela."
 L["APP_DESC_ICONS"]                     = "Todos os ícones do jogo, pesquisáveis pelo nome."
 L["APP_DESC_SNIPPETS"]                  = "Textos que você digita com frequência, expandidos por uma palavra-chave em qualquer bate-papo."
