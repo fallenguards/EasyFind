@@ -208,6 +208,17 @@ function tests.theOtherFactionsQuests_areNotListed()
     H.assertNotNil(hordePage(item)["Quest reward"], "a Horde player does")
 end
 
+-- A quest the world database leaves to both sides (race mask 0) is its
+-- givers': Librarian Mae Paledust's in Ironforge reached a Horde @bis
+-- (the Forever Leveling BiS extension's chat, 2026-12-05).
+function tests.aQuestGivenInIronforge_isTheAlliances()
+    local ns, Page = Load({ client = "forever", faction = "Horde" })
+    H.assertTrue(ns.SOURCE_DATA.quests[1050]:match("^Mythology of the Titans|%d+|A|") ~= nil, ns.SOURCE_DATA.quests[1050])
+    H.assertNil(Page(7746)["Quest reward"], "a Horde player sees no Explorers' League Commendation")
+    local _, alliancePage = Load({ client = "forever", faction = "Alliance" })
+    H.assertNotNil(alliancePage(7746)["Quest reward"], "an Alliance player does")
+end
+
 function tests.everyClientsData_loadsOnItsClientOnly()
     for client, file in pairs(FILE) do
         local ns, Page = Load({ client = client })
