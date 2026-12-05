@@ -12,6 +12,10 @@ local C_Calendar, C_DateAndTime, C_ChatInfo = C_Calendar, C_DateAndTime, C_ChatI
 
 local MONTHS_AHEAD = 12
 local CATEGORY = "Holiday"
+-- The calendar's other entries a player keeps: his own events, his guild's
+-- and his communities' (raid resets and lockouts are not his to look up).
+local EVENT_CATEGORY = "Calendar Event"
+local EVENT_TYPES = { PLAYER = true, GUILD_EVENT = true, GUILD_ANNOUNCEMENT = true, COMMUNITY_EVENT = true }
 -- The game's art for a holiday is a calendar cell's, not an icon.
 local GLYPH = { tex = 134939 }
 
@@ -45,6 +49,18 @@ function Holidays.Line(row)
     return sformat(L["HOLIDAY_ENDS_FMT"], Days(last - today), DateText(row.holidayEnd))
 end
 
+-- "Today, 8:00 PM" or "In 3 Days (12/8), 8:00 PM".
+function Holidays.EventLine(row)
+    local now = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and C_DateAndTime.GetCurrentCalendarTime()
+    local s = row.eventStart
+    if not (now and s) then return "" end
+    local clock = GameTime_GetFormattedTime and GameTime_GetFormattedTime(s.hour or 0, s.minute or 0, true)
+        or sformat("%02d:%02d", s.hour or 0, s.minute or 0)
+    local ahead = DayNumber(s) - DayNumber(now)
+    if ahead <= 0 then return sformat(L["CALENDAR_EVENT_TODAY_FMT"], clock) end
+    return sformat(L["CALENDAR_EVENT_LATER_FMT"], Days(ahead), DateText(s), clock)
+end
+
 local listed, asked, heldByLockdown = {}, false, false
 
 -- The holiday running now that ends first, else the next to start:
@@ -68,12 +84,13 @@ local function Words()
     return kw
 end
 
--- Each holiday from today on, at its first day found. The game answers
--- for the month its calendar is set to and little past it (two months of
--- thirteen by offset: no Hallow's End, 2026-11-21), so each month is set
--- in turn, read in one go, and the calendar put back on the month it was.
+-- Each holiday from today on, at its first day found, and each event
+-- likewise. The game answers for the month its calendar is set to and
+-- little past it (two months of thirteen by offset: no Hallow's End,
+-- 2026-11-21), so each month is set in turn, read in one go, and the
+-- calendar put back on the month it was.
 local function ReadMonths(today, shown)
-    local found, seen = {}, {}
+    local found, seen, events, seenEvent = {}, {}, {}, {}
     for ahead = 0, MONTHS_AHEAD do
         local count = today.month - 1 + ahead
         local year, month = today.year + math.floor(count / 12), count % 12 + 1
@@ -82,17 +99,41 @@ local function ReadMonths(today, shown)
         for day = ahead == 0 and today.monthDay or 1, info and info.numDays or 0 do
             for index = 1, C_Calendar.GetNumDayEvents(0, day) or 0 do
                 local event = C_Calendar.GetDayEvent(0, day, index)
-                local title = event and event.calendarType == "HOLIDAY" and event.title
-                if title and title ~= "" and not seen[title] and event.startTime and event.endTime then
+                local kind, title = event and event.calendarType, event and event.title
+                if kind == "HOLIDAY" and title and title ~= "" and not seen[title] and event.startTime and event.endTime then
                     seen[title] = true
                     found[#found + 1] = { title = title, first = event.startTime, last = event.endTime,
                                           year = year, month = month, day = day }
+                elseif EVENT_TYPES[kind] and title and title ~= "" and not seenEvent[title] and event.startTime then
+                    seenEvent[title] = true
+                    events[#events + 1] = { title = title, first = event.startTime, year = year, month = month, day = day }
                 end
             end
         end
     end
     C_Calendar.SetAbsMonth(shown.month, shown.year)
-    return found
+    return found, events
+end
+
+-- The holidays' walk of the months serves the events when they are made
+-- in the same frame (the providers run in that order); once, never later.
+local read = {}
+local function Read(today, shown, reuse)
+    local now = GetTime and GetTime() or 0
+    if reuse and read.events and read.at == now then
+        local events = read.events
+        read.events = nil
+        return nil, events
+    end
+    local found, events = ReadMonths(today, shown)
+    read.events, read.at = events, now
+    return found, events
+end
+
+local function CalendarReady()
+    return ns.Caps.calendar and C_Calendar and C_Calendar.GetMonthInfo and C_Calendar.GetNumDayEvents
+        and C_Calendar.GetDayEvent and C_Calendar.SetAbsMonth and C_DateAndTime
+        and C_DateAndTime.GetCurrentCalendarTime
 end
 
 -- Every holiday from today on, once each at its next days.
@@ -104,15 +145,11 @@ function Database:PopulateDynamicHolidays()
     Database.RemoveEntriesByCategory(CATEGORY)
     if self.ResetSearchCache then self:ResetSearchCache() end
     wipe(listed)
-    if not (ns.Caps.calendar and C_Calendar and C_Calendar.GetMonthInfo and C_Calendar.GetNumDayEvents
-            and C_Calendar.GetDayEvent and C_Calendar.SetAbsMonth and C_DateAndTime
-            and C_DateAndTime.GetCurrentCalendarTime) then
-        return true
-    end
+    if not CalendarReady() then return true end
     local today, shown = C_DateAndTime.GetCurrentCalendarTime(), C_Calendar.GetMonthInfo(0)
     if not (today and shown) then return false end
     local rows, words = self.uiSearchData, Words()
-    local found = ReadMonths(today, shown)
+    local found = Read(today, shown)
     for i = 1, #found do
         Utils.SliceCheckpoint()
         local event = found[i]
@@ -139,10 +176,41 @@ function Database:PopulateDynamicHolidays()
     return true
 end
 
+-- Every event from today on, once each at its next day: "Raid Night: In 2
+-- Days (12/8), 8:00 PM". A click opens it in the calendar, as a holiday.
+function Database:PopulateDynamicCalendarEvents()
+    if Locked() then
+        heldByLockdown = true
+        return false
+    end
+    Database.RemoveEntriesByCategory(EVENT_CATEGORY)
+    if self.ResetSearchCache then self:ResetSearchCache() end
+    if not CalendarReady() then return true end
+    local today, shown = C_DateAndTime.GetCurrentCalendarTime(), C_Calendar.GetMonthInfo(0)
+    if not (today and shown) then return false end
+    local rows = self.uiSearchData
+    local _, events = Read(today, shown, true)
+    for i = 1, #events do
+        Utils.SliceCheckpoint()
+        local event = events[i]
+        local lower = slower(event.title)
+        local kw = { lower, "event", "events", "calendar" }
+        local at = event.first
+        rows[#rows + 1] = {
+            name = event.title, nameLower = lower, category = EVENT_CATEGORY, keywords = kw, keywordsLower = kw,
+            glyph = GLYPH, noPin = true,
+            eventStart = { year = at.year, month = at.month, monthDay = at.monthDay, hour = at.hour, minute = at.minute },
+            holidayDay = { year = event.year, month = event.month, monthDay = event.day },
+        }
+    end
+    return true
+end
+
 local function ReadAfterLockdown()
     if heldByLockdown and not Locked() and Database.MarkDynamicCategoryDirty then
         heldByLockdown = false
         Database:MarkDynamicCategoryDirty("holidays")
+        Database:MarkDynamicCategoryDirty("calendarEvents")
     end
 end
 
@@ -162,6 +230,7 @@ watcher:SetScript("OnEvent", function(_, event)
     elseif emptyReads < 4 and Database.MarkDynamicCategoryDirty then
         emptyReads = emptyReads + 1
         Database:MarkDynamicCategoryDirty("holidays")
+        Database:MarkDynamicCategoryDirty("calendarEvents")
     end
 end)
 

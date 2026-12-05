@@ -420,7 +420,7 @@ local NEEDS = {
     perks = "perks", macros = "macros", professions = "professions", gearSets = "gearSets",
     reputations = "reputation", catalog = "itemCatalog", icons = "iconSearch",
     collections = "collectionsUI", titles = "titles", skills = "skills", upgrades = "upgrades",
-    holidays = "calendar", skillUps = "professions", guildBank = "guildBank",
+    holidays = "calendar", calendar = "calendar", calendarEvents = "calendar", skillUps = "professions", guildBank = "guildBank",
 }
 Caps.NEEDS = NEEDS
 

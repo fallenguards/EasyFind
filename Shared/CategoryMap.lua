@@ -47,7 +47,10 @@ local ENTRIES = {
     { key = "titles",          categories = { "Title" } },
     { key = "gearSets",        categories = { "Gear Set" } },
     { key = "skills",          categories = { "Skill" } },
-    { key = "holidays",        categories = { "Holiday" } },
+    -- calendar is the umbrella over the game's calendar: holidays and events.
+    { key = "calendar",        categories = {} },
+    { key = "holidays",        parent = "calendar", categories = { "Holiday" } },
+    { key = "calendarEvents",  parent = "calendar", categories = { "Calendar Event" } },
     -- social is the umbrella over the people the game lists.
     { key = "social",          categories = {} },
     { key = "friends",         parent = "social", categories = { "Friend" } },

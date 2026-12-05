@@ -8,12 +8,15 @@ local H = require("Harness")
 local EVENTS = {
     ["2026-11"] = {
         [19] = { { title = "Pilgrim's Bounty", type = "HOLIDAY", from = { 2026, 11, 17 }, to = { 2026, 11, 24 } },
-                 { title = "Guild Raid", type = "GUILD_EVENT", from = { 2026, 11, 19 }, to = { 2026, 11, 19 } } },
+                 { title = "Guild Raid", type = "GUILD_EVENT", from = { 2026, 11, 19, 20, 0 }, to = { 2026, 11, 19 } } },
         [20] = { { title = "Pilgrim's Bounty", type = "HOLIDAY", from = { 2026, 11, 17 }, to = { 2026, 11, 24 } } },
         [3] = { { title = "Day of the Dead", type = "HOLIDAY", from = { 2026, 11, 1 }, to = { 2026, 11, 3 } } },
     },
     ["2026-12"] = {
         [6] = { { title = "Darkmoon Faire", type = "HOLIDAY", from = { 2026, 12, 6 }, to = { 2026, 12, 12 } } },
+        [8] = { { title = "Raid Night", type = "PLAYER", from = { 2026, 12, 8, 19, 30 }, to = { 2026, 12, 8 } },
+                { title = "Raid Reset", type = "RAID_RESET", from = { 2026, 12, 8, 8, 0 }, to = { 2026, 12, 8 } } },
+        [15] = { { title = "Raid Night", type = "PLAYER", from = { 2026, 12, 15, 19, 30 }, to = { 2026, 12, 15 } } },
         [16] = { { title = "Feast of Winter Veil", type = "HOLIDAY", from = { 2026, 12, 16 }, to = { 2027, 1, 2 } } },
     },
     ["2027-01"] = {
@@ -31,6 +34,8 @@ local function World(opts)
     local ns = H.newNs(env)
     ns.Caps = { calendar = opts.calendar ~= false }
     ns.L.HOLIDAY_STARTS_FMT, ns.L.HOLIDAY_ENDS_FMT = "Starts in %s (%s)", "Now, ends in %s (%s)"
+    ns.L.CALENDAR_EVENT_TODAY_FMT, ns.L.CALENDAR_EVENT_LATER_FMT = "Today, %s", "In %s (%s), %s"
+    env.GameTime_GetFormattedTime = function(h, m) return string.format("%d:%02d", h, m) end
     env.time = os.time
     env.D_DAYS = "%d Days"
     local t = { opened = 0, shownMonth = { 2027, 1 }, clicked = nil, sent = opts.sent ~= false, frames = {} }
@@ -53,7 +58,7 @@ local function World(opts)
         local m = EVENTS[string.format("%d-%02d", year, month)]
         return m and m[day] or {}
     end
-    local function Date(d) return { year = d[1], month = d[2], monthDay = d[3] } end
+    local function Date(d) return { year = d[1], month = d[2], monthDay = d[3], hour = d[4], minute = d[5] } end
     env.C_Calendar = {
         GetMonthInfo = function(offset)
             local year, month = Month(offset or 0)
@@ -90,6 +95,13 @@ end
 
 local tests = {}
 
+-- The holidays' own marks (each refresh marks the events too).
+local function Marks(t)
+    local n = 0
+    for i = 1, #t.dirty do if t.dirty[i] == "holidays" then n = n + 1 end end
+    return n
+end
+
 function tests.eachHolidayOnce_fromTodayOn_whateverMonthTheCalendarShows()
     local ns, t = World()
     H.assertTrue(ns.Database:PopulateDynamicHolidays())
@@ -101,6 +113,27 @@ function tests.eachHolidayOnce_fromTodayOn_whateverMonthTheCalendarShows()
     H.assertEq(row.holidayStart.month, 12)
     H.assertEq(row.holidayDay.monthDay, 6)
     H.assertEq(ns.Database.uiSearchData[1].holidayDay.monthDay, 19, "one running now opens on today")
+end
+
+-- The calendar's events (2026-12-05: "a 'Calendar' category that holidays
+-- are a subset of"): the player's own, guild and community ones, each once
+-- at its next day; not raid resets.
+function tests.eachEventOnce_atItsNextDay_noRaidResets()
+    local ns = World()
+    H.assertTrue(ns.Database:PopulateDynamicCalendarEvents())
+    H.assertEq(Names(ns), "Guild Raid, Raid Night")
+    local raid = ns.Database.uiSearchData[2]
+    H.assertEq(raid.category, "Calendar Event")
+    H.assertEq(raid.holidayDay.monthDay, 8, "opens on its next day")
+    H.assertEq(raid.eventStart.hour, 19)
+end
+
+function tests.anEventSaysItsDayAndTime()
+    local ns = World()
+    ns.Database:PopulateDynamicCalendarEvents()
+    local rows = ns.Database.uiSearchData
+    H.assertEq(ns.Holidays.EventLine(rows[1]), "Today, 20:00")
+    H.assertEq(ns.Holidays.EventLine(rows[2]), "In 19 Days (12/8), 19:30")
 end
 
 function tests.aRowSaysWhenItStartsOrEnds()
@@ -131,7 +164,7 @@ function tests.noCalendarYet_itIsAskedForOnce_andReadWhenItArrives()
     H.assertTrue(ns.Database:PopulateDynamicHolidays())
     H.assertEq(#ns.Database.uiSearchData, 4)
     watcher._handlers.OnEvent(watcher, "CALENDAR_UPDATE_EVENT_LIST")
-    H.assertEq(#t.dirty, 1, "a later month flip in the window makes nothing again")
+    H.assertEq(Marks(t), 1, "a later month flip in the window makes nothing again")
 end
 
 -- Reading the months may send the calendar's news again: an empty one is
@@ -141,7 +174,7 @@ function tests.anEmptyCalendar_isReadAFewTimes_notForEver()
     ns.Database:PopulateDynamicHolidays()
     local watcher = t.frames[1]
     for _ = 1, 20 do watcher._handlers.OnEvent(watcher, "CALENDAR_UPDATE_EVENT_LIST") end
-    H.assertEq(#t.dirty, 4)
+    H.assertEq(Marks(t), 4)
 end
 
 -- Forever, 2026-11-23: in a boss fight the holiday read threw four times
@@ -165,7 +198,7 @@ function tests.inAChatLockdown_theCalendarWaits_andIsReadWhenItEnds()
     H.assertEq(#ns.Database.uiSearchData, 4)
     watcher._handlers.OnEvent(watcher, "ADDON_RESTRICTION_STATE_CHANGED", 5, 0)
     env._clock:advance(1)
-    H.assertEq(#t.dirty, 1, "once")
+    H.assertEq(Marks(t), 1, "once")
 end
 
 function tests.rowsMadeBeforeALockdown_stayThroughIt()

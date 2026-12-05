@@ -218,7 +218,12 @@ local UI_FILTER_OPTIONS = {
           { key = "rares",      label = L["FILTER_RARES"],        dbTable = "uiMapFilters" },
           { key = "npcs",       label = L["FILTER_NPCS"],         dbTable = "uiMapFilters", hasOptions = true },
       } },
-    { key = "holidays",    label = _G["CALENDAR_FILTER_HOLIDAYS"] or L["FILTER_HOLIDAYS"], iconTex = 134939 },
+    -- The game's calendar: its holidays, and the player's own, guild and community events.
+    { key = "calendar",    label = L["FILTER_CALENDAR"], iconTex = ns.ART.calendar.tex,
+      flyoutSubFilters = {
+          { key = "holidays",       label = _G["CALENDAR_FILTER_HOLIDAYS"] or L["FILTER_HOLIDAYS"], iconTex = "Interface\\Icons\\INV_Holiday_Christmas_Present_01" },
+          { key = "calendarEvents", label = L["FILTER_CALENDAR_EVENTS"], iconTex = "Interface\\Icons\\INV_Letter_09" },
+      } },
     { key = "housing",     label = _G["HOUSING_SETTINGS_LABEL"] or _G["BINDING_HEADER_HOUSING_SYSTEM"] or "Housing",
       iconAtlas = "UI-HUD-MicroMenu-Housing-Up", hasFlyout = true },
     -- Interact crosshair cursor file, used whole (not a sheet crop).

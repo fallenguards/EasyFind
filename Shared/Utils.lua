@@ -2286,6 +2286,7 @@ ns.ART = {
     lorewalker = { tex = ns.ART_DIR .. "lorewalker", coords = { 0, 0.59375, 0, 0.9375 } },
     crafting_orders = { tex = ns.ART_DIR .. "crafting-orders", coords = { 0, 0.90625, 0, 0.84375 } },
     rostrum = { tex = ns.ART_DIR .. "rostrum", coords = { 0, 0.96875, 0, 0.53125 } },
+    calendar = { tex = ns.ART_DIR .. "calendar", coords = { 0, 1, 0, 1 } },
     -- The quest log's header band and its fold glyphs, for the clients without its sheet.
     questlog_tab = { tex = ns.ART_DIR .. "questlog-tab", coords = { 0, 1, 0, 0.6875 } },
     questlog_expand = { tex = ns.ART_DIR .. "questlog-expand", coords = { 0, 0.5625, 0, 0.5625 } },

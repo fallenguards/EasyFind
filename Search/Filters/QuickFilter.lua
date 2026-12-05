@@ -75,7 +75,9 @@ Filters.quickFilterOptions = {
     { key = "social",         canonical = "social",          label = _G["SOCIAL_LABEL"] or "Social", categories = { "Friend", "Guild Member" }, aliases = { "social", "people" } },
     { key = "friends",        canonical = "friends",         label = _G["FRIENDS"] or "Friends", categories = { "Friend" }, aliases = { "friend", "friends" } },
     { key = "guildMembers",   canonical = "guild",           label = _G["GUILD"] or "Guild", categories = { "Guild Member" }, aliases = { "guild", "guildie", "guildies" } },
-    { key = "holidays",       canonical = "holidays",        label = _G["CALENDAR_FILTER_HOLIDAYS"] or L["FILTER_HOLIDAYS"], categories = { "Holiday" }, aliases = { "holiday", "holidays", "event", "events" } },
+    { key = "calendar",       canonical = "calendar",        label = L["FILTER_CALENDAR"], categories = { "Holiday", "Calendar Event" }, aliases = { "calendar" } },
+    { key = "holidays",       canonical = "holidays",        label = _G["CALENDAR_FILTER_HOLIDAYS"] or L["FILTER_HOLIDAYS"], categories = { "Holiday" }, aliases = { "holiday", "holidays" } },
+    { key = "calendarEvents", canonical = "events",          label = L["FILTER_CALENDAR_EVENTS"], categories = { "Calendar Event" }, aliases = { "event", "events" } },
     { key = "currencies",     canonical = "currencies",     label = _G["CURRENCY"] or "Currencies",      categories = { "Currency" }, aliases = { "c", "cur", "currency", "currencies" } },
     -- "l" for Loot. "g"/"gear" are kept only because this filter was called
     -- Gear before it was renamed, so muscle memory still works. "item"/"items"

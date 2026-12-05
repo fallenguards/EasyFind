@@ -38,6 +38,7 @@ local EXPECTED = {
     housing = {}, delves = {}, delve = {}, warband = {}, icons = {},
     -- The calendar came with Wrath.
     holidays = { mists = true },
+    calendarEvents = { mists = true },
     -- The guild bank came with TBC; the profession window everywhere.
     guildBank = { tbc = true, mists = true },
     skillUps = { era = true, tbc = true, mists = true },

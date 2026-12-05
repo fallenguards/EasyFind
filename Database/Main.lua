@@ -8187,7 +8187,7 @@ function Database:BuildUIDatabase()
             name = L["UITREE_CALENDAR"],
             keywords = {"calendar", "events", "holidays", "schedule"},
             category = "Social",
-            icon = 134939,
+            icon = ns.ART.calendar.tex,
             -- Era and Anniversary have no calendar behind the clock.
             available = function() return ns.Caps.calendar end,
             slashCommand = "/click GameTimeFrame",
