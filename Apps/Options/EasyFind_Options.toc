@@ -1,5 +1,15 @@
 ## Interface: 50504, 11509, 16001, 20506, 120107, 120105, 120100, 120007, 120001, 120000
-## Title: EasyFind [Options]
+## Title: EasyFind [Options] |cff00ff00(core)|r
+## Title-deDE: EasyFind [Options] |cff00ff00(Kern)|r
+## Title-esES: EasyFind [Options] |cff00ff00(núcleo)|r
+## Title-esMX: EasyFind [Options] |cff00ff00(núcleo)|r
+## Title-frFR: EasyFind [Options] |cff00ff00(cœur)|r
+## Title-itIT: EasyFind [Options] |cff00ff00(base)|r
+## Title-koKR: EasyFind [Options] |cff00ff00(핵심)|r
+## Title-ptBR: EasyFind [Options] |cff00ff00(núcleo)|r
+## Title-ruRU: EasyFind [Options] |cff00ff00(основа)|r
+## Title-zhCN: EasyFind [Options] |cff00ff00(核心)|r
+## Title-zhTW: EasyFind [Options] |cff00ff00(核心)|r
 ## Notes: Settings panel companion for EasyFind, loaded when you open the options
 ## Author: justawower
 ## Version: 5.10.0
