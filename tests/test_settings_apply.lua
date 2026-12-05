@@ -37,7 +37,10 @@ local function Setting(variable, value, flags)
         else
             self.pendingValue = v
         end
+        -- The game tells its listeners either way (TriggerValueChanged).
+        if self.onChange then self.onChange(v) end
     end
+    function s:GetCommitOrder() return self.order or 0 end
     function s:Revert() self.pendingValue = nil end
     return s
 end
@@ -51,7 +54,22 @@ local function Load()
         PROXY_VSYNC = Setting("PROXY_VSYNC", false, Flag.Apply | Flag.GxRestart),
         PROXY_MSAA_MODE = Setting("PROXY_MSAA_MODE", 1, Flag.Apply | Flag.GxRestart),
         PROXY_VIEW_DISTANCE = Setting("PROXY_VIEW_DISTANCE", 3, Flag.Apply),
+        PROXY_GRAPHICS_QUALITY = Setting("PROXY_GRAPHICS_QUALITY", 2, Flag.Apply),
+        PROXY_SHADOW_QUALITY = Setting("PROXY_SHADOW_QUALITY", 1, Flag.Apply),
+        PROXY_TEXTURE_RESOLUTION = Setting("PROXY_TEXTURE_RESOLUTION", 0, Flag.Apply),
     }
+    -- Graphics Quality (Blizzard_SettingsDefinitions_Shared/Graphics.lua): its
+    -- change sets each quality setting under it to the level's value, staged
+    -- like any Apply setting; the game commits it last (commit order 1).
+    local quality = settings.PROXY_GRAPHICS_QUALITY
+    quality.order = 1
+    quality.onChange = function(level)
+        settings.PROXY_SHADOW_QUALITY:SetValue(math.min(level, 4))
+        settings.PROXY_TEXTURE_RESOLUTION:SetValue(math.min(level, 2))
+    end
+    local registered = {}
+    for _, setting in pairs(settings) do registered[setting] = true end
+    env.SettingsPanel = { settings = registered }
     env.Settings = {
         GetSetting = function(v) return settings[v] end,
         CommitFlag = Flag,
@@ -130,6 +148,28 @@ function tests.aPlainApplySetting_restartsNothing()
     Blizz:ApplyVariable("PROXY_VIEW_DISTANCE")
     H.assertEq(settings.PROXY_VIEW_DISTANCE.value, 7)
     H.assertEq(calls.gx + calls.window, 0)
+end
+
+-- Graphics Quality's row: Apply writes the quality settings its change
+-- staged, not the slider alone (2026-12-05: "it just pretends like it is").
+function tests.graphicsQuality_appliesTheQualitySettingsUnderIt()
+    local Blizz, settings, _, Stage = Load()
+    Stage("PROXY_GRAPHICS_QUALITY", 9)
+    H.assertEq(settings.PROXY_SHADOW_QUALITY.pendingValue, 4, "the slider staged shadows at its level")
+    Blizz:ApplyVariable("PROXY_GRAPHICS_QUALITY")
+    H.assertEq(settings.PROXY_GRAPHICS_QUALITY.value, 9, "the level written")
+    H.assertEq(settings.PROXY_SHADOW_QUALITY.value, 4, "shadows written at the level's value")
+    H.assertEq(settings.PROXY_TEXTURE_RESOLUTION.value, 2, "textures too")
+    H.assertNil(settings.PROXY_SHADOW_QUALITY.pendingValue, "nothing left waiting")
+    H.assertNil(settings.PROXY_TEXTURE_RESOLUTION.pendingValue)
+end
+
+function tests.graphicsQuality_fromTheBottomBarsApplyToo()
+    local Blizz, settings, _, Stage = Load()
+    Stage("PROXY_GRAPHICS_QUALITY", 0)
+    Blizz:ApplyPendingChanges()
+    H.assertEq(settings.PROXY_SHADOW_QUALITY.value, 0)
+    H.assertEq(settings.PROXY_TEXTURE_RESOLUTION.value, 0)
 end
 
 -- The strip follows the staged value, whatever wrote it (a slider's step

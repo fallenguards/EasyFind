@@ -978,20 +978,46 @@ function Apply.ByOrder(a, b)
     return (a.GetCommitOrder and a:GetCommitOrder() or 0) < (b.GetCommitOrder and b:GetCommitOrder() or 0)
 end
 
-function BlizzOptionsSearch:ApplyPendingChanges()
-    if not next(pendingApplySettings) then return end
-    -- In the game's commit order (window size after display mode); the
-    -- list is copied first, each commit clearing its own entry.
-    local settings = {}
-    for setting in pairs(pendingApplySettings) do settings[#settings + 1] = setting end
-    table.sort(settings, Apply.ByOrder)
+-- These settings and every other one the game holds staged, each once, in
+-- the game's commit order, committed as its own Apply commits them all:
+-- moving Graphics Quality stages each quality setting under it at the
+-- level's value, and committing the slider alone left those staged, so
+-- nothing on screen changed (2026-12-05). The slider commits last, its
+-- change then finding its settings written.
+function Apply.CommitBatch(settings)
+    local seen = {}
+    local batch = {}
     for i = 1, #settings do
         local setting = settings[i]
+        if setting and not seen[setting] then
+            seen[setting] = true
+            batch[#batch + 1] = setting
+        end
+    end
+    local all = SettingsPanel and SettingsPanel.settings
+    if type(all) == "table" then
+        for setting in pairs(all) do
+            if type(setting) == "table" and setting.pendingValue ~= nil and not seen[setting] then
+                seen[setting] = true
+                batch[#batch + 1] = setting
+            end
+        end
+    end
+    table.sort(batch, Apply.ByOrder)
+    for i = 1, #batch do
+        local setting = batch[i]
         if setting.GetVariable then
             local ok, v = pcall(setting.GetVariable, setting)
             if ok and v then Apply.Commit(v) end
         end
     end
+end
+
+function BlizzOptionsSearch:ApplyPendingChanges()
+    if not next(pendingApplySettings) then return end
+    local settings = {}
+    for setting in pairs(pendingApplySettings) do settings[#settings + 1] = setting end
+    Apply.CommitBatch(settings)
     wipe(pendingApplySettings)
     Apply.Finalize()
 end
@@ -1072,9 +1098,15 @@ function Apply.Commit(variable)
     pendingApplySettings[settObj] = nil
 end
 
--- A row's Apply: each variable it stages, then what the game runs after.
+-- A row's Apply: each variable it stages and whatever that staged, then
+-- what the game runs after.
 function BlizzOptionsSearch:ApplyVariable(...)
-    for i = 1, select("#", ...) do Apply.Commit((select(i, ...))) end
+    local settings = {}
+    for i = 1, select("#", ...) do
+        local setting = Utils.FindSetting((select(i, ...)))
+        if setting then settings[#settings + 1] = setting end
+    end
+    Apply.CommitBatch(settings)
     Apply.Finalize()
 end
 
