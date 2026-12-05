@@ -51,6 +51,8 @@ local SWITCHES = {
     lfgWindow = { era = true, tbc = true },
     mists = { mists = true },
     warbandRep = {},
+    -- Item levels: Loot's iLvl Upgrades Only.
+    itemLevel = { mists = true },
     -- MoP's journal has Dungeons and Raids only.
     journalTabs = {},
     -- Where items come from: a data file for Era and TBC (Apps/Sources), none for MoP.

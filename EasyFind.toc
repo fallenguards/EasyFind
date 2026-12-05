@@ -203,6 +203,7 @@ Search/Answers.lua
 Search/AppsMenu.lua
 Search/NoteMenus.lua
 Search/ExtensionButtons.lua
+Search/LootUpgrade.lua
 Search/Query.lua
 Search/Results/Theme.lua
 Search/Results/ThemeShare.lua

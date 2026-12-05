@@ -1055,6 +1055,8 @@ function Search:OnSearchTextChangedNow(text, force)
     local bossDungeonOff = EasyFind.db.bossFilterDungeon == false
     local bossRaidOff = EasyFind.db.bossFilterRaid == false
     local hideJunk = EasyFind.db.bagHideJunk == true
+    local upgradesOnly = EasyFind.db.lootUpgradesOnly == true and ns.Caps.itemLevel and ns.LootUpgrade ~= nil
+    if upgradesOnly then ns.LootUpgrade.Begin() end
     -- Statistics carry a live value, so this is filtered HERE rather than at
     -- populate: the populate path also writes the persisted statistic cache,
     -- and filtering there would bake the choice into the cache and force a
@@ -1086,7 +1088,7 @@ function Search:OnSearchTextChangedNow(text, force)
                     or filters.talents == false or filters.commands == false
                     or hidePassives or hideAchievementHeaders or hideGuildAchievements
                     or macroGeneralOff or macroCharOff or bossDungeonOff or bossRaidOff
-                    or hideJunk or commandNativeOff or commandCustomOff
+                    or hideJunk or upgradesOnly or commandNativeOff or commandCustomOff
                     or statMode or specRowsOff or loadoutRowsOff or anyAddonOff or anySkillOff) then
         wipe(SCRATCH.filteredResults)
         local filtered = SCRATCH.filteredResults
@@ -1116,6 +1118,7 @@ function Search:OnSearchTextChangedNow(text, force)
                 local bossTypeOff = cat == "Boss"
                     and ((d.isRaidBoss and bossRaidOff) or (not d.isRaidBoss and bossDungeonOff))
                 local junkOff = hideJunk and cat == "Bag" and d.quality == 0
+                local upgradeOff = upgradesOnly and cat == "Loot" and not ns.LootUpgrade.Is(d)
                 local statOff = false
                 if statMode and d and d.statisticID then
                     local _, hasValue = ns.GetStatisticValue(d.statisticID)
@@ -1128,7 +1131,7 @@ function Search:OnSearchTextChangedNow(text, force)
                 local addonOff = anyAddonOff and d and d.addon ~= nil and addonFilters["addon:" .. d.addon] == false
                 local skillOff = anySkillOff and d and d.skillHeader ~= nil and skillSwitches[d.skillHeader] == false
                 if not passiveOff and not headerOff and not guildAchievementOff
-                   and not macroTypeOff and not bossTypeOff and not junkOff
+                   and not macroTypeOff and not bossTypeOff and not junkOff and not upgradeOff
                    and not commandTypeOff and not statOff and not talentSwapOff and not addonOff and not skillOff
                    and (not bucket or (not bucketOff and not parentOff)) then
                     fi = fi + 1

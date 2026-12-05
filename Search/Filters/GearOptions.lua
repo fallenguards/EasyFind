@@ -37,9 +37,15 @@ function Filters:AttachLootOptionsFlyout(row, dropdown, ctx)
     dropdownGuardFrames[#dropdownGuardFrames + 1] = lootOptionsPopup
 
     local lootSubDefs = {
-        { dbKey = "lootUpgradesOnly", label = L["FILTER_ILVL_UPGRADES_ONLY"] },
-        { dbKey = "hideTooltips.loot", label = L["FILTER_HIDE_TOOLTIPS"] },
+        { dbKey = "lootUpgradesOnly", label = L["FILTER_ILVL_UPGRADES_ONLY"], tooltip = L["FILTER_ILVL_UPGRADES_ONLY_TT"],
+          caps = "itemLevel" },
+        { dbKey = "hideTooltips.loot", label = L["FILTER_HIDE_TOOLTIPS"], tooltip = L["FILTER_HIDE_TOOLTIPS_TT"] },
     }
+    -- A row for a system the client lacks is absent (item levels on Forever, Era, TBC).
+    for i = #lootSubDefs, 1, -1 do
+        local caps = lootSubDefs[i].caps
+        if caps and not ns.Caps[caps] then table.remove(lootSubDefs, i) end
+    end
     local lootSubRows = {}
     for si, sub in ipairs(lootSubDefs) do
         local subRow = CreateFrame("CheckButton", nil, lootOptionsPopup)

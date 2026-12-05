@@ -105,6 +105,9 @@ Caps.mists = classic and project == WOW_PROJECT_MISTS_CLASSIC
 -- Classic has the Group Finder instead.
 Caps.lfgWindow = Caps.era or Caps.tbc
 Caps.retail = not forever and not classic
+-- Item levels gear is weighed by: retail's and Mists'; the 1.x and 2.x
+-- games (Forever, Era, TBC) show none.
+Caps.itemLevel = Caps.retail or Caps.mists
 
 -- Systems. Each is a plain boolean, decided once at load.
 -- Forever has the API but answers one "specialization" per class.
