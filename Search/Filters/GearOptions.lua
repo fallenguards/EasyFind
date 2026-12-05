@@ -57,6 +57,7 @@ function Filters:AttachLootOptionsFlyout(row, dropdown, ctx)
         InstallMenuRowHighlight(subRow)
 
         subRow.dbKey = sub.dbKey
+        if sub.tooltip then Utils.AttachDelayedTooltip(subRow, "ANCHOR_RIGHT", function() return nil, sub.tooltip end) end
         lootSubRows[si] = subRow
 
         local function resolveDbPath()

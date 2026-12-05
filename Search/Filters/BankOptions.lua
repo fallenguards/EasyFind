@@ -63,6 +63,7 @@ function Filters:BuildStorageScopeFlyout(opts)
     hideTipLabel:SetText(ns.L["FILTER_HIDE_TOOLTIPS"])
     hideTipRow._label = hideTipLabel
     Utils.InstallMenuRowHighlight(hideTipRow)
+    Utils.AttachDelayedTooltip(hideTipRow, "ANCHOR_RIGHT", function() return nil, ns.L["FILTER_HIDE_TOOLTIPS_TT"] end)
     hideTipRow:SetScript("OnClick", function(self)
         EasyFind.db.hideTooltips = EasyFind.db.hideTooltips or {}
         EasyFind.db.hideTooltips[opts.filterKey] = self:GetChecked() and true or false

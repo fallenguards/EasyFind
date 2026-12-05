@@ -917,6 +917,7 @@ function Filters:CreateUIFilterDropdown(toggleBtn, anchorFrame, searchEditBox)
             end
             if opt.key == "collections" then
                 behaviorRow = MakeBehaviorRow(L["FILTER_HIDE_TOOLTIPS"], 0)
+                Utils.AttachDelayedTooltip(behaviorRow, "ANCHOR_RIGHT", function() return nil, L["FILTER_HIDE_TOOLTIPS_TT"] end)
                 behaviorRow:SetScript("OnClick", function(self)
                     EasyFind.db.hideTooltips = EasyFind.db.hideTooltips or {}
                     EasyFind.db.hideTooltips.collections = self:GetChecked() and true or false

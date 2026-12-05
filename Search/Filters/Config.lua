@@ -52,9 +52,9 @@ local UI_FILTER_OPTIONS = {
       iconCoords = ns.ART.ability.coords,
       flyoutRadio = {
           checkboxes = {
-              { dbKey = "abilityHidePassives", label = L["FILTER_HIDE_PASSIVES"],
+              { dbKey = "abilityHidePassives", label = L["FILTER_HIDE_PASSIVES"], tooltip = L["FILTER_HIDE_PASSIVES_TT"],
                 onChange = function(v) if Search.ApplySpellBookHidePassives then Search:ApplySpellBookHidePassives(v) end end },
-              { dbKey = "hideTooltips.abilities", label = L["FILTER_HIDE_TOOLTIPS"] },
+              { dbKey = "hideTooltips.abilities", label = L["FILTER_HIDE_TOOLTIPS"], tooltip = L["FILTER_HIDE_TOOLTIPS_TT"] },
           },
       } },
     { key = "achievements", label = _G["ACHIEVEMENTS"] or "Achievements", iconAtlas = "UI-HUD-MicroMenu-Achievements-Up",
@@ -66,7 +66,8 @@ local UI_FILTER_OPTIONS = {
               { value = "incomplete", label = ACHIEVEMENT_FILTER_LABELS.incomplete },
           },
           checkboxes = {
-              { dbKey = "hideAchievementHeaders", label = L["FILTER_HIDE_ACHIEVEMENT_HEADERS"] },
+              { dbKey = "hideAchievementHeaders", label = L["FILTER_HIDE_ACHIEVEMENT_HEADERS"],
+                tooltip = L["FILTER_HIDE_ACHIEVEMENT_HEADERS_TT"] },
               { dbKey = "hideGuildAchievements", label = L["FILTER_HIDE_GUILD_ACHIEVEMENTS"] },
           },
       } },
@@ -129,7 +130,7 @@ local UI_FILTER_OPTIONS = {
           checkboxes = {
               { dbKey = "macroFilterGeneral", label = _G["GENERAL"] or "General" },
               { dbKey = "macroFilterChar", label = _G["CHARACTER"] or "Character" },
-              { dbKey = "hideTooltips.macros", label = L["FILTER_HIDE_TOOLTIPS"] },
+              { dbKey = "hideTooltips.macros", label = L["FILTER_HIDE_TOOLTIPS"], tooltip = L["FILTER_HIDE_TOOLTIPS_TT"] },
           },
       } },
     { key = "collections",  label = _G["COLLECTIONS"] or "Collections",  iconAtlas = "UI-HUD-MicroMenu-Collections-Up",
@@ -177,7 +178,7 @@ local UI_FILTER_OPTIONS = {
           },
           onChange = function(v) if Search.ApplyTokenFrameFilter then Search:ApplyTokenFrameFilter(v) end end,
           checkboxes = {
-              { dbKey = "hideTooltips.currencies", label = L["FILTER_HIDE_TOOLTIPS"] },
+              { dbKey = "hideTooltips.currencies", label = L["FILTER_HIDE_TOOLTIPS"], tooltip = L["FILTER_HIDE_TOOLTIPS_TT"] },
           },
       } },
     -- Loot: treasure-chest icon from the Encounter Journal loot tab
@@ -259,6 +260,7 @@ local UI_FILTER_OPTIONS = {
           onChange = function(v) if Search.ApplyReputationFilter then Search:ApplyReputationFilter(v) end end,
           checkboxes = {
               { dbKey = "showLegacyReputations", label = L["FILTER_SHOW_LEGACY_REPUTATIONS"], caps = "warbandRep",
+                tooltip = L["FILTER_SHOW_LEGACY_REPUTATIONS_TT"],
                 onChange = function(v) if Search.ApplyReputationShowLegacy then Search:ApplyReputationShowLegacy(v) end end },
           },
       } },
@@ -275,7 +277,7 @@ local UI_FILTER_OPTIONS = {
           checkboxes = {
               { dbKey = "talentShowSpecs", label = _G["SPECIALIZATION"] or "Specialization", caps = "specs" },
               { dbKey = "talentShowLoadouts", label = L["FILTER_LOADOUTS"], caps = "specs" },
-              { dbKey = "hideTooltips.talents", label = L["FILTER_HIDE_TOOLTIPS"] },
+              { dbKey = "hideTooltips.talents", label = L["FILTER_HIDE_TOOLTIPS"], tooltip = L["FILTER_HIDE_TOOLTIPS_TT"] },
           },
       } },
     -- Extensions: the umbrella for the extensions' own results; each adds
