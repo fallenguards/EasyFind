@@ -25,3 +25,4 @@ ShowMeScripts.lua
 WhatsNew.lua
 FeatureSpotlight.lua
 TutorialWizard.lua
+ExtensionsWindow.lua

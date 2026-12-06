@@ -12,7 +12,8 @@ end
 
 -- Words before "extension" that name no extension.
 local GENERIC = { a = true, an = true, the = true, each = true, every = true, its = true, this = true,
-                  that = true, any = true, your = true, our = true, one = true }
+                  that = true, any = true, your = true, our = true, one = true,
+                  hide = true }   -- the setting Hide extension recommendations
 
 -- Each "<Word> extension" not inside "EasyFind: ... Extension".
 local function BareNames(text)
@@ -35,6 +36,7 @@ function tests.bareNames_areFound()
     H.assertEq(#BareNames("With EasyFind: Questie Extension, Ctrl lists the chain"), 0)
     H.assertEq(#BareNames("Get EasyFind: GPS Navigation Extension to navigate here"), 0)
     H.assertEq(#BareNames("each extension may add rows; gear extensions too"), 0)
+    H.assertEq(#BareNames("toggle on Hide extension recommendations in the settings"), 0)
 end
 
 function tests.theNewestChangelogEntry_usesFullNames()

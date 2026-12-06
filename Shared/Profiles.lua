@@ -67,6 +67,7 @@ local STATE_KEYS = {
     gpsBoats = true, gpsFlown = true, macroButtons = true, minimapIcon = true,
     chatFramesHidden = true, objectiveTrackerHidden = true, customThemes = true, themeStudioDraft = true,
     notesInUse = true, chatInUse = true, extensionsNoticeFrom = true, updateHeard = true,
+    extensionNews = true,
 }
 
 local function IsStateKey(key)

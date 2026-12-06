@@ -213,11 +213,12 @@ ns.AddThemeSurface("notes", L["APP_NOTES"], { addon = "EasyFind_Notes" })
 -- from the first version until the split one, name its short name.
 -- The tutorial's cards: title, icon, blurb, and games (the clients it
 -- runs on, by Caps key; none for every client). min: the oldest version
--- of it this EasyFind works with; an older one is told to update.
+-- of it this EasyFind works with; an older one is told to update. hosts:
+-- the addons it works with (any one on, it is offered), host its name.
 local PAGE = "https://www.curseforge.com/wow/addons/"
 local PAGE_LINK = "easyfind:page:"
 local EXTENSIONS_LINK = "easyfind:extensions"
-local MENU_CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
+local OFFERS_LINK = "easyfind:offers"
 local FIRST_EXTENSIONS = "4.0.0"
 local TEX = "Interface\\AddOns\\EasyFind\\textures\\"
 local CLASSICS_AND_FOREVER = { "era", "tbc", "mists", "forever" }
@@ -232,19 +233,43 @@ local FIRST_PARTY = {
       name = L["APP_CHAT"], bundled = { "4.0.0", "4.0.2" },
       title = L["APP_CHAT"], icon = TEX .. "ext-chat", blurb = L["EXT_CARD_CHAT"] },
     { addon = "EasyFind_Questie", project = "EasyFind: Questie Extension", slug = "easyfind-questie-extension",
-      title = "Questie", icon = TEX .. "ext-questie", blurb = L["EXT_CARD_QUESTIE"], games = CLASSICS_AND_FOREVER },
+      title = "Questie", icon = TEX .. "ext-questie", blurb = L["EXT_CARD_QUESTIE"], games = CLASSICS_AND_FOREVER,
+      host = "Questie", hosts = { "Questie" } },
     { addon = "EasyFind_HandyNotes", project = "EasyFind: HandyNotes Extension", slug = "easyfind-handynotes-extension",
-      title = "HandyNotes", icon = TEX .. "ext-handynotes", blurb = L["EXT_CARD_HANDYNOTES"], games = { "retail", "forever" } },
+      title = "HandyNotes", icon = TEX .. "ext-handynotes", blurb = L["EXT_CARD_HANDYNOTES"], games = { "retail", "forever" },
+      host = "HandyNotes", hosts = { "HandyNotes" } },
     { addon = "EasyFind_Auctionator", project = "EasyFind: Auctionator Extension", slug = "easyfind-auctionator-extension",
-      title = "Auctionator", icon = TEX .. "ext-auctionator", blurb = L["EXT_CARD_AUCTIONATOR"] },
+      title = "Auctionator", icon = TEX .. "ext-auctionator", blurb = L["EXT_CARD_AUCTIONATOR"],
+      host = "Auctionator", hosts = { "Auctionator" } },
     { addon = "EasyFind_DungeonJournal", project = "EasyFind: DungeonJournal Extension", slug = "easyfind-dungeonjournal-extension",
-      title = "DungeonJournal", icon = TEX .. "ext-dungeonjournal", blurb = L["EXT_CARD_DUNGEONJOURNAL"], games = { "era", "forever" } },
+      title = "DungeonJournal", icon = TEX .. "ext-dungeonjournal", blurb = L["EXT_CARD_DUNGEONJOURNAL"], games = { "era", "forever" },
+      host = "DungeonJournal", hosts = { "ForeverDungeonJournal" } },
     { addon = "EasyFind_ClassicBestiary", project = "EasyFind: Classic Bestiary Extension", slug = "easyfind-classic-bestiary-extension",
-      title = "Classic Bestiary", icon = TEX .. "ext-bestiary", blurb = L["EXT_CARD_BESTIARY"], games = { "era", "forever" } },
+      title = "Classic Bestiary", icon = TEX .. "ext-bestiary", blurb = L["EXT_CARD_BESTIARY"], games = { "era", "forever" },
+      host = "Classic Bestiary", hosts = { "ClassicBestiary" } },
     { addon = "EasyFind_Spoken", project = "EasyFind: Spoken Extension", slug = "easyfind-spoken-extension",
-      title = "Spoken", icon = TEX .. "ext-spoken", blurb = L["EXT_CARD_SPOKEN"], games = { "era", "tbc", "forever" } },
+      title = "Spoken", icon = TEX .. "ext-spoken", blurb = L["EXT_CARD_SPOKEN"], games = { "era", "tbc", "forever" },
+      host = "Spoken", hosts = { "Spoken", "Spoken_Quests", "Spoken_Places", "Spoken_Readables", "Spoken_Bosses", "Spoken_NPCs" } },
     { addon = "EasyFind_ATT", project = "EasyFind: ALL THE THINGS Extension", slug = "easyfind-all-the-things-extension",
-      title = "ALL THE THINGS", icon = TEX .. "ext-att", blurb = L["EXT_CARD_ATT"] },
+      title = "ALL THE THINGS", icon = TEX .. "ext-att", blurb = L["EXT_CARD_ATT"],
+      host = "ALL THE THINGS", hosts = { "AllTheThings" } },
+    { addon = "EasyFind_Pawn", project = "EasyFind: Pawn Extension", slug = "easyfind-pawn-extension",
+      title = "Pawn", icon = TEX .. "ext-pawn", blurb = L["EXT_CARD_PAWN"],
+      host = "Pawn", hosts = { "Pawn" }, games = { "retail", "forever" } },
+    { addon = "EasyFind_TSM", project = "EasyFind: TradeSkillMaster Extension", slug = "easyfind-tsm-extension",
+      title = "TradeSkillMaster", icon = TEX .. "ext-tsm", blurb = L["EXT_CARD_TSM"],
+      host = "TradeSkillMaster", hosts = { "TradeSkillMaster" } },
+    { addon = "EasyFind_RestedXP", project = "EasyFind: RestedXP Extension", slug = "easyfind-restedxp-extension",
+      title = "RestedXP", icon = TEX .. "ext-restedxp", blurb = L["EXT_CARD_RESTEDXP"],
+      host = "RestedXP", hosts = { "RXPGuides" } },
+    { addon = "EasyFind_AuctionMaster", project = "EasyFind: AuctionMaster Extension", slug = "easyfind-auctionmaster-extension",
+      title = "AuctionMaster", icon = TEX .. "ext-auctionmaster", blurb = L["EXT_CARD_AUCTIONMASTER"],
+      host = "AuctionMaster", hosts = { "AuctionMaster" }, games = { "retail", "mists", "forever" } },
+}
+-- Another addon doing an extension's job: its line says what ours does
+-- inside EasyFind (2026-12-05: "focus on why our native version is better").
+local REPLACES = {
+    { addon = "ShortestPathForever", host = "Shortest Path", key = "EXT_NUDGE_SHORTEST_PATH_FMT", offer = "EasyFind_GPS" },
 }
 ns.FirstPartyExtensions = FIRST_PARTY
 
@@ -326,19 +351,35 @@ function ns.ExtensionTipClick(link)
     return true
 end
 
--- The [Extensions] link: every page in one menu, a click on one its
--- address; a check marks one already installed.
+-- Whether one of the addons an extension works with is on.
+local function HostOn(e)
+    for _, host in ipairs(e.hosts or {}) do
+        if C_AddOns.IsAddOnLoaded(host) then return true end
+    end
+    return false
+end
+
+-- The extensions window (EasyFind_Onboarding): the cards in the middle of
+-- the screen, never a menu at the cursor (2026-12-05: "i HATE the
+-- window-in-place in chat").
+local function ShowWindow(list, intro)
+    if #list > 0 and ns.RequestOnboarding() and ns.Onboarding.ShowExtensions then
+        ns.Onboarding:ShowExtensions(list, intro)
+    end
+end
+
+-- The [Extensions] link: every extension for this game, the ones for the
+-- player's addons first.
 function ns.ShowExtensionPages()
-    local rows = {}
+    local yours, rest = {}, {}
     for _, e in ipairs(FIRST_PARTY) do
         if e.slug and ns.ExtensionRunsHere(e) then
-            local have = Installed(e.addon)
-            rows[#rows + 1] = { text = e.project, icon = have and MENU_CHECK or nil,
-                tooltip = have and L["EXT_INSTALLED"] or L["EXT_PAGE_TT"],
-                onClick = function() ns.ShowExtensionPage(e.slug) end }
+            local list = HostOn(e) and yours or rest
+            list[#list + 1] = e
         end
     end
-    ns.Utils.ShowCursorMenu("EasyFindExtensionPagesMenu", rows, { iconSide = "left" })
+    for _, e in ipairs(rest) do yours[#yours + 1] = e end
+    ShowWindow(yours, L["TUT_EXT_INTRO"])
 end
 
 -- A player upgrading past a split is told once, in chat: which of the
@@ -402,6 +443,97 @@ local function TellOutdated()
 end
 ns.TellOutdatedExtensions = TellOutdated
 
+-- Each installed extension's news newer than this account saw (its
+-- whatsNew: version, text, title): a section of its own in the What's New,
+-- for its players only (2026-12-05). fresh: a new install, nothing
+-- to tell; each is marked seen. The session's news stays for the popup.
+ns.ExtensionNews = {}
+function ns.GatherExtensionNews(fresh)
+    local db = EasyFind.db
+    db.extensionNews = db.extensionNews or {}
+    local seen, news = db.extensionNews, ns.ExtensionNews
+    for _, id in ipairs(ns.Extensions.order) do
+        local wn = ns.Extensions.byID[id].whatsNew
+        if type(wn) == "table" and type(wn.version) == "string" and type(wn.text) == "string" then
+            if not fresh and (seen[id] == nil or ns.CompareVersion(seen[id], wn.version) < 0) then
+                news[#news + 1] = { title = wn.title or ns.Extensions.byID[id].name, version = wn.version, text = wn.text }
+            end
+            seen[id] = wn.version
+        end
+    end
+    return news
+end
+
+-- The login line (picks of 2026-11-25 and 12-05): an addon of the
+-- player's that an extension works with, the extension not installed: one
+-- such, its own line; more, one line whose link lists them, never a line
+-- each. None, the thanks line. Not before the tutorial; off with the tips switch.
+local function PageLink(e) return ns.BlueChatLink(PAGE_LINK .. e.slug, e.project) end
+local function ByAddon(addon)
+    for _, e in ipairs(FIRST_PARTY) do
+        if e.addon == addon then return e end
+    end
+end
+
+-- The extensions to offer: { e, host, key } each. all: every one as if it
+-- applied (the dev preview).
+local function Offers(all)
+    local out = {}
+    for _, r in ipairs(REPLACES) do
+        local e = ByAddon(r.offer)
+        if e and (all or (C_AddOns.IsAddOnLoaded(r.addon) and not Installed(e.addon))) then
+            out[#out + 1] = { e = e, host = r.host, key = r.key }
+        end
+    end
+    for _, e in ipairs(FIRST_PARTY) do
+        if e.slug and e.host and (all or (ns.ExtensionRunsHere(e) and HostOn(e) and not Installed(e.addon))) then
+            out[#out + 1] = { e = e, host = e.host, key = "EXT_NUDGE_FMT" }
+        end
+    end
+    return out
+end
+
+-- Each offer's own line.
+function ns.ExtensionNudgeLines(all)
+    local out = {}
+    for _, o in ipairs(Offers(all)) do out[#out + 1] = L[o.key]:format(o.host, PageLink(o.e)) end
+    return out
+end
+
+-- The line for several; its link lists them (all: the preview's, every one).
+function ns.ExtensionOffersLine(all)
+    local link = ns.BlueChatLink(OFFERS_LINK .. (all and ":all" or ""), L["EXT_NUDGE_LOOK"])
+    return L["EXT_NUDGE_MANY_FMT"]:format(link)
+end
+
+-- The several's link: their extensions in the window.
+function ns.ShowExtensionOffers(all)
+    local list = {}
+    for _, o in ipairs(Offers(all)) do list[#list + 1] = o.e end
+    ShowWindow(list, L["EXT_WINDOW_YOURS"])
+end
+ns.OFFERS_LINK = OFFERS_LINK
+
+function ns.ExtensionThanksLine()
+    return L["EXT_THANKS_FMT"]:format(ns.BlueChatLink(EXTENSIONS_LINK, L["FILTER_EXTENSIONS"]))
+end
+
+local function TellNudge()
+    local db = EasyFind.db
+    if not db or db.hideExtensionTips or not db.tutorialDone then return end
+    local offers = Offers(false)
+    local line
+    if #offers == 1 then
+        line = L[offers[1].key]:format(offers[1].host, PageLink(offers[1].e))
+    elseif #offers > 1 then
+        line = ns.ExtensionOffersLine(false)
+    else
+        line = ns.ExtensionThanksLine()
+    end
+    print(ns.CHAT_LOGO .. line)
+end
+ns.TellExtensionNudge = TellNudge
+
 local noticeWatch = CreateFrame("Frame")
 noticeWatch:Hide()
 noticeWatch:RegisterEvent("PLAYER_LOGIN")
@@ -410,5 +542,6 @@ noticeWatch:SetScript("OnEvent", function(self)
     C_Timer.After(10, function()
         TellExtensions()
         TellOutdated()
+        TellNudge()
     end)
 end)

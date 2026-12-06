@@ -873,9 +873,7 @@ local function ExtensionCard(parent)
         hoverGlow:SetShown(ns.ClassicLook())
         local r, g, b = ThemeBandFill()
         Fill(r, g, b, 0.12)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(L["TUT_EXT_LINK_TT"], 1, 1, 1, 1, true)
-        GameTooltip:Show()
+        ns.ShowHintTooltip(self, "ANCHOR_RIGHT", nil, L["TUT_EXT_LINK_TT"])
     end)
     card:SetScript("OnLeave", function(self)
         if not self.slug then return end
@@ -883,7 +881,7 @@ local function ExtensionCard(parent)
         hoverGlow:Hide()
         local r, g, b = ThemeBandFill()
         Fill(r, g, b, 0)
-        GameTooltip:Hide()
+        ns.HideHintTooltip(self)
     end)
     card:SetScript("OnClick", function(self)
         if self.slug then ns.ShowExtensionPage(self.slug) end
@@ -938,6 +936,9 @@ local function ExtensionCard(parent)
     end
     return holder
 end
+-- The extensions window's cards too (ExtensionsWindow.lua).
+Wizard.ExtensionCard = ExtensionCard
+Wizard.CARD_W, Wizard.CARD_H = CARD_W, CARD_H
 
 -- Up to six cards, three to a row, filled per slide.
 local function ExtensionCardGrid(parent)

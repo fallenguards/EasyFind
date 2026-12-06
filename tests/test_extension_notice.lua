@@ -39,6 +39,8 @@ local function Load(installed, caps)
         BlueChatLink = function(target, label) return "[" .. label .. "](" .. target .. ")" end,
         ShowThemedDialog = function(opts) dialogs[#dialogs + 1] = opts end,
         Utils = { ShowCursorMenu = function(_, rows, opts) menus[#menus + 1] = { rows = rows, opts = opts } end },
+        RequestOnboarding = function() return true end,
+        Onboarding = { ShowExtensions = function(_, list, intro) menus[#menus + 1] = { list = list, intro = intro } end },
     }
     local env = setmetatable({
         ns = ns, L = {
@@ -47,6 +49,7 @@ local function Load(installed, caps)
             APP_CHAT = "Chat", APP_GPS = "GPS", APP_NOTES = "Notes",
             EXT_OTHERS_FMT = "others %s.", EXT_NEW_FMT = "new %s: %s.", EXT_PAGE_COPY = "copy it",
             FILTER_EXTENSIONS = "Extensions", EXT_PAGE_TT = "page", EXT_INSTALLED = "have",
+            TUT_EXT_INTRO = "Click one for its link.", EXT_WINDOW_YOURS = "For yours.",
             EXT_OUTDATED_FMT = "%s %s is old.",
         },
         EasyFind = { db = {} },
@@ -128,9 +131,9 @@ function tests.theCopyAnOlderEasyFindCameWith_countsAsNone()
     ns.TellExtensions()
     H.assertEq(said[1], "EF went 5.0.0: Notes. get it " .. NOTES .. ". others " .. PAGES .. ".")
     ns.ShowExtensionPages()
-    for _, row in ipairs(menus[1].rows) do
-        if row.text == "EasyFind: Notes Extension" then H.assertNil(row.icon, "not checked") end
-    end
+    local listed = false
+    for _, e in ipairs(menus[1].list) do listed = listed or e.addon == "EasyFind_Notes" end
+    H.assertTrue(listed, "its card in the window, Get it (the card asks ExtensionInstalled)")
     H.assertNotNil(ns.ExtensionTipLink("EasyFind_Notes", "notes"), "still recommended")
     local had = Load({ EasyFind_Notes = "1.0.0" })
     H.assertTrue(had.ExtensionInstalled("EasyFind_Notes"), "the extension itself")
@@ -171,26 +174,36 @@ end
 
 -- The [Extensions] link: one menu of every page for this client,
 -- installed ones checked, a row's click the page's address.
+-- The [Extensions] link opens the extensions window (2026-12-05: "i HATE
+-- the window-in-place in chat"): every one for this game, the player's first.
 function tests.theExtensionsLinkListsEveryPage()
-    local ns, _, _, dialogs, menus = Load({ EasyFind_GPS = true })
+    local ns, _, _, _, windows = Load({ EasyFind_GPS = true })
     ns.ShowExtensionPages()
-    local rows = menus[1].rows
-    H.assertEq(#rows, 10, "every page with a slug, on WoW Forever")
+    local shown = windows[1]
+    H.assertEq(#shown.list, 14, "every page with a slug, on WoW Forever")
     local order = {}
-    for _, r in ipairs(rows) do order[#order + 1] = (r.text:gsub("^EasyFind: ", ""):gsub(" Extension$", "")) end
+    for _, e in ipairs(shown.list) do order[#order + 1] = (e.project:gsub("^EasyFind: ", ""):gsub(" Extension$", "")) end
     H.assertEq(table.concat(order, ", "), "GPS Navigation, Notes, Chat, Questie, HandyNotes, Auctionator, "
-        .. "DungeonJournal, Classic Bestiary, Spoken, ALL THE THINGS", "the order the cards show too")
-    H.assertTrue(rows[1].icon ~= nil, "installed: checked")
-    H.assertNil(rows[4].icon)
-    H.assertEq(menus[1].opts.iconSide, "left")
-    rows[4].onClick()
-    H.assertEq(dialogs[1].editBoxDefault, "https://www.curseforge.com/wow/addons/easyfind-questie-extension")
+        .. "DungeonJournal, Classic Bestiary, Spoken, ALL THE THINGS, Pawn, TradeSkillMaster, RestedXP, AuctionMaster",
+        "the order the cards show too")
+    H.assertEq(shown.intro, "Click one for its link.")
 
-    local retail, _, _, _, retailMenus = Load(nil, { retail = true })
+    local retail, _, _, _, retailWindows = Load(nil, { retail = true })
     retail.ShowExtensionPages()
     local names = {}
-    for _, r in ipairs(retailMenus[1].rows) do names[#names + 1] = r.text end
-    H.assertEq(#names, 6, "retail runs no Questie, Spoken, Classic Bestiary or DungeonJournal: " .. table.concat(names, ", "))
+    for _, e in ipairs(retailWindows[1].list) do names[#names + 1] = e.project end
+    H.assertEq(#names, 10, "retail runs no Questie, Spoken, Classic Bestiary or DungeonJournal: " .. table.concat(names, ", "))
+end
+
+-- Never a menu at the cursor for these again: the window holds any number.
+function tests.theExtensionsLinks_neverAMenuAtTheCursor()
+    H.assertNil(Read("Core/Extensions.lua"):find("ShowCursorMenu", 1, true), "Core/Extensions.lua opens a cursor menu")
+    local win = Read("Apps/Onboarding/ExtensionsWindow.lua")
+    H.assertTrue(win:find('f:SetPoint("CENTER")', 1, true) ~= nil, "the window opens in the middle")
+    H.assertTrue(win:find("Wizard.ExtensionCard(", 1, true) ~= nil, "with the tutorial's cards")
+    H.assertTrue(win:find("CreateMinimalScrollBar", 1, true) ~= nil, "scrolling past its rows")
+    H.assertTrue(Read("Apps/Onboarding/EasyFind_Onboarding.toc"):find("TutorialWizard.lua\nExtensionsWindow.lua") ~= nil,
+        "loaded after the cards")
 end
 
 function tests.fromTheSplitOn_nothing()

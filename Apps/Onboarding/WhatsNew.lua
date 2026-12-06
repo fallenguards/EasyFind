@@ -39,9 +39,28 @@ local WN_WHEEL = 28
 -- the one string in the popup the client can translate for us. 6948 is the
 -- Hearthstone, which every character carries.
 local HEARTHSTONE_ITEM_ID = 6948
-local function BodyText()
+local BULLET = "|cffFFD100\226\128\162|r"
+
+-- Each installed extension's news this session (ns.ExtensionNews): a
+-- section of its own under its store name and version, a line each.
+local function ExtensionSections()
+    local out = {}
+    for _, n in ipairs(ns.ExtensionNews or {}) do
+        out[#out + 1] = BULLET .. " |cffffffff" .. n.title .. " v" .. n.version .. "|r"
+        for line in n.text:gmatch("[^\n]+") do out[#out + 1] = "    |cff999999-|r " .. line end
+    end
+    return table.concat(out, "\n")
+end
+Onboarding._ExtensionSections = ExtensionSections   -- tests
+
+-- EasyFind's own news and the extensions'; extOnly: theirs alone (the
+-- line for an update of extensions only).
+local function BodyText(extOnly)
+    local ext = ExtensionSections()
+    if extOnly then return ext end
     local name = GetItemInfo and GetItemInfo(HEARTHSTONE_ITEM_ID)
-    return Utils.sformat(L["WHATSNEW_BODY"], name or "Hearthstone")
+    local core = Utils.sformat(L["WHATSNEW_BODY"], name or "Hearthstone")
+    return ext == "" and core or core .. "\n" .. ext
 end
 
 local frame
@@ -51,7 +70,6 @@ local frame
 -- one. A title line may carry a {showme:<id>} token; when a Show me
 -- script with that id is registered (ShowMeScripts.lua) the title gets a
 -- "Show me" button beside it, and the popup steps aside while it plays.
-local BULLET = "|cffFFD100\226\128\162|r"
 local SHOWME_TOKEN = "{showme:([%w_]+)}"
 local WN_BLOCK_GAP = 10
 local WN_TITLE_BODY_GAP = 4
@@ -275,10 +293,11 @@ function Onboarding:ShowWhatsNew(version)
             mceil(okBtn._label:GetStringWidth()) + WN_BTN_TEXT_PAD), WN_BTN_H)
     end
 
-    local versionLabel = version or ns.version or "?"
+    local extOnly = version == "ext"
+    local versionLabel = (not extOnly and version) or ns.version or "?"
     frame._verText:SetText("v" .. versionLabel)
 
-    local features = ParseFeatures(BodyText())
+    local features = ParseFeatures(BodyText(extOnly))
     local blocks = frame._blocks
     RenderFeatures(blocks, features)
     local probe = { frame._title, frame._verText }

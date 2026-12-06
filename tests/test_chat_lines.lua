@@ -36,6 +36,11 @@ local ALLOWED = {
     ["Core/Extensions.lua|ns.CHAT_LOGO .. msg"] = { 2, "release" },
     -- An extension of ours too old for this EasyFind, a line a session until updated.
     ["Core/Extensions.lua|EXT_OUTDATED_FMT"] = { 1, "alert" },
+    -- The login line: an extension for an addon the player runs, else thanks;
+    -- off with "Hide extension recommendations" (his picks, 2026-11-25).
+    ["Core/Extensions.lua|ns.CHAT_LOGO .. line"] = { 1, "release" },
+    -- Installed extensions' news when EasyFind itself has none (2026-12-05).
+    ["Core/Main.lua|WHATSNEW_EXT_CHAT_FMT"] = { 1, "release" },
     -- A newer EasyFind or extension heard from a guild or group member, once a session.
     ["Core/VersionCheck.lua|UPDATE_CHAT_CORE"] = { 1, "alert" },
     ["Core/VersionCheck.lua|UPDATE_CHAT_EXT"] = { 1, "alert" },

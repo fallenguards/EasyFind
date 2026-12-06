@@ -34,6 +34,8 @@ local FIELDS = {
     isOpen = "function", menu = "function", settings = "function", settingsRows = "function",
     resetSettings = "function", keywords = "table",
     hideFromSearch = "boolean", experimental = "string", scope = "string",
+    -- { version, text, title }: its news in the What's New, to its players only.
+    whatsNew = "table",
 }
 
 local function Fail(fn, msg) error("EasyFind.API." .. fn .. ": " .. msg, 3) end

@@ -714,6 +714,8 @@ local function InstallWhatsNewHyperlinkHook()
             ns.ShowExtensionPage(link:sub(#PAGE_LINK_PREFIX + 1))
         elseif link == EXTENSIONS_LINK then
             ns.ShowExtensionPages()
+        elseif ns.OFFERS_LINK and link and link:sub(1, #ns.OFFERS_LINK) == ns.OFFERS_LINK then
+            ns.ShowExtensionOffers(link == ns.OFFERS_LINK .. ":all")
         end
     end)
 end
@@ -1359,6 +1361,7 @@ local function OnPlayerLogin()
 
     local currentVersion = ns.version
     local lastSeen = EasyFind.db.lastSeenVersion
+    local toldNews = false
     if currentVersion and currentVersion ~= lastSeen then
         -- A new install reaches here with lastSeen nil: nothing to announce.
         if lastSeen ~= nil then
@@ -1381,9 +1384,23 @@ local function OnPlayerLogin()
                 SafeAfter(2.0, function()
                     ShowWhatsNewChatMessage(currentVersion)
                 end)
+                toldNews = true
             end
         end
         EasyFind.db.lastSeenVersion = currentVersion
+    end
+    -- Extensions' news: in the same popup; alone, a line of its own. None
+    -- for a new install or while the tutorial is pending.
+    if ns.GatherExtensionNews then
+        local news = ns.GatherExtensionNews(lastSeen == nil or not EasyFind.db.tutorialDone)
+        if #news > 0 and not toldNews then
+            SafeAfter(2.0, function()
+                local names = {}
+                for i, n in ipairs(news) do names[i] = n.title .. " v" .. n.version end
+                local link = BlueChatLink(WHATSNEW_LINK_PREFIX .. "ext", L["WHATSNEW_CHAT_HERE"])
+                print(ns.CHAT_LOGO .. sformat(L["WHATSNEW_EXT_CHAT_FMT"], table.concat(names, ", "), link))
+            end)
+        end
     end
 
     EasyFindDB.accountKeybinds = EasyFindDB.accountKeybinds or {}
