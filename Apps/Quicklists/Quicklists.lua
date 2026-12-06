@@ -26,6 +26,8 @@ local GetTime = GetTime
 local CHECK_TEX = "Interface\\Buttons\\UI-CheckBox-Check"
 local KEYWORDS = { "quicklist", "list" }
 local HOLD_TICK = 0.05
+-- Key up sooner is a press: the list opens, no row runs.
+local TAP_MAX = 0.2
 
 local function Print(msg)
     if EasyFind.Print then EasyFind:Print(msg) end
@@ -223,7 +225,8 @@ local function HoldTick(self)
         return
     end
     local now = GetTime()
-    if now - hold.lastTick < HOLD_TICK then return end
+    -- A row under the cursor as a press opens the list stays unarmed.
+    if now - hold.start < TAP_MAX or now - hold.lastTick < HOLD_TICK then return end
     hold.lastTick = now
     local data = HoveredData()
     if data == hold.hovered then return end
@@ -264,7 +267,7 @@ local function OnPreClick(b, _, down)
         EndHold()
         Disarm(b)
         if Quicklists:Open(id) then
-            hold = { id = id, button = b, lastTick = 0 }
+            hold = { id = id, button = b, start = GetTime(), lastTick = 0 }
             Utils.SafeOnUpdate(owner, HoldTick)
         end
         return
