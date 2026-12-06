@@ -20504,11 +20504,6 @@ translated letter	1656	1	0	1	12	0
 translated letter from the embalmer	3248	1	0	1	12	0
 translated tale of i'lalai	270312	1	0	1	15	0
 translated tale of i'lalai	272124	1	0	1	15	0
-transmog ui chest item	135522	1	0	1	4	0
-transmog ui feet item	135550	1	0	1	4	0
-transmog ui hand item	135549	1	0	1	4	0
-transmog ui legs item	135548	1	0	1	4	0
-transmog ui trim head item	135510	1	0	1	4	0
 trapclaw's pincer	268586	1	0	1	12	0
 traphook jerkin	15825	2	0	59	4	0
 trapped critter	211273	1	0	1	15	0

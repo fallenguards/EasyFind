@@ -224,7 +224,6 @@ ns.ITEM_SEARCH_BLOB = [[
 1 pound crab	85541	1	0	1	12	0
 10 pound crab	85545	1	0	1	12	0
 10 pound mud snapper	6292	1	0	8	15	0
-10.0 bronze pvp chest (dnt)	201252	4	9	70	0	0
 10.0 dungeon - optional reagent	193702	3	9	250	7	0
 10.0 dungeon - optional reagent	193737	3	9	250	7	0
 10.0 dungeon - optional reagent	193749	3	9	250	7	0
@@ -235,10 +234,6 @@ ns.ITEM_SEARCH_BLOB = [[
 10.0 rare reward tbd - mace2h - str - 2 hand	197796	3	9	250	2	0
 10.0 rare reward tbd - staff_2h_titan_c_01 - staff - int	197806	3	9	250	2	0
 10.0.0 armor cloak - cape_cloth_sindragosa_d_01	192556	0	9	1	4	0
-10.2 monster - merithra - robe	208979	1	9	1	4	0
-10.2 monster - merithra - waist	208982	1	9	1	4	0
-10.2 monster - merithra - wrist	208981	1	9	1	4	0
-10.2 monster - weapon - staff - 10.1.5 weapon staff - staff_2h_druid_c_02_color1	210005	3	7	60	2	0
 100 year soy sauce	74853	1	4	30	7	0
 100% sharp glimmerblade	235347	3	10	600	2	0
 103 pound mightfish	13917	1	0	28	15	0
@@ -263,7 +258,6 @@ ns.ITEM_SEARCH_BLOB = [[
 12 pound crab	85546	1	0	1	12	0
 12 pound lobster	13909	1	0	23	15	0
 12 pound mud snapper	6294	1	0	8	15	0
-12.0 monster - arator - sword1h - sword_1h_arator_d_01	246209	0	11	1	2	0
 13-tooth gogglegear	164937	1	0	1	12	0
 15 pound crab	85547	1	0	1	12	0
 15 pound lobster	13910	1	0	23	15	0
@@ -328,15 +322,6 @@ ns.ITEM_SEARCH_BLOB = [[
 6.0 weapon - knife_1h_draenorraid_d_01 - jade	147908	4	5	44	2	0
 68 pound grouper	13880	1	0	20	15	0
 7 pound lobster	13907	1	0	23	15	0
-7.2 qa functionality test relic - not for playtesting - bronze 1 +3	144446	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 2 +3	144447	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 3 +3	144448	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 4 +3	144449	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 5 +3	144450	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 6 +3	144451	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 7 +3	144452	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 8 +3	144453	3	6	52	3	0
-7.2 qa functionality test relic - not for playtesting - bronze 9 +3	144454	3	6	52	3	0
 70 pound mightfish	13914	1	0	28	15	0
 7th legion battle plan	61510	1	0	1	12	0
 7th legion battlemage amice	139914	2	6	44	4	0
@@ -538,16 +523,6 @@ ns.ITEM_SEARCH_BLOB = [[
 9.0 pvp - pvp reward - tabard - 3	180433	4	8	1	4	0
 9.0 pvp - pvp reward - tabard - 4	180434	4	8	1	4	0
 9.0 pvp - pvp reward - tabard - 5	180435	4	8	1	4	0
-9.1 monster - hand_1h_brokerassassin_c_01 - blue	185456	0	8	1	2	0
-9.1 monster - hand_1h_brokerassassin_c_01 - green	185455	0	8	1	2	0
-9.1 monster - hand_1h_brokerassassin_c_01 - red	184863	0	8	1	2	0
-9.1 monster - hand_1h_brokerassassin_c_01 - white	185457	0	8	1	2	0
-9.2 monster - hand_1h_progenitorraid_d_01 - black	185561	0	8	1	2	0
-9.2 monster - hand_1h_progenitorraid_d_01 - bronze	185562	0	8	1	2	0
-9.2 monster - hand_1h_progenitorraid_d_01 - gold	185563	0	8	1	2	0
-9.2 monster - hand_1h_progenitorraid_d_01 - green	185564	0	8	1	2	0
-9.2 monster - hand_1h_progenitorraid_d_01 - light gold	185565	0	8	1	2	0
-9.2 monster - hand_1h_progenitorraid_d_01 - red	185566	0	8	1	2	0
 9.x cut rare	173118	4	7	50	3	0
 9.x cut rare	173119	4	7	50	3	0
 9.x cut rare	173120	4	7	50	3	0
@@ -557,7 +532,6 @@ ns.ITEM_SEARCH_BLOB = [[
 9.x raw yellow	173115	3	8	50	7	0
 92 pound mightfish	13916	1	0	28	15	0
 99-year-old port	5334	1	0	1	12	0
-99.0 [reuse me]	142247	1	6	1	12	0
 <broker adjective> return beacon	178152	1	8	60	15	0
 <dnt> lo'gosh mainhand weapon	207045	3	-3	1	2	0
 <dnt> lo'gosh offhand weapon	207044	3	-3	1	2	0
@@ -577,157 +551,7 @@ ns.ITEM_SEARCH_BLOB = [[
 <vendor reagent a>	218093	1	10	60	7	0
 ????	138826	1	0	1	12	0
 [11.1 pvp] gladiator's wither-blade <template>	230791	4	10	1	2	0
-[daon test]beast battle-training stone	191217	1	0	1	0	0
-[daon test]immaculate elemental battle-stone	191219	4	0	1	0	0
-[daon test]ultimate battle-training stone	191200	4	0	40	0	0
-[dnd] horde guild banner - handheld	67604	1	0	1	2	0
-[dnt unused] reforged 1 ring	225185	3	0	164	4	0
-[dnt] 11.0 food/drink template - food only - level 75 - required level 70	224269	1	10	75	0	0
-[dnt] [reuse me]	172909	2	8	1	0	0
-[dnt] [reuse me]	172911	1	8	120	0	0
-[dnt] [reuse me]	172913	2	8	120	0	0
-[dnt] [reuse me]	172916	1	8	120	0	0
-[dnt] [reuse me]	172942	1	0	1	0	0
-[dnt] [reuse me]	172943	1	0	1	0	0
-[dnt] [reuse me]	172944	1	0	1	0	0
-[dnt] [reuse me]	172945	1	0	1	0	0
-[dnt] [reuse me]	176448	3	8	1	7	0
-[dnt] [reuse me]	176616	2	8	1	7	0
-[dnt] affix token	246238	1	-3	1	15	0
-[dnt] antiparalytic serum	219804	1	10	1	12	0
-[dnt] ceremonial necklace	194445	1	9	1	12	0
-[dnt] club chest key	208948	1	10	1	12	0
-[dnt] corruptium	174097	2	7	50	7	0
-[dnt] dragonscale expedition item 01	202663	3	9	70	12	0
-[dnt] dragonscale expedition item 02	202671	3	9	70	12	0
-[dnt] dragonscale expedition item 03	202672	3	9	70	12	0
-[dnt] dragonscale expedition item 04	202673	3	9	70	12	0
-[dnt] dragonscale expedition item 05	202674	3	9	70	12	0
-[dnt] dungeon boss token	238456	1	-3	1	15	0
-[dnt] earthencivilian robe copper	218911	3	10	1	4	0
-[dnt] earthencivilian robe dark	218912	3	10	1	4	0
-[dnt] earthencivilian robe gold	218913	3	10	1	4	0
-[dnt] earthencivilian robe silver	218914	3	10	1	4	0
-[dnt] earthencivilian robe skardyn	218915	3	10	1	4	0
-[dnt] earthencivilian robe white	218916	3	10	1	4	0
-[dnt] elite token	238455	1	-3	1	15	0
-[dnt] engraved spyglass	191916	1	9	1	12	0
-[dnt] ensemble: civilianadventurer	219095	3	10	1	0	0
-[dnt] ensemble: civilianadventurer	219096	3	10	1	0	0
-[dnt] ensemble: civilianadventurer	219097	3	10	1	0	0
-[dnt] ensemble: civilianadventurer	219098	3	10	1	0	0
-[dnt] ensemble: civilianadventurer	219099	3	10	1	0	0
-[dnt] ensemble: civiliancraftsperson	219090	3	10	1	0	0
-[dnt] ensemble: civiliancraftsperson	219091	3	10	1	0	0
-[dnt] ensemble: civiliancraftsperson	219092	3	10	1	0	0
-[dnt] ensemble: civiliancraftsperson	219093	3	10	1	0	0
-[dnt] ensemble: civiliancraftsperson	219094	3	10	1	0	0
-[dnt] ensemble: civilianlaborer	219085	3	10	1	0	0
-[dnt] ensemble: civilianlaborer	219086	3	10	1	0	0
-[dnt] ensemble: civilianlaborer	219087	3	10	1	0	0
-[dnt] ensemble: civilianlaborer	219088	3	10	1	0	0
-[dnt] ensemble: civilianlaborer	219089	3	10	1	0	0
-[dnt] ensemble: civilianmerchant	219080	3	10	1	0	0
-[dnt] ensemble: civilianmerchant	219081	3	10	1	0	0
-[dnt] ensemble: civilianmerchant	219082	3	10	1	0	0
-[dnt] ensemble: civilianmerchant	219083	3	10	1	0	0
-[dnt] ensemble: civilianmerchant	219084	3	10	1	0	0
-[dnt] ensemble: civiliannoble	219075	3	10	1	0	0
-[dnt] ensemble: civiliannoble	219076	3	10	1	0	0
-[dnt] ensemble: civiliannoble	219077	3	10	1	0	0
-[dnt] ensemble: civiliannoble	219078	3	10	1	0	0
-[dnt] ensemble: civiliannoble	219079	3	10	1	0	0
-[dnt] ensemble: civilianpeasant	219070	3	10	1	0	0
-[dnt] ensemble: civilianpeasant	219071	3	10	1	0	0
-[dnt] ensemble: civilianpeasant	219072	3	10	1	0	0
-[dnt] ensemble: civilianpeasant	219073	3	10	1	0	0
-[dnt] ensemble: civilianpeasant	219074	3	10	1	0	0
-[dnt] ensemble: civilianscholar	219065	3	10	1	0	0
-[dnt] ensemble: civilianscholar	219066	3	10	1	0	0
-[dnt] ensemble: civilianscholar	219067	3	10	1	0	0
-[dnt] ensemble: civilianscholar	219068	3	10	1	0	0
-[dnt] ensemble: civilianscholar	219069	3	10	1	0	0
-[dnt] flower	224258	1	10	1	12	0
-[dnt] gathering token	244864	1	-3	1	15	0
-[dnt] heroic elite token	248222	1	-3	1	15	0
-[dnt] heroic minus mob token	248225	1	-3	1	15	0
-[dnt] heroic normal token	248219	1	-3	1	15	0
-[dnt] heroic rare elite token	248221	1	-3	1	15	0
-[dnt] heroic rare token	248220	1	-3	1	15	0
-[dnt] heroic roaming boss token	248223	1	-3	1	15	0
-[dnt] heroic world boss token	248224	1	-3	1	15	0
-[dnt] iskaara tuskarr item 01	202680	3	9	70	12	0
-[dnt] iskaara tuskarr item 02	202681	3	9	70	12	0
-[dnt] iskaara tuskarr item 03	202682	3	9	70	12	0
-[dnt] iskaara tuskarr item 04	202683	3	9	70	12	0
-[dnt] iskaara tuskarr item 05	202684	3	9	70	12	0
-[dnt] item	234313	1	10	1	0	0
-[dnt] key to knowledge	198813	1	9	1	12	0
-[dnt] keystone dungeon - any completion	251248	1	-3	1	15	0
-[dnt] keystone dungeon - timed only	251249	1	-3	1	15	0
-[dnt] keystone level	251261	1	-3	1	15	0
-[dnt] large bronze token	244863	1	-3	1	15	0
-[dnt] large surge chest	232929	4	10	1	15	0
-[dnt] lookout's key	169389	1	7	1	12	0
-[dnt] maruuk centaur item 01	202675	3	9	70	12	0
-[dnt] maruuk centaur item 02	202676	3	9	70	12	0
-[dnt] maruuk centaur item 03	202677	3	9	70	12	0
-[dnt] maruuk centaur item 04	202678	3	9	70	12	0
-[dnt] maruuk centaur item 05	202679	3	9	70	12	0
-[dnt] medium surge chest	232928	3	10	1	15	0
-[dnt] minus mob token	238461	1	-3	1	15	0
-[dnt] normal token	238452	1	-3	1	15	0
-[dnt] quest token	250464	1	-3	1	15	0
-[dnt] raid boss token	238457	1	-3	1	15	0
-[dnt] raid boss token, consolation	239205	1	-3	1	15	0
-[dnt] rare cloth - robe	221505	3	10	437	4	0
-[dnt] rare elite token	238454	1	-3	1	15	0
-[dnt] rare token	238453	1	-3	1	15	0
-[dnt] reuse me	173063	1	8	120	0	0
-[dnt] reuse me	173064	1	8	120	0	0
-[dnt] reuse me [mtmm]	171321	3	7	1	15	0
-[dnt] reuse me [mtmm]	171322	3	7	1	15	0
-[dnt] rift boss token	238458	1	-3	1	15	0
-[dnt] rinanji's key	187688	1	8	1	12	0
-[dnt] roaming boss token	238459	1	-3	1	15	0
-[dnt] small bronze token	244862	1	-3	1	15	0
-[dnt] small surge chest	232927	2	10	1	15	0
-[dnt] snakey eyes	201956	1	9	1	12	0
-[dnt] spiritual strength flask	171279	1	8	120	0	0
-[dnt] starter pirate gear	212096	1	-3	1	4	0
-[dnt] starter pirate gear - health potion	212097	1	0	1	4	0
-[dnt] suspicious badge	187686	1	8	1	12	0
-[dnt] test loot	206378	1	9	1	12	0
-[dnt] test loot	206379	1	9	1	12	0
-[dnt] the book of knowledge	198820	1	9	1	12	0
-[dnt] torn journal page #14	170484	1	7	1	15	0
-[dnt] torn journal page #23	170487	1	7	1	15	0
-[dnt] torn journal page #7	170488	1	7	1	15	0
-[dnt] twice-woven rope	202270	1	0	1	12	0
-[dnt] ub3r-spanner	168524	4	7	50	7	0
-[dnt] valdrakken accord item 01	202685	3	9	70	12	0
-[dnt] valdrakken accord item 02	202686	3	9	70	12	0
-[dnt] valdrakken accord item 03	202687	3	9	70	12	0
-[dnt] valdrakken accord item 04	202688	3	9	70	12	0
-[dnt] valdrakken accord item 05	202689	3	9	70	12	0
-[dnt] world boss token	238460	1	-3	1	15	0
-[dnt] worn key	191923	1	9	1	12	0
-[dnt]black coffee	230012	1	0	1	0	0
-[dnt]captain's cappuccino	228971	1	-3	1	0	0
-[dnt]coffee bean	228939	1	-3	1	5	0
-[dnt]darkshore decaf	228972	1	-3	1	0	0
-[dnt]enchanted espresso	228969	1	-3	1	0	0
-[dnt]highmountain mocha	228970	1	-3	1	0	0
-[dnt]kalimdoricano	228974	1	-3	1	0	0
-[dnt]large bag of coffee beans	228962	1	-3	1	15	0
-[dnt]medium bag of coffee beans	228961	1	-3	1	15	0
-[dnt]phoenix cold brew	228968	1	-3	1	0	0
-[dnt]royal tea	228973	1	-3	1	0	0
-[dnt]sack of coffee beans	229197	1	-3	1	15	0
-[dnt]small bag of coffee beans	228960	1	-3	1	15	0
-[dnt]zzoldvoid resonator	239226	1	11	1	12	0
 [not used] wolf's den report	160986	1	7	1	12	0
-[nyi] lockpick power	235637	3	11	1	0	0
 [unused - focus] blueprint: charm of energizing	181158	3	8	1	12	0
 a "wrapped" weapon	181779	3	7	50	15	0
 a bag of veilshards	237354	1	10	1	12	0
@@ -1328,7 +1152,6 @@ academy cord	138847	2	6	44	4	0
 academy faculty pin	121015	2	6	44	4	0
 academy girdle	138844	2	6	44	4	0
 academy student's journal	199744	3	9	1	4	0
-acadia's tools [dnt/unused]	193067	1	9	1	0	0
 acanthia's lost pendant	55791	3	3	36	4	0
 acanthia's lost pendant	56327	3	3	37	4	0
 acanthus' remains	118567	1	5	1	12	0
@@ -14594,19 +14417,6 @@ blueprint: scrap trap	167042	3	7	1	12	0
 blueprint: skystrider glider	183761	3	8	1	12	0
 blueprint: spiritforged aegis	180494	3	8	1	12	0
 blueprint: steward mail pouch	184407	3	8	1	12	0
-blueprint: tk32[dnt]	169177	3	7	1	12	0
-blueprint: tk33[dnt]	169178	3	7	1	12	0
-blueprint: tk34[dnt]	169179	3	7	1	12	0
-blueprint: tk35[dnt]	169180	3	7	1	12	0
-blueprint: tk36[dnt]	169181	3	7	1	12	0
-blueprint: tk37[dnt]	169182	3	7	1	12	0
-blueprint: tk38[dnt]	169183	3	7	1	12	0
-blueprint: tk39[dnt]	169184	3	7	1	12	0
-blueprint: tk40[dnt]	169185	3	7	1	12	0
-blueprint: tk41[dnt]	169186	3	7	1	12	0
-blueprint: tk42[dnt]	169187	3	7	1	12	0
-blueprint: tk43[dnt]	169188	3	7	1	12	0
-blueprint: tk44[dnt]	169189	3	7	1	12	0
 blueprint: ultrasafe transporter: mechagon	167847	3	7	1	12	0
 blueprint: utility mechanoclaw	169170	3	7	1	12	0
 blueprint: vaultbot key	167843	3	7	1	12	0
@@ -18645,9 +18455,6 @@ bughunter belt	56856	2	0	25	4	0
 bugsquashers	44442	3	2	35	4	0
 build-a-computer kit	167696	4	7	50	15	0
 builder's alignment hammer	189995	3	8	242	2	0
-building contribution reward item [nyi]	146799	4	0	1	15	0
-building contribution reward item [nyi]	146800	4	0	1	15	0
-building contribution reward item [nyi]	146801	4	0	1	15	0
 building materials	198511	1	9	1	12	0
 building tools	34131	1	2	1	12	0
 building: dredger pool	181517	4	8	1	0	0
@@ -28206,7 +28013,6 @@ covert signet	134773	2	4	39	4	0
 coveted bauble	204727	3	9	1	15	0
 cow head	59147	1	0	1	12	0
 cow king's hide	13009	3	0	26	4	0
-cowboy bee[dnt]	221022	3	0	1	15	0
 cowl of a thousand hungers	124157	4	5	45	4	0
 cowl of absolution	171942	4	1	60	4	0
 cowl of absolution	31063	4	1	33	4	0
@@ -44165,7 +43971,6 @@ earth binding chain	194409	2	9	200	4	0
 earth bride's gown	53498	4	2	35	4	0
 earth crystal	23671	1	0	1	12	0
 earth golem's wrap	221507	3	10	437	4	0
-earth key [dnt/unused]	193049	1	9	1	12	0
 earth mantle handwraps	238988	3	1	32	4	0
 earth mantle handwraps	27793	3	1	32	4	0
 earth mother's sepia gloves	213441	3	-3	1	4	0
@@ -47778,7 +47583,6 @@ encrusted blade of the mountains	200662	2	9	44	2	0
 encrusted canopic lid	178750	3	8	158	4	0
 encrusted clam muscle	44864	1	0	1	12	0
 encrusted coin	170472	3	0	50	15	0
-encrusted key [dnt]	191551	1	9	1	12	0
 encrusted minerals	9589	1	0	1	12	0
 encrusted naga scale	147497	3	6	1	12	0
 encrusted naga scale	147498	3	6	1	12	0
@@ -47977,7 +47781,6 @@ engineer's hammer	5324	2	0	9	2	0
 engineer's ink	10647	1	0	10	7	0
 engineer's journal	180739	2	8	1	0	0
 engineered spyglass	151114	1	7	50	0	0
-engineering - 1h wrench [dnt]	221476	3	10	1	2	0
 engineering details	198611	3	9	1	15	0
 engineering gloves	1659	2	0	22	4	0
 engineering reagent 05	172938	2	8	1	5	0
@@ -59301,7 +59104,6 @@ flax bracers	6060	1	0	2	4	0
 flax gloves	3275	1	0	2	4	0
 flax vest	3270	1	0	2	4	0
 flayed demon skin (old2)	6766	1	0	11	12	0
-flayed demon skin [depricated]	20310	1	0	11	12	0
 flayed demonskin belt	124277	4	5	45	4	0
 flayed doomguard belt	150381	4	0	29	4	0
 flayed doomguard belt	19134	4	0	29	4	0
@@ -83433,9 +83235,6 @@ jouster's wristguards	8156	2	0	22	4	0
 jovite ore	111906	1	5	1	12	0
 joybuzz's joyful wall of trains	264711	2	2	1	20	0
 joyia's raiment of conviction	184786	4	8	207	4	0
-jrz test vellum quality 1 [dnt]	198677	2	8	118	8	0
-jrz test vellum quality 2 [dnt]	198678	2	8	125	8	0
-jrz test vellum quality 3 [dnt]	198679	2	8	130	8	0
 jubeka's journal	92471	1	0	1	15	0
 jubilant snowman costume	243304	3	10	1	15	0
 judgment belt	16952	4	0	29	4	0
@@ -99484,7 +99283,6 @@ nearly unbreakable wall	204630	3	9	382	4	0
 nearly-empty cask	221000	1	10	1	12	0
 nearly-hatching pterrordax egg	150272	1	7	1	12	0
 neatly bundled goods	114902	1	0	1	12	0
-nebb's "treasure" [dnt]	212521	1	10	1	12	0
 nebb's improved poultice	217159	1	10	1	12	0
 nebb's key	212519	1	10	1	12	0
 nebb's poultice	213539	1	10	1	12	0
@@ -106514,7 +106312,6 @@ pattern: might of the timbermaw	19326	1	0	1	9	0
 pattern: mighty burnished essence	127722	1	5	40	9	0
 pattern: mighty hexweave essence	127724	1	5	40	9	0
 pattern: miniature flying carpet	118226	1	0	1	0	0
-pattern: miniature flying carpet - nyi	114867	1	0	40	9	0
 pattern: mistscale boots	162400	1	7	1	9	0
 pattern: mistscale greaves	162401	1	7	1	9	0
 pattern: mistscale knuckles	162413	1	7	1	9	0
@@ -111489,7 +111286,6 @@ preceptor's bindings	171624	4	2	60	4	0
 preceptor's bindings	39252	4	2	35	4	0
 preceptor's hat	23035	4	0	29	4	0
 precious antiquity	143851	1	6	1	12	0
-precious belonging [dnt]	221266	1	9	1	12	0
 precious bloodthorn loop	113082	3	5	40	4	0
 precious elemental fluids	38325	1	2	1	12	0
 precious gems	218456	1	10	1	12	0
@@ -113711,7 +113507,6 @@ primalist cloth leggings	203622	4	9	385	4	0
 primalist cloth leggings	263721	2	9	385	4	0
 primalist cloth spaulders	203627	4	9	385	4	0
 primalist cloth spaulders	263725	2	9	385	4	0
-primalist dropbox key [dnt]	204983	1	9	1	12	0
 primalist leather belt	203637	4	9	385	4	0
 primalist leather belt	263776	2	9	385	4	0
 primalist leather boots	203638	4	9	385	4	0
@@ -121693,14 +121488,6 @@ reuse me	152879	3	7	1	15	0
 reuse me	152880	3	7	1	15	0
 reuse me	152882	4	0	50	7	0
 reuse me	171265	1	8	120	0	0
-reuse me (dnt)	153488	1	7	1	0	0
-reuse me (dnt)	153491	1	7	1	0	0
-reuse me (dnt)	153492	1	7	1	0	0
-reuse me (dnt)	153497	1	7	1	0	0
-reuse me (dnt)	153498	1	7	1	0	0
-reuse me (dnt)	155010	3	7	1	15	0
-reuse me (dnt)	155011	3	7	1	15	0
-reuse me (dnt)	155012	3	7	1	15	0
 reuse me [mtmm]	168594	3	7	50	8	0
 reuse me [mtmm]	168595	3	7	50	8	0
 reuse me [mtmm]	168597	3	7	50	8	0
@@ -141963,7 +141750,6 @@ squirrel tail	201202	0	9	1	15	0
 squished demon eye	153219	1	0	1	15	0
 squished mawshroom	187357	0	8	1	15	0
 squishy basilisk eye	11386	0	0	1	15	0
-squishy bits [dnt]	212494	1	10	1	12	0
 squishy chunk	62771	0	0	1	15	0
 squishy clam meat	168917	2	7	1	12	0
 squishy cud	56189	0	0	1	15	0
@@ -144005,7 +143791,6 @@ storm-tempered greaves	147236	2	6	44	4	0
 storm-tempered legplates	147248	2	6	44	4	0
 storm-tempered shoulderguard	147252	2	6	44	4	0
 storm-toothed kasuyu	165601	4	7	60	2	0
-storm-touched missive stone [dnt]	204895	1	9	1	12	0
 storm-touched weapon wrap	219901	2	10	70	7	1
 storm-touched weapon wrap	219902	2	10	70	7	2
 storm-touched weapon wrap	219903	2	10	70	7	3
@@ -150539,8 +150324,6 @@ the master's treads	31288	3	1	32	4	0
 the masterful miller's manual	136931	1	6	1	12	0
 the masticator	156171	4	2	35	2	0
 the masticator	45449	4	2	35	2	0
-the maw - pet cosmetic - nyi	180950	0	8	1	0	0
-the maw - poi unlock - nyi	180951	0	8	1	0	0
 the metal brew	92557	1	4	1	12	0
 the middle fragment of the world pillar	60575	1	3	1	12	0
 the minotaur	9481	3	0	25	2	0
@@ -154883,16 +154666,6 @@ translucent wing	220300	0	10	80	15	0
 transluminescent band	114350	3	5	42	4	0
 transmission flywheel	112962	1	5	1	12	0
 transmog set test	137675	3	0	1	0	0
-transmog ui chest item	135522	1	0	1	4	0
-transmog ui feet item	135550	1	0	1	4	0
-transmog ui hand item	135549	1	0	1	4	0
-transmog ui head item	135547	1	0	1	4	0
-transmog ui legs item	135548	1	0	1	4	0
-transmog ui trim head item	135510	1	0	1	4	0
-transmog ui trim head item	169924	1	0	1	4	0
-transmog ui trim head item	175262	1	0	1	4	0
-transmog ui trim head item	175263	1	0	1	4	0
-transmog ui trim head item	175264	1	0	1	4	0
 transmorpher beacon	166779	3	0	1	15	0
 transmorphic tincture	112090	1	5	1	0	0
 transmutant	139789	3	0	1	15	0
@@ -157751,7 +157524,6 @@ umbrahide pauldrons	172319	1	8	175	4	0
 umbrahide treads	172315	1	8	175	4	0
 umbrahide vest	172314	1	8	175	4	0
 umbrahide waistguard	172320	1	8	175	4	0
-umbral amalgam [dnt]	222975	3	0	1	15	0
 umbral artist's chisel	211046	2	10	567	2	0
 umbral artist's chisel	225498	2	10	1	2	0
 umbral ashes	277192	4	11	30	15	0
@@ -174036,7 +173808,6 @@ young twilight scale	169346	1	7	50	12	0
 young venomfang	143755	1	0	1	15	0
 youngling's courser toys	244320	2	-3	1	20	0
 youngroot	112328	1	5	1	12	0
-your reward [dnt]	187523	3	8	1	15	0
 yowler's paw	3614	1	0	1	12	0
 yowling cloak	60685	2	0	8	4	0
 yowlon's mark	138932	0	0	1	15	0
@@ -174846,11 +174617,4 @@ zuuldaian fetish	58171	1	0	1	12	0
 zweihander	2529	1	0	24	2	0
 zx-5103 mechanical suit	41178	1	0	32	0	0
 zykes' belt	53308	2	0	19	4	0
-zzdog bone (dnt - reward ph)	197802	2	0	1	0	0
-zzz old fel-etched bone	142362	6	0	1	12	0
-zzz old glowing bloodthistle petal	142376	6	0	1	12	0
-zzz old inferno stone	142371	6	0	1	12	0
-zzz old locket of eldre'thalas	142373	6	0	1	12	0
-zzz old mysterious runebound scroll	142155	1	0	1	12	0
-zzz old vial of ancient mana	142378	6	0	1	12	0
 ]]

@@ -72878,11 +72878,6 @@ translucent wrap	66678	2	254	813	4	0
 translucent wristguards	66697	2	254	813	4	0
 translucent wristwraps	66645	2	254	813	4	0
 translucent zapper	66677	2	254	813	2	0
-transmog ui chest item	135522	1	0	1	4	0
-transmog ui feet item	135550	1	0	1	4	0
-transmog ui hand item	135549	1	0	1	4	0
-transmog ui legs item	135548	1	0	1	4	0
-transmog ui trim head item	135510	1	0	1	4	0
 transparent brille	56238	0	254	1	15	0
 transporter power cell	40731	1	254	1	12	0
 traphook jerkin	15825	2	254	59	4	0
