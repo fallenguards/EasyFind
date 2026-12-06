@@ -17,7 +17,53 @@ local CATEGORY = "Holiday"
 local EVENT_CATEGORY = "Calendar Event"
 local EVENT_TYPES = { PLAYER = true, GUILD_EVENT = true, GUILD_ANNOUNCEMENT = true, COMMUNITY_EVENT = true }
 -- The game's art for a holiday is a calendar cell's, not an icon.
-local GLYPH = { tex = 134939 }
+local GLYPH = { tex = "Interface\\Icons\\INV_Holiday_Christmas_Present_01" }
+local EVENT_GLYPH = { tex = "Interface\\Icons\\INV_Letter_09" }
+
+-- The names the world calls a holiday by ("christmas" finds the Feast of
+-- Winter Veil), in every language, by the holiday's calendar art (file ids,
+-- the same on every client and locale). Search words only, never shown.
+local ART = {
+    [235482] = "winterveil", [235483] = "winterveil", [235484] = "winterveil", [235485] = "winterveil",
+    [235460] = "hallowsend", [235461] = "hallowsend", [235462] = "hallowsend",
+    [235475] = "noblegarden", [235476] = "noblegarden", [235477] = "noblegarden",
+    [235466] = "love", [235467] = "love", [235468] = "love",
+    [235469] = "lunar", [235470] = "lunar", [235471] = "lunar",
+    [235439] = "brewfest", [235440] = "brewfest", [235441] = "brewfest", [235442] = "brewfest",
+    [235472] = "midsummer", [235473] = "midsummer", [235474] = "midsummer",
+    [235463] = "harvest", [235464] = "harvest", [235465] = "harvest",
+    [307364] = "dead", [307365] = "dead", [840588] = "dead", [840589] = "dead",
+    [235481] = "pirates",
+    [235443] = "children", [235444] = "children", [235445] = "children",
+    [235446] = "darkmoon", [235447] = "darkmoon", [235448] = "darkmoon", [235449] = "darkmoon", [235450] = "darkmoon",
+    [235451] = "darkmoon", [235452] = "darkmoon", [235453] = "darkmoon", [235454] = "darkmoon", [235455] = "darkmoon",
+    [235457] = "fireworks",
+}
+local ALIASES = {
+    winterveil = { "christmas", "xmas", "santa", "presents", "weihnachten", "noël", "noel", "navidad", "natale", "natal",
+                   "рождество", "크리스마스", "圣诞", "聖誕" },
+    hallowsend = { "halloween", "trick or treat", "pumpkin", "хэллоуин", "할로윈", "万圣节", "萬聖節" },
+    noblegarden = { "easter", "eggs", "bunny", "ostern", "pâques", "paques", "pascua", "pasqua", "páscoa", "pascoa",
+                    "пасха", "부활절", "复活节", "復活節" },
+    love = { "valentine", "valentines", "valentine's day", "valentinstag", "saint-valentin", "san valentín",
+             "san valentin", "san valentino", "dia dos namorados", "день святого валентина", "발렌타인", "情人节", "情人節" },
+    lunar = { "lunar new year", "chinese new year", "new year", "neujahr", "nouvel an", "año nuevo", "capodanno",
+              "ano novo", "новый год", "설날", "春节", "春節" },
+    brewfest = { "oktoberfest", "beer", "bier", "bière", "biere", "cerveza", "birra", "cerveja", "пиво", "맥주", "啤酒" },
+    midsummer = { "summer solstice", "solstice", "bonfire", "sonnenwende", "solsticio", "solstizio", "solstício",
+                  "солнцестояние", "하지", "夏至" },
+    harvest = { "thanksgiving", "harvest", "erntedank", "moisson", "cosecha", "raccolto", "colheita", "урожай",
+                "추수", "感恩节", "感恩節" },
+    dead = { "day of the dead", "dia de los muertos", "día de muertos", "tag der toten", "jour des morts",
+             "giorno dei morti", "dia dos mortos", "день мёртвых", "망자의 날", "亡灵节", "亡靈節" },
+    pirates = { "talk like a pirate", "pirate", "pirat", "pirata", "пират", "해적", "海盗", "海盜" },
+    children = { "children's day", "kids", "orphan", "kindertag", "enfants", "niños", "bambini", "crianças",
+                 "дети", "어린이", "儿童", "兒童" },
+    darkmoon = { "carnival", "fair", "circus", "jahrmarkt", "foire", "feria", "fiera", "feira", "ярмарка",
+                 "축제", "马戏", "馬戲" },
+    fireworks = { "fireworks", "fourth of july", "4th of july", "independence day", "feuerwerk", "feux d'artifice",
+                  "fuegos artificiales", "fuochi d'artificio", "fogos de artifício", "фейерверк", "불꽃놀이", "烟花", "煙火" },
+}
 
 -- A calendar date as a count of days: noon, clear of any clock change.
 local function DayNumber(date)
@@ -103,7 +149,7 @@ local function ReadMonths(today, shown)
                 if kind == "HOLIDAY" and title and title ~= "" and not seen[title] and event.startTime and event.endTime then
                     seen[title] = true
                     found[#found + 1] = { title = title, first = event.startTime, last = event.endTime,
-                                          year = year, month = month, day = day }
+                                          year = year, month = month, day = day, art = event.iconTexture }
                 elseif EVENT_TYPES[kind] and title and title ~= "" and not seenEvent[title] and event.startTime then
                     seenEvent[title] = true
                     events[#events + 1] = { title = title, first = event.startTime, year = year, month = month, day = day }
@@ -156,6 +202,8 @@ function Database:PopulateDynamicHolidays()
         local lower = slower(event.title)
         local kw = { lower }
         for w = 1, #words do kw[#kw + 1] = words[w] end
+        local also = ALIASES[ART[event.art] or ""]
+        for a = 1, also and #also or 0 do kw[#kw + 1] = also[a] end
         local row = {
             name = event.title, nameLower = lower, category = CATEGORY, keywords = kw, keywordsLower = kw,
             glyph = GLYPH, noPin = true,
@@ -198,7 +246,7 @@ function Database:PopulateDynamicCalendarEvents()
         local at = event.first
         rows[#rows + 1] = {
             name = event.title, nameLower = lower, category = EVENT_CATEGORY, keywords = kw, keywordsLower = kw,
-            glyph = GLYPH, noPin = true,
+            glyph = EVENT_GLYPH, noPin = true,
             eventStart = { year = at.year, month = at.month, monthDay = at.monthDay, hour = at.hour, minute = at.minute },
             holidayDay = { year = event.year, month = event.month, monthDay = event.day },
         }
@@ -237,6 +285,110 @@ end)
 -- The calendar window on the holiday's month, its day selected and the
 -- holiday itself opened there, as a click on it in its cell: the game's
 -- mark on a selected day alone is faint (2026-11-21).
+-- A day's button in the shown month, counted as the window counts them.
+local function DayButton(month, monthDay)
+    local firstWeekday = _G["CALENDAR_FIRST_WEEKDAY"] or 1
+    local index = monthDay + month.firstWeekday - firstWeekday
+    if month.firstWeekday < firstWeekday then index = index + 7 end
+    return _G["CalendarDayButton" .. index]
+end
+
+-- The days a row stands for, lit with the calendar's own hover art
+-- pulsing slowly (2026-12-05: "there's literally already a highlight
+-- animation in wow for calendar day spots", "they're hard to see. can we
+-- have them pulse slowly"); all let go once one is hovered, the window
+-- turns to another month or closes. Our own texture on each day, a copy
+-- of the button's own highlight where it lies (the art, its cut, its box):
+-- the button's highlight and selection stay the calendar's.
+local GLOW_LOW, GLOW_HIGH, GLOW_SECS = 0.2, 0.9, 0.9
+-- A hover counts once the cursor has moved this far from where it stood as
+-- the days lit: a cell that opens under a still cursor is not a hover.
+local MOVED = 6
+local lit, glows, hooked, litMonth, litAt = {}, {}, {}, {}, {}
+local watch = CreateFrame("Frame")
+local function Unlight()
+    for button in pairs(lit) do
+        glows[button].pulse:Stop()
+        glows[button]:Hide()
+        lit[button] = nil
+    end
+    watch:UnregisterEvent("CALENDAR_UPDATE_EVENT_LIST")
+end
+local function Hovered(button)
+    if not lit[button] then return end
+    local x, y = GetCursorPosition()
+    if (x - litAt.x) ^ 2 + (y - litAt.y) ^ 2 < MOVED * MOVED then return end
+    Unlight()
+end
+local function Glow(button)
+    local glow = glows[button]
+    if glow then return glow end
+    local own = button:GetHighlightTexture()
+    glow = button:CreateTexture(nil, "OVERLAY")
+    glow:SetTexture(own:GetTexture())
+    glow:SetTexCoord(own:GetTexCoord())
+    glow:SetBlendMode("ADD")
+    glow:SetAllPoints(own)
+    local pulse = glow:CreateAnimationGroup()
+    pulse:SetLooping("BOUNCE")
+    local fade = pulse:CreateAnimation("Alpha")
+    fade:SetFromAlpha(GLOW_LOW)
+    fade:SetToAlpha(GLOW_HIGH)
+    fade:SetDuration(GLOW_SECS)
+    fade:SetSmoothing("IN_OUT")
+    glow.pulse = pulse
+    glows[button] = glow
+    return glow
+end
+watch:SetScript("OnEvent", function()
+    local month = C_Calendar.GetMonthInfo(0)
+    if not (month and month.month == litMonth.month and month.year == litMonth.year) then Unlight() end
+end)
+-- The grid's cells the row's days fall in: the shown month's, and the
+-- months' either side it shows (Winter Veil's 1st and 2nd of January).
+local GRID_CELLS = 42   -- the calendar's six weeks
+local function Cells(row, month)
+    local from, to = row.holidayStart or row.holidayDay, row.holidayEnd or row.holidayDay
+    local firstWeekday = _G["CALENDAR_FIRST_WEEKDAY"] or 1
+    local one = 1 + month.firstWeekday - firstWeekday
+    if month.firstWeekday < firstWeekday then one = one + 7 end
+    local base = DayNumber({ year = month.year, month = month.month, monthDay = 1 })
+    local lo, hi = DayNumber(from), DayNumber(to)
+    local cells = {}
+    for i = 1, GRID_CELLS do
+        local d = base + i - one
+        if d >= lo and d <= hi then cells[#cells + 1] = i end
+    end
+    return cells
+end
+Holidays._Cells = Cells   -- tests
+
+local function Light(month, row)
+    Unlight()
+    litMonth.month, litMonth.year = month.month, month.year
+    litAt.x, litAt.y = GetCursorPosition()
+    local cells = Cells(row, month)
+    for c = 1, #cells do
+        local button = _G["CalendarDayButton" .. cells[c]]
+        if button then
+            if not hooked[button] then
+                hooked[button] = true
+                button:HookScript("OnEnter", Hovered)
+            end
+            local glow = Glow(button)
+            glow:Show()
+            glow.pulse:Play()
+            lit[button] = true
+        end
+    end
+    watch:RegisterEvent("CALENDAR_UPDATE_EVENT_LIST")
+    local frame = _G["CalendarFrame"]
+    if frame and not hooked[frame] then
+        hooked[frame] = true
+        frame:HookScript("OnHide", Unlight)
+    end
+end
+
 function Holidays.Open(row)
     local day = row.holidayDay
     if not (day and Calendar_LoadUI and Calendar_LoadUI()) or InCombatLockdown() or Locked() then return end
@@ -246,14 +398,12 @@ function Holidays.Open(row)
     C_Calendar.SetAbsMonth(day.month, day.year)
     local update, click = _G["CalendarFrame_Update"], _G["CalendarDayButton_Click"]
     if update then update() end
-    -- The day's button, counted as the window counts them.
-    local month, firstWeekday = C_Calendar.GetMonthInfo(0), _G["CALENDAR_FIRST_WEEKDAY"] or 1
+    local month = C_Calendar.GetMonthInfo(0)
     if not (month and click) then return end
-    local index = day.monthDay + month.firstWeekday - firstWeekday
-    if month.firstWeekday < firstWeekday then index = index + 7 end
-    local button = _G["CalendarDayButton" .. index]
+    local button = DayButton(month, day.monthDay)
     if not button then return end
     click(button)
+    Light(month, row)
     if not C_Calendar.OpenEvent then return end
     for i = 1, C_Calendar.GetNumDayEvents(0, day.monthDay) or 0 do
         local event = C_Calendar.GetDayEvent(0, day.monthDay, i)

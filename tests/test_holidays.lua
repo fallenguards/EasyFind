@@ -17,7 +17,8 @@ local EVENTS = {
         [8] = { { title = "Raid Night", type = "PLAYER", from = { 2026, 12, 8, 19, 30 }, to = { 2026, 12, 8 } },
                 { title = "Raid Reset", type = "RAID_RESET", from = { 2026, 12, 8, 8, 0 }, to = { 2026, 12, 8 } } },
         [15] = { { title = "Raid Night", type = "PLAYER", from = { 2026, 12, 15, 19, 30 }, to = { 2026, 12, 15 } } },
-        [16] = { { title = "Feast of Winter Veil", type = "HOLIDAY", from = { 2026, 12, 16 }, to = { 2027, 1, 2 } } },
+        [16] = { { title = "Feast of Winter Veil", type = "HOLIDAY", from = { 2026, 12, 16 }, to = { 2027, 1, 2 },
+                   art = 235485 } },
     },
     ["2027-01"] = {
         [3] = { { title = "Darkmoon Faire", type = "HOLIDAY", from = { 2027, 1, 3 }, to = { 2027, 1, 9 } } },
@@ -69,7 +70,8 @@ local function World(opts)
             -- In a chat lockdown the game's answer is secret: any compare on it throws.
             if t.locked then error("attempt to compare a secret string value") end
             local e = Day(offset, day)[i]
-            return { title = e.title, calendarType = e.type, startTime = Date(e.from), endTime = Date(e.to), iconTexture = 1 }
+            return { title = e.title, calendarType = e.type, startTime = Date(e.from), endTime = Date(e.to),
+                     iconTexture = e.art or 1 }
         end,
         OpenCalendar = function() t.opened = t.opened + 1 end,
         OpenEvent = function(offset, day, index) t.event = { offset, day, index } end,
@@ -217,24 +219,164 @@ function tests.aClientWithoutTheCalendar_hasNoRows()
     H.assertEq(t.opened, 0)
 end
 
+-- A calendar day's button: the glow put on it, shown and pulsing or not;
+-- its hooks run.
+local function DayButton(i)
+    local b = { index = i, hooks = {} }
+    -- The cell's own highlight, as the calendar's template makes it.
+    b.highlight = { GetTexture = function() return 235438 end,
+                    GetTexCoord = function() return 0, 0, 0, 0.6875, 0.34375, 0, 0.34375, 0.6875 end }
+    function b:GetHighlightTexture() return self.highlight end
+    function b:HookScript(name, fn) self.hooks[name] = fn end
+    function b:CreateTexture()
+        local g = { shown = true }
+        function g:SetTexture(t) self.tex = t end
+        function g:SetTexCoord(...) self.coords = { ... } end
+        function g.SetBlendMode() end
+        function g:SetAllPoints(on) self.on = on end
+        function g:Show() self.shown = true end
+        function g:Hide() self.shown = false end
+        function g:CreateAnimationGroup()
+            local a = { playing = false }
+            function a:SetLooping(how) self.looping = how end
+            function a:CreateAnimation()
+                local f = {}
+                function f:SetFromAlpha(v) self.from = v end
+                function f:SetToAlpha(v) self.to = v end
+                function f:SetDuration(v) self.secs = v end
+                function f.SetSmoothing() end
+                a.fade = f
+                return f
+            end
+            function a:Play() self.playing = true end
+            function a:Stop() self.playing = false end
+            return a
+        end
+        b.glow = g
+        return g
+    end
+    return b
+end
+
+local function Calendar(env, t)
+    local shown = {}
+    t.cursor = { 100, 100 }
+    env.GetCursorPosition = function() return t.cursor[1], t.cursor[2] end
+    env.Calendar_LoadUI = function() return true end
+    env.CalendarFrame = { hooks = {}, IsShown = function() return false end }
+    function env.CalendarFrame:HookScript(name, fn) self.hooks[name] = fn end
+    env.InCombatLockdown = function() return false end
+    env.CalendarFrame_Update = function() shown.updated = true end
+    env.CALENDAR_FIRST_WEEKDAY = 1
+    env.CalendarDayButton_Click = function(button) t.clicked = button end
+    for i = 1, 42 do env["CalendarDayButton" .. i] = DayButton(i) end
+    return shown
+end
+
+-- The month starts on the third weekday: the Nth's cell is N + 2.
+local function Lit(env)
+    local days = {}
+    for i = 1, 42 do
+        local glow = env["CalendarDayButton" .. i].glow
+        if glow and glow.shown and glow.pulse.playing then days[#days + 1] = i - 2 end
+    end
+    return table.concat(days, ",")
+end
+
 function tests.aClick_opensTheCalendarOnTheHolidaysDay()
     local ns, t, env = World()
     ns.Database:PopulateDynamicHolidays()
-    local shownPanel, updated
-    env.Calendar_LoadUI = function() return true end
-    env.CalendarFrame = { IsShown = function() return false end }
+    local shownPanel
+    local shown = Calendar(env, t)
     ns.SearchOpeners = { SecureShowUIPanel = function(_, frame) shownPanel = frame end }
-    env.InCombatLockdown = function() return false end
-    env.CalendarFrame_Update = function() updated = true end
-    env.CALENDAR_FIRST_WEEKDAY = 1
-    env.CalendarDayButton_Click = function(button) t.clicked = button end
-    for i = 1, 42 do env["CalendarDayButton" .. i] = { index = i } end
     ns.Holidays.Open(ns.Database.uiSearchData[2])
+    local updated = shown.updated
     H.assertTrue(shownPanel == env.CalendarFrame, "the window, through the secure opener")
     H.assertEq(t.shownMonth[2], 12, "on December")
     H.assertTrue(updated)
     H.assertEq(t.clicked.index, 6 + 3 - 1, "the 6th's cell, the month starting on the third weekday")
     H.assertEq(table.concat(t.event, ","), "0,6,1", "and the holiday itself opened on that day, not the day alone")
+end
+
+-- Its days lit with the calendar's own hover highlight until each is
+-- hovered (2026-12-05: "clicking any calendar related things associated
+-- with days still isn't highlighting the respective days").
+function tests.aClick_lightsTheHolidaysDays_untilEachIsHovered()
+    local ns, t, env = World()
+    ns.Database:PopulateDynamicHolidays()
+    Calendar(env, t)
+    ns.SearchOpeners = { SecureShowUIPanel = function() end }
+    ns.Holidays.Open(ns.Database.uiSearchData[2])
+    H.assertEq(Lit(env), "6,7,8,9,10,11,12", "the Darkmoon Faire's week")
+    local glow = env["CalendarDayButton10"].glow
+    -- The cell's own highlight, its art, cut and box (2026-12-05: "the glow
+    -- doesn't even match the size of the day box").
+    H.assertEq(glow.tex, 235438)
+    H.assertEq(#glow.coords, 8)
+    H.assertTrue(glow.on == env["CalendarDayButton10"].highlight, "laid on the cell's highlight")
+    H.assertEq(glow.pulse.looping, "BOUNCE", "a slow pulse, back and forth: no restart to flash")
+    H.assertTrue(glow.pulse.fade.from < glow.pulse.fade.to)
+    -- The cell that opened under a still cursor is no hover (2026-12-05:
+    -- "it will instantly hide the highlight before they even see it").
+    local eighth = env["CalendarDayButton10"]
+    eighth.hooks.OnEnter(eighth)
+    H.assertEq(Lit(env), "6,7,8,9,10,11,12", "the cursor has not moved: still lit")
+    -- Moved, one hovered: all let go (2026-12-05: "dont all clear ... until you hover all of them").
+    t.cursor = { 140, 100 }
+    eighth.hooks.OnEnter(eighth)
+    H.assertEq(Lit(env), "", "one hovered, all let go")
+    -- Another month shown: none stay on the cells that now hold other days.
+    ns.Holidays.Open(ns.Database.uiSearchData[2])
+    H.assertEq(Lit(env), "6,7,8,9,10,11,12", "lit again")
+    t.shownMonth = { 2027, 1 }
+    for _, f in ipairs(t.frames) do
+        local fn = f._handlers and f._handlers.OnEvent
+        if fn then fn(f, "CALENDAR_UPDATE_EVENT_LIST") end
+    end
+    H.assertEq(Lit(env), "", "another month: let go")
+end
+
+function tests.aClosedCalendar_letsTheDaysGo()
+    local ns, t, env = World()
+    ns.Database:PopulateDynamicHolidays()
+    Calendar(env, t)
+    ns.SearchOpeners = { SecureShowUIPanel = function() end }
+    ns.Holidays.Open(ns.Database.uiSearchData[2])
+    env.CalendarFrame.hooks.OnHide()
+    H.assertEq(Lit(env), "")
+end
+
+-- A holiday running into the next month: its days in the month shown and
+-- the next month's days the grid shows (2026-12-05: "why aren't the last
+-- two days glowing too?", Winter Veil's 1st and 2nd of January).
+function tests.aHolidayIntoTheNextMonth_isLitOnEveryCellItHas()
+    local ns, _, env = World()
+    env.CALENDAR_FIRST_WEEKDAY = 1
+    local row = { holidayStart = { year = 2026, month = 12, monthDay = 16 }, holidayEnd = { year = 2027, month = 1, monthDay = 2 },
+                  holidayDay = { year = 2026, month = 12, monthDay = 16 } }
+    -- December 2026 starts on the third weekday: the 1st is cell 3.
+    local cells = ns.Holidays._Cells(row, { year = 2026, month = 12, numDays = 31, firstWeekday = 3 })
+    H.assertEq(cells[1], 18, "the 16th")
+    H.assertEq(cells[#cells], 35, "the 2nd of January, in the grid's last row")
+    H.assertEq(#cells, 18)
+    -- January's grid: the 2nd and the end of December it shows.
+    cells = ns.Holidays._Cells(row, { year = 2027, month = 1, numDays = 31, firstWeekday = 6 })
+    H.assertEq(cells[#cells], 7, "the 2nd of January, cell 7")
+    H.assertEq(cells[1], 1, "the 27th of December, the grid's first cell")
+end
+
+-- The names the world uses find a holiday: "christmas", the Feast of Winter Veil.
+function tests.christmas_findsWinterVeil()
+    local ns = World()
+    ns.Database:PopulateDynamicHolidays()
+    local veil
+    for _, row in ipairs(ns.Database.uiSearchData) do
+        if row.name == "Feast of Winter Veil" then veil = row end
+    end
+    H.assertNotNil(veil)
+    local words = " " .. table.concat(veil.keywords, " ") .. " "
+    H.assertTrue(words:find(" christmas ", 1, true) ~= nil, "christmas")
+    H.assertTrue(words:find(" weihnachten ", 1, true) ~= nil, "in German too")
 end
 
 -- The row's click asked ns.Openers for the window, a name nothing
