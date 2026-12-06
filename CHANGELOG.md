@@ -4,6 +4,27 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.11.0] - 2026-12-06
+
+### Added
+- **Calendar in search**: a Calendar category for holidays and your own, guild and community events. Clicking one opens the calendar with its days lit, pulsing until you move the mouse over the calendar
+- **Towns and sub-zones**: map search finds towns and sub-zones even without EasyFind: GPS Navigation Extension
+- **Extensions for your addons**: at login a line in chat names the extension made for an addon you use, such as EasyFind: Questie Extension for Questie. When several apply, one line opens a window listing them. To stop these lines, toggle on Hide extension recommendations in the settings
+- **Extensions window**: the Extensions link in chat opens a window in the middle of the screen with every extension for your game version, the ones for your addons first
+- **Extension news**: when an extension you have updates, its news shows in the What's New window
+
+### Changed
+- **Extensions menu**: each tile's tooltip says Right-click to configure
+- **Filter switches**: switches that hide something say in their tooltip what they hide
+- **The game's addon list**: EasyFind's own parts are marked (core)
+
+### Fixed
+- **Graphics Quality from search**: changing Graphics Quality from the search results now takes effect when you press Apply
+- **iLvl Upgrades Only**: hides items that are not upgrades over what you wear, and is no longer offered where items have no item level
+- **Item sources**: quests from the other faction's quest givers no longer show
+
+---
+
 ## [5.10.0] - 2026-12-04
 
 ### Added

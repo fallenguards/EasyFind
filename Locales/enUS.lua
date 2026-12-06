@@ -331,13 +331,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Show own faction only: searches like \"bank\" or \"inn\" skip the other faction's (on by default)\n" ..
-    "    |cff999999-|r Type \"settings\" for a row that opens EasyFind's settings; add an extension's name for its page\n" ..
-    "    |cff999999-|r On WoW Forever, NPC rows show every NPC's face, even ones you have never met\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffChanged|r\n" ..
-    "    |cff999999-|r Map icons stay the same size at every zoom\n" ..
+    "    |cff999999-|r A Calendar category in search for holidays and your own, guild and community events. Clicking one opens the calendar with its days lit\n" ..
+    "    |cff999999-|r Map search finds towns and sub-zones even without EasyFind: GPS Navigation Extension\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 leads you up towers such as Orgrimmar's flight tower. Routes no longer include your %s, and a line under the route suggests it when it would be faster\n" ..
     "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r Typing only a zone's name no longer shows an error\n"
+    "    |cff999999-|r Graphics Quality changed from the search results now takes effect when you press Apply\n" ..
+    "    |cff999999-|r iLvl Upgrades Only now hides items that are not upgrades over what you wear\n" ..
+    "    |cff999999-|r Item sources no longer list quests from the other faction's quest givers\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

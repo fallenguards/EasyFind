@@ -52,8 +52,8 @@ local function Learned(npcID, face)
     end
 end
 
--- The model, shown only while there are creatures to ask (a shown model is
--- what answered in /efd npcface); 1 px at the screen's corner.
+-- The model, shown only while there are creatures to ask (measured: only a
+-- shown model answers); 1 px at the screen's corner.
 local function Model()
     if S.model == nil then
         local model = CreateFrame("PlayerModel", nil, UIParent)

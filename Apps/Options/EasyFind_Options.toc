@@ -12,7 +12,7 @@
 ## Title-zhTW: EasyFind [Options] |cff00ff00(核心)|r
 ## Notes: Settings panel companion for EasyFind, loaded when you open the options
 ## Author: justawower
-## Version: 5.10.0
+## Version: 5.11.0
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
 ## Group: EasyFind
 ## Category: UI

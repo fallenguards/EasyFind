@@ -300,13 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo par
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Mostrar apenas minha facção: buscas como \"banco\" ou \"estalagem\" pulam os da outra facção (ativado por padrão)\n" ..
-    "    |cff999999-|r Digite \"settings\": uma linha abre as configurações do EasyFind; com o nome de uma extensão, a página dela\n" ..
-    "    |cff999999-|r No WoW Forever, as linhas de PNJ mostram o rosto de cada PNJ, mesmo dos que você nunca encontrou\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffAlterado|r\n" ..
-    "    |cff999999-|r Os ícones do mapa mantêm o tamanho em qualquer zoom\n" ..
+    "    |cff999999-|r Uma categoria Calendário na busca para eventos sazonais e seus próprios eventos, de guilda e de comunidade. Clicar em um abre o calendário com os dias destacados\n" ..
+    "    |cff999999-|r A busca do mapa encontra cidades e subzonas mesmo sem o EasyFind: GPS Navigation Extension\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffExtensões|r\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 guia você ao topo de torres como a torre de voo de Orgrimmar. As rotas não incluem mais sua %s, e uma linha abaixo da rota a sugere quando seria mais rápido\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r Digitar só o nome de uma zona não mostra mais um erro\n"
+    "    |cff999999-|r A qualidade gráfica alterada pelos resultados da busca agora vale ao clicar em Aplicar\n" ..
+    "    |cff999999-|r Somente melhorias de nível de item agora oculta itens que não melhoram o que você usa\n" ..
+    "    |cff999999-|r As fontes de itens não listam mais missões de quem dá missões da outra facção\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

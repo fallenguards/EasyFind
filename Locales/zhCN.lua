@@ -300,13 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "点击打开，再点关闭"
 L["SHOWME_SAY_REMOVE"]                  = "拖到这里即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r 仅显示本阵营：搜索“银行”或“旅店”等时跳过另一阵营的（默认开启）\n" ..
-    "    |cff999999-|r 输入“settings”会出现打开EasyFind设置的一行；加上扩展名称则打开该扩展的页面\n" ..
-    "    |cff999999-|r 在 WoW Forever 中，NPC 行会显示每个 NPC 的头像，包括从未遇到过的 NPC\n" ..
-    "|cffFFD100\226\128\162|r |cffffffff变更|r\n" ..
-    "    |cff999999-|r 地图图标在任何缩放下都保持相同大小\n" ..
+    "    |cff999999-|r 搜索中新增日历分类，涵盖节日以及你自己的、公会和社区的活动。点击一项会打开日历并高亮其日期\n" ..
+    "    |cff999999-|r 即使没有 EasyFind: GPS Navigation Extension，地图搜索也能找到城镇和子区域\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff扩展|r\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 会引导你登上高塔，例如奥格瑞玛的飞行塔。路线不再包含你的%s，在使用它更快时，路线下方会有一行建议使用\n" ..
     "|cffFFD100\226\128\162|r |cffffffff修复|r\n" ..
-    "    |cff999999-|r 只输入区域名称不再报错\n"
+    "    |cff999999-|r 在搜索结果中更改的图像质量，现在点击应用后即会生效\n" ..
+    "    |cff999999-|r 仅物品等级提升现在会隐藏不比你身上装备更好的物品\n" ..
+    "    |cff999999-|r 物品来源不再列出另一阵营任务发布者的任务\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "添加别名"

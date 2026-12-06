@@ -300,13 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic pour ouvrir, re-clic pour fermer
 L["SHOWME_SAY_REMOVE"]                  = "Glisser ici pour retirer"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNouveautés|r\n" ..
-    "    |cff999999-|r Afficher ma faction uniquement : les recherches comme \"banque\" ou \"auberge\" écartent ceux de l'autre faction (activé par défaut)\n" ..
-    "    |cff999999-|r Tapez \"settings\" : une ligne ouvre les paramètres d'EasyFind ; avec le nom d'une extension, sa page\n" ..
-    "    |cff999999-|r Sur WoW Forever, les lignes de PNJ montrent le visage de chaque PNJ, même ceux que vous n'avez jamais croisés\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffModifié|r\n" ..
-    "    |cff999999-|r Les icônes de la carte gardent leur taille à tous les zooms\n" ..
+    "    |cff999999-|r Une catégorie Calendrier dans la recherche pour les fêtes et vos propres événements, de guilde et de communauté. Un clic ouvre le calendrier avec leurs jours mis en évidence\n" ..
+    "    |cff999999-|r La recherche sur la carte trouve les villes et sous-zones même sans EasyFind: GPS Navigation Extension\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 vous guide en haut des tours comme la tour de vol d'Orgrimmar. Les itinéraires n'incluent plus votre %s, et une ligne sous l'itinéraire la suggère quand elle serait plus rapide\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigé|r\n" ..
-    "    |cff999999-|r Saisir seulement le nom d'une zone n'affiche plus d'erreur\n"
+    "    |cff999999-|r La qualité graphique changée depuis les résultats de recherche s'applique désormais quand vous cliquez sur Appliquer\n" ..
+    "    |cff999999-|r Améliorations de niveau d'objet uniquement masque désormais les objets qui n'améliorent pas votre équipement\n" ..
+    "    |cff999999-|r Les sources d'objets ne listent plus les quêtes des donneurs de quêtes de l'autre faction\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Ajouter un alias"

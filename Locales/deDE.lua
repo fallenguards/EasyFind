@@ -302,13 +302,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließ
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Nur eigene Fraktion zeigen: Suchen wie \"Bank\" oder \"Gasthaus\" überspringen die der anderen Fraktion (standardmäßig an)\n" ..
-    "    |cff999999-|r Tippe \"settings\": eine Zeile öffnet die Einstellungen von EasyFind, mit dem Namen einer Erweiterung deren Seite\n" ..
-    "    |cff999999-|r Auf WoW Forever zeigen NSC-Zeilen das Gesicht jedes NSCs, auch von denen, die du noch nie getroffen hast\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffGeändert|r\n" ..
-    "    |cff999999-|r Kartensymbole behalten bei jedem Zoom ihre Größe\n" ..
+    "    |cff999999-|r Eine Kategorie Kalender in der Suche für Feiertage sowie deine eigenen, Gilden- und Community-Termine. Ein Klick öffnet den Kalender mit ihren Tagen hervorgehoben\n" ..
+    "    |cff999999-|r Die Kartensuche findet Städte und Unterzonen auch ohne EasyFind: GPS Navigation Extension\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffErweiterungen|r\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 führt dich Türme hinauf, etwa den Flugturm von Orgrimmar. Routen beziehen deinen %s nicht mehr ein, und eine Zeile unter der Route schlägt ihn vor, wenn er schneller wäre\n" ..
     "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Nur den Namen einer Zone einzugeben zeigt keinen Fehler mehr\n"
+    "    |cff999999-|r Die Grafikqualität, in den Suchergebnissen geändert, wirkt jetzt, sobald du Übernehmen drückst\n" ..
+    "    |cff999999-|r Nur GS-Verbesserungen blendet jetzt Gegenstände aus, die keine Verbesserung gegenüber deiner Ausrüstung sind\n" ..
+    "    |cff999999-|r Gegenstandsquellen listen keine Quests mehr von Questgebern der anderen Fraktion\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

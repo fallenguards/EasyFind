@@ -300,13 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic per aprire, di nuovo per chiuder
 L["SHOWME_SAY_REMOVE"]                  = "Trascina qui per rimuovere"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovità|r\n" ..
-    "    |cff999999-|r Mostra solo la mia fazione: le ricerche come \"banca\" o \"locanda\" saltano quelli dell'altra fazione (attivo di base)\n" ..
-    "    |cff999999-|r Digita \"settings\": una riga apre le impostazioni di EasyFind; con il nome di un'estensione, la sua pagina\n" ..
-    "    |cff999999-|r Su WoW Forever, le righe dei PNG mostrano il volto di ogni PNG, anche di quelli che non hai mai incontrato\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffModificato|r\n" ..
-    "    |cff999999-|r Le icone della mappa mantengono la loro dimensione a ogni zoom\n" ..
+    "    |cff999999-|r Una categoria Calendario nella ricerca per le festività e i tuoi eventi, di gilda e di community. Un clic apre il calendario con i loro giorni evidenziati\n" ..
+    "    |cff999999-|r La ricerca sulla mappa trova città e sottozone anche senza EasyFind: GPS Navigation Extension\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffEstensioni|r\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 ti guida in cima a torri come la torre di volo di Orgrimmar. I percorsi non includono più la tua %s, e una riga sotto il percorso la suggerisce quando sarebbe più veloce\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorretto|r\n" ..
-    "    |cff999999-|r Scrivere solo il nome di una zona non mostra più un errore\n"
+    "    |cff999999-|r La qualità grafica cambiata dai risultati di ricerca ora ha effetto quando premi Applica\n" ..
+    "    |cff999999-|r Solo miglioramenti di liv. oggetto ora nasconde gli oggetti che non migliorano ciò che indossi\n" ..
+    "    |cff999999-|r Le fonti degli oggetti non elencano più le missioni dei datori di missioni dell'altra fazione\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Aggiungi alias"
