@@ -33,6 +33,7 @@ local HEADER_FONT = _G.Game15Font_Shadow and "Game15Font_Shadow" or "SystemFont_
 -- search's first page of ten, under one click in a hundred lands.
 local PAGE = 25
 PlaceList.PAGE = PAGE
+PlaceList.ROW_HEIGHT = ROW_HEIGHT   -- a view sized to so many rows
 
 local SetPortraitTextureFromCreatureDisplayID = _G.SetPortraitTextureFromCreatureDisplayID
 local SHOW_MORE = { isShowMore = true }
