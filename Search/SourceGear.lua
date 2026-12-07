@@ -35,9 +35,9 @@ end
 
 local function ByID(a, b) return a.itemID < b.itemID end
 
--- { itemID, name, equipLoc, kind ("quest", "crafted", "world", "sold"),
+-- { itemID, name, equipLoc, kind ("quest", "crafted", "world", "dungeon", "sold"),
 -- note, keywords, and questID, level / skill, rank / minLevel, maxLevel
--- (the dropping creatures' levels) / npcID }, by item id.
+-- (the dropping creatures' levels) and instanceID, side / npcID }, by item id.
 function SourceGear.List()
     if list then return list end
     if not (GetItemInfoInstant and ns.RequestSourceData()) then return {} end

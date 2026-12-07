@@ -74,6 +74,8 @@ local function Record(itemID)
         if code == "w" then
             local lo, hi = body:match("(%d+)%-(%d+)")
             rec.w = { tonumber(lo), tonumber(hi) }
+        elseif code == "n" then
+            rec.n = body
         elseif code == "x" or code == "t" then
             rec[code] = tonumber(body)
         else
@@ -301,8 +303,23 @@ function SourceData.QuestRewards(questID)
     return rewardsOf[questID]
 end
 
--- An item's gear row from its data string: only the quest, craft and world
--- drop parts are read (a record would parse its drop lists too).
+-- An instance by its map id: its name in the client's language, and the
+-- side whose capital holds its door (The Stockade, Ragefire Chasm).
+local instances
+local function Instance(map)
+    if not instances then
+        instances = {}
+        for _, e in ipairs(ns.FOREVER_INSTANCES or NONE) do instances[e.id] = e end
+    end
+    local e = instances[map]
+    local name = GetRealZoneText and GetRealZoneText(map)
+    if type(name) ~= "string" or name == "" then name = e and e.n end
+    local serves = e and ns.MapSearch and ns.MapSearch.PlaceFaction and ns.MapSearch.PlaceFaction({ mapID = e.m })
+    return name, serves == "Alliance" and "A" or serves == "Horde" and "H" or nil
+end
+
+-- An item's gear row from its data string: only the quest, craft, world
+-- drop and instance parts are read (a record would parse its drop lists too).
 local function GearRow(itemID, s)
     local quests = s:match("^q([%d,]+)") or s:match(";q([%d,]+)")
     for q in (quests or ""):gmatch("%d+") do
@@ -330,18 +347,44 @@ local function GearRow(itemID, s)
         return { itemID = itemID, kind = "world", minLevel = lo, maxLevel = hi, keywords = { L["SOURCES_WORLD_DROP"] },
                  note = L["SOURCES_WORLD_DROP"] .. ": " .. sformat(L["SOURCES_LEVELS_FMT"], lo, hi) }
     end
+    -- Creatures inside instances drop it (trash, rares), lowest first: the
+    -- first instance and its creatures' levels; a side only when every one
+    -- of its instances is that side's.
+    local inside = s:match("^n([%d:,%-]+)") or s:match(";n([%d:,%-]+)")
+    if inside then
+        local row, names, side
+        for map, low, high in inside:gmatch("(%d+):(%d+)%-(%d+)") do
+            map = tonumber(map)
+            local name, serves = Instance(map)
+            if name then names = names or {} names[#names + 1] = name end
+            if not row then
+                low, high = tonumber(low), tonumber(high)
+                local levels = sformat(L["SOURCES_LEVELS_FMT"], low, high)
+                row = { itemID = itemID, kind = "dungeon", instanceID = map, minLevel = low, maxLevel = high,
+                        note = name and (name .. ": " .. levels) or levels }
+                side = serves
+            elseif side ~= serves then
+                side = nil
+            end
+        end
+        if row then
+            row.keywords, row.side = names or {}, side
+            return row
+        end
+    end
 end
 
 -- The gear the player's side gets from a quest, else a craft, else a world
--- drop (the sources gear action, Search/SourceGear.lua): { itemID, kind,
--- note, keywords, questID, level, skill, rank, minLevel, maxLevel };
+-- drop, else creatures inside an instance (the sources gear action,
+-- Search/SourceGear.lua): { itemID, kind, note, keywords, questID, level,
+-- skill, rank, minLevel, maxLevel, instanceID, side };
 -- isGear(itemID) says which items are gear.
 function SourceData.Gear(isGear)
     D = D or ns.SOURCE_DATA
     if not D then return nil end
     local out = {}
     for itemID, s in pairs(D.items) do
-        if (s:find("^[qcw]") or s:find(";[qcw]")) and isGear(itemID) then
+        if (s:find("^[qcwn]") or s:find(";[qcwn]")) and isGear(itemID) then
             local row = GearRow(itemID, s)
             if row then out[#out + 1] = row end
         end

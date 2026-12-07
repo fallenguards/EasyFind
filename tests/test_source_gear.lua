@@ -10,8 +10,10 @@ local SPELLS = { [3908] = "Tailoring" }
 local SHIRT, CAPE, PANTS, BOOTS, BREAD = 2575, 2580, 4343, 999991, 999992
 -- Gloves of Holy Might: a world drop, creatures of level 39 to 47.
 local GLOVES = 867
+-- Thoughtcast Boots: Razorfen Downs' trash; Prison Shank: The Stockade's rare.
+local THOUGHTCAST, SHANK = 10578, 2941
 local LOCS = { [SHIRT] = "INVTYPE_BODY", [CAPE] = "INVTYPE_CLOAK", [PANTS] = "INVTYPE_LEGS", [BOOTS] = "INVTYPE_FEET",
-               [GLOVES] = "INVTYPE_HAND" }
+               [GLOVES] = "INVTYPE_HAND", [THOUGHTCAST] = "INVTYPE_FEET", [SHANK] = "INVTYPE_WEAPON" }
 local ENGLISH = {
     SOURCES_QUEST_REWARD = "Quest reward", SOURCES_LEVEL_FMT = "level %d", SOURCES_CRAFTED_FMT = "Crafted: %s",
     SOURCES_SOLD_BY = "Sold by", SOURCES_WORLD_DROP = "World drop", SOURCES_LEVELS_FMT = "Creatures of level %d to %d",
@@ -38,6 +40,8 @@ local function Load(opts)
         assert(loadfile(H.ADDON_ROOT .. "/Apps/Sources/" .. f, "t", env))("EasyFind_Sources", own)
     end
     ns.RequestSourceData = function() st.asked = st.asked + 1 return true end
+    ns.FOREVER_INSTANCES = { { id = 129, n = "Razorfen Downs", m = 1441 }, { id = 34, n = "Stormwind Stockade", m = 1453 } }
+    ns.MapSearch = { PlaceFaction = function(place) return place.mapID == 1453 and "Alliance" or nil end }
     ns.Npcs = {
         SoldItems = function(horde) st.horde = horde return { [SHIRT] = 1, [BOOTS] = 2, [BREAD] = 2 } end,
         NameOfID = function(id) return id == 2 and "Kira Songshine" or "Someone" end,
@@ -92,6 +96,23 @@ function tests.worldDrops_withTheDroppingCreaturesLevels()
     H.assertEq(row.maxLevel, 47)
     H.assertEq(row.note, "World drop: Creatures of level 39 to 47")
     H.assertEq(row.equipLoc, "INVTYPE_HAND")
+end
+
+-- Creatures inside an instance drop it (trash, rares): the Forever Leveling
+-- BiS extension's dungeon section had none of them (2026-12-05).
+function tests.instanceDrops_withTheInstanceAndItsCreaturesLevels()
+    local Gear = Load()
+    local by = ByItem(Gear.List())
+    local boots = by[THOUGHTCAST]
+    H.assertNotNil(boots, "a dungeon's trash drop is gear from a source")
+    H.assertEq(boots.kind, "dungeon")
+    H.assertEq(boots.instanceID, 129)
+    H.assertEq(boots.minLevel, 34)
+    H.assertEq(boots.maxLevel, 40)
+    H.assertEq(boots.note, "Razorfen Downs: Creatures of level 34 to 40")
+    H.assertEq(boots.keywords[1], "Razorfen Downs")
+    H.assertNil(boots.side, "its door is in no side's capital")
+    H.assertEq(by[SHANK].side, "A", "The Stockade's door is in Stormwind")
 end
 
 function tests.builtOnce_onTheFirstCall()
