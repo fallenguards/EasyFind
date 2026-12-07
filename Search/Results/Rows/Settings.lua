@@ -203,11 +203,7 @@ end
 -- to the editbox, without closing the search panel.
 local function RefreshResultsKeepFocus()
     Search:RefreshResults()
-    if Search:GetSearchFrame() and Search:GetSearchFrame().editBox
-       and not (Search:GetNavFrame() and Search:GetNavFrame():IsKeyboardEnabled()) then
-        Search:GetSearchFrame().editBox.blockFocus = nil
-        Search:GetSearchFrame().editBox:SetFocus()
-    end
+    ns.SearchFocus:RefocusSearchEditBox()
 end
 
 -- The value just set, shown at once (some GetValue lags a frame); expires

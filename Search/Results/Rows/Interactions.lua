@@ -732,10 +732,7 @@ function Rows.InstallInteractions(resultRow, index)
            and not Handlers:IsSourceModifierHeld(self.data)
            and Rows.outfitCdStart > 0
            and Rows.outfitCdDuration - (GetTime() - Rows.outfitCdStart) > 0 then
-            if Search:GetSearchFrame() and Search:GetSearchFrame().editBox and not Search:GetNavFrame():IsKeyboardEnabled() then
-                Search:GetSearchFrame().editBox.blockFocus = nil
-                Search:GetSearchFrame().editBox:SetFocus()
-            end
+            ns.SearchFocus:RefocusSearchEditBox()
             return
         end
 

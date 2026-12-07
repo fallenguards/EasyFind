@@ -403,11 +403,7 @@ local function CraftCount(row)
 end
 
 local function Refocus()
-    local frame = ns.Search:GetSearchFrame()
-    local nav = ns.Search:GetNavFrame()
-    if not (frame and frame.editBox) or (nav and nav:IsKeyboardEnabled()) then return end
-    frame.editBox.blockFocus = nil
-    frame.editBox:SetFocus()
+    ns.SearchFocus:RefocusSearchEditBox()
 end
 
 local function SelectedRow()

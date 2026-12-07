@@ -177,12 +177,7 @@ function Rows.CreateSettingWidgets(resultRow)
     -- "refocus editbox" path never runs. Restore focus on mouse-up so
     -- the user can resume typing or arrow-navigating without having
     -- to click the search bar again.
-    local function refocusEditbox()
-        if not (Search:GetSearchFrame() and Search:GetSearchFrame().editBox) then return end
-        if Search:GetNavFrame() and Search:GetNavFrame():IsKeyboardEnabled() then return end
-        Search:GetSearchFrame().editBox.blockFocus = nil
-        Search:GetSearchFrame().editBox:SetFocus()
-    end
+    local refocusEditbox = RefocusSearchEditBox
     settingSlider:HookScript("OnMouseUp", refocusEditbox)
     stepBack:HookScript("OnMouseUp", refocusEditbox)
     stepFwd:HookScript("OnMouseUp", refocusEditbox)

@@ -720,6 +720,21 @@ function Search:CreateSearchFrame()
             self:HighlightText(0, 0)
             return
         end
+        -- A left press on the results' own controls (a row's arrows, a
+        -- slider, a check box) costs the bar the keyboard: it comes straight
+        -- back, held, so the caret never blinks out (2026-12-07). A text
+        -- box pressed (a row's value box) keeps the keys.
+        if IsMouseButtonDown("LeftButton") and resultsFrame and resultsFrame:IsMouseOver()
+           and not Utils.KeyboardFocus() then
+            local onTextBox = false
+            for _, f in ipairs(Utils.MouseFoci()) do
+                if f.IsObjectType and f:IsObjectType("EditBox") then onTextBox = true end
+            end
+            if not onTextBox then
+                ns.SearchFocus:RefocusSearchEditBox()
+                return
+            end
+        end
         -- Drop any active text highlight (the focus-gained "select all"
         -- or autocomplete suffix) so leftover text doesn't keep its
         -- selection box after we click away. Re-focus re-applies it.
