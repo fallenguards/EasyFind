@@ -1534,8 +1534,7 @@ local DIRTY_EVENT_CATEGORY = {
     SKILL_LINES_CHANGED = "professions",
     TRADE_SKILL_SHOW = "professions",
 }
--- Classic searches its skill list, and its professions from the recipes
--- each window showed.
+-- A Skills tab lists the professions too: the event refreshes both (below).
 if ns.Caps and ns.Caps.skills then DIRTY_EVENT_CATEGORY.SKILL_LINES_CHANGED = "skills" end
 local CLASSIC_PROFESSION_EVENTS = {}
 if ns.Caps and ns.Caps.classic then
@@ -1635,6 +1634,8 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
     if dirtyCategory == "skills" and ns.skillHeadersToggledAt and GetTime() - ns.skillHeadersToggledAt < 1 then return end
     if dirtyCategory then
         MarkDirtyDebounced(dirtyCategory)
+        -- A profession just learned: its own row, not only its skill row.
+        if dirtyCategory == "skills" then MarkDirtyDebounced("professions") end
         return
     end
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
