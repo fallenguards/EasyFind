@@ -165,18 +165,18 @@ function tests.aDungeonGoesByGPSOrOpensTheMap()
     H.assertEq(G.KindOf(dungeon), "instance")
     H.assertNil(G.KindOf({ isDungeonEntrance = true, category = "delve", name = "A delve" }), "a delve stays a map row")
     H.assertEq(G.ActionFor(dungeon, "click"), "openMap", "no GPS: the map")
-    H.assertNil(G.ActionFor(dungeon, "ctrl"), "no bosses known for it")
+    H.assertNil(G.ActionFor(dungeon, "ctrl"), "no page for it")
     H.assertEq(G.ActionFor(dungeon, "shift"), "openMap")
     env.EasyFind.API = {
         HasAction = function(id, name) return id == "gps" and name == "navigate" end,
         CallAction = function(id, name) return id == "gps" and name == "canNavigate" end,
     }
-    ns.ItemSources = { InstanceHasBosses = function(name) return name == "Ruins of Lordaeron" end }
+    ns.InstancePage = { Available = function(data) return data.name == "Ruins of Lordaeron" end }
     H.assertEq(G.ActionFor(dungeon, "click"), "gps")
-    H.assertEq(G.ActionFor(dungeon, "ctrl"), "bosses")
+    H.assertEq(G.ActionFor(dungeon, "ctrl"), "overview", "Ctrl opens its page")
     H.assertNil(G.ActionFor({ isDungeonEntrance = true, category = "raid", name = "Onyxia's Lair" }, "ctrl"),
-        "a raid with no bosses known offers none")
-    H.assertEq(G.Hint(dungeon), "HINT_CLICK: APP_GPS | Ctrl: Bosses | Shift: HINT_OPEN_MAP")
+        "a raid the page knows nothing of offers none")
+    H.assertEq(G.Hint(dungeon), "HINT_CLICK: APP_GPS | Ctrl: Overview | Shift: HINT_OPEN_MAP")
 end
 
 function tests.setWritesOnlyWhatDiffersFromTheDefault()

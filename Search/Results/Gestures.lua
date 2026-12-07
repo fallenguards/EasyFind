@@ -57,7 +57,7 @@ local V = {
     holders      = L["HINT_HOLDERS"],
     wares        = L["HINT_WARES"],
     mats         = L["MATS_REAGENTS"],
-    bosses       = _G["RAID_BOSSES"] or "Bosses",
+    overview     = _G["OVERVIEW"] or "Overview",
 }
 Gestures.V = V
 
@@ -96,9 +96,9 @@ local KINDS = {
         A("dressroom", "dressroom", "ctrl", "preview"), A("sendLink", "sendLink", "shift") } },
     { key = "loot", actions = { A("sources", "sources", "click", "primary"), A("encounter", "encounter", "alt", "source"),
         A("dressroom", "dressroom", "ctrl", "preview"), A("sendLink", "sendLink", "shift") } },
-    -- A dungeon or raid: the GPS goes (the map without it), Ctrl lists
-    -- its bosses, Shift opens the map.
-    { key = "instance", actions = { A("gps", "gps", "click", "primary"), A("bosses", "bosses", "ctrl"),
+    -- A dungeon or raid: the GPS goes (the map without it), Ctrl opens
+    -- its page (Search/InstancePage.lua), Shift opens the map.
+    { key = "instance", actions = { A("gps", "gps", "click", "primary"), A("overview", "overview", "ctrl"),
         A("openMap", "openMap", "shift", "source") } },
     { key = "title", actions = { A("apply", "applyTitle", "click", "primary"), A("achievements", "achievements", "alt", "source") } },
     { key = "settingToggle", actions = { A("toggle", "toggle", "click", "primary"), A("settings", "settings", "alt", "source") } },
@@ -198,9 +198,7 @@ function Gestures.Available(data, kind, action)
         if action == "gps" then
             return api ~= nil and api.HasAction("gps", "navigate") and api.CallAction("gps", "canNavigate", data) == true
         end
-        if action == "bosses" then
-            return ns.ItemSources ~= nil and ns.ItemSources.InstanceHasBosses(data.name)
-        end
+        if action == "overview" then return ns.InstancePage ~= nil and ns.InstancePage.Available(data) end
     end
     if action == "sources" then return ns.ItemSources ~= nil and ns.ItemSources.Available(data) end
     return true

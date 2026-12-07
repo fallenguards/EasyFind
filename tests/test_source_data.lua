@@ -327,8 +327,9 @@ function tests.theFunnelReadsTheCompanionInOnce_onlyWhereThereIsData()
 end
 
 -- A read at login would cost every player its megabytes: the sources page,
--- a quest's rewards page, each on the player's own gesture, and the gear
--- list on an extension's call (its scope opened) are the callers.
+-- a quest's rewards page and a dungeon's page, each on the player's own
+-- gesture, and the gear list on an extension's call (its scope opened) are
+-- the callers.
 function tests.onlyTheSourcesPageAsksForTheData()
     local callers, seen = {}, {}
     local p = assert(io.popen('grep -rn "RequestSourceData" "' .. H.ADDON_ROOT .. '" --include=*.lua'
@@ -343,7 +344,11 @@ function tests.onlyTheSourcesPageAsksForTheData()
     p:close()
     table.sort(callers)
     H.assertEq(table.concat(callers, ", "),
-        "Search/ItemSources.lua, Search/Modules.lua, Search/QuestRewards.lua, Search/SourceGear.lua")
+        "Search/InstancePage.lua, Search/ItemSources.lua, Search/Modules.lua, Search/QuestRewards.lua, Search/SourceGear.lua")
+    local dungeon = Read("Search/InstancePage.lua")
+    local sections = assert(dungeon:find("\nlocal function Sections(info, from)\n", 1, true))
+    local asks = assert(dungeon:find("ns.RequestSourceData()", 1, true))
+    H.assertTrue(asks > sections and asks < assert(dungeon:find("\nend\n", sections, true)), "a dungeon's page: as it is built")
     local gear = Read("Search/SourceGear.lua")
     local list = assert(gear:find("\nfunction SourceGear.List()\n", 1, true))
     local gcall = assert(gear:find("ns.RequestSourceData()", 1, true))

@@ -1,0 +1,125 @@
+-- Search/InstancePage.lua: a dungeon's page (2026-12-07: "seeing all
+-- the mobs in it, bosses in it, loot in it, quests for it, location for it.
+-- separated by headers one can minimize"): Ctrl on a dungeon row or its
+-- name as a tag (@rfk, @ruinsoflordaeron) opens it.
+local H = require("Harness")
+
+local RFK, ROL, AQ20 = 47, 2999, 509
+
+local function fresh(opts)
+    opts = opts or {}
+    local env = H.newEnv()
+    local shown, applied = nil, nil
+    local ns = H.newNs(env)
+    env.EasyFind = { API = {} }
+    env.GetRealZoneText = function(id) return ({ [RFK] = "Razorfen Kraul", [ROL] = "Ruins of Lordaeron",
+        [AQ20] = "Ruins of Ahn'Qiraj" })[id] end
+    ns.Extensions = { Run = function(fn, ...) return pcall(fn, ...) end }
+    ns.Filters = { ApplyQuickFilter = function(_, def, text) applied = { def = def, text = text } end }
+    ns.Results = { ShowHierarchicalResults = function(_, entries)
+        shown = {}
+        for i = 1, #entries do shown[i] = { name = entries[i].name, header = entries[i].isSectionHeader, data = entries[i].data } end
+    end }
+    ns.MapSearch = { UIRowOf = function(poi) poi.mapSearchResult = true return poi end }
+    ns.FOREVER_INSTANCES = {
+        { id = RFK, n = "Razorfen Kraul", m = 1413, x = 0.42, y = 0.90 },
+        { id = ROL, n = "Ruins of Lordaeron", m = 1420, x = 0.63, y = 0.67 },
+        { id = AQ20, n = "Ruins of Ahn'Qiraj", m = 1451, x = 0.29, y = 0.93, raid = true },
+    }
+    ns.STATIC_LOOT = { { inst = RFK, enc = 1, boss = "Agathelos the Raging", items = { 6690 } } }
+    ns.Database.uiSearchData = opts.rows or {}
+    ns.Database.InstanceAbbrs = function(name) return name == "razorfen kraul" and { "rfk" } or nil end
+    ns.RequestSourceData = function() return opts.instance ~= nil end
+    ns.SourceData = { Instance = function(map)
+        local got = opts.instance and opts.instance[map]
+        if got then return got.creatures, got.drops, got.quests end
+    end }
+    rawset(ns.L, "INSTANCE_PAGE_CREATURES", "Creatures")
+    env._G.RAID_BOSSES, env._G.LOOT, env._G.QUESTS_LABEL, env._G.LOCATION_COLON = "Bosses", "Loot", "Quests", "Location:"
+    env.C_Item = { GetItemNameByID = function(id) return "Item " .. id end, GetItemQualityByID = function() return 2 end,
+                   RequestLoadItemDataByID = function() end }
+    H.loadModule("Search/ItemSources.lua", env, ns)
+    H.loadModule("Search/InstancePage.lua", env, ns)
+    return ns.InstancePage, function() return shown end, function() return applied end, ns
+end
+
+local function Headers(rows)
+    local out = {}
+    for _, row in ipairs(rows) do
+        if row.header then out[#out + 1] = row.name end
+    end
+    return table.concat(out, " | ")
+end
+
+local tests = {}
+
+function tests.aTagNamesADungeonByShortNameWholeNameOrItsOneStart()
+    local Page = fresh()
+    H.assertEq(Page.ResolveToken("rfk").instancePage.name, "Razorfen Kraul", "its short name")
+    H.assertEq(Page.ResolveToken("ruinsoflordaeron").instancePage.name, "Ruins of Lordaeron", "its name, no spaces")
+    H.assertNil(Page.ResolveToken("ruins"), "two dungeons start so: none")
+    H.assertEq(Page.ResolveToken("ruinsofl").instancePage.name, "Ruins of Lordaeron", "the one it starts")
+    H.assertNil(Page.ResolveToken("ru"), "too short to be a start")
+    H.assertEq(Page.ResolveToken("rfk").token, "@Razorfen Kraul", "the pill names it")
+end
+
+function tests.ctrlOpensThePageForTheRowsDungeon()
+    local Page, _, applied = fresh()
+    H.assertTrue(Page.Available({ name = "Razorfen Kraul", isDungeonEntrance = true }))
+    H.assertFalse(Page.Available({ name = "Somewhere Else" }))
+    H.assertTrue(Page:Show({ name = "Razorfen Kraul", isDungeonEntrance = true }))
+    H.assertEq(applied().def.instancePage.name, "Razorfen Kraul")
+    H.assertEq(applied().text, "")
+end
+
+function tests.thePageHoldsLocationBossesLootCreaturesQuests()
+    local boss = { name = "Agathelos the Raging", nameLower = "agathelos the raging", category = "Boss", encounterID = 1,
+                   instanceName = "Razorfen Kraul" }
+    local loot = { name = "Swinetusk Shank", nameLower = "swinetusk shank", category = "Loot", itemID = 6690,
+                   lootInstanceName = "Razorfen Kraul" }
+    local Page, shown = fresh({
+        rows = { boss, loot },
+        instance = { [RFK] = {
+            creatures = { { creature = 4436, name = "Razorfen Quilguard", note = "Levels 25-27" } },
+            drops = { { item = 6690, note = "dup of the boss loot" }, { item = 2264, note = "Creatures of level 25 to 27" } },
+            quests = { { name = "Blueleaf Tubers", note = "level 26" } },
+        } },
+    })
+    local def = Page.ResolveToken("rfk")
+    Page:ShowView(def, "")
+    local rows = shown()
+    H.assertEq(Headers(rows), "Location | Bosses | Loot | Creatures | Quests")
+    H.assertEq(rows[2].data.entranceMapID, 1413, "the door, led to as a map row")
+    H.assertEq(rows[4].data, boss, "the boss row of the search data")
+    H.assertEq(rows[6].data, loot, "its loot row")
+    H.assertEq(rows[7].data.itemID, 2264, "then its creatures' drops, the boss's own not twice")
+    H.assertEq(rows[9].data.name, "Razorfen Quilguard")
+    H.assertEq(rows[11].data.name, "Blueleaf Tubers")
+    Page:ShowView(def, "quilguard")
+    H.assertEq(Headers(shown()), "Creatures", "typing narrows the rows, their headings follow")
+end
+
+function tests.anExtensionsQuestsStandInForEasyFindsOwn()
+    local Page, shown = fresh({ instance = { [RFK] = { creatures = {}, drops = {},
+        quests = { { name = "Guessed Quest", note = "" } } } } })
+    local real = { name = "Mortality Wanes", nameLower = "mortality wanes", category = "ext:questie" }
+    Page.Register("questie", "Questie", function(name, map)
+        if map == RFK and name == "Razorfen Kraul" then return { sections = { { key = "quests", rows = { real } } } } end
+    end)
+    local def = Page.ResolveToken("rfk")
+    Page:ShowView(def, "")
+    local rows = shown()
+    H.assertEq(Headers(rows), "Location | Bosses | Loot | Quests")
+    local quests
+    for i, row in ipairs(rows) do if row.name == "Quests" then quests = rows[i + 1] end end
+    H.assertEq(quests.data, real, "the extension's quests, not the guess")
+end
+
+function tests.aDungeonWithNoDataStillShowsItsDoor()
+    local Page, shown = fresh()
+    Page:ShowView(Page.ResolveToken("ruinsoflordaeron"), "")
+    H.assertEq(Headers(shown()), "Location")
+end
+
+local pass, fail, failures = H.runSuite("InstancePage", tests)
+return { pass = pass, fail = fail, failures = failures }

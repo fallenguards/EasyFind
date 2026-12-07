@@ -416,6 +416,16 @@ function ItemSources:ShowView(view, text)
     Fill(view.sections, 0, item.name)
 end
 
+-- Another page in this one's look (a dungeon's, Search/InstancePage.lua):
+-- its sections under folding headings, narrowed by the typed words.
+function ItemSources.ShowSections(sections, title, text)
+    for w = #words, 1, -1 do words[w] = nil end
+    for word in slower(text or ""):gmatch("%S+") do words[#words + 1] = word end
+    Fill(sections, 0, title)
+end
+ItemSources.AddSection, ItemSources.AddExtension = AddSection, AddExtension
+ItemSources.MapRow, ItemSources.ItemRow, ItemSources.BossRow = MapRow, ItemRow, BossRow
+
 -- ==== "copper ore sources" typed ===========================================
 -- The word sources after an item's name: the words before it are searched,
 -- and the item they name shows its page's rows under its own row, the text
@@ -706,6 +716,7 @@ itemLoads:SetScript("OnEvent", function(self, _, itemID, ok)
     if waiting[itemID] then
         local name = ok and ItemName(itemID)
         local onPage = NameSourceRows(def.sections, itemID, name)
+        if drawn.sections ~= def.sections and NameSourceRows(drawn.sections, itemID, name) then onPage = true end
         sourced = NameSourceRows(typed.sections, itemID, name) or onPage
     end
     waiting[itemID] = nil
@@ -726,7 +737,8 @@ itemLoads:SetScript("OnEvent", function(self, _, itemID, ok)
         refreshPending = false
         local shown = ns.Filters:GetQuickFilter()
         if shown == waresDef and waresDef.rows then tsort(waresDef.rows, WareLess) end
-        if (shown == waresDef or shown == def or (shown == nil and TypedUp())) and ns.Search then
+        if (shown == waresDef or shown == def or (shown and shown.instancePage) or (shown == nil and TypedUp()))
+           and ns.Search then
             ns.Search:RefreshActiveSearch(true)
         end
     end)

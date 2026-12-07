@@ -1055,6 +1055,22 @@ function API.RegisterItemSources(id, fn)
     return true
 end
 
+-- A dungeon's rows as an extension knows them (MINOR 16): fn(name, mapID)
+-- returns rows under a heading of its name on the dungeon's page (Ctrl on
+-- a dungeon row, @rfk), or { sections = { { label, rows, key }, ... } };
+-- a section keyed "quests" stands in for EasyFind's own quests, one keyed
+-- "bosses", "loot" or "creatures" joins EasyFind's. Rows as RegisterItemSources'.
+function API.RegisterInstancePage(id, fn)
+    if type(id) ~= "string" or id == "" then Fail("RegisterInstancePage", "id must be a string") end
+    if type(fn) ~= "function" then Fail("RegisterInstancePage", "fn must be a function") end
+    local owner = Extensions.Get(id)
+    if not owner then Fail("RegisterInstancePage", "extension '" .. tostring(id) .. "' must be registered first") end
+    if not ns.InstancePage then return false end
+    local glyph = owner.icon and { tex = owner.icon, coords = owner.iconCoords, chromeTint = true }
+    ns.InstancePage.Register(owner.id, owner.name, fn, glyph)
+    return true
+end
+
 function API.RegisterRowDecorator(def)
     if type(def) ~= "table" then Fail("RegisterRowDecorator", "expects a table") end
     for k, v in pairs(def) do

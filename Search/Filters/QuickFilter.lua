@@ -256,6 +256,8 @@ function Filters:ResolveQuickFilterToken(token)
     -- No fixed filter: a quicklist's name typed as a tag opens that list,
     -- else the one character the tag starts.
     if not found and ns.Quicklists and ns.Quicklists.ResolveToken then found = ns.Quicklists:ResolveToken(token) end
+    -- A dungeon by its short name or its name (@rfk, @ruinsoflordaeron).
+    if not found and ns.InstancePage then found = ns.InstancePage.ResolveToken(token) end
     if not found and Characters then found = Characters:ResolveToken(token, false) end
     return found
 end
@@ -788,8 +790,8 @@ function Filters:HandleQuickFilterTextChanged(editBox)
             if def and def.key == "icons" and IsCompleteToken(def, bareToken) then
                 return self:ApplyQuickFilter(def, "")
             end
-            -- A page (@alts, a character's) is a view too.
-            if def and def.charView and NoLongerTag(def, bareToken) then
+            -- A page (@alts, a character's, a dungeon's) is a view too.
+            if def and (def.charView or def.instancePage) and NoLongerTag(def, bareToken) then
                 return self:ApplyQuickFilter(def, "")
             end
         end

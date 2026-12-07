@@ -1012,17 +1012,14 @@ function Handlers:SelectResult(data, forceGuide)
         return
     end
 
-    -- A dungeon or raid: the GPS, its bosses, or the map, by gesture.
+    -- A dungeon or raid: the GPS, its page, or the map, by gesture.
     if ns.ResultGestures.KindOf(data) == "instance" then
         local action = ns.ResultGestures.ActionFor(data, ns.ResultGestures.Held())
         if action == "gps" then
             EasyFind.API.CallAction("gps", "navigate", data, { popout = true })
             return
         end
-        if action == "bosses" then
-            EasyFind.API.ShowScope("bosses", data.name)
-            return
-        end
+        if action == "overview" and ns.InstancePage and ns.InstancePage:Show(data) then return end
         if action == "none" then return end
     end
 

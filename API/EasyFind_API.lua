@@ -257,6 +257,12 @@ function API.UnregisterUpgradeJudge(extension) end
 ---@param fn fun(itemID: integer, name: string): EasyFindRow[]|table|nil
 ---@return boolean
 function API.RegisterItemSources(id, fn) end
+
+---A dungeon's rows as your extension knows them (MINOR 16): fn(name, mapID) returns rows under your extension's name on the dungeon's page (Ctrl on a dungeon row, or its name typed as a tag: @rfk), or { sections = { { label, rows, key }, ... } }. A section keyed "quests" stands in for EasyFind's own quests; "bosses", "loot" or "creatures" joins EasyFind's. Rows as RegisterItemSources'. mapID is the instance's map id (nil on clients with no instance list).
+---@param id string your extension's id (RegisterExtension first)
+---@param fn fun(name: string, mapID: number?): table?
+---@return boolean registered
+function API.RegisterInstancePage(id, fn) end
 ---Your verdicts changed (a drop rated, the gear changed): @upgrades is built again when shown (MINOR 10).
 function API.RefreshUpgrades() end
 ---A provider row's spots on the map tab: the map searched for the row, its spots pinned on the viewed map, else the nearest one's map opened (MINOR 3). key: the provider's; row: the copy select got. True when shown.

@@ -238,6 +238,59 @@ local function QuestRows(list, rows)
     end
 end
 
+-- ==== a dungeon's page =========================================================
+-- Its creatures with their levels, what they drop (the item lines' n part
+-- read the other way, once) and its quests, as rows the page names
+-- (Search/InstancePage.lua); gear first among the drops.
+local dropsIn
+local gearFirst = {}
+local function DropLess(a, b)
+    local ga, gb = gearFirst[a.item], gearFirst[b.item]
+    if ga ~= gb then return ga end
+    return a.item < b.item
+end
+
+local function Levels(lo, hi)
+    if lo == hi then return sformat(_G["UNIT_LEVEL_TEMPLATE"] or "Level %d", lo) end
+    return sformat(L["LEVEL_RANGE_FMT"], lo, hi)
+end
+
+function SourceData.Instance(map)
+    D = D or ns.SOURCE_DATA
+    if not (D and map) then return nil end
+    local creatures, drops, quests = {}, {}, {}
+    local npcs = D.instanceNpcs and D.instanceNpcs[map]
+    for id, lo, hi in (npcs or ""):gmatch("(%d+):(%d+)%-(%d+)") do
+        id = tonumber(id)
+        creatures[#creatures + 1] = { creature = id, name = CreatureName(id), note = Levels(tonumber(lo), tonumber(hi)) }
+    end
+    if not dropsIn then
+        dropsIn = {}
+        for itemID, s in pairs(D.items) do
+            local inside = s:match("^n([%d:,%-]+)") or s:match(";n([%d:,%-]+)")
+            for m, lo, hi in (inside or ""):gmatch("(%d+):(%d+)%-(%d+)") do
+                m = tonumber(m)
+                local list = dropsIn[m] or {}
+                dropsIn[m] = list
+                list[#list + 1] = { item = itemID, note = sformat(L["SOURCES_LEVELS_FMT"], tonumber(lo), tonumber(hi)) }
+            end
+        end
+    end
+    for _, row in ipairs(dropsIn[map] or NONE) do
+        if gearFirst[row.item] == nil then
+            local loc = GetItemInfoInstant and select(4, GetItemInfoInstant(row.item))
+            gearFirst[row.item] = type(loc) == "string" and loc ~= "" and loc ~= "INVTYPE_NON_EQUIP_IGNORE"
+        end
+        drops[#drops + 1] = row
+    end
+    tsort(drops, DropLess)
+    for q in ((D.instanceQuests and D.instanceQuests[map]) or ""):gmatch("%d+") do
+        local row = QuestRow(tonumber(q))
+        if row then quests[#quests + 1] = row end
+    end
+    return creatures, drops, quests
+end
+
 local function ObjectRow(e)
     local o = Object(e[1])
     if not o then return nil end

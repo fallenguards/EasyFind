@@ -602,6 +602,11 @@ function Search:OnSearchTextChangedNow(text, force)
         if ns.ItemSources then ns.ItemSources:ShowView(quickFilter, text) end
         return
     end
+    -- A dungeon's page (Search/InstancePage.lua).
+    if quickFilter and quickFilter.instancePage then
+        if ns.InstancePage then ns.InstancePage:ShowView(quickFilter, text) end
+        return
+    end
     -- A recipe's mats page (Search/RecipeMats.lua).
     if quickFilter and quickFilter.recipeMats then
         if ns.RecipeMats then ns.RecipeMats:ShowView(quickFilter, text) end

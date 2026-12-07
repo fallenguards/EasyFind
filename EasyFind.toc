@@ -244,6 +244,7 @@ Search/NetWorth.lua
 Search/Characters.lua
 Search/Upgrades.lua
 Search/ItemSources.lua
+Search/InstancePage.lua
 Search/SourceGear.lua
 Search/RecipeMats.lua
 Search/RowsPage.lua
