@@ -1137,51 +1137,45 @@ function EasyFind:ResetAccountKeybindsToDefaults()
     ApplyAccountKeybinds()
 end
 
--- Blizzard AddOns options category. The panel itself lives in the
--- EasyFind_Options LoadOnDemand companion; this stub registers the category
--- at login so EasyFind stays listed under ESC > Options > AddOns, and the
--- first OnShow loads the companion and embeds the real panel into it.
+-- EasyFind under ESC > Options > AddOns: a page with a button that opens
+-- EasyFind's own options window (the EasyFind_Options companion, loaded
+-- on the click). The window was once built inside this page, a hitch on
+-- every visit.
 local function RegisterBlizzardOptionsStub()
     -- Hidden until the client shows it: a frame born shown never fires
     -- OnShow when the client parents and shows it.
     local panel = CreateFrame("Frame")
     panel:Hide()
     panel.name = "EasyFind"
-
-    -- pageName: the tab a left-column entry stands for (nil: Home).
-    local function EmbedAt(frame, pageName)
-        if ns.RequestOptionsPanel() and ns.Options and ns.Options.EmbedInBlizzardPanel then
-            ns.Options:EmbedInBlizzardPanel(frame, pageName)
+    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+    title:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -16)
+    title:SetText("EasyFind")
+    local version = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    version:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+    version:SetText((_G["GAME_VERSION_LABEL"] or "Version") .. " " .. (ns.BUILD or ""))
+    local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    open:SetText(L["CMD_DESC_OPTIONS"])
+    open:SetSize(math.ceil(open:GetFontString():GetStringWidth()) + 40, 26)
+    open:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -14)
+    open:SetScript("OnClick", function()
+        -- The game's window steps aside: the search bar is hidden while it is
+        -- up. In a fight it stays, under ours.
+        if SettingsPanel and SettingsPanel:IsShown() and not InCombatLockdown() and HideUIPanel then
+            Utils.SecureCall(HideUIPanel, SettingsPanel)
         end
-    end
-    local function PanelHidden()
-        if ns.Options and ns.Options.OnBlizzardPanelHide then
-            ns.Options:OnBlizzardPanelHide()
-        end
-    end
-    panel:SetScript("OnShow", function(self) EmbedAt(self, nil) end)
-    panel:SetScript("OnHide", PanelHidden)
+        if ns.RequestOptionsPanel() and ns.Options then ns.Options:Show() end
+    end)
+    -- The other ways in; the word the search's settings row answers to here.
+    local ways = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    ways:SetPoint("TOPLEFT", open, "BOTTOMLEFT", 0, -14)
+    ways:SetPoint("RIGHT", panel, "RIGHT", -16, 0)
+    ways:SetJustifyH("LEFT")
+    ways:SetText(L["OPT_PAGE_OTHER_WAYS"]:format(_G["SETTINGS"] or "Settings"))
 
     if Settings and Settings.RegisterCanvasLayoutCategory then
         local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
         Settings.RegisterAddOnCategory(category)
-        -- The panel's tabs as entries under EasyFind in the left column, in
-        -- the panel's order (Home is EasyFind itself).
-        if Settings.RegisterCanvasLayoutSubcategory then
-            ns.OptionsCategory = category
-            ns.OptionsSubcategories = {}
-            for _, key in ipairs({ "OPT_TAB_GENERAL_BINDS", "OPT_TAB_SEARCH", "OPT_TAB_MAP", "OPT_TAB_SHORTCUTS",
-                                   "OPT_TAB_ALIASES", "OPT_TAB_BLACKLIST", "FILTER_EXTENSIONS",
-                                   "OPT_TAB_PROFILES", "OPT_TAB_FEEDBACK" }) do
-                local name = L[key]
-                local page = CreateFrame("Frame")
-                page:Hide()
-                page.name = name
-                page:SetScript("OnShow", function(self) EmbedAt(self, name) end)
-                page:SetScript("OnHide", PanelHidden)
-                ns.OptionsSubcategories[name] = Settings.RegisterCanvasLayoutSubcategory(category, page, name)
-            end
-        end
+        ns.OptionsCategory = category
     elseif InterfaceOptions_AddCategory then
         InterfaceOptions_AddCategory(panel)
     end

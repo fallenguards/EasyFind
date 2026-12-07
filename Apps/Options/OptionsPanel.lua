@@ -73,17 +73,11 @@ local optionsFrame
 -- link and the sidebar Tutorial button (they must never drift: the button
 -- shipped broken once because only the link learned to request the
 -- onboarding companion). The wizard lives in EasyFind_Onboarding, loaded
--- on demand; embedded in Blizzard's Settings > AddOns, hiding only our
--- frame leaves the Settings window open ON TOP of the wizard, so the
--- whole surface closes (its hide callback restores standalone state).
+-- on demand.
 local function OpenTutorialWizard()
     if _G.InCombatLockdown and _G.InCombatLockdown() then return end
     if not (ns.RequestOnboarding and ns.RequestOnboarding()) then return end
-    if Options.embedded and _G.SettingsPanel and _G.HideUIPanel then
-        _G.HideUIPanel(_G.SettingsPanel)
-    else
-        optionsFrame:Hide()
-    end
+    optionsFrame:Hide()
     if ns.Wizard and ns.Wizard.Show then ns.Wizard:Show(ns.Wizard.FEATURES_PAGE) end
 end
 local isInitialized = false
@@ -6224,8 +6218,7 @@ function Options:Initialize()
     function optionsFrame:RepaintTheme()
         if self.bgTex then
             ns.StyleWizardPanel(self.bgTex, 1)
-            -- No title in the game's settings window, on any theme.
-            if ns.ApplyClassicHeader then ns.ApplyClassicHeader(self.bgTex, not self.paged and "EasyFind" or nil) end
+            if ns.ApplyClassicHeader then ns.ApplyClassicHeader(self.bgTex, "EasyFind") end
             if self.PlaceFrameEdges then self.PlaceFrameEdges() end
             local theme = Look().theme
             self.bgTex:SetAlpha((theme and theme.lightTheme) and 1 or OPTIONS_PANEL_ALPHA)
@@ -6291,12 +6284,11 @@ function Options:Initialize()
     sidebarIron:SetPoint("TOP", optionsFrame, "TOP", 0, -12)
     sidebarIron:SetPoint("BOTTOM", optionsFrame, "BOTTOM", 0, 11)
     sidebarIron:SetFrameLevel(sidebar:GetFrameLevel() + 2)
-    -- The rule between the column and the page; none in the game's
-    -- settings window, which has no column.
+    -- The rule between the column and the page.
     local function ShowColumnRule()
         local classic = ns.IsClassicChrome()
-        divider:SetShown(not classic and not optionsFrame.paged)
-        sidebarIron:SetShown(classic and not optionsFrame.paged)
+        divider:SetShown(not classic)
+        sidebarIron:SetShown(classic)
     end
 
     -- The nav column's surface per theme.
@@ -6375,7 +6367,6 @@ function Options:Initialize()
         for _, btn in ipairs(optionsFrame.resetButtons or {}) do
             btn:SetPoint("BOTTOM", optionsFrame, "BOTTOM", 0, pad)
         end
-        if optionsFrame.PlacePagedStrip then optionsFrame.PlacePagedStrip() end
     end
 
     local contentBorder = CreateFrame("Frame", nil, optionsFrame)
@@ -6574,88 +6565,12 @@ function Options:Initialize()
     end)
     tutorialBtn:SetScript("OnClick", OpenTutorialWizard)
 
-    -- In the game's settings window the Tutorial entry is a link at the
-    -- strip's right end, the settings search at its left.
-    local pagedTutorial = CreateFrame("Button", nil, optionsFrame)
-    pagedTutorial:SetPoint("TOPRIGHT", optionsFrame, "TOPRIGHT", -16, -12)
-    local pagedTutorialLabel = pagedTutorial:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontHighlightSmall)
-    pagedTutorialLabel:SetPoint("RIGHT")
-    pagedTutorialLabel:SetText(L["OPT_TAB_TUTORIAL"])
-    pagedTutorialLabel:SetTextColor(TUT_LINK[1], TUT_LINK[2], TUT_LINK[3], 1)
-    pagedTutorial:SetSize(math.ceil(pagedTutorialLabel:GetStringWidth() + 4), 18)
-    pagedTutorial:SetScript("OnEnter", function()
-        pagedTutorialLabel:SetTextColor(TUT_LINK_HOVER[1], TUT_LINK_HOVER[2], TUT_LINK_HOVER[3], 1)
-    end)
-    pagedTutorial:SetScript("OnLeave", function()
-        pagedTutorialLabel:SetTextColor(TUT_LINK[1], TUT_LINK[2], TUT_LINK[3], 1)
-    end)
-    pagedTutorial:SetScript("OnClick", OpenTutorialWizard)
-    pagedTutorial:Hide()
-
-    -- The game's settings window lists the tabs in its left column: the
-    -- sidebar goes and the page sits centered in the window's own shape
-    -- (which then scales to fill the area), the search and the Tutorial
-    -- link on the strip above it, flush with its edges.
-    function optionsFrame.SetPagedLayout(paged)
-        paged = paged and true or false
-        if optionsFrame.paged == paged then return end
-        optionsFrame.paged = paged
-        sidebar:SetShown(not paged)
-        ShowColumnRule()
-        pagedTutorial:SetShown(paged)
-        local shell = optionsFrame.settingsSearchShell
-        contentBorder:ClearAllPoints()
-        local side = (WINDOW_W - FRAME_W) / 2
-        if paged then
-            contentBorder:SetPoint("TOPLEFT", optionsFrame, "TOPLEFT", side, -42)
-            contentBorder:SetPoint("BOTTOMRIGHT", optionsFrame, "BOTTOMRIGHT", -side, CONTENT_BOTTOM_INSET)
-            if shell then
-                shell:SetParent(optionsFrame)
-                shell:SetWidth(SIDEBAR_W + 60)
-                shell:SetFrameLevel(optionsFrame.bgTex:GetFrameLevel() + 2)
-            end
-        else
-            contentBorder:SetPoint("TOPLEFT", optionsFrame, "TOPLEFT", SIDEBAR_W + 32, -42)
-            contentBorder:SetPoint("BOTTOMRIGHT", optionsFrame, "BOTTOMRIGHT", -14, CONTENT_BOTTOM_INSET)
-            if shell then
-                shell:SetParent(sidebar)
-                shell:ClearAllPoints()
-                shell:SetPoint("TOPLEFT", sidebar, "TOPLEFT", 8, -6)
-                shell:SetPoint("RIGHT", sidebar, "RIGHT", -8, 0)
-            end
-        end
-        optionsFrame.PlacePagedStrip()
-        if optionsFrame.PlacePageSearch then optionsFrame.PlacePageSearch() end
-        -- The title plate and the strip follow the layout at once when shown.
-        if optionsFrame:IsShown() then optionsFrame:RepaintTheme() end
-    end
-
-    -- The strip over the page in the game's settings window, clear of the
-    -- Classic border's metal.
-    function optionsFrame.PlacePagedStrip()
-        if not optionsFrame.paged then return end
-        local side = (WINDOW_W - FRAME_W) / 2
-        local top = ns.IsClassicChrome() and CLASSIC_EDGE or 10
-        pagedTutorial:ClearAllPoints()
-        pagedTutorial:SetPoint("TOPRIGHT", optionsFrame, "TOPRIGHT", -side, -top - 2)
-        local shell = optionsFrame.settingsSearchShell
-        if shell then
-            shell:ClearAllPoints()
-            shell:SetPoint("TOPLEFT", optionsFrame, "TOPLEFT", side, -top)
-        end
-    end
-
-    -- Search this page: left of the X, or left of the Tutorial link in the
-    -- game's settings window (no X there).
+    -- Search this page: left of the X.
     function optionsFrame.PlacePageSearch()
         local pageShell = optionsFrame.pageSearchShell
         if not pageShell then return end
         pageShell:ClearAllPoints()
-        if optionsFrame.paged then
-            pageShell:SetPoint("RIGHT", pagedTutorial, "LEFT", -12, 0)
-        else
-            pageShell:SetPoint("RIGHT", optionsFrame.closeBtn, "LEFT", -10, 0)
-        end
+        pageShell:SetPoint("RIGHT", optionsFrame.closeBtn, "LEFT", -10, 0)
     end
 
     local function GetCurrentKeybindText(action)
@@ -7436,69 +7351,6 @@ function Options:DoResetUIPositions()
     RefreshUIRuntime(true)
 end
 
--- Category registration and the settings-root hooks live in Core/Main.lua
--- (RegisterBlizzardOptionsStub): they must exist from login, before this
--- LoadOnDemand companion is parsed. The stub panel's OnShow/OnHide land here.
--- Paged in the game's settings window: the panel as large as the area
--- right of its list allows at the panel's own shape, centered in it. The
--- area may not have its size yet when shown: then again next frame.
-local function FitToHost(host)
-    local w, h = host:GetSize()
-    local fw, fh = optionsFrame:GetWidth(), optionsFrame:GetHeight()
-    if not (w and h and w > 1 and h > 1) then
-        C_Timer.After(0, function()
-            if optionsFrame:GetParent() == host and optionsFrame.paged and host:GetWidth() > 1 then FitToHost(host) end
-        end)
-        return
-    end
-    optionsFrame:SetScale(math.min(w / fw, h / fh))
-    optionsFrame:ClearAllPoints()
-    optionsFrame:SetPoint("CENTER", host, "CENTER", 0, 0)
-end
-
--- pageName: the tab a left-column entry stands for (nil: Home).
-function Options:EmbedInBlizzardPanel(panel, pageName)
-    if not isInitialized then Options:Initialize() end
-    Options.embedded = true
-    Options.embedding = true
-    optionsFrame.SetPagedLayout(ns.OptionsSubcategories ~= nil)
-
-    optionsFrame.titleText:Hide()
-    optionsFrame.closeBtn:Hide()
-    -- Keep the themed gloss: hiding it left the panel naked on
-    -- Blizzard's dark canvas, which broke every light theme (dark
-    -- text on a dark background). The OnShow hook sets its alpha.
-    optionsFrame.bgTex:Show()
-    optionsFrame:SetBackdrop(nil)
-    optionsFrame:SetScale(1)
-
-    optionsFrame:SetParent(panel)
-    optionsFrame:ClearAllPoints()
-    optionsFrame:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -10)
-    if optionsFrame.paged then
-        FitToHost(panel)
-        if not panel.efFitHooked then
-            panel.efFitHooked = true
-            panel:HookScript("OnSizeChanged", function(self)
-                if optionsFrame:GetParent() == self and optionsFrame.paged then FitToHost(self) end
-            end)
-        end
-    end
-    optionsFrame:SetFrameStrata("HIGH")
-    optionsFrame:SetMovable(false)
-    optionsFrame:RegisterForDrag()
-
-    Options:Show()
-    if optionsFrame.paged then optionsFrame.SwitchToTab(optionsFrame.tabIndexByName[pageName or ""] or 1) end
-    Options.embedding = false
-end
-
-function Options:OnBlizzardPanelHide()
-    if not Options.embedded then return end
-    Options:RestoreStandalone()
-    optionsFrame:Hide()
-end
-
 function Options:OpenAtAliases()
     self:Show()
     if optionsFrame and optionsFrame.SwitchToTab and self._aliasesTabIndex then
@@ -7515,45 +7367,15 @@ function Options:Show()
         self:Initialize()
     end
 
-    if self.embedded and not self.embedding then
-        self:RestoreStandalone()
-    end
-
     SyncOptionControls()
 
-    if not self.embedded and optionsFrame.bgTex then
+    if optionsFrame.bgTex then
         optionsFrame.bgTex:SetAlpha(OPTIONS_PANEL_ALPHA)
         optionsFrame:SetFrameStrata(OPTIONS_FRAME_STRATA)
         optionsFrame:SetFrameLevel(OPTIONS_FRAME_LEVEL)
     end
     optionsFrame:Show()
     optionsFrame:Raise()
-end
-
-function Options:RestoreStandalone()
-    self.embedded = false
-    optionsFrame.SetPagedLayout(false)
-
-    optionsFrame.titleText:Show()
-    optionsFrame.closeBtn:Show()
-    optionsFrame.bgTex:Show()
-    optionsFrame.bgTex:SetAlpha(OPTIONS_PANEL_ALPHA)
-    optionsFrame:SetBackdrop(nil)
-    optionsFrame:SetScale(OPTIONS_PANEL_SCALE)
-
-    optionsFrame:SetParent(UIParent)
-    optionsFrame:SetFrameStrata(OPTIONS_FRAME_STRATA)
-    optionsFrame:SetFrameLevel(OPTIONS_FRAME_LEVEL)
-    optionsFrame:SetMovable(true)
-    optionsFrame:RegisterForDrag("LeftButton")
-
-    optionsFrame:ClearAllPoints()
-    if EasyFind.db.optionsPosition then
-        local pos = EasyFind.db.optionsPosition
-        optionsFrame:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
-    else
-        optionsFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    end
 end
 
 function Options:Hide()
@@ -7565,12 +7387,6 @@ end
 function Options:Toggle()
     if not isInitialized then
         self:Initialize()
-    end
-
-    if self.embedded then
-        self:RestoreStandalone()
-        self:Show()
-        return
     end
 
     if optionsFrame:IsShown() then

@@ -807,6 +807,7 @@ L["CALC_PASTE_HINT"]                    = "Теперь Ctrl+V, чтобы вс�
 L["CALC_BACKSPACE"]                     = "Назад"
 L["CMD_DESC_RESET"]                     = "Сбросить положение, шрифты и размер строки поиска"
 L["CMD_DESC_OPTIONS"]                   = "Открыть настройки EasyFind"
+L["OPT_PAGE_OTHER_WAYS"]               = "Настройки EasyFind также открываются, если ввести %s в строку поиска, щелкнуть правой кнопкой мыши по кнопке EasyFind у миникарты или ввести /ef в чате."
 L["CMD_DESC_TUTORIAL"]                  = "Открыть обучение EasyFind"
 L["SUBTEXT_SEARCH_BAR"]                 = "Строка поиска"
 L["SUBTEXT_SLASH_COMMANDS"]             = "Команды"
