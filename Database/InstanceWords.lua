@@ -3,7 +3,7 @@ local Database = ns.Database
 local SearchText = ns.SearchText
 
 local slower = SearchText.Normalize
-local ssub = string.sub
+local sfind, ssub = string.find, string.sub
 local bband = bit.band
 local GetItemInfoInstant = C_Item and C_Item.GetItemInfoInstant or _G.GetItemInfoInstant
 
@@ -176,6 +176,29 @@ end
 
 function Database:IsInstanceSearchWord(word)
     return GetInstanceWordLookup()[word] == true
+end
+
+-- A short name alone ("sm", "rfk") and a wing word with one joined on
+-- ("smgy"): typed whole, the instance is meant (Search.lua Shorthand).
+local shorthands
+function Database:IsInstanceShorthand(word)
+    if not shorthands then
+        shorthands = {}
+        for _, abbrs in pairs(INSTANCE_ABBRS) do
+            for i = 1, #abbrs do
+                if not sfind(abbrs[i], " ", 1, true) then shorthands[abbrs[i]] = true end
+            end
+        end
+        for _, words in pairs(BOSS_WING_WORDS) do
+            for i = 1, #words do
+                local w = words[i]
+                for len = 2, #w - 1 do
+                    if shorthands[ssub(w, 1, len)] then shorthands[w] = true break end
+                end
+            end
+        end
+    end
+    return shorthands[word] == true
 end
 
 -- The query names an instance or a boss: its loot and bosses are wanted.

@@ -1546,6 +1546,53 @@ local function LootScore(data, nameLower, queryWords, lootStatActive)
     return totalScore
 end
 
+-- An instance's short name typed whole means the instance: once rows
+-- answer to it, the rows whose names only start with it drop ("sm
+-- quests" listed Smart Drinks, Small Rockets; Forever, 2026-12-07).
+local Shorthand = { words = {}, n = 0 }
+
+local function IsWordByte(b)
+    return b ~= nil and (b >= 97 and b <= 122 or b >= 48 and b <= 57 or b >= 128)
+end
+
+local function HoldsWord(text, word)
+    local s, e = sfind(text, word, 1, true)
+    while s do
+        if not IsWordByte(sbyte(text, s - 1)) and not IsWordByte(sbyte(text, e + 1)) then return true end
+        s, e = sfind(text, word, s + 1, true)
+    end
+    return false
+end
+
+-- A keyword holding the word, one joined onto it ("smlib"), or the
+-- instance a boss row is in.
+function Shorthand.Answers(data, nameLower)
+    local kws = data.keywordsLower or data.keywords
+    local inst = data.instanceNameLower
+    for i = 1, Shorthand.n do
+        local word = Shorthand.words[i]
+        local held = HoldsWord(nameLower, word)
+        if not held and kws then
+            for k = 1, #kws do
+                local kw = kws[k]
+                if type(kw) == "string" and (HoldsWord(kw, word)
+                    or sfind(kw, word, 1, true) == 1 and Database:IsInstanceShorthand(kw)) then
+                    held = true
+                    break
+                end
+            end
+        end
+        if not held and inst then
+            local abbrs = Database.InstanceAbbrs(inst)
+            for a = 1, abbrs and #abbrs or 0 do
+                if abbrs[a] == word then held = true break end
+            end
+        end
+        if not held then return false end
+    end
+    return true
+end
+
 function Database:SearchUI(query, skipCategories, nameScope)
     if not query or query == "" or #query < 2 then
         DropCandidates()
@@ -1555,9 +1602,10 @@ function Database:SearchUI(query, skipCategories, nameScope)
 
     query = Database:NormalizeSearchQuery(slower(query))
     local queryLen = #query
+    local lastWordDone = ssub(query, queryLen, queryLen) == " "
 
     -- Pre-trim trailing whitespace so scoring doesn't match() per entry.
-    if ssub(query, queryLen, queryLen) == " " then
+    if lastWordDone then
         query = query:match("^(.-)%s+$") or query
         query = Database:NormalizeSearchQuery(query)
         queryLen = #query
@@ -1600,10 +1648,16 @@ function Database:SearchUI(query, skipCategories, nameScope)
     local statQueryWord = false
     local lootStatWordCount = 0
     local lootGearContext = false
+    Shorthand.n = 0
     for qi = 1, #queryWords do
         local qw = queryWords[qi]
         if Database.IsInstanceSearchWord and Database:IsInstanceSearchWord(qw) then
             instanceQueryWord = true
+        end
+        if (qi < #queryWords or lastWordDone) and Database.IsInstanceShorthand
+           and Database:IsInstanceShorthand(qw) then
+            Shorthand.n = Shorthand.n + 1
+            Shorthand.words[Shorthand.n] = qw
         end
         if BOSS_QUERY_WORDS[qw] then
             bossQueryWord = true
@@ -1775,6 +1829,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
     local results = resultsBuf
     local resultsN, matchesN = 0, 0
     local candidateIdx = 0
+    local shorthandOn, answeredN = Shorthand.n > 0, 0
 
     local gateActive = GATE.count > 0
     -- Room-shell housing entries can't be opened from the decor catalog; the
@@ -1808,6 +1863,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
             if nameShut and nameShut[cat] and not nameOpen[cat] and data.scopedName then nameLower = "" end
             local sq = scopedByCat and scopedByCat[cat]
             local score
+            local wordsRow
             if stopwordRest and i >= restAt then
                 -- No word of a rest row starts with the stop word, so the
                 -- stop word rules give its name 30 for holding it, else 0.
@@ -1829,6 +1885,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
             elseif cat == "Boss" and not bossQueryWord and not instanceQueryWord then
                 score = Database:ScoreName(nameLower, query, queryLen, queryWords)
             else
+                wordsRow = shorthandOn
                 local isAchEntry = cat == "Achievement Category" or cat == "Statistic"
                 if isAchEntry and not achQueryWord then
                     -- Strong name matches only (skip kw score) so short kw
@@ -1908,6 +1965,10 @@ function Database:SearchUI(query, skipCategories, nameScope)
                     bonus = nil
                 end
                 local total = score + (bonus or 0)
+                local placeless
+                if wordsRow then
+                    if Shorthand.Answers(data, nameLower) then answeredN = answeredN + 1 else placeless = true end
+                end
                 if resultsN < RESULT_CAP then
                     resultsN = resultsN + 1
                     local r = resultEntryPool[resultsN]
@@ -1916,6 +1977,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
                         resultEntryPool[resultsN] = r
                     end
                     r.data, r.score, r.isAlias = data, total, nil
+                    if shorthandOn then r.placeless = placeless end
                     results[resultsN] = r
                     HeapUp(results, resultsN)
                 else
@@ -1924,6 +1986,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
                     if scoreDescending(heapProbe, results[1]) then
                         local r = results[1]
                         r.data, r.score, r.isAlias = data, total, nil
+                        if shorthandOn then r.placeless = placeless end
                         HeapDown(results, resultsN)
                     end
                 end
@@ -1947,6 +2010,22 @@ function Database:SearchUI(query, skipCategories, nameScope)
     if efStats then efStats.lastResults = matchesN; efStats.gated = GATE.gatedN end
     heapProbe.data = nil
 
+    -- Rows answer to the short name: the ones that only start with it go,
+    -- and the pool keeps the kept rows first for the cleanup below.
+    if answeredN > 0 then
+        local kept = 0
+        for i = 1, resultsN do
+            local r = results[i]
+            if not r.placeless then
+                kept = kept + 1
+                results[i], results[kept] = results[kept], r
+            end
+        end
+        for i = 1, resultsN do resultEntryPool[i] = results[i] end
+        for i = kept + 1, resultsN do results[i] = nil end
+        resultsN = kept
+    end
+
     tsort(results, scoreDescending)
     -- Drop stale data refs so a broad-then-narrow search doesn't keep
     -- the broad refs alive forever.
@@ -1956,6 +2035,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
             r.data = nil
             r.score = nil
             r.isAlias = nil
+            r.placeless = nil
         end
     end
     return results
