@@ -15,6 +15,9 @@ function MapSearch:HandleUISearchClick(data, forceGuide)
     self._selected = data
 
     local isGlobalResult = data.isZone or data.isDungeonEntrance
+    -- Game Waypoint Only: the map tab's own branch, from the bar too (a
+    -- player's "only use game waypoint is not working", 2026-12-04).
+    local waypointOnly = not forceGuide and not data.isZone and MapSearch.WaypointOnly()
 
     -- Activate the MapTab + populate the search box with the originating
     -- query. Mirrors the end state the user would have if they'd typed
@@ -27,7 +30,10 @@ function MapSearch:HandleUISearchClick(data, forceGuide)
         ns.MapTab:OpenWithQuery(data.query)
     end
 
-    if isGlobalResult then
+    if waypointOnly then
+        MapSearch.OpenMap(data.entranceMapID or data.mapID)
+        self:SelectResult(data)
+    elseif isGlobalResult then
         -- Open the world map at the target and show a waypoint/zone.
         -- Guide/breadcrumb mode (forceGuide=true) walks parent zones via
         -- breadcrumb arrows; fast mode jumps straight to the entrance.
