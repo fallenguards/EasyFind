@@ -195,6 +195,9 @@ end
 
 local function Sections(item)
     local out = {}
+    -- Where the player's own are, before where more come from.
+    local held = ns.Characters and ns.Characters.HeldRows and item.itemID and ns.Characters.HeldRows(item.itemID)
+    if held and #held > 0 then out[#out + 1] = { label = L["HINT_HOLDERS"], rows = held, key = "held" } end
     if ns.Npcs and ns.Npcs.Sellers then
         local rows = ns.Npcs.Sellers({}, item.name)
         if type(rows) == "table" and #rows > 0 then

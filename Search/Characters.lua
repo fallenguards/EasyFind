@@ -348,7 +348,8 @@ local function NoHolderRow()
     return Row(L["HOLDERS_NONE"], nil, GLYPH.items, { pageAction = function() end })
 end
 
-function Characters.HolderRows(itemID)
+-- A row per character holding it, none when nobody does.
+function Characters.HeldRows(itemID)
     local words = { bags = _G["BAGSLOT"] or "Bags", bank = _G["BANK"] or "Bank", mail = _G["MAIL_LABEL"] or "Mail",
                     guild = _G["GUILD_BANK"] or "Guild Bank" }
     local entries = {}
@@ -363,10 +364,18 @@ function Characters.HolderRows(itemID)
         local entry = entries[h.key]
         out[#out + 1] = entry and CharacterRow(entry, line) or Row(h.name or "?", line, GLYPH.items)
     end
-    if #out == 0 then out[1] = NoHolderRow() end
     -- The item itself at the right of each: what the page is about.
     local icon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(itemID)
     for _, row in ipairs(out) do row.specificIcon = icon end
+    return out
+end
+
+function Characters.HolderRows(itemID)
+    local out = Characters.HeldRows(itemID)
+    if #out == 0 then
+        out[1] = NoHolderRow()
+        out[1].specificIcon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(itemID)
+    end
     return out
 end
 

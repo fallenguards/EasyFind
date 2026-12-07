@@ -534,8 +534,10 @@ function Handlers:SelectResult(data, forceGuide)
     -- This path handles Ctrl (try it on in the dressing room) and keyboard
     -- Enter. Never navigates: catalog rows keep the results open.
     -- Who holds an item, on any row its hint offers it (a bank row of an
-    -- alt's too: Alt there fell through to nothing, 2026-11-26).
-    if ns.ResultGestures.KindOf(data) == "catalog" and ns.ResultGestures.Does(data, "holders") and ns.Characters then
+    -- alt's too: Alt there fell through to nothing, 2026-11-26; a bag row
+    -- of an item with no use, 2026-12-07).
+    local kindKey = ns.ResultGestures.KindOf(data)
+    if (kindKey == "catalog" or kindKey == "bag") and ns.ResultGestures.Does(data, "holders") and ns.Characters then
         ns.Characters.ShowHolders(data)
         return
     end

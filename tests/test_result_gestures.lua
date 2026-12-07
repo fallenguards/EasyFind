@@ -127,8 +127,24 @@ function tests.whoHasIt_opensWhereverItsHintOffersIt()
     local f = assert(io.open(H.ADDON_ROOT .. "/Search/Results/Handlers/Selection.lua", "rb"))
     local src = f:read("*a")
     f:close()
-    H.assertNotNil(src:find('ns.ResultGestures.KindOf(data) == "catalog" and ns.ResultGestures.Does(data, "holders")', 1, true),
+    H.assertNotNil(src:find('(kindKey == "catalog" or kindKey == "bag") and ns.ResultGestures.Does(data, "holders")', 1, true),
         "Selection opens it by the row's kind")
+end
+
+-- Copper Ore's bag row said "Click: Use" and the click opened the bag
+-- (Forever, 2026-12-07: "how the hell do i use copper ore ... why wouldn't
+-- clicking the bag row show me how many i have in BAGS for all my diff
+-- chars?"). An item with no use: the click shows who has how many.
+function tests.aBagItemWithNoUse_clickShowsWhoHasIt()
+    local G, _, ns = Load()
+    ns.Characters = {}
+    local ore = { itemID = 2770, category = "Bag", bagKind = "show" }
+    H.assertEq(G.ActionFor(ore, "click"), "holders")
+    H.assertEq(G.ActionFor(ore, "alt"), "bags", "Alt still opens the bags")
+    H.assertEq(G.Hint(ore), "HINT_CLICK: HINT_HOLDERS | Alt: Bags | Shift: Drag")
+    local potion = { itemID = 118, category = "Bag", bagKind = "use" }
+    H.assertEq(G.ActionFor(potion, "click"), "action", "a potion is still drunk")
+    H.assertEq(G.Get("bag", "click"), "action", "the setting still reads Use")
 end
 
 -- An item's click shows where it comes from; Shift sends its link.

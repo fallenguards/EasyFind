@@ -102,6 +102,24 @@ function tests.thePageListsTheCharactersWhoCanCraftIt()
     for _, row in ipairs(shown()) do H.assertTrue(row.name ~= "SOURCES_CRAFTED_BY", "no crafter, no section") end
 end
 
+-- Copper Ore's page listed where more come from and nothing of the 100
+-- the account held (Forever, 2026-12-07: "NOTHING about where all the ones
+-- i own are"): who has how many leads the page.
+function tests.thePageLeadsWithWhoHasHowMany()
+    local Sources, shown, _, ns = fresh({ sellers = function() return { vendor } end })
+    local held = { name = "Guard", category = "Character", searchCommandDesc = "97 (Bags 18, Bank 79)" }
+    ns.Characters = { HeldRows = function(itemID) return itemID == 2770 and { held } or {} end }
+    local view = { sourcesItem = { itemID = 2770, name = "Copper Ore" } }
+    Sources:ShowView(view, "")
+    local rows = shown()
+    H.assertEq(rows[1].name, "HINT_HOLDERS", "before who sells it")
+    H.assertTrue(rows[1].header)
+    H.assertEq(rows[2].data, held)
+    H.assertEq(rows[3].name, "SOURCES_SOLD_BY")
+    Sources:ShowView({ sourcesItem = { itemID = 5, name = "Nothing" } }, "")
+    for _, row in ipairs(shown()) do H.assertTrue(row.name ~= "HINT_HOLDERS", "nobody has it, no section") end
+end
+
 function tests.noSourceSaysSo()
     local Sources, shown = fresh()
     Sources:ShowView({ sourcesItem = { itemID = 7, name = "Hearthstone" } }, "")

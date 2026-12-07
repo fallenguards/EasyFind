@@ -88,8 +88,10 @@ local KINDS = {
         A("drag", "drag", "shift") } },
     { key = "macro", actions = { A("run", "run", "click", "primary"), A("edit", "edit", "alt", "source"),
         A("drag", "drag", "shift") } },
+    -- An item with no use (ore, cloth): the click shows who has how many.
     { key = "bag", actions = { A("action", "use", "click", "primary"), A("bags", "bags", "alt", "source"),
-        A("dressroom", "dressroom", "ctrl", "preview"), A("drag", "drag", "shift") } },
+        A("dressroom", "dressroom", "ctrl", "preview"), A("drag", "drag", "shift"),
+        A("holders", "holders", nil, "fallback") } },
     -- An item: where it comes from on a click, who holds it on Alt; Shift
     -- sends its link, the game's own gesture for one.
     { key = "catalog", actions = { A("sources", "sources", "click", "primary"), A("holders", "holders", "alt"),
@@ -112,10 +114,11 @@ for i = 1, #KINDS do
     for a = 1, #kind.actions do
         local action = kind.actions[a]
         kind.byAction[action.key] = action
-        kind.defaults[action.default] = action.key
+        if action.default then kind.defaults[action.default] = action.key end
         if action.role == "primary" then kind.primary = action.key end
         if action.role == "source" then kind.source = action.key end
         if action.role == "preview" then kind.preview = action.key end
+        if action.role == "fallback" then kind.fallback = action.key end
     end
     byKey[kind.key] = kind
 end
@@ -181,11 +184,11 @@ function Gestures.Available(data, kind, action)
     if kind == "ability" and action == "spellbook" then return not data.professionAbility end
     if kind == "bag" then
         local actionKind = Handlers:GetBagItemActionKind(data)
-        if action == "action" then return actionKind ~= nil end
+        if action == "action" then return actionKind ~= nil and actionKind ~= "show" end
         if action == "dressroom" then return actionKind == "equip" end
     end
     if (kind == "catalog" or kind == "loot") and action == "dressroom" then return Dressable(data) end
-    if kind == "catalog" and action == "holders" then return data.itemID ~= nil and ns.Characters ~= nil end
+    if action == "holders" then return data.itemID ~= nil and ns.Characters ~= nil end
     if kind == "title" then
         if action == "apply" then return not data.titleUnearned end
         return Db and Db.GetTitleSourceAchievement and Db:GetTitleSourceAchievement(data.titleID) ~= nil
@@ -223,9 +226,9 @@ function Gestures.ActionFor(data, gesture)
     local action = (gesture ~= "shift" or not kind.defaults.shift) and Chosen(kind, gesture) or kind.defaults[gesture]
     if action == "none" then return "none" end
     if action and Gestures.Available(data, kind.key, action) then return action end
-    if action and action == kind.primary and kind.source and gesture == kind.actions[1].default
-       and Gestures.Available(data, kind.key, kind.source) then
-        return kind.source
+    if action and action == kind.primary and gesture == kind.actions[1].default then
+        if kind.fallback and Gestures.Available(data, kind.key, kind.fallback) then return kind.fallback end
+        if kind.source and Gestures.Available(data, kind.key, kind.source) then return kind.source end
     end
     return nil
 end
