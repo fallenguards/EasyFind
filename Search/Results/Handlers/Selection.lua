@@ -239,10 +239,21 @@ local function OpenProfessionTarget(data)
     local recipeID = data.professionRecipeID
     local openRecipe = C_TradeSkillUI and C_TradeSkillUI.OpenRecipe
     local tradeSkill = Replaced("tradeSkill")
-    -- The replacement's trade skill window asks the game for the recipe
-    -- and picks it as its list fills.
+    -- The replacement's window picks a recipe only while it shows: the
+    -- profession opens inside the press first, as Create's does (Smelt
+    -- Copper's click opened nothing with CUIF on, 2026-12-07).
     if recipeID and tradeSkill then
-        pcall(tradeSkill.Open, "tradeSkill", "recipe:" .. recipeID)
+        local openSkill = C_TradeSkillUI and C_TradeSkillUI.OpenTradeSkill
+        if openSkill and data.professionSkillLine and not Handlers.RecipeProfessionOpen(data) then
+            openSkill(data.professionSkillLine)
+        end
+        local tries = 0
+        local function pick()
+            local ok, picked = pcall(tradeSkill.Open, "tradeSkill", "recipe:" .. recipeID)
+            tries = tries + 1
+            if not (ok and picked) and tries < 15 then Utils.SafeAfter(0.1, pick) end
+        end
+        pick()
         return
     end
     if recipeID and openRecipe then
