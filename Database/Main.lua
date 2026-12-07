@@ -856,7 +856,9 @@ local LOOT_PROTO = {
 -- shared proto removes them from per-entry storage.
 local lootEncounterMTCache = {}
 local function GetLootEncounterMT(encID, instID, encName, instName, isRaid)
-    local cached = lootEncounterMTCache[encID]
+    -- A dungeon's trash drops share one, by the dungeon.
+    local key = encID or ("trash" .. tostring(instID))
+    local cached = lootEncounterMTCache[key]
     if cached then return cached end
     local proto = {
         category         = "Loot",
@@ -874,7 +876,7 @@ local function GetLootEncounterMT(encID, instID, encName, instName, isRaid)
         lootSourceType   = isRaid and "Raid" or "Dungeon",
     }
     local mt = { __index = proto }
-    lootEncounterMTCache[encID] = mt
+    lootEncounterMTCache[key] = mt
     return mt
 end
 
@@ -3910,6 +3912,30 @@ local function PopulateStaticLoot(database)
                 local name = (GetName and GetName(itemID)) or names[itemID]
                 CacheLootInfo(database, { itemID = itemID, name = name }, inst, bossName, boss.enc, list[2], nil, "*",
                     GetItemInfoInstant)
+            end
+        end
+    end
+    -- A dungeon's own trash drops, each with its wings' words ("armory
+    -- priest loot": the Armory's only boss drops no caster gear).
+    local trashNames = ns.STATIC_TRASH_NAMES or {}
+    local wingWords = Database.WING_WORDS or {}
+    for instID, list in pairs(ns.STATIC_TRASH or {}) do
+        Utils.SliceCheckpoint()
+        local e = insts[instID]
+        local inst = { id = instID, name = Corpora.StaticInstanceName(instID, e), isRaid = e and e.raid or false }
+        for id, wings in list:gmatch("(%d+):?([%a.]*)") do
+            local itemID = tonumber(id)
+            if not rawget(lootItemCache, itemID) then
+                local name = (GetName and GetName(itemID)) or trashNames[itemID]
+                CacheLootInfo(database, { itemID = itemID, name = name }, inst, L["LOOT_TRASH"], nil,
+                    Corpora.STATIC_DIFF.any, nil, "*", GetItemInfoInstant)
+                local entry = rawget(lootItemCache, itemID)
+                local kws = entry and entry.lootSourceKw
+                if kws then
+                    for wing in wings:gmatch("[^.]+") do
+                        for _, word in ipairs(wingWords[wing] or {}) do kws[#kws + 1] = word end
+                    end
+                end
             end
         end
     end

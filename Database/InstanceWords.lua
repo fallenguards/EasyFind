@@ -142,6 +142,11 @@ local BOSS_WING_WORDS = {
 }
 Database.BOSS_WING_WORDS = BOSS_WING_WORDS
 
+-- A wing's words by its first ("arm"): the shipped trash names wings so.
+local WING_WORDS = {}
+for _, words in pairs(BOSS_WING_WORDS) do WING_WORDS[words[1]] = words end
+Database.WING_WORDS = WING_WORDS
+
 -- The words a query names an instance by: every shorthand and wing word,
 -- the instance names and boss names the client ships or the journal gave.
 local SMALL_WORDS = { ["the"] = true, ["of"] = true, ["and"] = true, ["for"] = true }
@@ -289,6 +294,9 @@ end
 local function ClassUses(itemID, token, bit)
     local mask = ns.STATIC_LOOT_CLASSES and ns.STATIC_LOOT_CLASSES[itemID]
     if mask then return bband(mask, bit) ~= 0 end
+    -- Its stats pick classes: a strength mace is no priest's.
+    local fit = ns.STATIC_LOOT_FIT and ns.STATIC_LOOT_FIT[itemID]
+    if fit and bband(fit, bit) == 0 then return false end
     local _, _, _, equipLoc, _, classID, subclassID = GetItemInfoInstant(itemID)
     if equipLoc == "INVTYPE_CLOAK" then return true end
     local list
