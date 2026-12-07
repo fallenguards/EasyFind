@@ -12,8 +12,11 @@ local SHIRT, CAPE, PANTS, BOOTS, BREAD = 2575, 2580, 4343, 999991, 999992
 local GLOVES = 867
 -- Thoughtcast Boots: Razorfen Downs' trash; Prison Shank: The Stockade's rare.
 local THOUGHTCAST, SHANK = 10578, 2941
+-- Highlander's Chain Girdle: the League of Arathor's, an Alliance reputation.
+local GIRDLE = 20043
 local LOCS = { [SHIRT] = "INVTYPE_BODY", [CAPE] = "INVTYPE_CLOAK", [PANTS] = "INVTYPE_LEGS", [BOOTS] = "INVTYPE_FEET",
-               [GLOVES] = "INVTYPE_HAND", [THOUGHTCAST] = "INVTYPE_FEET", [SHANK] = "INVTYPE_WEAPON" }
+               [GLOVES] = "INVTYPE_HAND", [THOUGHTCAST] = "INVTYPE_FEET", [SHANK] = "INVTYPE_WEAPON",
+               [GIRDLE] = "INVTYPE_WAIST" }
 local ENGLISH = {
     SOURCES_QUEST_REWARD = "Quest reward", SOURCES_LEVEL_FMT = "level %d", SOURCES_CRAFTED_FMT = "Crafted: %s",
     SOURCES_SOLD_BY = "Sold by", SOURCES_WORLD_DROP = "World drop", SOURCES_LEVELS_FMT = "Creatures of level %d to %d",
@@ -43,7 +46,7 @@ local function Load(opts)
     ns.FOREVER_INSTANCES = { { id = 129, n = "Razorfen Downs", m = 1441 }, { id = 34, n = "Stormwind Stockade", m = 1453 } }
     ns.MapSearch = { PlaceFaction = function(place) return place.mapID == 1453 and "Alliance" or nil end }
     ns.Npcs = {
-        SoldItems = function(horde) st.horde = horde return { [SHIRT] = 1, [BOOTS] = 2, [BREAD] = 2 } end,
+        SoldItems = function(horde) st.horde = horde return { [SHIRT] = 1, [BOOTS] = 2, [BREAD] = 2, [GIRDLE] = 3 } end,
         NameOfID = function(id) return id == 2 and "Kira Songshine" or "Someone" end,
     }
     H.loadModule("Search/SourceGear.lua", env, ns)
@@ -113,6 +116,16 @@ function tests.instanceDrops_withTheInstanceAndItsCreaturesLevels()
     H.assertEq(boots.keywords[1], "Razorfen Downs")
     H.assertNil(boots.side, "its door is in no side's capital")
     H.assertEq(by[SHANK].side, "A", "The Stockade's door is in Stormwind")
+end
+
+-- A vendor the Horde may deal with sold Theramore's seals to a Horde
+-- character (the BiS chat, 2026-12-05): a ware behind the other side's
+-- reputation is left out.
+function tests.otherSidesReputationWares_leftOut()
+    local Gear = Load({ faction = "Horde" })
+    H.assertNil(ByItem(Gear.List())[GIRDLE], "the League of Arathor's girdle is no Horde ware")
+    Gear = Load()
+    H.assertEq(ByItem(Gear.List())[GIRDLE].kind, "sold", "an Alliance character still has it")
 end
 
 function tests.builtOnce_onTheFirstCall()

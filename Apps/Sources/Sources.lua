@@ -398,6 +398,12 @@ function SourceData.ItemName(itemID)
     return D and D.names and D.names[itemID] or nil
 end
 
+-- "A" or "H" when the item asks a reputation only that side can earn.
+function SourceData.RepSide(itemID)
+    D = D or ns.SOURCE_DATA
+    return D and D.repSide and D.repSide[itemID] or nil
+end
+
 -- Has this client's data anything on the item: a source or a use.
 function SourceData.Has(itemID)
     D = D or ns.SOURCE_DATA

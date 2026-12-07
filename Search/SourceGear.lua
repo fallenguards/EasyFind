@@ -45,9 +45,12 @@ function SourceGear.List()
     local have = {}
     for i = 1, #list do have[list[i].itemID] = true end
     local Npcs = ns.Npcs
-    local sold = Npcs and Npcs.SoldItems and Npcs.SoldItems(UnitFactionGroup("player") == "Horde") or {}
+    local horde = UnitFactionGroup("player") == "Horde"
+    local sold = Npcs and Npcs.SoldItems and Npcs.SoldItems(horde) or {}
+    -- A ware behind the other side's reputation (Theramore's seals).
+    local otherSide, RepSide = horde and "A" or "H", ns.SourceData.RepSide
     for itemID, npcID in pairs(sold) do
-        if not have[itemID] and IsGear(itemID) then
+        if not have[itemID] and IsGear(itemID) and RepSide(itemID) ~= otherSide then
             local vendor = Npcs.NameOfID(npcID)
             list[#list + 1] = { itemID = itemID, kind = "sold", npcID = npcID, keywords = { vendor },
                                 note = vendor and (L["SOURCES_SOLD_BY"] .. ": " .. vendor) or L["SOURCES_SOLD_BY"] }
