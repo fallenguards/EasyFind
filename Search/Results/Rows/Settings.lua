@@ -295,6 +295,10 @@ local function ActivateSettingResult(data, openMenuHeld)
     end
     if not data.settingVariable then return false end
     local stype = data.settingType
+    -- A value typed on the row: its box takes the typing.
+    if stype == "input" and not openMenuHeld then
+        return ns.ResultRender.FocusValueBox(data)
+    end
     if (stype == "checkbox" or stype == "checkboxSlider" or stype == "checkboxDropdown")
        and not openMenuHeld and not BAR_TOGGLE_INDEX[data.settingVariable] then
         -- Plain click toggles inline. Alt+click falls through to open

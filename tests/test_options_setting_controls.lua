@@ -82,9 +82,10 @@ function tests.hitsWithNothingToChangeAreNoRows()
 end
 
 function tests.easyFindsBindsAreKeyButtons()
-    local env = setmetatable({ ns = { ResultRows = { RegisterCustomSetting = function() end } },
-        AddOptionLabelKeywords = function() end }, { __index = _G })
-    local chunk = slice(source("Apps/Settings/BlizzSearch.lua"), "local FEED_KINDS", "\nlocal function PullFeed")
+    local ns = { ResultRows = { RegisterCustomSetting = function() end } }
+    H.loadModule("Search/Results/Rows/Controls.lua", H.newEnv(), ns)
+    local env = setmetatable({ ns = ns, AddOptionLabelKeywords = function() end }, { __index = _G })
+    local chunk = slice(source("Apps/Settings/BlizzSearch.lua"), "local feedSerial", "\nlocal function PullFeed")
         .. "\nreturn FeedControl"
     local FeedControl = assert(load(chunk, "=BlizzSearch.lua FeedControl", "t", env))()
     local e = {}

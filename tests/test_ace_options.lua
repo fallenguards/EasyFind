@@ -136,6 +136,7 @@ function tests.optionsBecomeInlineControlsThroughTheirOwnGetAndSet()
     local ns, _, registry = Load()
     local reg = {}
     ns.ResultRows = { RegisterCustomSetting = function(_, variable, control) reg[variable] = control end }
+    H.loadModule("Search/Results/Rows/Controls.lua", H.newEnv(), ns)
     local state = { on = false, size = 2, pick = "y", ran = 0 }
     local seenPath
     local handler = {
@@ -260,6 +261,7 @@ function tests.aSecondLogin_readsNoAddonsOptions()
     local reg = {}
     local ns2, env2 = Load({ db = env.EasyFind.db, registry = registry, dialog = dialog })
     ns2.ResultRows = { RegisterCustomSetting = function(_, variable, control) reg[variable] = control end }
+    H.loadModule("Search/Results/Rows/Controls.lua", H.newEnv(), ns2)
     local reads = CountReads(registry)
     ns2.BlizzOptionsSearch:Populate(false)
     local rows = RowsOf(ns2, "Hello")

@@ -80,13 +80,13 @@ end
 
 -- ==== the stand-in pass =====================================================
 
-local function Pass()
+local function Pass(cvarOf)
     local src = Read("Search/Query.lua")
     local body = Slice(src, "function MapRow.DropStoodInFor(combined)", "local function AppendFlat(")
     local env = setmetatable({ MapRow = {}, SCRATCH = { standIns = {} }, wipe = function(t)
         for k in pairs(t) do t[k] = nil end
         return t
-    end }, { __index = _G })
+    end, ns = { BlizzOptionsSearch = cvarOf and { CVarOf = cvarOf } } }, { __index = _G })
     return assert(load(body .. "\nreturn MapRow.DropStoodInFor", "pass", "t", env))()
 end
 
@@ -132,6 +132,49 @@ function tests.aFoldedBossName_stillMeetsItsCreature()
     local list = { BossRow("Gahz'ranka", "gahzranka", 15288), Creature("Gahz'ranka", 15288) }
     drop(list)
     H.assertEq(Names(list), "Gahz'ranka/Boss")
+end
+
+-- An extension's console variable row (its cvar) beside EasyFind's row
+-- for the game's setting of it: the setting's row stands in, a proxy
+-- (View Distance wraps graphicsViewDistance) as much as a CVar setting.
+local PROXIES = { PROXY_VIEW_DISTANCE = "graphicsViewDistance" }
+local function CVarOf(variable)
+    return PROXIES[variable] or (not variable:find("^PROXY_") and variable or nil)
+end
+
+local function SettingRow(name, variable)
+    return { data = { name = name, category = "Controls", settingVariable = variable } }
+end
+
+local function CVarRow(name, cvar)
+    return { data = { name = name, category = "CVar", cvar = cvar, settingVariable = "ext\31cvars\31" .. name } }
+end
+
+function tests.aCVarRow_dropsBesideItsSettingsRow()
+    local drop = Pass(CVarOf)
+    local list = { SettingRow("Auto Loot", "autoLootDefault"), CVarRow("Auto Loot Default", "autoLootDefault"),
+                   CVarRow("Auto Loot Rate", "autoLootRate") }
+    drop(list)
+    H.assertEq(Names(list), "Auto Loot/Controls, Auto Loot Rate/CVar")
+end
+
+function tests.aProxySetting_standsInForItsCVar()
+    local drop = Pass(CVarOf)
+    local list = { SettingRow("View Distance", "PROXY_VIEW_DISTANCE"),
+                   CVarRow("Graphics View Distance", "graphicsViewDistance") }
+    drop(list)
+    H.assertEq(Names(list), "View Distance/Controls")
+end
+
+function tests.noSettingsRow_theCVarRowStays()
+    local drop = Pass(CVarOf)
+    local list = { CVarRow("Auto Loot Default", "autoLootDefault") }
+    drop(list)
+    H.assertEq(Names(list), "Auto Loot Default/CVar", "settings filtered out, or its @cvar list")
+    local noSearch = Pass(nil)
+    list = { SettingRow("Auto Loot", "autoLootDefault"), CVarRow("Auto Loot Default", "autoLootDefault") }
+    noSearch(list)
+    H.assertEq(#list, 2, "without the settings search, nothing to stand in")
 end
 
 -- The pass runs where every source has joined and before the 15-row

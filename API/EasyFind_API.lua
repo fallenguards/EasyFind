@@ -90,6 +90,8 @@
 ---@field mapID? number The map it is on, for the map search's list of that map; it answers to that place's words too (MINOR 7).
 ---@field createRow? boolean The row makes a new thing: it wears the green plus badge (MINOR 4).
 ---@field scopedName? boolean Its name is searched only under the provider's @scope; elsewhere only its keywords find it (MINOR 7).
+---@field control? EasyFindSettingsControl Drawn on the row and changed where it stands; Alt-click calls select (MINOR 16).
+---@field cvar? string The game's console variable the row is: it drops beside EasyFind's own row for that setting (MINOR 16).
 
 ---@class EasyFindRowDecorator
 ---@field id string The extension of that id lends its icon.
@@ -164,12 +166,12 @@ function kit.Checks(page, label, items, tooltip) end
 ---@field control? EasyFindSettingsControl Changed on the row itself.
 
 ---@class EasyFindSettingsControl
----@field kind "check"|"radio"|"slider"|"choice"|"button"
----@field get? fun(): any check and radio: boolean; slider: number; choice: a choice's value.
+---@field kind "check"|"radio"|"slider"|"choice"|"button"|"input"
+---@field get? fun(): any check and radio: boolean; slider: number; choice: a choice's value; input: the text shown (MINOR 16).
 ---@field set? fun(value: any)
 ---@field min? number slider
 ---@field max? number slider
----@field step? number slider
+---@field step? number slider; input: what its arrows step a number by.
 ---@field format? fun(n: number): string slider: the value text.
 ---@field choices? { value: any, label: string }[]|fun(): { value: any, label: string }[] choice
 ---@field press? fun() button

@@ -79,6 +79,8 @@ function Render.ApplyFlatResultAnchoring(resultRow, entry, state)
         rightAnchor, rightOffset = resultRow.settingDropdownGroup, -4
     elseif resultRow.settingKeybindGroup and resultRow.settingKeybindGroup:IsShown() then
         rightAnchor, rightOffset = resultRow.settingKeybindGroup, -4
+    elseif resultRow.settingValueShell and resultRow.settingValueShell:IsShown() then
+        rightAnchor, rightOffset = resultRow.settingValueShell, -6
     elseif resultRow.settingState and resultRow.settingState:IsShown() then
         rightAnchor, rightOffset = resultRow.settingState, -4
     elseif resultRow.amountText and resultRow.amountText:IsShown() then

@@ -836,6 +836,19 @@ local function GetFormatterForVariable(variable)
 end
 BlizzOptionsSearch.GetFormatterForVariable = GetFormatterForVariable
 
+-- The console variable a setting stands for (a CVar row of an extension
+-- drops beside its row): its own name, or the one a proxy wraps, from the
+-- quality sliders' table keys or the setting's own cvar.
+BlizzOptionsSearch.proxyCVars = {}
+function BlizzOptionsSearch.CVarOf(variable)
+    if type(variable) ~= "string" then return nil end
+    local known = BlizzOptionsSearch.proxyCVars[variable]
+    if known then return known end
+    if not variable:find("^PROXY_") then return variable end
+    local setting = Utils.FindSetting(variable)
+    return setting and type(setting.cvar) == "string" and setting.cvar or nil
+end
+
 -- The live walk can bring settings registered late: lookups start over,
 -- and the index is rebuilt in slices before the next settings row draws.
 function BlizzOptionsSearch.ReindexSettings()
@@ -2803,14 +2816,23 @@ local function WalkCategorySettings(cat, catName, catID, pathPrefix, entryCatego
                 },
             }, catMT))
         end
+        -- Keyed by the CVar each slider wraps.
+        local function noteCVar(cvar, setting)
+            local vok, variable = pcall(setting.GetVariable, setting)
+            if vok and type(variable) == "string" and type(cvar) == "string" then
+                BlizzOptionsSearch.proxyCVars[variable] = cvar
+            end
+        end
         if d.settings then
-            for _, setting in pairs(d.settings) do
+            for cvar, setting in pairs(d.settings) do
+                if setting and setting.GetVariable then noteCVar(cvar, setting) end
                 emitContainerSlider(setting, false)
                 MaybeYieldLiveSettings()
             end
         end
         if d.raidSettings then
-            for _, setting in pairs(d.raidSettings) do
+            for cvar, setting in pairs(d.raidSettings) do
+                if setting and setting.GetVariable then noteCVar(cvar, setting) end
                 emitContainerSlider(setting, true)
                 MaybeYieldLiveSettings()
             end
@@ -3780,55 +3802,18 @@ local function FeedPath(addon, path)
     end
     return out
 end
--- A fed row's control as the fields the settings row widgets draw: its
--- get and set behind a variable name of our own (ResultRows reads and
--- writes them through it), a button as the row's press.
-local FEED_KINDS = { check = "checkbox", radio = "checkbox", slider = "slider", choice = "dropdown", button = "button",
-                     keybind = "keybind" }
+-- A fed row's control as the fields the settings row widgets draw
+-- (ResultRows.ApplyControl), under a variable name of our own.
 local feedSerial = 0
 local function FeedControl(e, control, addon)
     local Rows = ns.ResultRows
-    if type(control) ~= "table" or not FEED_KINDS[control.kind] or not (Rows and Rows.RegisterCustomSetting) then return end
-    if type(control.tooltip) == "string" and control.tooltip ~= "" then e.settingTooltip = control.tooltip end
-    local kind = control.kind
-    if kind == "button" then
-        if type(control.press) == "function" then e.settingPress = control.press end
-        return
-    end
-    -- EasyFind's own binds (account-wide, kept by EasyFind): the row's key
-    -- button reads and sets them through EasyFind.
-    if kind == "keybind" then
-        if type(control.action) == "string" then
-            e.settingType, e.bindingAction, e.accountKeybind = "keybind", control.action, true
-        end
-        return
-    end
-    if type(control.get) ~= "function" or type(control.set) ~= "function" then return end
-    local set = control.set
-    if kind == "radio" then
-        set = function(on) if on then control.set(true) end end
-    elseif kind == "slider" then
-        if type(control.min) ~= "number" or type(control.max) ~= "number" then return end
-        e.settingMin, e.settingMax, e.settingStep = control.min, control.max, control.step or 1
-        if type(control.format) == "function" then e.settingFormatter = control.format end
-    elseif kind == "choice" then
-        local choices = control.choices
-        if type(choices) == "function" then
-            local ok, list = pcall(choices)
-            choices = ok and list or nil
-        end
-        local opts = {}
-        for _, c in ipairs(type(choices) == "table" and choices or {}) do
-            if type(c) == "table" and c.value ~= nil then opts[#opts + 1] = { value = c.value, label = tostring(c.label or c.value) } end
-        end
-        if #opts == 0 then return end
-        e.settingOptions = opts
-        AddOptionLabelKeywords(e.keywords, opts)
-    end
+    if not (Rows and Rows.ApplyControl) then return end
     feedSerial = feedSerial + 1
     local variable = "feed\31" .. addon .. "\31" .. feedSerial
-    Rows:RegisterCustomSetting(variable, { get = control.get, set = set })
-    e.settingVariable, e.settingType, e.feedVariable = variable, FEED_KINDS[kind], variable
+    if Rows.ApplyControl(e, control, variable) and e.settingVariable == variable then
+        e.feedVariable = variable
+        if e.settingOptions then AddOptionLabelKeywords(e.keywords, e.settingOptions) end
+    end
 end
 
 local function PullFeed(data, addon, rows)

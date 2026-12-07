@@ -333,6 +333,7 @@ function tests.settingsFeedControlsBecomeInlineRows()
     local ns = loadOptionsSearch()
     local registry = {}
     ns.ResultRows = { RegisterCustomSetting = function(_, variable, control) registry[variable] = control end }
+    H.loadModule("Search/Results/Rows/Controls.lua", H.newEnv(), ns)
     local state = { on = true, pick = "b", size = 3, radio = false, pressed = 0 }
     local open = function() end
     ns.settingsFeeds = {

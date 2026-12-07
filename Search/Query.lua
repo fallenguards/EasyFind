@@ -367,8 +367,13 @@ end
 -- bosses filtered out, or where no boss row is listed (the map's search),
 -- its own row stays. Every such removal goes here, never at a provider.
 -- On MapRow: the search's run is at its 60 upvalues.
+-- An extension's row for a console variable (its cvar, MINOR 16) drops
+-- beside EasyFind's own row for the game's setting of it.
 function MapRow.DropStoodInFor(combined)
     local bosses, any = SCRATCH.standIns, false
+    SCRATCH.settingCVars = SCRATCH.settingCVars or {}
+    local settings = SCRATCH.settingCVars
+    local cvarOf = ns.BlizzOptionsSearch and ns.BlizzOptionsSearch.CVarOf
     for ri = 1, #combined do
         local d = combined[ri].data
         if d and d.category == "Boss" and d.encounterID and d.name then
@@ -377,6 +382,12 @@ function MapRow.DropStoodInFor(combined)
             local model, lowered = d.displayID or true, d.name:lower()
             bosses[d.nameLower or lowered], bosses[lowered] = model, model
             any = true
+        elseif d and cvarOf and d.settingVariable and not d.cvar then
+            local cvar = cvarOf(d.settingVariable)
+            if cvar then
+                settings[cvar:lower()] = true
+                any = true
+            end
         end
     end
     if not any then return end
@@ -385,13 +396,15 @@ function MapRow.DropStoodInFor(combined)
         local entry = combined[ri]
         local d = entry.data
         local boss = d and d.npcID and d.mapSearchResult and bosses[d.nameLower]
-        if not (boss and (boss == true or not d.displayID or boss == d.displayID)) then
+        local setting = d and type(d.cvar) == "string" and settings[d.cvar:lower()]
+        if not (setting or (boss and (boss == true or not d.displayID or boss == d.displayID))) then
             n = n + 1
             combined[n] = entry
         end
     end
     for ri = #combined, n + 1, -1 do combined[ri] = nil end
     wipe(bosses)
+    wipe(settings)
 end
 
 local function AppendFlat(d, n, lastGroup, mapSplit, pinned)

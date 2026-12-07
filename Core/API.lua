@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 15 }
+local API = { VERSION = 1, MINOR = 16 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -613,6 +613,10 @@ local function Populate(key, database)
             for k = 1, #place do low[#low + 1] = place[k] end
             row.keywordsLower = low
             placedRows[row] = { own = own, low = low }
+        end
+        -- Its control drawn on the row as on a setting's (MINOR 16).
+        if row.control and ns.ResultRows then
+            ns.ResultRows.ApplyControl(row, row.control, "ext\31" .. key .. "\31" .. tostring(row.name))
         end
         if row.scopedName then scopedName = true end
     end

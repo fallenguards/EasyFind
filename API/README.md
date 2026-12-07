@@ -18,7 +18,7 @@ EasyFind.API.VERSION -- 1
 EasyFind.API.MINOR   -- rises when something is added
 ```
 
-`VERSION` changes only for a change that would break an extension. MINOR 1 added the `choice` option, a row's `iconDimmed`, a place's `icon`, and the GPS button on rows a `place` leads; MINOR 2 the provider's `iconWell`; MINOR 3 the provider's `places` and `ShowPlaces(key, row)`; MINOR 4 a row's `createRow`, a linked checklist category's `window` and `RegisterRowDecorator`; MINOR 5 a decorator's `select` and `hint`; MINOR 6 a decorator's `aliases`, `browse` and `candidates`, and `HasRow` and `HasCreature`; MINOR 7 a row's `scopedName`, a row's place words from its `mapID`, a decorator's `words`, its `name` candidates and its scope shared with your own provider of the same key, a linked checklist's `adopt` and `drop` and its lines' `name`, `RegisterPriceSource`, `RefreshPrices` and `RegisterAuctionSearch`; MINOR 8 a decorator's `modifiers` and `RedrawRowTooltip`; MINOR 9 `RegisterTrackerPiece`; MINOR 10 `RegisterUpgradeJudge`, `UnregisterUpgradeJudge` and `RefreshUpgrades`; MINOR 11 `RegisterItemSources` and `OpenMap`; MINOR 12 `SliceCheckpoint`; MINOR 13 sections and named rows from `RegisterItemSources`, and `CreatureName`; MINOR 14 `ShowRows`, `CanShowQuestRewards` and `ShowQuestRewards`; MINOR 15 the settings kit's `Section` and `Checks`, a page's controls following a value changed elsewhere, `ShowRows`' `parentKey` and headings, the provider's `pages`, and the `sources` action `gear`. Check it once at load if you use something added later:
+`VERSION` changes only for a change that would break an extension. MINOR 1 added the `choice` option, a row's `iconDimmed`, a place's `icon`, and the GPS button on rows a `place` leads; MINOR 2 the provider's `iconWell`; MINOR 3 the provider's `places` and `ShowPlaces(key, row)`; MINOR 4 a row's `createRow`, a linked checklist category's `window` and `RegisterRowDecorator`; MINOR 5 a decorator's `select` and `hint`; MINOR 6 a decorator's `aliases`, `browse` and `candidates`, and `HasRow` and `HasCreature`; MINOR 7 a row's `scopedName`, a row's place words from its `mapID`, a decorator's `words`, its `name` candidates and its scope shared with your own provider of the same key, a linked checklist's `adopt` and `drop` and its lines' `name`, `RegisterPriceSource`, `RefreshPrices` and `RegisterAuctionSearch`; MINOR 8 a decorator's `modifiers` and `RedrawRowTooltip`; MINOR 9 `RegisterTrackerPiece`; MINOR 10 `RegisterUpgradeJudge`, `UnregisterUpgradeJudge` and `RefreshUpgrades`; MINOR 11 `RegisterItemSources` and `OpenMap`; MINOR 12 `SliceCheckpoint`; MINOR 13 sections and named rows from `RegisterItemSources`, and `CreatureName`; MINOR 14 `ShowRows`, `CanShowQuestRewards` and `ShowQuestRewards`; MINOR 15 the settings kit's `Section` and `Checks`, a page's controls following a value changed elsewhere, `ShowRows`' `parentKey` and headings, the provider's `pages`, and the `sources` action `gear`; MINOR 16 a row's `control` and `cvar`, and the `input` control. Check it once at load if you use something added later:
 
 ```lua
 local API = EasyFind and EasyFind.API
@@ -235,6 +235,8 @@ A row is a table:
 | `mapID` | The map the row is on. MINOR 7: the row answers to its place too, the map's name and the zones over it up to the continent, the short names players type for them (org) and the continent's initials (ek), so "decor durotar" finds it; leave those out of your `keywords`. |
 | `searchCommandDesc` | Its subtext: a dim note shown with the name. |
 | `hint` | What its gestures do, as the provider's `hint`, for this row alone. |
+| `control` | A check box, slider, drop-down, value box or button drawn on the row and changed where it stands, as in [Your settings in the search bar](#your-settings-in-the-search-bar): the same fields there. A click works the control; Alt-click calls `select` (MINOR 16). |
+| `cvar` | The game's console variable the row stands for. Where EasyFind's own row for the game's setting of it is in the same results, yours is left out (MINOR 16). |
 | anything else | Kept on the row: `select` and `tooltip` get it back. |
 
 ```lua
@@ -515,6 +517,7 @@ A row with a `control` is changed where it stands, as the game's own settings ar
 | `slider` | A slider with minus and plus. | `get()` returns a number, `set(n)`, `min`, `max`, `step`, `format(n)` for the value text. |
 | `choice` | A drop-down. | `get()` returns a value, `set(value)`, `choices`: `{ { value, label }, ... }` or a function returning that list. |
 | `button` | The row presses it. | `press()`. |
+| `input` | A box to type a value in: Enter sets it, Escape leaves it (MINOR 16). | `get()` returns the text shown, `set(text)`, `step` for arrows that step a number by it. |
 
 `tooltip` on any control is shown under the name. `get` and `set` run on every draw and click, so route them through what your window uses.
 

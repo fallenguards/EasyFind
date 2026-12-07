@@ -478,6 +478,7 @@ local function LayoutRow(owner, resultRow, i, st)
     -- controls took the row's edge and the gutter dropped their push until
     -- the selection pass laid them again (a twitch at every redraw).
     Render.ApplyCraftControls(resultRow, entry)
+    Render.HideValueBox(resultRow, not entry.isPathNode and entry.data or nil)
     st.yOffset = st.yOffset + actualH
     resultRow:Show()
     Part("gutter")

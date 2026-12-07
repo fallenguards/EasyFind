@@ -227,6 +227,7 @@ Search/Results/Render/RowContent.lua
 Search/Results/Render/Core.lua
 Search/Results/Rows/OutfitState.lua
 Search/Results/Rows/Settings.lua
+Search/Results/Rows/Controls.lua
 Search/Results/Rows/ResultContextMenu.lua
 Search/Results/Rows/InlineDropdown.lua
 Search/Results/Rows/CalculatorWidgets.lua

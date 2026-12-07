@@ -18,6 +18,7 @@ function Render.SettingsWidget(resultRow, data, entry)
     -- value as muted text (click opens panel to edit).
     local isKeybindEntry = data and data.settingType == "keybind" and data.bindingAction
     local blizzSearch = ns.BlizzOptionsSearch
+    Render.HideValueBox(resultRow, data)
     if isKeybindEntry and not entry.isPathNode and not data.accountKeybind
        and blizzSearch and blizzSearch:IsPerformableBinding(data.bindingAction) then
         -- Merged toggle row: clicking performs the binding, so no inline
@@ -209,6 +210,14 @@ function Render.SettingsWidget(resultRow, data, entry)
             -- Re-anchor text RIGHT to settingState so the row name
             -- truncates at the checkbox instead of overlapping it.
             resultRow.text:SetPoint("RIGHT", resultRow.settingState, "LEFT", -4, 0)
+        elseif settingType == "input" then
+            Render.ShowValueBox(resultRow, data)
+            resultRow.settingState:Hide()
+            resultRow.settingCheck:Hide()
+            resultRow.amountText:Hide()
+            if resultRow.settingSlider then resultRow.settingSliderGroup:Hide() end
+            if resultRow.settingDropdownGroup then resultRow.settingDropdownGroup:Hide() end
+            resultRow.text:SetPoint("RIGHT", resultRow.settingValueShell, "LEFT", -4, 0)
         elseif settingType == "slider" and data.settingMin and data.settingMax then
             local rawVal = ns.ResultRows:ReadSettingVariable(data.settingVariable)
             local numVal = tonumber(rawVal) or data.settingMin
@@ -404,6 +413,111 @@ end
 local function SelectedRow()
     local sel = ns.Search:GetSelectedIndex()
     return sel > 0 and ns.Results:RowFrame(sel) or nil
+end
+
+-- A value typed on the row (an input control): its well at the row's
+-- right, the value shown while not typed in; Enter writes it, Escape
+-- leaves it. Whole numbers get an arrow at each end that steps them.
+local VALUE_W, VALUE_H = 64, 18
+
+local function ShowValue(row)
+    local box = row.settingValueBox
+    if box:HasFocus() then return end
+    local v = ns.ResultRows:ReadSettingVariable(row._valueVar)
+    box:SetText(v ~= nil and tostring(v) or "")
+    box:SetCursorPosition(0)
+end
+
+local function BuildValueBox(row)
+    local shell = CreateFrame("Frame", nil, row)
+    shell:SetSize(VALUE_W, VALUE_H)
+    shell:SetFrameLevel(row:GetFrameLevel() + 5)
+    shell:Hide()
+    local inset = ns.CreateRingedWell(shell, 5)
+    ns.PaintInputWell(shell)
+    local box = CreateFrame("EditBox", nil, inset)
+    box:SetFontObject("GameFontHighlightSmall")
+    box:SetJustifyH("CENTER")
+    box:SetAutoFocus(false)
+    box:SetMaxLetters(255)
+    local function Step(delta)
+        local var, step = row._valueVar, row._valueStep
+        local n = tonumber(ns.ResultRows:ReadSettingVariable(var))
+        if not (var and step and n) then return end
+        ns.ResultRows:WriteSettingVariable(var, tostring(n + delta * step))
+        ShowValue(row)
+    end
+    local function Arrow(glyph, point, delta)
+        local btn = CreateFrame("Button", nil, shell)
+        btn:SetFrameLevel(inset:GetFrameLevel() + 2)
+        btn:SetPoint("TOP" .. point)
+        btn:SetPoint("BOTTOM" .. point)
+        btn:SetWidth(ARROW_W)
+        local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        fs:SetPoint("CENTER")
+        fs:SetText(glyph)
+        fs:SetTextColor(0.65, 0.65, 0.65)
+        ns.ShadeText(fs)
+        btn:SetScript("OnEnter", function() fs:SetTextColor(1, 1, 1) end)
+        btn:SetScript("OnLeave", function() fs:SetTextColor(0.65, 0.65, 0.65) end)
+        btn:SetScript("OnClick", function() Step(delta) Refocus() end)
+        return btn
+    end
+    row.settingValueMinus, row.settingValuePlus = Arrow("<", "LEFT", -1), Arrow(">", "RIGHT", 1)
+    box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    box:SetScript("OnEditFocusLost", function(self)
+        self:HighlightText(0, 0)
+        ShowValue(row)
+    end)
+    box:SetScript("OnEnterPressed", function(self)
+        local var = row._valueVar
+        if var then ns.ResultRows:WriteSettingVariable(var, self:GetText()) end
+        self:ClearFocus()
+        Refocus()
+    end)
+    box:SetScript("OnEscapePressed", function(self)
+        self:ClearFocus()
+        Refocus()
+    end)
+    Utils.ReleaseFocusOnOutsideClick(box)
+    row.settingValueShell, row.settingValueBox, row.settingValueInset = shell, box, inset
+end
+
+function Render.ShowValueBox(row, data)
+    if not row.settingValueShell then BuildValueBox(row) end
+    row._valueVar, row._valueStep = data.settingVariable, data.settingStep
+    local box, stepped = row.settingValueBox, data.settingStep ~= nil
+    row.settingValueMinus:SetShown(stepped)
+    row.settingValuePlus:SetShown(stepped)
+    box:ClearAllPoints()
+    box:SetPoint("TOPLEFT", stepped and ARROW_W or 4, 0)
+    box:SetPoint("BOTTOMRIGHT", stepped and -ARROW_W or -4, 0)
+    ShowValue(row)
+    row.settingValueShell:ClearAllPoints()
+    row.settingValueShell:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+    row.settingValueShell:Show()
+end
+
+-- A pooled row drawn for something else: its box hidden, a value being
+-- typed for another row let go.
+function Render.HideValueBox(row, data)
+    local shell = row.settingValueShell
+    if not shell then return end
+    local keep = data and data.settingType == "input" and data.settingVariable == row._valueVar
+    if keep then return end
+    if row.settingValueBox:HasFocus() then row.settingValueBox:ClearFocus() end
+    shell:Hide()
+end
+
+-- A click or Enter on an input row: its box takes the typing.
+function Render.FocusValueBox(data)
+    for _, row in ipairs(ns.Search:GetResultButtons() or {}) do
+        if row.data == data and row.settingValueBox and row.settingValueShell:IsShown() then
+            row.settingValueBox:SetFocus()
+            return true
+        end
+    end
+    return false
 end
 
 local function BuildCraft(row)
