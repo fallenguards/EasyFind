@@ -148,11 +148,12 @@ end
 local function Quest(q)
     local s = D.quests[q]
     if not s then return nil end
-    local title, level, side, giver = s:match("^(.-)|(%-?%d*)|(%a?)|(.*)$")
+    local title, level, side, giver, least = s:match("^(.-)|(%-?%d*)|(%a?)|(%a?%d*)|?(%d*)$")
     if not title or (side ~= "" and side ~= Side()) then return nil end
     local live = C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(q)
     if type(live) == "string" and live ~= "" then title = live end
-    return { id = q, title = title, level = tonumber(level), giverKind = giver:sub(1, 1), giver = tonumber(giver:sub(2)) }
+    return { id = q, title = title, level = tonumber(level), minLevel = tonumber(least),
+             giverKind = giver:sub(1, 1), giver = tonumber(giver:sub(2)) }
 end
 
 -- ==== names ===================================================================
@@ -326,7 +327,8 @@ local function GearRow(itemID, s)
         local quest = Quest(tonumber(q))
         if quest then
             local level = quest.level and quest.level > 0 and quest.level or nil
-            return { itemID = itemID, kind = "quest", questID = quest.id, level = level, keywords = { quest.title },
+            return { itemID = itemID, kind = "quest", questID = quest.id, level = level, minLevel = quest.minLevel,
+                     keywords = { quest.title },
                      note = L["SOURCES_QUEST_REWARD"] .. ": "
                          .. Join(quest.title, level and sformat(L["SOURCES_LEVEL_FMT"], level)) }
         end
