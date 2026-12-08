@@ -2503,6 +2503,9 @@ function Search:UpdateScale()
     if containerFrame then
         containerFrame:SetScale(scale)
     end
+    local apps = ns.AppsMenu
+    local glyph = apps and apps.button and apps.button.glyph
+    if glyph then apps.LayoutGridGlyph(glyph) end
     self:UpdateResultsScale()
 end
 

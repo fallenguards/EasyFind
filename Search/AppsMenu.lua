@@ -291,27 +291,48 @@ end
 
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
+-- Each dot and cell a whole number of screen pixels: a 3.84-unit dot on a
+-- 5.33-unit grid fell across pixel edges and drew blurred (retail, 2026-12-08).
+local function LayoutGridGlyph(glyph)
+    local _, physH = GetPhysicalScreenSize()
+    local perUnit = (physH or 0) * glyph:GetEffectiveScale() / 768
+    if perUnit <= 0 then return end
+    local cellPx = math.max(3, math.floor(glyph.size * perUnit / 3 + 0.5))
+    local dotPx = math.max(2, math.floor(cellPx * 0.72 + 0.5))
+    local inset = math.floor((cellPx - dotPx) / 2)
+    glyph:SetSize(3 * cellPx / perUnit, 3 * cellPx / perUnit)
+    for i, tex in ipairs(glyph.dots) do
+        local row, col = math.floor((i - 1) / 3), (i - 1) % 3
+        tex:SetSize(dotPx / perUnit, dotPx / perUnit)
+        tex:ClearAllPoints()
+        tex:SetPoint("TOPLEFT", glyph, "TOPLEFT", (col * cellPx + inset) / perUnit, -(row * cellPx + inset) / perUnit)
+    end
+end
+
 local function CreateGridGlyph(parent, size)
     local glyph = CreateFrame("Frame", nil, parent)
+    glyph.size = size
     glyph:SetSize(size, size)
-    local cell = size / 3
-    local dot = cell * 0.72
     glyph.dots = {}
-    for row = 0, 2 do
-        for col = 0, 2 do
-            local tex = glyph:CreateTexture(nil, "OVERLAY")
-            tex:SetColorTexture(1, 1, 1, 1)
-            tex:SetSize(dot, dot)
-            tex:SetPoint("CENTER", glyph, "TOPLEFT", (col + 0.5) * cell, -(row + 0.5) * cell)
-            local mask = glyph:CreateMaskTexture()
-            mask:SetTexture(CIRCLE_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-            mask:SetAllPoints(tex)
-            tex:AddMaskTexture(mask)
-            glyph.dots[#glyph.dots + 1] = tex
-        end
+    for _ = 1, 9 do
+        local tex = glyph:CreateTexture(nil, "OVERLAY")
+        tex:SetColorTexture(1, 1, 1, 1)
+        if tex.SetSnapToPixelGrid then tex:SetSnapToPixelGrid(true) end
+        local mask = glyph:CreateMaskTexture()
+        mask:SetTexture(CIRCLE_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        mask:SetAllPoints(tex)
+        tex:AddMaskTexture(mask)
+        glyph.dots[#glyph.dots + 1] = tex
     end
+    LayoutGridGlyph(glyph)
+    -- Laid out again once shown and when the bar's or the screen's scale changes.
+    glyph:SetScript("OnShow", LayoutGridGlyph)
+    glyph:SetScript("OnEvent", LayoutGridGlyph)
+    Utils.RegisterEventIfValid(glyph, "UI_SCALE_CHANGED")
+    Utils.RegisterEventIfValid(glyph, "DISPLAY_SIZE_CHANGED")
     return glyph
 end
+AppsMenu.LayoutGridGlyph = LayoutGridGlyph
 -- The tutorial's Apps tile draws the same waffle so the tile and the live
 -- bar button read as one thing; exported so that replica cannot drift.
 ns.CreateGridGlyph = CreateGridGlyph
