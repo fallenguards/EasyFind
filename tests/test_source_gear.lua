@@ -129,6 +129,19 @@ function tests.otherSidesReputationWares_leftOut()
     H.assertEq(ByItem(Gear.List())[GIRDLE].kind, "sold", "an Alliance character still has it")
 end
 
+-- A battleground faction's ware is PvP's, with the reputation it asks
+-- (Forever Leveling BiS files them under PvP, off by default: Advisor's Ring,
+-- the Warsong Outriders', 2026-12-08); a plain vendor's is neither.
+function tests.pvpAndReputation_onTheRows()
+    local Gear = Load()
+    local by = ByItem(Gear.List())
+    H.assertTrue(by[GIRDLE].pvp, "the League of Arathor sits under Alliance Forces")
+    H.assertEq(by[GIRDLE].repFaction, 509)
+    H.assertTrue(by[GIRDLE].repStanding >= 5 and by[GIRDLE].repStanding <= 8, tostring(by[GIRDLE].repStanding))
+    H.assertNil(by[BOOTS].pvp)
+    H.assertNil(by[BOOTS].repFaction)
+end
+
 function tests.builtOnce_onTheFirstCall()
     local Gear, st = Load()
     H.assertEq(st.asked, 0, "nothing read at load")

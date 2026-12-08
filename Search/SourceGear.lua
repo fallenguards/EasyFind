@@ -36,8 +36,9 @@ end
 local function ByID(a, b) return a.itemID < b.itemID end
 
 -- { itemID, name, equipLoc, kind ("quest", "crafted", "world", "dungeon", "sold"),
--- note, keywords, and questID, level, minLevel / skill, rank / minLevel, maxLevel
--- (the dropping creatures' levels) and instanceID, side / npcID }, by item id.
+-- note, keywords, pvp, repFaction, repStanding, and questID, level, minLevel /
+-- skill, rank / minLevel, maxLevel (the dropping creatures' levels) and
+-- instanceID, side / npcID }, by item id.
 function SourceGear.List()
     if list then return list end
     if not (GetItemInfoInstant and ns.RequestSourceData()) then return {} end
@@ -56,9 +57,12 @@ function SourceGear.List()
                                 note = vendor and (L["SOURCES_SOLD_BY"] .. ": " .. vendor) or L["SOURCES_SOLD_BY"] }
         end
     end
+    local Rep, Pvp = ns.SourceData.Rep, ns.SourceData.Pvp
     for i = 1, #list do
         local row = list[i]
         row.name, row.equipLoc = Name(row.itemID), equipLocs[row.itemID]
+        row.pvp = Pvp(row.itemID) or nil
+        row.repFaction, row.repStanding = Rep(row.itemID)
     end
     table.sort(list, ByID)
     return list

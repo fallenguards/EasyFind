@@ -459,6 +459,23 @@ function SourceData.RepSide(itemID)
     return D and D.repSide and D.repSide[itemID] or nil
 end
 
+-- The reputation the item asks: faction id and standing (1 Hated to 8
+-- Exalted), or nil.
+function SourceData.Rep(itemID)
+    D = D or ns.SOURCE_DATA
+    local s = D and D.rep and D.rep[itemID]
+    if not s then return nil end
+    local faction, standing = s:match("^(%d+),(%d+)$")
+    return tonumber(faction), tonumber(standing)
+end
+
+-- Whether PvP pays for or gates the item: an Honor rank, Honor or Arena
+-- Points, a battleground's marks, a battleground faction's reputation.
+function SourceData.Pvp(itemID)
+    D = D or ns.SOURCE_DATA
+    return D ~= nil and D.pvp ~= nil and D.pvp[itemID] == true
+end
+
 -- Has this client's data anything on the item: a source or a use.
 function SourceData.Has(itemID)
     D = D or ns.SOURCE_DATA
