@@ -456,6 +456,39 @@ local function POIResultLess(a, b)
     return sa > sb
 end
 
+-- A kind of place asked for (mining trainer, inn, tailoring): its rows on the
+-- player's continent lead, nearest first, ahead of a better name match far
+-- off (a city's own trainer lost to another city's, 2026-12-08). Rows of the
+-- kind score within half the best. dist: row -> squared yards, FAR elsewhere.
+local KIND_BAND = 0.5
+local kindNear, kindRest, kindDist = {}, {}, nil
+local function KindNearLess(a, b)
+    local da, db = kindDist[a], kindDist[b]
+    if da ~= db then return da < db end
+    return POIResultLess(a, b)
+end
+function MapSearch.NearestKindFirst(results, dist)
+    local floor = (results[1] and results[1].score or 0) * KIND_BAND
+    wipe(kindNear)
+    wipe(kindRest)
+    for i = 1, #results do
+        local r = results[i]
+        if (r.score or 0) >= floor and (dist[r] or FAR) < FAR then
+            kindNear[#kindNear + 1] = r
+        else
+            kindRest[#kindRest + 1] = r
+        end
+    end
+    if #kindNear == 0 then return 0 end
+    local top = results[1].score or 0
+    kindDist = dist
+    tsort(kindNear, KindNearLess)
+    kindDist = nil
+    for i = 1, #kindNear do results[i] = kindNear[i] end
+    for i = 1, #kindRest do results[#kindNear + i] = kindRest[i] end
+    return #kindNear, top
+end
+
 -- Same-named places fold into one row (every auction house); a creature
 -- is one of a kind: five NPCs named Thrall are five rows, each at its own.
 local function GetPOIDuplicateKey(poi)
@@ -759,7 +792,9 @@ function MapSearch:SearchPOIs(pois, query, fresh, cacheKey)
     -- The player has moved since a cached hit: equal matches ranked again.
     TakeDistances(results)
     tsort(results, POIResultLess)
-    return results, matchedCategory
+    local liftN, liftTop = 0, nil
+    if self:IsKindQuery(query) then liftN, liftTop = MapSearch.NearestKindFirst(results, nearOf) end
+    return results, matchedCategory, liftN, liftTop
 end
 
 -- Search for the UI search bar, mirroring the real map search pipeline.
@@ -959,7 +994,7 @@ function MapSearch:SearchForUI(query, filters)
     if #pois == 0 and #fresh == 0 then return nil end
 
     -- The map tab's scoring, under the bar's own narrowing cache.
-    local scored, matchedCategory = self:SearchPOIs(pois, query, fresh, "ui_")
+    local scored, matchedCategory, liftN, liftTop = self:SearchPOIs(pois, query, fresh, "ui_")
     Part("score")
     if not scored or #scored == 0 then return nil end
     -- Kept for a category boost in the same keystroke (GetCategoryResultsForUI).
@@ -1015,7 +1050,9 @@ function MapSearch:SearchForUI(query, filters)
             out = {}
             results[ri] = out
         end
-        out.score = r.score or 50
+        -- A kind's near rows keep the map's nearest-first order in the bar,
+        -- which sorts by score first (Shattrath's "Tailoring" led at 1000).
+        out.score = ri <= liftN and mmax(r.score or 50, liftTop) or r.score or 50
         out.data = d
     end
     for i = resultCap + 1, #results do
