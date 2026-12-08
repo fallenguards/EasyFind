@@ -39,6 +39,7 @@ MapSearch/Indicators.lua
 MapSearch/Frames.lua
 Core/Main.lua
 Core/VersionCheck.lua
+Core/Report.lua
 Core/API.lua
 Core/SettingsRows.lua
 Database/TeleportData.lua

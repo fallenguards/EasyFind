@@ -101,7 +101,7 @@ Configure:
 - `/ef clear` or `/ef c`: clear active highlights, guides, pins, and map indicators.
 - `/ef reset` or `/ef r`: reset the search position and size after confirmation.
 - `/ef setup`: run the tutorial again.
-- `/ef bug`: show the bug-report link.
+- `/ef bug` or `/ef status`: your setup to copy into a bug report, with the bug-report link.
 - `/ef feature`: show the feature-request link.
 
 Search-bar commands are also available by typing `/` directly in the EasyFind search bar.

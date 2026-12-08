@@ -654,10 +654,12 @@ local function ShowFeedbackURL(url, about)
     })
 end
 
+-- Every bug report starts at the report to copy (/ef bug, /ef status); its
+-- button shows the form's link.
 local function OpenBugReport()
     local version = ns.version or "unknown"
     local url = GITHUB_ISSUES_URL .. "?template=bug_report.yml&version=" .. UrlEncode(version)
-    ShowFeedbackURL(url, L["FEEDBACK_LINK_BUG"])
+    ns.Report.Open(nil, function() ShowFeedbackURL(url, L["FEEDBACK_LINK_BUG"]) end)
 end
 
 local function OpenFeatureRequest()
@@ -667,10 +669,14 @@ end
 
 function EasyFind:OpenBugReport() OpenBugReport() end
 
--- A GPS route report: the issue form with the route's line filled in.
+-- A GPS route report: the report with the route in it, then the issue form
+-- with the route's line filled in.
 function EasyFind:OpenRouteReport(code, step)
-    ShowFeedbackURL(GITHUB_ISSUES_URL .. "?template=route_report.yml&version=" .. UrlEncode(ns.version or "unknown")
-        .. "&route=" .. UrlEncode(code) .. (step and ("&step=" .. UrlEncode(step)) or ""), L["FEEDBACK_LINK_ROUTE"])
+    local url = GITHUB_ISSUES_URL .. "?template=route_report.yml&version=" .. UrlEncode(ns.version or "unknown")
+        .. "&route=" .. UrlEncode(code) .. (step and ("&step=" .. UrlEncode(step)) or "")
+    local extra = { "Route: " .. code }
+    if step then extra[2] = "Step: " .. step end
+    ns.Report.Open(extra, function() ShowFeedbackURL(url, L["FEEDBACK_LINK_ROUTE"]) end)
 end
 function EasyFind:OpenFeatureRequest() OpenFeatureRequest() end
 
@@ -855,7 +861,7 @@ local function OnInitialize()
                 ns.Options:Initialize()
                 ns.Options:ConfirmResetPositions()
             end
-        elseif msg == "bug" then
+        elseif msg == "bug" or msg == "status" then
             OpenBugReport()
         elseif msg == "feature" then
             OpenFeatureRequest()

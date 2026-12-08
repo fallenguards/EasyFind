@@ -11,6 +11,15 @@ body:
     validations:
       required: false
 
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from /ef bug
+      description: Type /ef bug in the game, press Ctrl+C in its box and paste it here. It holds your game client, your addons and your EasyFind settings; no character or realm names.
+      render: text
+    validations:
+      required: true
+
   - type: dropdown
     id: feature
     attributes:

@@ -6463,7 +6463,8 @@ ns.CopyToClipboard = Utils.CopyToClipboard
 end
 
 -- Paste-a-code dialog shared by every import (themes, notes): a title, a
--- multi-line box, Import. opts: { title, hint, acceptText, onAccept(text) }.
+-- multi-line box, Import. opts: { title, hint, acceptText, onAccept(text),
+-- text (a text to copy: the box keeps it, selected; Ctrl+C says Copied) }.
 do
 local pasteDialog
 
@@ -6504,8 +6505,17 @@ local function BuildPasteDialog()
     editBox:SetFontObject("GameFontHighlightSmall")
     editBox:SetWidth(384)
     editBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() f:Hide() end)
+    editBox:SetScript("OnTextChanged", function(self, user)
+        if user and f._copyText then
+            self:SetText(f._copyText)
+            self:HighlightText()
+        end
+    end)
+    editBox:SetScript("OnKeyDown", function(_, key)
+        if key == "C" and IsControlKeyDown() and f._copyText then Utils.FlashCopied(boxFrame) end
+    end)
     scroll:SetScrollChild(editBox)
-    f.editBox = editBox
+    f.editBox, f.boxFrame = editBox, boxFrame
     Utils.CreateMinimalScrollBar(scroll, boxFrame)
 
     f.acceptBtn = ns.CreateModernButton(f, L["SHORTKEY_IMPORT"], 90, 22)
@@ -6518,12 +6528,15 @@ local function BuildPasteDialog()
     end)
 
     f.hint = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    f.hint:SetPoint("BOTTOMLEFT", 14, 16)
+    f.hint:SetPoint("BOTTOMLEFT", 14, 8)
+    f.hint:SetPoint("TOPRIGHT", f.acceptBtn, "TOPLEFT", -10, 6)
+    f.hint:SetJustifyH("LEFT")
+    f.hint:SetJustifyV("MIDDLE")
 
     local x = ns.CreateCloseX(f, 14)
     x:SetPoint("TOPRIGHT", -8, -8)
     x:SetScript("OnClick", function() f:Hide() end)
-    f:SetScript("OnHide", function(self) self._onAccept = nil end)
+    f:SetScript("OnHide", function(self) self._onAccept, self._copyText = nil, nil end)
     ns.AttachEscClose(f)
     f:Hide()
     return f
@@ -6541,11 +6554,19 @@ function ns.ShowPasteDialog(opts)
     f.title:SetText(opts.title or "")
     f.hint:SetText(opts.hint or L["SHORTKEY_IMPORT_HINT"])
     f.acceptBtn:SetText(opts.acceptText or L["SHORTKEY_IMPORT"])
-    f._onAccept = opts.onAccept
-    f.editBox:SetText("")
+    ns.FitButtonRow({ f.acceptBtn }, 200, 0, 90)
+    f._onAccept, f._copyText = opts.onAccept, opts.text
+    f:SetHeight(opts.text and 340 or 196)
+    f.boxFrame:SetHeight(opts.text and 252 or 112)
+    f.editBox:SetText(opts.text or "")
+    f.editBox:SetCursorPosition(0)
     ns.KeepTextShaded(f)
     f:Show()
-    Utils.SafeAfter(0, function() if f:IsShown() then f.editBox:SetFocus() end end)
+    Utils.SafeAfter(0, function()
+        if not f:IsShown() then return end
+        f.editBox:SetFocus()
+        if f._copyText then f.editBox:HighlightText() end
+    end)
 end
 end
 
