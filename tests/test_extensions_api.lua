@@ -604,5 +604,59 @@ function tests.itemSources_registerThroughTheRealAPI()
     H.assertTrue(got[1].fn == fn)
 end
 
+-- An extension's own switches on its flyout (MINOR 16): after its
+-- providers', behind a line, under no provider's name ("the filter menu
+-- obviously", one switch for @bis and @wish rows, 2026-12-08).
+function tests.extensionOptions_lastOnItsFlyoutUnderNoName()
+    local _, ns, API = fresh()
+    local w = wired(ns)
+    local own = { label = "Compare without Shift", get = function() return false end, set = function() end }
+    local wish = { label = "Wish lists", get = function() return true end, set = function() end }
+    API.RegisterExtension({ id = "bis", name = "BiS", icon = 1, options = { own } })
+    API.RegisterSearchProvider({ key = "bis", label = "Best in slot", extension = "bis" })
+    API.RegisterSearchProvider({ key = "wish", label = "Wish lists", extension = "bis", options = { wish } })
+    local opts = w.filters.bis.checkboxOptions
+    H.assertEq(opts[1].label, "Best in slot", "a switch per provider")
+    H.assertEq(opts[2].label, "Wish lists")
+    H.assertTrue(opts[3].separator)
+    H.assertEq(opts[4].header, "Wish lists", "a provider's options under its name")
+    H.assertTrue(opts[5] == wish)
+    H.assertTrue(opts[6].separator)
+    H.assertTrue(opts[7] == own, "the extension's own, no heading before it")
+    H.assertNil(opts[8])
+end
+
+function tests.extensionOptions_givenAfterItsProvider()
+    local _, ns, API = fresh()
+    local w = wired(ns)
+    API.RegisterExtension({ id = "bis", name = "BiS", icon = 1 })
+    API.RegisterSearchProvider({ key = "bis", label = "Best in slot", extension = "bis" })
+    H.assertNil(w.filters.bis.checkboxOptions, "one provider with no options: no flyout")
+    local own = { label = "Compare without Shift", get = function() return false end, set = function() end }
+    API.RegisterExtension({ id = "bis", options = { own } })
+    H.assertTrue(w.filters.bis.checkboxOptions[1] == own)
+    H.assertTrue(w.filters.bis.hasOptions)
+end
+
+-- compare (MINOR 16): its rows show the worn piece without Shift.
+function tests.compare_aValueOrAskedEachHover()
+    local _, ns, API = fresh()
+    wired(ns)
+    API.RegisterExtension({ id = "bis", name = "BiS", icon = 1 })
+    raises(function() API.RegisterSearchProvider({ key = "x", label = "X", extension = "bis", compare = "yes" }) end,
+        "compare must be a boolean or a function")
+    local on = false
+    API.RegisterSearchProvider({ key = "bis", label = "Best in slot", extension = "bis",
+        compare = function(row) return on and row.itemID ~= nil end })
+    local p, row = ns.Extensions.Provider("bis"), { itemID = 7728 }
+    H.assertFalse(ns.Extensions.CompareAlways(p, row), "its switch off: Shift as ever")
+    on = true
+    H.assertTrue(ns.Extensions.CompareAlways(p, row), "asked again at the next hover")
+    H.assertFalse(ns.Extensions.CompareAlways(p, {}), "per row")
+    API.RegisterSearchProvider({ key = "wish", label = "Wish lists", extension = "bis", compare = true })
+    H.assertTrue(ns.Extensions.CompareAlways(ns.Extensions.Provider("wish"), row))
+    H.assertFalse(ns.Extensions.CompareAlways(nil, row), "a row of no provider")
+end
+
 local pass, fail, failures = H.runSuite("ExtensionsAPI", tests)
 return { pass = pass, fail = fail, failures = failures }

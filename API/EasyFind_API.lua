@@ -21,6 +21,7 @@
 ---@field addon? string A load-on-demand addon holding the rest.
 ---@field loadInCombat? boolean Its addon may load, and it may open, in combat.
 ---@field loadAtLogin? boolean Its addon loads at login, not on first open.
+---@field options? EasyFindOption[] Switches on its filter row's flyout, after its providers' own, under no provider's name (MINOR 16).
 
 ---@class EasyFindMenuRow
 ---@field kind "action"|"check"|"separator"|"menu"
@@ -55,6 +56,7 @@
 ---@field places? fun(row: EasyFindRow): { name: string, mapID: number, x: number, y: number, step: string?, icon: string|number? }[] Every spot the row stands for (MINOR 3): one map row, its spots pinned together on the viewed map, ranked by the nearest; place stays the GPS's one spot.
 ---@field link? EasyFindLink A row's EasyFind link carries your key; the receiver's copy resolves it.
 ---@field menu? fun(row: EasyFindRow): EasyFindMenuRow[]|nil Rows for the result's right-click menu, under your extension's name.
+---@field compare? boolean|fun(row: EasyFindRow): boolean The game's item comparison (the worn piece beside the tooltip) shows on its rows without the compare key, Shift; a function is asked at each hover (MINOR 16).
 
 ---@class EasyFindAddTarget
 ---@field key string Required; registering it again replaces it.

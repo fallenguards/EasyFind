@@ -79,6 +79,7 @@ function Rows.InstallTooltips(resultRow)
             local owner = GameTooltip:IsShown() and GameTooltip:GetOwner()
             if owner and owner._efEmbedsTooltip then return end
             AnchorRowTooltip(GameTooltip, self)
+            GameTooltip._efCompareAlways = ns.Extensions.CompareAlways(provider, self.data) or nil
             local ok, filled = ns.Extensions.Run(provider.tooltip, self.data, GameTooltip)
             if ok and filled then GameTooltip:Show() else GameTooltip:Hide() end
             return

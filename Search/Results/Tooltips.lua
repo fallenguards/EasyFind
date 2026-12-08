@@ -209,7 +209,8 @@ local function HookCompareTooltip(compare, tooltip)
     -- hides the held ones with the key itself.
     compare:HookScript("OnShow", function(self)
         if not tooltip._efEdgeBaseScale then return end
-        if not IsModifiedClick("COMPAREITEMS") then
+        -- A provider's rows may show it without the key (API compare).
+        if not IsModifiedClick("COMPAREITEMS") and not tooltip._efCompareAlways then
             tooltip._efCompareHeld = tooltip._efCompareHeld or {}
             tooltip._efCompareHeld[self] = true
             self:Hide()
@@ -234,6 +235,7 @@ function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)
     -- leaves ANCHOR_PRESERVE alone; FitEdgeTooltip keeps the compares on
     -- the screen by scale.
     tooltip:SetOwner(ownerFrame, "ANCHOR_PRESERVE")
+    tooltip._efCompareAlways = nil
     ApplySearchTooltipScale(tooltip)
     if not self:PlaceAtPanelEdge(tooltip, ownerFrame) then
         -- Fallback when the panel isn't measurable.
@@ -255,6 +257,7 @@ function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)
             self._efEdgePanel = nil
             self._efEdgeBaseScale = nil
             self._efCompareHeld = nil
+            self._efCompareAlways = nil
         end)
         -- The held compares follow the compare key while the row's tooltip
         -- is up (the key's edge reaches no event while the bar's box has
@@ -262,7 +265,7 @@ function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)
         tooltip:HookScript("OnUpdate", function(self)
             local held = self._efCompareHeld
             if not (held and self._efEdgePanel) then return end
-            local want = IsModifiedClick("COMPAREITEMS")
+            local want = IsModifiedClick("COMPAREITEMS") or self._efCompareAlways == true
             for compare in pairs(held) do
                 if want ~= compare:IsShown() then compare:SetShown(want) end
             end
@@ -423,6 +426,7 @@ function Tooltips:SetGameTooltipForResult(tooltip, data)
     -- An extension's row: its own tooltip (a link's hover too).
     local provider = ns.Extensions and ns.Extensions.ProviderOf and ns.Extensions.ProviderOf(data)
     if provider and provider.tooltip then
+        tooltip._efCompareAlways = ns.Extensions.CompareAlways(provider, data) or nil
         local ok, filled = ns.Extensions.Run(provider.tooltip, data, tooltip)
         return ok and filled == true
     end

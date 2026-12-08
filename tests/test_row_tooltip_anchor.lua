@@ -32,7 +32,8 @@ function tests.comparesShowOnlyWhileTheCompareKeyIsHeld()
     local src = Read("Search/Results/Tooltips.lua")
     local s = assert(src:find("local function HookCompareTooltip(compare, tooltip)", 1, true))
     local body = src:sub(s, assert(src:find("\nend\n", s, true)))
-    H.assertTrue(body:find('if not IsModifiedClick("COMPAREITEMS") then\n            tooltip._efCompareHeld = tooltip._efCompareHeld or {}\n'
+    H.assertTrue(body:find('if not IsModifiedClick("COMPAREITEMS") and not tooltip._efCompareAlways then\n'
+        .. '            tooltip._efCompareHeld = tooltip._efCompareHeld or {}\n'
         .. '            tooltip._efCompareHeld[self] = true\n            self:Hide()\n            return\n        end', 1, true) ~= nil,
         "a compare shown without the key is held and hidden at once")
     H.assertTrue(body:find("ReassertCompareAnchors()", 1, true) ~= nil, "with the key it sits outward of the tooltip")
@@ -40,10 +41,29 @@ function tests.comparesShowOnlyWhileTheCompareKeyIsHeld()
     -- again for the key: the tooltip's own update follows the key.
     local anchor = assert(src:find("function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)", 1, true))
     local tail = src:sub(anchor)
-    H.assertTrue(tail:find('local want = IsModifiedClick("COMPAREITEMS")\n            for compare in pairs(held) do\n'
+    H.assertTrue(tail:find('local want = IsModifiedClick("COMPAREITEMS") or self._efCompareAlways == true\n'
+        .. '            for compare in pairs(held) do\n'
         .. "                if want ~= compare:IsShown() then compare:SetShown(want) end", 1, true) ~= nil,
         "held compares show while the key is down and hide when it is up")
     H.assertTrue(tail:find("self._efCompareHeld = nil", 1, true) ~= nil, "the held set goes with the tooltip")
+end
+
+-- A provider's compare (API, MINOR 16): its rows show the worn piece with
+-- no key, every other row keeps the key; set after the anchor clears it.
+function tests.aProvidersCompare_onItsRowsOnly()
+    local src = Read("Search/Results/Tooltips.lua")
+    local at = assert(src:find("function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)", 1, true))
+    local anchor = src:sub(at)
+    H.assertTrue(anchor:find('tooltip:SetOwner(ownerFrame, "ANCHOR_PRESERVE")\n    tooltip._efCompareAlways = nil', 1, true)
+        ~= nil, "every row's tooltip starts without it")
+    H.assertTrue(anchor:find("self._efCompareAlways = nil", 1, true) ~= nil, "and it goes with the tooltip")
+    H.assertTrue(src:find("tooltip._efCompareAlways = ns.Extensions.CompareAlways(provider, data) or nil\n"
+        .. "        local ok, filled = ns.Extensions.Run(provider.tooltip, data, tooltip)", 1, true) ~= nil,
+        "a link's hover of a provider's row")
+    H.assertTrue(Read("Search/Results/Rows/Tooltips.lua"):find("AnchorRowTooltip(GameTooltip, self)\n"
+        .. "            GameTooltip._efCompareAlways = ns.Extensions.CompareAlways(provider, self.data) or nil\n"
+        .. "            local ok, filled = ns.Extensions.Run(provider.tooltip, self.data, GameTooltip)", 1, true) ~= nil,
+        "a provider's row")
 end
 
 -- The fit shrinks from the base scale, never from the last showing's: a

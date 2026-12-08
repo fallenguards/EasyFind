@@ -33,7 +33,7 @@ local FIELDS = {
     addon = "string", loadInCombat = "boolean", loadAtLogin = "boolean", open = "function", close = "function",
     isOpen = "function", menu = "function", settings = "function", settingsRows = "function",
     resetSettings = "function", keywords = "table",
-    hideFromSearch = "boolean", experimental = "string", scope = "string",
+    hideFromSearch = "boolean", experimental = "string", scope = "string", options = "table",
     -- { version, text, title }: its news in the What's New, to its players only.
     whatsNew = "table",
 }
@@ -470,6 +470,7 @@ function API.RegisterExtension(def)
     if def.settingsRows and ns.SettingsRows then
         ns.SettingsRows.AddExtension(id, rec.name, rec.settingsRows)
     end
+    if def.options then Extensions.RefreshFilterRow(id) end
     RefreshSurfaces()
     return true
 end
@@ -507,8 +508,9 @@ Extensions.Providers = Providers
 -- The filter menu's Extensions flyout: one row per extension, its name
 -- and icon, however many providers it has. One provider: the row is that
 -- provider's switch, its options the flyout. More: the row switches them
--- all, its flyout a switch for each, then their options. A provider's
--- label stays its rows' name on the scope pill.
+-- all, its flyout a switch for each, then their options. The extension's
+-- own options last, under no provider's name. A provider's label stays
+-- its rows' name on the scope pill.
 local function ProviderSwitch(p)
     return {
         label = p.label,
@@ -518,6 +520,27 @@ local function ProviderSwitch(p)
             ns.Filters:RerunActiveSearch()
         end,
     }
+end
+
+local function FlyoutOptions(owner, list)
+    local opts = {}
+    if #list > 1 then
+        for i = 1, #list do opts[i] = ProviderSwitch(list[i]) end
+    end
+    for i = 1, #list do
+        local more = list[i].options
+        if more and #more > 0 then
+            if #opts > 0 then opts[#opts + 1] = { separator = true } end
+            if #list > 1 then opts[#opts + 1] = { header = list[i].label } end
+            for j = 1, #more do opts[#opts + 1] = more[j] end
+        end
+    end
+    local own = owner.options
+    if own and #own > 0 then
+        if #opts > 0 then opts[#opts + 1] = { separator = true } end
+        for j = 1, #own do opts[#opts + 1] = own[j] end
+    end
+    return #opts > 0 and opts or nil
 end
 
 local function JoinFilterRow(owner, p)
@@ -531,28 +554,35 @@ local function JoinFilterRow(owner, p)
     list[#list + 1] = p
     row.label, row.iconTex, row.iconCoords = owner.name, owner.icon, owner.iconCoords
     if #list == 1 then
-        row.key, row.checkboxOptions = p.key, p.options
+        row.key = p.key
     else
         -- A key no provider can have (keys are letters, digits, - and _).
         row.key = "ext." .. owner.id
         ns.CategoryMap.AddGroup(row.key, "extensions")
-        local opts = {}
-        for i = 1, #list do
-            list[i].categoryEntry.parent = row.key
-            opts[i] = ProviderSwitch(list[i])
-        end
-        for i = 1, #list do
-            local more = list[i].options
-            if more then
-                opts[#opts + 1] = { separator = true }
-                opts[#opts + 1] = { header = list[i].label }
-                for j = 1, #more do opts[#opts + 1] = more[j] end
-            end
-        end
-        row.checkboxOptions = opts
+        for i = 1, #list do list[i].categoryEntry.parent = row.key end
     end
+    row.checkboxOptions = FlyoutOptions(owner, list)
     row.hasOptions = row.checkboxOptions ~= nil
     if isNew then ns.Filters.AddExtensionFilter(row) end
+end
+
+-- Its own options given after its providers joined: the flyout again.
+function Extensions.RefreshFilterRow(id)
+    local group, owner = Providers.byExtension[id], Extensions.byID[id]
+    if not (group and owner) then return end
+    group.row.checkboxOptions = FlyoutOptions(owner, group.providers)
+    group.row.hasOptions = group.row.checkboxOptions ~= nil
+end
+
+-- Its rows show the worn piece beside an item's tooltip without the compare
+-- key: compare true, or compare(row) answering true (MINOR 16).
+function Extensions.CompareAlways(p, row)
+    local c = p and p.compare
+    if type(c) == "function" then
+        local ok, on = Run(c, row)
+        return ok and on == true
+    end
+    return c == true
 end
 
 local PROVIDER_FIELDS = {
@@ -561,6 +591,7 @@ local PROVIDER_FIELDS = {
     aliases = "table", options = "table", rows = "function", select = "function", tooltip = "function",
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
     place = "function", places = "function", link = "table", menu = "function", pages = "function",
+    compare = "any",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end
@@ -696,6 +727,9 @@ function API.RegisterSearchProvider(def)
     end
     if def.link and not (type(def.link.key) == "function" and type(def.link.resolve) == "function") then
         Fail("RegisterSearchProvider", "link needs key(row) and resolve(tail) functions")
+    end
+    if def.compare ~= nil and type(def.compare) ~= "boolean" and type(def.compare) ~= "function" then
+        Fail("RegisterSearchProvider", "compare must be a boolean or a function")
     end
     local p = Providers.byKey[key]
     if p then
