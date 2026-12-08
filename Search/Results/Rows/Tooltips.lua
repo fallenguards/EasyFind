@@ -57,6 +57,14 @@ local function WatchHeldKeys(row)
     keyWatch:Show()
 end
 
+-- A compare put away for want of the key: the hovered row's tooltip is drawn
+-- anew as the key goes down or up, as a hover again draws it (the key's
+-- edge reaches no event while the bar's box has focus).
+function ns.WatchCompareKey()
+    local row = Results._hoverRow
+    if row and GameTooltip:IsOwned(row) then WatchHeldKeys(row) end
+end
+
 -- The hovered row's tooltip drawn again (API.RedrawRowTooltip).
 function Rows.RedrawHoveredTooltip()
     local row = Results._hoverRow
@@ -594,6 +602,8 @@ function Rows.InstallTooltips(resultRow)
     local function Decorate(self)
         if not self.data then return end
         local own = GameTooltip:IsShown() and GameTooltip:GetOwner() == self
+        -- An item's compare follows the key while its tooltip shows.
+        if own and self.data.itemID then WatchHeldKeys(self) end
         if not own then
             if not ns.Extensions.HasTooltipDecorator(self.data) then return end
             AnchorRowTooltip(GameTooltip, self)

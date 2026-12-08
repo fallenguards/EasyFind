@@ -204,16 +204,14 @@ local function HookCompareTooltip(compare, tooltip)
     -- Beside a row's tooltip the equipped item's compare shows only while
     -- the compare key (Shift) is held, as Classic shows it: the client's
     -- always-compare option doubled the width of every gear row's tooltip.
-    -- A compare hidden here is held: the manager counts it shown and never
-    -- shows it again for the key, so the tooltip's OnUpdate shows and
-    -- hides the held ones with the key itself.
+    -- A compare hidden here is emptied by the client and never shows again
+    -- (comparekey, 2026-12-08): the key's edge draws the row's tooltip anew.
     compare:HookScript("OnShow", function(self)
         if not tooltip._efEdgeBaseScale then return end
         -- A provider's rows may show it without the key (API compare).
         if not IsModifiedClick("COMPAREITEMS") and not tooltip._efCompareAlways then
-            tooltip._efCompareHeld = tooltip._efCompareHeld or {}
-            tooltip._efCompareHeld[self] = true
             self:Hide()
+            if ns.WatchCompareKey then ns.WatchCompareKey() end
             return
         end
         ReassertCompareAnchors()
@@ -256,19 +254,7 @@ function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)
         tooltip:HookScript("OnHide", function(self)
             self._efEdgePanel = nil
             self._efEdgeBaseScale = nil
-            self._efCompareHeld = nil
             self._efCompareAlways = nil
-        end)
-        -- The held compares follow the compare key while the row's tooltip
-        -- is up (the key's edge reaches no event while the bar's box has
-        -- focus).
-        tooltip:HookScript("OnUpdate", function(self)
-            local held = self._efCompareHeld
-            if not (held and self._efEdgePanel) then return end
-            local want = IsModifiedClick("COMPAREITEMS") or self._efCompareAlways == true
-            for compare in pairs(held) do
-                if want ~= compare:IsShown() then compare:SetShown(want) end
-            end
         end)
         HookCompareTooltip(_G["ShoppingTooltip1"], tooltip)
         HookCompareTooltip(_G["ShoppingTooltip2"], tooltip)

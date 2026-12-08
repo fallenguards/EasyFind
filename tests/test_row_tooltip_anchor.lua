@@ -27,25 +27,25 @@ end
 
 -- The equipped item's compare frames show beside a row's tooltip only
 -- while the compare key is held, as Classic shows them; the client's
--- always-compare option doubled every gear row's tooltip width.
-function tests.comparesShowOnlyWhileTheCompareKeyIsHeld()
+-- always-compare option doubled every gear row's tooltip width. A compare
+-- hidden is emptied by the client and never shows again: shown again on
+-- the key, nothing stuck, 70 tries a press (comparekey, 2026-12-08: "hold
+-- shift, move OFF the item, then back on"); the key's edge draws the row's
+-- tooltip anew, as a hover does.
+function tests.comparesFollowTheKeyByDrawingTheRowAgain()
     local src = Read("Search/Results/Tooltips.lua")
     local s = assert(src:find("local function HookCompareTooltip(compare, tooltip)", 1, true))
     local body = src:sub(s, assert(src:find("\nend\n", s, true)))
     H.assertTrue(body:find('if not IsModifiedClick("COMPAREITEMS") and not tooltip._efCompareAlways then\n'
-        .. '            tooltip._efCompareHeld = tooltip._efCompareHeld or {}\n'
-        .. '            tooltip._efCompareHeld[self] = true\n            self:Hide()\n            return\n        end', 1, true) ~= nil,
-        "a compare shown without the key is held and hidden at once")
+        .. '            self:Hide()\n            if ns.WatchCompareKey then ns.WatchCompareKey() end\n            return\n'
+        .. '        end', 1, true) ~= nil, "a compare shown without the key is hidden and the key watched")
     H.assertTrue(body:find("ReassertCompareAnchors()", 1, true) ~= nil, "with the key it sits outward of the tooltip")
-    -- The manager counts a hidden compare as shown and never shows it
-    -- again for the key: the tooltip's own update follows the key.
-    local anchor = assert(src:find("function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)", 1, true))
-    local tail = src:sub(anchor)
-    H.assertTrue(tail:find('local want = IsModifiedClick("COMPAREITEMS") or self._efCompareAlways == true\n'
-        .. '            for compare in pairs(held) do\n'
-        .. "                if want ~= compare:IsShown() then compare:SetShown(want) end", 1, true) ~= nil,
-        "held compares show while the key is down and hide when it is up")
-    H.assertTrue(tail:find("self._efCompareHeld = nil", 1, true) ~= nil, "the held set goes with the tooltip")
+    H.assertNil(src:find("compare:SetShown(want)", 1, true), "never shown again: the client emptied it")
+    local rows = Read("Search/Results/Rows/Tooltips.lua")
+    H.assertTrue(rows:find("function ns.WatchCompareKey()", 1, true) ~= nil)
+    H.assertTrue(rows:find("if own and self.data.itemID then WatchHeldKeys(self) end", 1, true) ~= nil,
+        "an item row's tooltip watches the key from its hover")
+    H.assertTrue(rows:find("        row:_efRedrawTooltip()", 1, true) ~= nil, "the key's edge draws it again")
 end
 
 -- A provider's compare (API, MINOR 16): its rows show the worn piece with
