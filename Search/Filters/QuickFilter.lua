@@ -753,9 +753,9 @@ local function IsCompleteToken(def, token)
     return true
 end
 
--- A page's tag (@alts, a character) is whole when no longer tag starts
--- with it ("@bob" waits while Bobby is there); a character's own
--- name-realm form does not count.
+-- A page's tag (@alts, a character, a dungeon) is whole when no longer
+-- tag starts with it ("@bob" waits while Bobby is there, "@raz" for
+-- Razorfen Kraul); a character's own name-realm form does not count.
 local function NoLongerTag(def, token)
     local Characters = ns.Characters
     local folded = def.fold and def.fold(token) or slower(token)
@@ -771,6 +771,7 @@ local function NoLongerTag(def, token)
     for _, other in ipairs(Characters and Characters:Defs() or {}) do
         if Longer(other.canonical) or (other ~= def and Longer(other.aliases[1])) then return false end
     end
+    if ns.InstancePage and ns.InstancePage.LongerTag(token) then return false end
     return true
 end
 

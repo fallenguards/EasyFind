@@ -15,7 +15,19 @@ local function fresh(opts)
     env.GetRealZoneText = function(id) return ({ [RFK] = "Razorfen Kraul", [ROL] = "Ruins of Lordaeron",
         [AQ20] = "Ruins of Ahn'Qiraj" })[id] end
     ns.Extensions = { Run = function(fn, ...) return pcall(fn, ...) end }
-    ns.Filters = { ApplyQuickFilter = function(_, def, text) applied = { def = def, text = text } end }
+    if opts.bar then
+        -- The bar's own tag code over the page.
+        ns.Filters.GetUIBucket = function() return nil end
+        ns.Search.GetSelectedIndex = function() return 0 end
+        ns.Search.GetSearchFrame = function() return nil end
+        ns.Filters.ShowHierarchicalResults = function() end
+        ns.Filters.HideResults = function() end
+        ns.Filters.OnSearchTextChanged = function() end
+        ns.Filters.IsGuildAchievementData = function() return false end
+        H.loadModule("Search/Filters/QuickFilter.lua", env, ns)
+    else
+        ns.Filters = { ApplyQuickFilter = function(_, def, text) applied = { def = def, text = text } end }
+    end
     ns.Results = { ShowHierarchicalResults = function(_, entries)
         shown = {}
         for i = 1, #entries do shown[i] = { name = entries[i].name, header = entries[i].isSectionHeader, data = entries[i].data } end
@@ -61,6 +73,25 @@ function tests.aTagNamesADungeonByShortNameWholeNameOrItsOneStart()
     H.assertEq(Page.ResolveToken("ruinsofl").instancePage.name, "Ruins of Lordaeron", "the one it starts")
     H.assertNil(Page.ResolveToken("ru"), "too short to be a start")
     H.assertEq(Page.ResolveToken("rfk").token, "@Razorfen Kraul", "the pill names it")
+end
+
+-- 2026-12-08: "@spoken" typed became a dungeon's page at "@spo".
+function tests.aTypedTagOpensThePageOnItsWholeTagNeverAStart()
+    local _, _, _, ns = fresh({ bar = true })
+    local text = ""
+    local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
+    local function Typed(now)
+        ns.Filters._quickFilter = nil
+        text = now
+        ns.Filters:HandleQuickFilterTextChanged(box)
+        local def = ns.Filters:GetQuickFilter()
+        return def and def.instancePage and def.instancePage.name or nil
+    end
+    H.assertNil(Typed("@raz"), "three letters of one dungeon's name: waits")
+    H.assertNil(Typed("@ruinsofl"), "more of one dungeon's name: waits")
+    H.assertEq(Typed("@rfk"), "Razorfen Kraul", "its short name, whole")
+    H.assertEq(Typed("@ruinsoflordaeron"), "Ruins of Lordaeron", "its name, whole")
+    H.assertEq(Typed("@ruinsofl "), "Ruins of Lordaeron", "a start and a space picks it")
 end
 
 function tests.ctrlOpensThePageForTheRowsDungeon()

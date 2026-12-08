@@ -110,6 +110,22 @@ function InstancePage.ResolveToken(token)
     return nil
 end
 
+-- Whether a dungeon's name or short name starts with the tag and goes on.
+function InstancePage.LongerTag(token)
+    if type(token) ~= "string" or token == "" then return false end
+    Known()
+    local want = Squeeze(token)
+    local Abbrs = ns.Database and ns.Database.InstanceAbbrs
+    for _, info in ipairs(list) do
+        local squeezed = Squeeze(info.name)
+        if #squeezed > #want and squeezed:find(want, 1, true) == 1 then return true end
+        for _, abbr in ipairs(Abbrs and Abbrs(info.key) or {}) do
+            if #abbr > #want and abbr:find(want, 1, true) == 1 then return true end
+        end
+    end
+    return false
+end
+
 -- Its door at each spot the instance list gives, else the row it came from.
 local function Location(info, from)
     local rows = {}
