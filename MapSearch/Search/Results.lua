@@ -888,7 +888,11 @@ function MapSearch:SearchForUI(query, filters)
     Search.uiSearchCount = (Search.uiSearchCount or 0) + 1
     Search.uiScoredFor = nil
     if not query or query == "" or #query < 2 then return nil end
-    if self.HasWorldZoneCache and not self:HasWorldZoneCache() then return nil end
+    -- No zones yet: asked for, its end repaints the search.
+    if self.HasWorldZoneCache and not self:HasWorldZoneCache() then
+        if self.BuildWorldZoneCache then self:BuildWorldZoneCache() end
+        return nil
+    end
     uiParts.at = debugprofilestop and WorkClock() or 0
 
     -- Use the player's current zone as the local anchor so UI-bar map

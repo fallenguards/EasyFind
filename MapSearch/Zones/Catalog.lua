@@ -285,7 +285,10 @@ function MapSearch:BuildWorldZoneCache()
         return zones
     end, function(ok, zones)
         zoneCacheBuilding = false
-        if not ok or myGen ~= zoneCacheGen or type(zones) ~= "table" then return end
+        -- Reset while it ran (a loading screen's zone events): a build asked
+        -- for meanwhile found this one running, so this one builds again.
+        if ok and myGen ~= zoneCacheGen then mapSearch:BuildWorldZoneCache() return end
+        if not ok or type(zones) ~= "table" then return end
         cachedWorldZones = zones
         BuildWorldZonePrefixIndex(zones)
         if ns.MapSearch.ResetSearchPoisCache then ns.MapSearch.ResetSearchPoisCache() end
