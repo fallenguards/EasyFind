@@ -108,5 +108,15 @@ function tests.shippedRowsCarryNoProviderCategory()
     H.assertTrue(seen > 80, "read the shipped tree's categories: " .. seen)
 end
 
+-- EasyFind's own categories, which no extension's provider may take (an
+-- extension's "Gear Set" took the Equipment Manager's clicks, 2026-12-09):
+-- every core entry's, and never one an extension adds after.
+function tests.coreCategories_areEasyFindsOwnOnly()
+    local core = CategoryMap.CoreCategory
+    H.assertTrue(core["Gear Set"] == true and core["Mount"] == true and core["Command"] == true)
+    CategoryMap.Add({ key = "extTestSets", categories = { "Ext Test Set" } })
+    H.assertNil(core["Ext Test Set"], "an extension's category is its own")
+end
+
 local pass, fail, failures = H.runSuite("CategoryMap", tests)
 return { pass = pass, fail = fail, failures = failures }

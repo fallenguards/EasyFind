@@ -267,6 +267,10 @@ function tests.provider_refusesWhatCannotWork()
     API.RegisterExtension({ id = "e", name = "E", icon = 1 })
     API.RegisterSearchProvider({ key = "x", label = "X", extension = "e" })
     raises(function() API.RegisterSearchProvider({ key = "y", label = "Y", extension = "e", category = "x" }) end, "taken")
+    -- EasyFind's own category: the Equipment Manager's rows went to an
+    -- extension's handlers and a click errored (2026-12-09).
+    raises(function() API.RegisterSearchProvider({ key = "sets", label = "S", extension = "e", category = "Gear Set" }) end,
+        "EasyFind's own")
 end
 
 function tests.provider_borrowsItsExtensionIcon()

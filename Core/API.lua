@@ -751,6 +751,9 @@ function API.RegisterSearchProvider(def)
         if ns.CategoryMap.ProviderCategory[key] or Providers.byCategory[category] then
             Fail("RegisterSearchProvider", "key '" .. key .. "' is taken")
         end
+        if ns.CategoryMap.CoreCategory[category] then
+            Fail("RegisterSearchProvider", "category '" .. category .. "' is EasyFind's own: give the rows one of yours")
+        end
         p = {}
         for k, v in pairs(def) do p[k] = v end
         if p.icon == nil then p.icon, p.iconCoords = owner.icon, owner.iconCoords end

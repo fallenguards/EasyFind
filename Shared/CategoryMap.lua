@@ -96,12 +96,17 @@ local BucketByCategory = {}
 -- stale, filtered-out result set that never restored when re-enabled.
 local SkipKeyOrder = {}
 local skipSeen = {}
+-- EasyFind's own categories, before any extension adds its: an extension's
+-- provider never takes one (its handlers then answered every row of it:
+-- an extension's "Gear Set" took the Equipment Manager's clicks, 2026-12-09).
+local CoreCategory = {}
 
 for i = 1, #ENTRIES do
     local e = ENTRIES[i]
     ProviderCategory[e.providerKey or e.key] = e.categories[1]
     for j = 1, #e.categories do
         local cat = e.categories[j]
+        CoreCategory[cat] = true
         if not skipSeen[cat] then
             skipSeen[cat] = true
             SkipKeyOrder[#SkipKeyOrder + 1] = cat
@@ -120,6 +125,7 @@ ProviderCategory.addonOptions = nil
 
 CategoryMap.ProviderCategory = ProviderCategory
 CategoryMap.BucketByCategory = BucketByCategory
+CategoryMap.CoreCategory = CoreCategory
 
 local function EntryOff(filters, e)
     if filters[e.key] == false then return true end
