@@ -6464,9 +6464,12 @@ end
 
 -- Paste-a-code dialog shared by every import (themes, notes): a title, a
 -- multi-line box, Import. opts: { title, hint, acceptText, onAccept(text),
--- text (a text to copy: the box keeps it, selected; Ctrl+C says Copied) }.
+-- text (a text to copy: the box keeps it, selected; Ctrl+C says Copied;
+-- wider, with Select all) }. The box scrolls by wheel, bar and its caret.
 do
 local pasteDialog
+local PASTE_W, COPY_W = 420, 540
+local BOX_PAD_X, BAR_ROOM = 8, 14
 
 local function BuildPasteDialog()
     local f = CreateFrame("Frame", "EasyFindPasteDialog", UIParent)
@@ -6496,8 +6499,8 @@ local function BuildPasteDialog()
     ns.SetRoundedRectFill(boxFrame, 0.02, 0.02, 0.03, 1)
 
     local scroll = CreateFrame("ScrollFrame", "EasyFindPasteDialogScroll", boxFrame)
-    scroll:SetPoint("TOPLEFT", 8, -8)
-    scroll:SetPoint("BOTTOMRIGHT", -14, 8)
+    scroll:SetPoint("TOPLEFT", BOX_PAD_X, -8)
+    scroll:SetPoint("BOTTOMRIGHT", -BAR_ROOM, 8)
     -- keeps focus: a paste box: it holds the caret until its dialog closes
     local editBox = CreateFrame("EditBox", nil, scroll)
     editBox:SetMultiLine(true)
@@ -6515,8 +6518,22 @@ local function BuildPasteDialog()
         if key == "C" and IsControlKeyDown() and f._copyText then Utils.FlashCopied(boxFrame) end
     end)
     scroll:SetScrollChild(editBox)
-    f.editBox, f.boxFrame = editBox, boxFrame
-    Utils.CreateMinimalScrollBar(scroll, boxFrame)
+    f.editBox, f.boxFrame, f.scroll = editBox, boxFrame, scroll
+    local bar = Utils.CreateMinimalScrollBar(scroll, boxFrame, { moreBelow = true })
+    f.bar = bar
+    editBox:EnableMouseWheel(true)
+    editBox:SetScript("OnMouseWheel", function(_, delta) bar:ScrollByDelta(delta) end)
+    -- The caret kept in view, as the game's own multi-line boxes do.
+    editBox:SetScript("OnCursorChanged", function(_, _, y, _, h)
+        local view, top = scroll:GetHeight(), scroll:GetVerticalScroll()
+        local range = scroll:GetVerticalScrollRange()
+        if view <= 0 or range <= 0 then return end
+        if -y < top then
+            scroll:SetVerticalScroll(mmax(0, -y))
+        elseif -y + h > top + view then
+            scroll:SetVerticalScroll(mmin(range, -y + h - view))
+        end
+    end)
 
     f.acceptBtn = ns.CreateModernButton(f, L["SHORTKEY_IMPORT"], 90, 22)
     f.acceptBtn:SetPoint("BOTTOMRIGHT", -14, 12)
@@ -6527,9 +6544,14 @@ local function BuildPasteDialog()
         if onAccept then onAccept(text) end
     end)
 
+    f.selectBtn = ns.CreateModernButton(f, L["PASTE_SELECT_ALL"], 90, 22)
+    f.selectBtn:SetPoint("RIGHT", f.acceptBtn, "LEFT", -8, 0)
+    f.selectBtn:SetScript("OnClick", function()
+        f.editBox:SetFocus()
+        f.editBox:HighlightText()
+    end)
+
     f.hint = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    f.hint:SetPoint("BOTTOMLEFT", 14, 8)
-    f.hint:SetPoint("TOPRIGHT", f.acceptBtn, "TOPLEFT", -10, 6)
     f.hint:SetJustifyH("LEFT")
     f.hint:SetJustifyV("MIDDLE")
 
@@ -6555,17 +6577,30 @@ function ns.ShowPasteDialog(opts)
     f.hint:SetText(opts.hint or L["SHORTKEY_IMPORT_HINT"])
     f.acceptBtn:SetText(opts.acceptText or L["SHORTKEY_IMPORT"])
     ns.FitButtonRow({ f.acceptBtn }, 200, 0, 90)
+    local copy = opts.text ~= nil
+    f.selectBtn:SetShown(copy)
+    if copy then ns.FitButtonRow({ f.selectBtn }, 200, 0, 90) end
+    f.hint:ClearAllPoints()
+    f.hint:SetPoint("BOTTOMLEFT", 14, 8)
+    f.hint:SetPoint("TOPRIGHT", copy and f.selectBtn or f.acceptBtn, "TOPLEFT", -10, 6)
     f._onAccept, f._copyText = opts.onAccept, opts.text
-    f:SetHeight(opts.text and 340 or 196)
-    f.boxFrame:SetHeight(opts.text and 252 or 112)
+    local width = copy and COPY_W or PASTE_W
+    f:SetSize(width, copy and 340 or 196)
+    f.editBox:SetWidth(width - 28 - BOX_PAD_X - BAR_ROOM)
+    f.boxFrame:SetHeight(copy and 252 or 112)
     f.editBox:SetText(opts.text or "")
     f.editBox:SetCursorPosition(0)
+    f.scroll:SetVerticalScroll(0)
     ns.KeepTextShaded(f)
     f:Show()
     Utils.SafeAfter(0, function()
         if not f:IsShown() then return end
         f.editBox:SetFocus()
         if f._copyText then f.editBox:HighlightText() end
+        -- Laid out now: the bar and the chevron while the text runs past the box.
+        local more = f.scroll:GetVerticalScrollRange() > 1
+        f.bar:SetShown(more)
+        if more then f.bar:UpdateThumb() end
     end)
 end
 end

@@ -1262,6 +1262,7 @@ L["FEEDBACK_LINK_FEATURE"]               = "此連結會開啟一個用於建議
 L["FEEDBACK_LINK_ROUTE"]                 = "此連結會開啟一個已填好這條路線的GitHub表單。按Ctrl+C複製，然後貼到瀏覽器中。"
 L["REPORT_HINT"]                         = "按Ctrl+C複製，然後貼到GitHub或CurseForge上的錯誤回報中。"
 L["REPORT_FORM"]                         = "錯誤表單"
+L["PASTE_SELECT_ALL"]                   = "全選"
 L["NOTES_OPT_CHAT_NAMES"]                = "聊天中名字上的筆記"
 L["NOTES_OPT_CHAT_NAMES_TT"]             = "將滑鼠懸停在聊天中的玩家名字上，查看你關於他的筆記。"
 L["NOTES_OPT_CLICK_HINT"]                = "提示資訊中的筆記提示"

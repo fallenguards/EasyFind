@@ -822,6 +822,7 @@ L["FEEDBACK_LINK_FEATURE"]              = "This link opens a GitHub form to sugg
 L["FEEDBACK_LINK_ROUTE"]                = "This link opens a GitHub form already filled in with this route. Press Ctrl+C to copy it, then paste it into your browser."
 L["REPORT_HINT"]                        = "Press Ctrl+C, then paste it into your bug report on GitHub or CurseForge."
 L["REPORT_FORM"]                        = "Bug form"
+L["PASTE_SELECT_ALL"]                   = "Select all"
 L["COPY_ROW_TT"]                        = "Hold Ctrl and press C while this row is highlighted to copy to your clipboard, then paste anywhere with Ctrl+V."
 L["COPY_ROW_TT_RESULT"]                 = "|cff70d6ffAlso works on the result itself: hover it and press Ctrl+C.|r"
 L["COPY_ROW_TT_CELL"]                   = "Also works on the icon itself: hover it and press Ctrl+C."

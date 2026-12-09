@@ -1262,6 +1262,7 @@ L["FEEDBACK_LINK_FEATURE"]               = "이 링크는 기능을 제안하는
 L["FEEDBACK_LINK_ROUTE"]                 = "이 링크는 이 경로가 미리 채워진 GitHub 양식을 엽니다. Ctrl+C로 복사한 뒤 브라우저에 붙여 넣으세요."
 L["REPORT_HINT"]                         = "Ctrl+C로 복사한 뒤 GitHub나 CurseForge의 버그 신고에 붙여 넣으세요."
 L["REPORT_FORM"]                         = "버그 양식"
+L["PASTE_SELECT_ALL"]                   = "모두 선택"
 L["NOTES_OPT_CHAT_NAMES"]                = "채팅의 이름에 메모 표시"
 L["NOTES_OPT_CHAT_NAMES_TT"]             = "채팅에서 플레이어 이름에 마우스를 올리면 그에 대한 메모가 보입니다."
 L["NOTES_OPT_CLICK_HINT"]                = "툴팁에 메모 안내"

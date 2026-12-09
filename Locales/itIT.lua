@@ -1262,6 +1262,7 @@ L["FEEDBACK_LINK_FEATURE"]               = "Questo link apre un modulo GitHub pe
 L["FEEDBACK_LINK_ROUTE"]                 = "Questo link apre un modulo GitHub già compilato con questo percorso. Premi Ctrl+C per copiarlo, poi incollalo nel browser."
 L["REPORT_HINT"]                         = "Premi Ctrl+C, poi incollalo nella tua segnalazione su GitHub o CurseForge."
 L["REPORT_FORM"]                         = "Modulo bug"
+L["PASTE_SELECT_ALL"]                   = "Seleziona tutto"
 L["NOTES_OPT_CHAT_NAMES"]                = "Note sui nomi in chat"
 L["NOTES_OPT_CHAT_NAMES_TT"]             = "Passa il mouse sul nome di un giocatore in chat per vedere le tue note su di lui."
 L["NOTES_OPT_CLICK_HINT"]                = "Suggerimento nota nei tooltip"

@@ -1262,6 +1262,7 @@ L["FEEDBACK_LINK_FEATURE"]               = "Эта ссылка открывае
 L["FEEDBACK_LINK_ROUTE"]                 = "Эта ссылка открывает форму GitHub, уже заполненную этим маршрутом. Нажмите Ctrl+C, чтобы скопировать ее, и вставьте в браузер."
 L["REPORT_HINT"]                         = "Нажмите Ctrl+C и вставьте это в отчет об ошибке на GitHub или CurseForge."
 L["REPORT_FORM"]                         = "Форма отчета"
+L["PASTE_SELECT_ALL"]                   = "Выделить всё"
 L["NOTES_OPT_CHAT_NAMES"]                = "Заметки на именах в чате"
 L["NOTES_OPT_CHAT_NAMES_TT"]             = "Наведите курсор на имя игрока в чате, чтобы увидеть свои заметки о нем."
 L["NOTES_OPT_CLICK_HINT"]                = "Подсказка о заметке в подсказках"
