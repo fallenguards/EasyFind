@@ -68,6 +68,14 @@ local ZONE_ABBREVIATIONS = {
 
 MapUtils.PARENT_OVERRIDES = PARENT_OVERRIDES
 MapUtils.ZONE_ABBREVIATIONS = ZONE_ABBREVIATIONS
+-- The cities those names stand for, by map id (retail's, then the classic
+-- clients' and Forever's): a shorthand finds its city in every language.
+MapUtils.CITY_MAP_IDS = {
+    ["stormwind city"] = { 84, 1453 }, orgrimmar = { 85, 1454 }, ironforge = { 87, 1455 },
+    ["thunder bluff"] = { 88, 1456 }, undercity = { 90, 1458 }, darnassus = { 89, 1457 },
+    ["the exodar"] = { 103, 1947 }, ["silvermoon city"] = { 110, 1954 }, ["shattrath city"] = { 111, 1955 },
+    dalaran = { 125, 627 },
+}
 
 -- The top of the map tree, as the children of the Cosmic map (946) on
 -- retail. A client whose Cosmic map lists nothing (the WoW Forever beta)

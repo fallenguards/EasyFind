@@ -15,6 +15,7 @@ local wipe = wipe
 local GetMapInfo = C_Map.GetMapInfo
 local GetMapChildrenInfo = C_Map.GetMapChildrenInfo
 local ZONE_ABBREVIATIONS = MapUtils.ZONE_ABBREVIATIONS
+local CITY_MAP_IDS = MapUtils.CITY_MAP_IDS
 
 local function ZoneMatchLess(a, b)
     if a.score ~= b.score then return a.score > b.score end
@@ -179,6 +180,12 @@ local function IndexWorldZoneText(zone, text)
     end
 end
 
+-- The zone with this map id is the city an English name stands for.
+function MapSearch.IsCityOf(target, mapID)
+    local ids = CITY_MAP_IDS and CITY_MAP_IDS[target]
+    return ids ~= nil and mapID ~= nil and (ids[1] == mapID or ids[2] == mapID)
+end
+
 local function BuildWorldZonePrefixIndex(zones)
     wipe(worldZonePrefixIndex)
     wipe(worldZoneByName)
@@ -193,6 +200,18 @@ local function BuildWorldZonePrefixIndex(zones)
             byName[zone.nameLower] = sameName
         end
         sameName[#sameName + 1] = zone
+    end
+    -- A city under another language's name answers to the English one's
+    -- shorthands too ("sw" on a German client).
+    for target, ids in pairs(CITY_MAP_IDS or {}) do
+        for i = 1, #zones do
+            local zone = zones[i]
+            if zone.nameLower ~= target and (zone.mapID == ids[1] or zone.mapID == ids[2]) then
+                local list = byName[target] or {}
+                byName[target] = list
+                list[#list + 1] = zone
+            end
+        end
     end
     -- Register abbreviations under the SAME 1/2-char buckets the query
     -- lookup probes (a full-string key like "smc" was unreachable: the
@@ -374,8 +393,11 @@ function MapSearch:SearchZones(query)
         end
         local score = ns.Database:ScoreName(nameLower, query, qLen)
 
-        if abbrevTarget and nameLower == abbrevTarget then
-            score = mmax(score, 200)
+        -- A city's shorthand typed whole is an abbreviation: as a short keyword
+        -- scores (600), over a name that merely starts with it; at 200 "sw"
+        -- and "tb" lost Stormwind and Thunder Bluff to quests placed there.
+        if abbrevTarget and (nameLower == abbrevTarget or MapSearch.IsCityOf(abbrevTarget, zone.mapID)) then
+            score = mmax(score, 600)
         end
 
         if score >= 50 then

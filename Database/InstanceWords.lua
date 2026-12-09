@@ -40,6 +40,7 @@ local INSTANCE_ABBRS = {
     ["ahn'qiraj temple"]  = {"aq", "aq40"},
     ["temple of ahn'qiraj"] = {"aq", "aq40"},
     ["naxxramas"]         = {"nax", "naxx"},
+    ["ruins of lordaeron"] = {"rol"},
     ["ramparts"]          = {"ramps", "hfr"},
     ["hellfire ramparts"] = {"ramps", "hfr", "ramparts"},
     ["blood furnace"]     = {"bf", "furnace"},
@@ -76,8 +77,26 @@ local INSTANCE_ABBRS = {
 }
 ns.INSTANCE_ABBRS = INSTANCE_ABBRS
 
+-- Another language's instance names answer to the English short names: each
+-- instance the clients list by id (ns.FOREVER_INSTANCES, English names) gets
+-- its name in the client's language once, from the game ("bwl" for
+-- Pechschwingenhort).
+local localizedDone = false
+local function AddLocalizedNames()
+    local list, ZoneText = ns.FOREVER_INSTANCES, GetRealZoneText
+    if not (list and ZoneText) then return end
+    localizedDone = true
+    for _, inst in ipairs(list) do
+        local abbrs = inst.n and INSTANCE_ABBRS[slower(inst.n)]
+        local name = abbrs and ZoneText(inst.id)
+        local loc = type(name) == "string" and name ~= "" and slower(name)
+        if abbrs and loc and not INSTANCE_ABBRS[loc] then INSTANCE_ABBRS[loc] = abbrs end
+    end
+end
+
 function Database.InstanceAbbrs(instLower)
     if not instLower then return nil end
+    if not localizedDone then AddLocalizedNames() end
     local hit = INSTANCE_ABBRS[instLower]
     if hit then return hit end
     local bare = (instLower:gsub("^the ", ""))
