@@ -1,8 +1,8 @@
 local _, ns = ...
 
--- A provider's pages under its @scope (MINOR 15): "feet" on @bis shows that
--- page, a word's start offers the pages over the results; Space or Tab
--- after it makes it a pill (@bis @Feet) that Backspace leaves.
+-- A provider's pages under its @scope (MINOR 15): "@feet" on @bis lists the
+-- pages it starts; Space or Tab makes one a pill (@bis @Feet) that Backspace
+-- leaves. A plain word is a search, never a page (an item's name may start so).
 local ScopePages = {}
 ns.ScopePages = ScopePages
 
@@ -74,63 +74,48 @@ local function SetEntry(n, data)
     e.isSectionHeader = nil
 end
 
--- The page the text names whole, or the pages an @ word starts (its whole
--- word too, for Space to take), drawn here; false leaves the search to run.
+-- The pages an @ word starts, drawn here; false leaves the search to run.
 function ScopePages:ShowView(scope, text)
     local tag = text:match("^@(%S*)$")
-    if tag then
-        Match(scope, Fold(tag))
-        if tag == "" then
-            for _, page in ipairs(scope.pages()) do
-                if Valid(page) then found[#found + 1] = page end
-            end
+    if not tag then return false end
+    Match(scope, Fold(tag))
+    if tag == "" then
+        for _, page in ipairs(scope.pages()) do
+            if Valid(page) then found[#found + 1] = page end
         end
-        local n = #found
-        for i = 1, n do SetEntry(i, PageDef(scope, found[i]).offer) end
-        if n == 0 then
-            n = 1
-            SetEntry(1, { name = _G["BROWSE_NO_RESULTS"] or L["CHAR_NO_MATCH"], category = "Quick Filter",
-                          noPin = true, noLearn = true, noMenu = true, lookupRow = true })
-        end
-        for i = n + 1, #entries do entries[i] = nil end
-        ns.Results:ShowHierarchicalResults(entries)
-        return true
     end
-    local whole = Match(scope, Fold(text))
-    if not whole then return false end
-    ns.RowsPage:ShowView(PageDef(scope, whole), "")
+    local n = #found
+    for i = 1, n do SetEntry(i, PageDef(scope, found[i]).offer) end
+    if n == 0 then
+        n = 1
+        SetEntry(1, { name = _G["BROWSE_NO_RESULTS"] or L["CHAR_NO_MATCH"], category = "Quick Filter",
+                      noPin = true, noLearn = true, noMenu = true, lookupRow = true })
+    end
+    for i = n + 1, #entries do entries[i] = nil end
+    ns.Results:ShowHierarchicalResults(entries)
     return true
-end
-
--- The pages the text starts, as rows over the search's results, in the
--- provider's order: a click opens one.
-function ScopePages:Offer(scope, text, combined)
-    Match(scope, Fold(text or ""))
-    for i = 1, #found do
-        combined[#combined + 1] = { data = PageDef(scope, found[i]).offer, score = 1e300 - i * 1e290 }
-    end
 end
 
 local function Open(scope, page, rest)
     return ns.Filters:ApplyQuickFilter(PageDef(scope, page), rest or "")
 end
 
--- Space after a page's word ("feet ", "@feet "): its pill, the rest the text.
+-- Space after a page's @ word ("@feet "): its pill, the rest the text.
 function ScopePages:AcceptTyped(editBox)
     local scope = ns.Filters:GetQuickFilter()
     if not (scope and scope.pages and editBox) then return false end
-    local word, rest = (editBox:GetText() or ""):match("^%s*@?(%S+)%s+(.-)%s*$")
+    local word, rest = (editBox:GetText() or ""):match("^%s*@(%S+)%s+(.-)%s*$")
     if not word then return false end
     local _, first = Match(scope, Fold(word))
     return first ~= nil and Open(scope, first, rest)
 end
 
--- Tab on a page's word or its start: the first page it starts.
+-- Tab on a page's @ word or its start: the first page it starts.
 function ScopePages:AcceptTab(editBox)
     local scope = ns.Filters:GetQuickFilter()
     if not (scope and scope.pages and editBox) then return false end
     local text = editBox:GetText() or ""
-    local word = text:sub(1, editBox:GetCursorPosition() or #text):match("^%s*@?(%S+)$")
+    local word = text:sub(1, editBox:GetCursorPosition() or #text):match("^%s*@(%S+)$")
     if not word then return false end
     local _, first = Match(scope, Fold(word))
     local page = first or found[1]

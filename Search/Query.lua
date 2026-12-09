@@ -640,7 +640,7 @@ function Search:OnSearchTextChangedNow(text, force)
         if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text) end
         return
     end
-    -- A scope's page by its word ("feet" on @bis; Search/ScopePages.lua).
+    -- A scope's pages by an @ word ("@feet" on @bis; Search/ScopePages.lua).
     if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or "") then return end
     -- A vendor's wares page (Search/ItemSources.lua).
     if quickFilter and quickFilter.vendorWares then
@@ -1247,8 +1247,6 @@ function Search:OnSearchTextChangedNow(text, force)
     if answerEntry then
         combined[#combined + 1] = { data = answerEntry, score = math.huge }
     end
-    -- The scope's pages the text starts, over its results.
-    if quickFilter and quickFilter.pages then ns.ScopePages:Offer(quickFilter, text, combined) end
     -- Skip the natural copy of any alias-promoted row (see the alias
     -- injection above); the isAlias wrapper at the front is the one shown.
     local promoted = SCRATCH.aliasSeen
