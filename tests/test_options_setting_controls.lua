@@ -37,8 +37,8 @@ function tests.everySelectorIsADropdown()
     env.ns = { CreateRoundedRectBorder = function() end, SetRoundedRectBarHeight = function() end }
     env.mmax, env.mfloor = math.max, math.floor
     env.OPT_FONTS = setmetatable({}, { __index = function(_, name) return "EasyFindOptions" .. name end })
-    local chunk = slice(source("Apps/Options/OptionsPanel.lua"), "local function AddFlyoutOptions",
-        "\nlocal function ") .. "\nreturn AddFlyoutOptions"
+    local chunk = slice(source("Apps/Options/OptionsPanel.lua"), "local FLYOUT_MAX_ROWS",
+        "\nlocal function AddFlyoutFooter") .. "\nreturn AddFlyoutOptions"
     local AddFlyoutOptions = assert(load(chunk, "=OptionsPanel.lua AddFlyoutOptions", "t", env))()
     local shown = "Friz Quadrata"
     local row = {}

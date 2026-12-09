@@ -611,6 +611,11 @@ local function HoverPreview(flyout, getter, apply)
     return Hover, Keep
 end
 
+-- Past FLYOUT_MAX_ROWS choices the list scrolls inside that height, with
+-- its bar and a chevron while more lies below (2026-12-09: "menu is getting
+-- long. make it fixed max height and add scrolling").
+local FLYOUT_MAX_ROWS, FLYOUT_ROW, FLYOUT_BAR_ROOM = 12, 20, 8
+
 -- onHover(value): a choice under the cursor, for a preview of it.
 local function AddFlyoutOptions(flyout, choices, itemWidth, onSelect, labelFn, styleFn, onHover)
     -- The selector's row as a dropdown in the search bar: these choices, the
@@ -632,11 +637,29 @@ local function AddFlyoutOptions(flyout, choices, itemWidth, onSelect, labelFn, s
             end,
         }
     end
-    local rows = {}
+    local rows, holder, top, scroll = {}, flyout, -3, nil
+    if #choices > FLYOUT_MAX_ROWS then
+        scroll = CreateFrame("ScrollFrame", nil, flyout)
+        scroll:SetPoint("TOPLEFT", flyout, "TOPLEFT", 0, -3)
+        scroll:SetPoint("TOPRIGHT", flyout, "TOPRIGHT", 0, -3)
+        scroll:SetHeight(FLYOUT_MAX_ROWS * FLYOUT_ROW)
+        holder = CreateFrame("Frame", nil, scroll)
+        holder:SetSize(itemWidth + 6, #choices * FLYOUT_ROW)
+        scroll:SetScrollChild(holder)
+        top = 0
+        local bar = Utils.CreateMinimalScrollBar(scroll, flyout, { moreBelow = true })
+        flyout:HookScript("OnShow", function()
+            scroll:SetVerticalScroll(0)
+            bar:Show()
+            bar:UpdateThumb(#choices * FLYOUT_ROW, FLYOUT_MAX_ROWS * FLYOUT_ROW)
+        end)
+        flyout:SetHeight(FLYOUT_MAX_ROWS * FLYOUT_ROW + 6)
+        flyout._efScroll = scroll
+    end
     for i, name in ipairs(choices) do
-        local flyoutBtn = CreateFrame("Button", nil, flyout)
+        local flyoutBtn = CreateFrame("Button", nil, holder)
         flyoutBtn:SetSize(itemWidth, 18)
-        flyoutBtn:SetPoint("TOPLEFT", flyout, "TOPLEFT", 3, -3 - (i - 1) * 20)
+        flyoutBtn:SetPoint("TOPLEFT", holder, "TOPLEFT", 3, top - (i - 1) * FLYOUT_ROW)
         local rowBg = CreateFrame("Frame", nil, flyoutBtn)
         rowBg:SetAllPoints()
         rowBg:EnableMouse(false)
@@ -675,11 +698,50 @@ local function AddFlyoutOptions(flyout, choices, itemWidth, onSelect, labelFn, s
         if w > contentW then contentW = w end
     end
     local rowW = mmax(itemWidth, mfloor(contentW + 0.5))
-    if rowW > itemWidth then
+    if rowW > itemWidth or scroll then
         for i = 1, #rows do rows[i]:SetWidth(rowW) end
-        flyout:SetWidth(rowW + 6)
+        flyout:SetWidth(rowW + 6 + (scroll and FLYOUT_BAR_ROOM or 0))
+        if scroll then holder:SetWidth(rowW + 6) end
     end
     return rows
+end
+
+-- A last row under the choices, apart from them and never scrolled away:
+-- an action, not a choice (the picker's Find more).
+local function AddFlyoutFooter(flyout, label, onClick)
+    local line = flyout.ringInset:CreateTexture(nil, "ARTWORK")
+    line:SetHeight(1)
+    line:SetPoint("BOTTOMLEFT", flyout, "BOTTOMLEFT", 8, 3 + FLYOUT_ROW + 3)
+    line:SetPoint("BOTTOMRIGHT", flyout, "BOTTOMRIGHT", -8, 3 + FLYOUT_ROW + 3)
+    line:SetColorTexture(1, 1, 1, 0.12)
+    local row = CreateFrame("Button", nil, flyout)
+    row:SetHeight(18)
+    row:SetPoint("BOTTOMLEFT", flyout, "BOTTOMLEFT", 3, 3)
+    row:SetPoint("BOTTOMRIGHT", flyout, "BOTTOMRIGHT", -3, 3)
+    local rowBg = CreateFrame("Frame", nil, row)
+    rowBg:SetAllPoints()
+    rowBg:EnableMouse(false)
+    ns.CreateRoundedRectBorder(rowBg)
+    ns.SetRoundedRectBarHeight(rowBg, 9)
+    HideRoundedFrameBorder(rowBg)
+    PaintRoundedFill(rowBg, 1, 1, 1, 0)
+    local text = row:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontHighlightSmall)
+    text:SetPoint("LEFT", row, "LEFT", 6, 0)
+    text:SetPoint("RIGHT", row, "RIGHT", -6, 0)
+    text:SetJustifyH("LEFT")
+    text:SetText(label)
+    local link = ns.LINK_COLOR or { 0.44, 0.84, 1.0 }
+    text:SetTextColor(link[1], link[2], link[3], 1)
+    text._efOwnColor = true
+    row:SetScript("OnEnter", function() PaintRoundedFill(rowBg, 1, 1, 1, 0.06) end)
+    row:SetScript("OnLeave", function() PaintRoundedFill(rowBg, 1, 1, 1, 0) end)
+    row:SetScript("OnClick", function()
+        flyout:Hide()
+        onClick()
+    end)
+    flyout:SetHeight(flyout:GetHeight() + FLYOUT_ROW + 7)
+    flyout:SetWidth(mmax(flyout:GetWidth(), mfloor(text:GetUnboundedStringWidth() + 18 + 0.5)))
+    return row
 end
 
 -- Stays a CheckButton so existing option code can keep using SetChecked /
@@ -5256,6 +5318,7 @@ end
 -- one" row here uses: visibility, size, result rows), sitting right of
 -- the tab title. Its width is measured from the widest page name.
 -- Rebuilt when a page registers after the panel was built.
+local EXTENSIONS_SEARCH_URL = "https://www.curseforge.com/members/fallenguard/projects?page=1&search=easyfind"
 local pickerSerial = 0
 local function LayoutExtensionPicker()
     if optionsFrame and optionsFrame.InvalidateSettingsIndex then optionsFrame.InvalidateSettingsIndex() end
@@ -5315,6 +5378,12 @@ local function LayoutExtensionPicker()
     AddFlyoutOptions(flyout, values, width - 6, function(id)
         SelectExtensionPage(id)
     end, LabelFor)
+    -- Every EasyFind extension on CurseForge, as a link to copy.
+    AddFlyoutFooter(flyout, L["EXT_FIND_MORE"], function()
+        ns.ShowThemedDialog({ text = L["EXT_FIND_MORE"] .. "\n" .. L["EXT_PAGE_COPY"], hasEditBox = true,
+            readOnly = true, editBoxDefault = EXTENSIONS_SEARCH_URL, single = true,
+            acceptText = _G["OKAY"] or "Okay" })
+    end)
     extensionsTab.picker = {
         button = btnFrame, flyout = flyout,
         Refresh = function() btnText:SetText(LabelFor(extensionCurrent)) end,
