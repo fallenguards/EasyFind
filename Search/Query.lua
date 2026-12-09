@@ -1256,7 +1256,15 @@ function Search:OnSearchTextChangedNow(text, force)
         if r.isAlias or not IsPromoted(promoted, d) then
             combined[#combined + 1] = r
             local itemID = d and d.itemID
-            if itemID and ITEM_ROW_CATEGORY[d.category] then seenCatalogItems[itemID] = r end
+            -- A row acting as the item's (sources on a click) stands in for
+            -- it; the player's own bag row does not (use, bags, drag), so
+            -- a stand-in, when there is one too, is the one kept.
+            if itemID and ITEM_ROW_CATEGORY[d.category] then
+                local seen = seenCatalogItems[itemID]
+                if not seen or (seen ~= true and seen.data.category == "Bag" and not seen.data.storedRemote) then
+                    seenCatalogItems[itemID] = r
+                end
+            end
         end
     end
     if mapResults then
@@ -1301,11 +1309,15 @@ function Search:OnSearchTextChangedNow(text, force)
                 local hitData = hit.data
                 if cut then hit.score = hit.score - 1 end
                 local twin = hitData and hitData.itemID and seenCatalogItems[hitData.itemID]
-                if not twin then
-                    combined[#combined + 1] = hit
-                elseif twin ~= true and (twin.score or 0) < hit.score then
+                if twin ~= true and twin and (twin.score or 0) < hit.score then
                     -- The row standing for the item ranks as the catalog would.
                     twin.score = hit.score
+                end
+                -- Beside the player's own bag row the item row shows too: what
+                -- you do with one in your bags is not what you do with the item
+                -- ("they should have separate rows", 2026-12-09).
+                if not twin or (twin ~= true and twin.data.category == "Bag" and not twin.data.storedRemote) then
+                    combined[#combined + 1] = hit
                 end
             end
         end

@@ -62,16 +62,28 @@ function tests.catalogScan_takesTheCutQueryUnderAnItemSteer()
 end
 
 function tests.itemRows_keepTheCatalogCopyOut()
-    H.assertTrue(src:find("ITEM_ROW_CATEGORY[d.category] then seenCatalogItems[itemID] = r", 1, true) ~= nil,
+    H.assertTrue(src:find("if itemID and ITEM_ROW_CATEGORY[d.category] then", 1, true) ~= nil
+        and src:find("seenCatalogItems[itemID] = r", 1, true) ~= nil,
         "a held, banked or dropped item marks its catalog twin with its own row")
     -- The row standing for the item ranks as the catalog would: a Loot row's
     -- band (115) sank Cruel Barb from 2 to 55 at "cru" (the Era audit, 2026-11-01).
-    H.assertTrue(src:find("elseif twin ~= true and (twin.score or 0) < hit.score then", 1, true) ~= nil)
+    H.assertTrue(src:find("if twin ~= true and twin and (twin.score or 0) < hit.score then", 1, true) ~= nil)
     H.assertTrue(src:find("twin.score = hit.score", 1, true) ~= nil)
     for _, cat in ipairs({ "Bag", "Bank", "Warband", "Loot" }) do
         H.assertTrue(src:find("ITEM_ROW_CATEGORY = {[^}]*" .. cat .. " = true") ~= nil, cat .. " is an item row")
     end
     H.assertTrue(src:find("ITEM_ROW_CATEGORY = {[^}]*Profession") == nil, "a recipe is not the item it makes")
+end
+
+-- The player's own bag row uses the item; the item row opens where it comes
+-- from: both show (a held Shrunken Head had no way to its sources, 2026-12-09).
+-- An alt's or a bank's row (storedRemote) clicks to sources and still stands in.
+function tests.ownBagRow_keepsTheItemRowBesideIt()
+    local guard = 'if not twin or (twin ~= true and twin.data.category == "Bag" and not twin.data.storedRemote) then'
+    H.assertTrue(src:find(guard .. "\n" .. string.rep(" ", 20) .. "combined[#combined + 1] = hit", 1, true) ~= nil,
+        "the item row is added beside a live bag row")
+    H.assertTrue(src:find('seen ~= true and seen.data.category == "Bag" and not seen.data.storedRemote', 1, true) ~= nil,
+        "a stand-in replaces a live bag row as the twin, never the other way")
 end
 
 -- Equal scores sort by kind before the shorter name: items the player
