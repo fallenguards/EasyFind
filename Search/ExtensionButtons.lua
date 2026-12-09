@@ -1073,7 +1073,8 @@ function ExtensionButtons:ShowAppMenu(anchor, app, inMenu)
             onClick = function()
                 local x, y = GetCursorPosition()
                 local scale = UIParent:GetEffectiveScale()
-                ExtensionButtons:CreateButtonAt(appID, x / scale, y / scale)
+                local btn = ExtensionButtons:CreateButtonAt(appID, x / scale, y / scale)
+                if btn then ExtensionButtons:Carry(btn) end
             end,
         }
     end
@@ -1376,9 +1377,45 @@ local function DragLoop(btn)
     end
 end
 
+-- A button just popped out rides the cursor above every menu until a left
+-- click drops it where a drag's release would; Escape takes it away
+-- (2026-12-09: "place it under cursor and follow cursor around").
+local function EndCarry(btn, keep)
+    btn._carrying = nil
+    btn:SetScript("OnUpdate", nil)
+    btn:SetFrameStrata(btn._carryStrata or "HIGH")
+    btn._carryStrata = nil
+    DisarmDragEscape()
+    if keep then
+        btn._dragged = true   -- the release that follows is no click
+        MoveEnd(btn)
+    else
+        ShowTrash(false)
+        ShowFoldTarget(nil)
+        ExtensionButtons:RemoveButton(btn)
+    end
+end
+
+function ExtensionButtons:Carry(btn)
+    btn._carrying = true
+    btn._carryStrata = btn:GetFrameStrata()
+    btn:SetFrameStrata("TOOLTIP")
+    GameTooltip:Hide()
+    if ns.HideTogglePopup then ns.HideTogglePopup("EasyFindExtensionAppPopup") end
+    ShowTrash(true)
+    ArmDragEscape(function() EndCarry(btn, false) end)
+    btn:SetScript("OnUpdate", MoveTick)
+    MoveTick(btn)
+end
+
 -- A press on the button: a click if released in place; past a few pixels
--- (and unlocked) the button follows the cursor until release.
+-- (and unlocked) the button follows the cursor until release. A carried
+-- button: the press drops it.
 local function ButtonPress(self, button)
+    if self._carrying then
+        if button == "LeftButton" then EndCarry(self, true) end
+        return
+    end
     if button ~= "LeftButton" then return end
     local x, y = CursorUI()
     self._press = { x = x, y = y }
@@ -1468,7 +1505,7 @@ local function CreateButtonFrame(index, rec)
         end
     end)
     btn:SetScript("OnEnter", function(self)
-        if self._dragging then return end
+        if self._dragging or self._carrying then return end
         ShowTooltip(self)
         -- Resizing is for free buttons only: the ring and the bar fix the size.
         if not (self.rec.locked or self.rec.micro or self.rec.angle) then self.grabber:Show() end
