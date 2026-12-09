@@ -4,6 +4,13 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Toys in search**: every toy you own is found right after you log in, without opening the Toy Box first. Toys you do not own no longer show as toy rows unless Not Collected is checked in the toy filter
+
+---
+
 ## [5.12.0] - 2026-12-09
 
 ### Added

@@ -2537,6 +2537,63 @@ function Database:PopulateDynamicHousingAsync(done)
     end
 end
 
+-- Toys and heirlooms whose names the game had not loaded when their list was
+-- read: each is asked for once a session, and their arrival rebuilds that list.
+-- A toy read shorter than the Toy Box's own collected count caught the
+-- collection still loading at login: read again shortly, a few times at most.
+Database.LateNames = { pending = {}, asked = {}, due = {}, SETTLE = 1, toyRereads = 0, REREAD_DELAY = 3, REREADS = 3 }
+
+function Database.LateNames.OnItemData(self, event, itemID)
+    local pending = Database.LateNames.pending
+    if event == "ITEM_DATA_LOAD_RESULT" and not pending[itemID] then return end
+    local key = pending[itemID]
+    pending[itemID] = nil
+    if not next(pending) then self:UnregisterEvent("ITEM_DATA_LOAD_RESULT") end
+    -- One rebuild once the names stop coming, without waiting for a search.
+    local late = Database.LateNames
+    local first = not late.due[key]
+    late.due[key] = GetTime() + late.SETTLE
+    if first then Utils.SafeAfter(late.SETTLE, function() late.Rebuild(key) end) end
+end
+
+function Database.LateNames.Rebuild(key)
+    local late = Database.LateNames
+    local left = (late.due[key] or 0) - GetTime()
+    if left > 0.05 then
+        Utils.SafeAfter(left, function() late.Rebuild(key) end)
+        return
+    end
+    late.due[key] = nil
+    Database:MarkDynamicCategoryDirty(key)
+    if Database.RefreshStaleProvider then Database:RefreshStaleProvider(key) end
+end
+
+function Database.LateNames.Await(itemID, key)
+    local load = C_Item and C_Item.RequestLoadItemDataByID
+    if Database.LateNames.asked[itemID] or not load then return end
+    Database.LateNames.asked[itemID] = true
+    if not Database.LateNames.frame then
+        Database.LateNames.frame = CreateFrame("Frame")
+        Database.LateNames.frame:SetScript("OnEvent", Database.LateNames.OnItemData)
+    end
+    if not next(Database.LateNames.pending) and not Utils.RegisterEventIfValid(Database.LateNames.frame, "ITEM_DATA_LOAD_RESULT") then
+        return
+    end
+    Database.LateNames.pending[itemID] = key
+    load(itemID)
+end
+
+function Database.LateNames.ToyFiltersAreDefault(db)
+    if db.toyFilterCollected == false or db.toyFilterUnusable == false then return false end
+    for _, on in pairs(db.toySourceFilters or {}) do
+        if on == false then return false end
+    end
+    for _, on in pairs(db.toyExpansionFilters or {}) do
+        if on == false then return false end
+    end
+    return true
+end
+
 function Database:PopulateDynamicToys()
     if not C_ToyBox then return false end
 
@@ -2554,7 +2611,9 @@ function Database:PopulateDynamicToys()
     -- (Handlers.ApplyToyBoxFilter widens filters so a clicked result shows).
     local db = EasyFind and EasyFind.db or {}
     local maxExp = (GetNumExpansions and GetNumExpansions()) or 11
-    local savedString = C_ToyBox.GetFilterString and C_ToyBox.GetFilterString() or ""
+    -- This client has no GetFilterString: the Toy Box keeps its own search text.
+    local savedString = C_ToyBox.GetFilterString and C_ToyBox.GetFilterString()
+        or (_G.ToyBox and _G.ToyBox.searchString) or ""
     local savedCollected = C_ToyBox.GetCollectedShown and C_ToyBox.GetCollectedShown()
     local savedUncollected = C_ToyBox.GetUncollectedShown and C_ToyBox.GetUncollectedShown()
     local savedUnusable = C_ToyBox.GetUnusableShown and C_ToyBox.GetUnusableShown()
@@ -2568,10 +2627,14 @@ function Database:PopulateDynamicToys()
         for i = 0, maxExp do savedExps[i] = C_ToyBox.IsExpansionTypeFilterChecked(i) end
     end
 
+    -- Owned and usable are ours to decide per toy: retail 12.x lists unowned
+    -- toys whatever SetUncollectedShown says (/efd toys, 2026-12-09).
     local dbSources, dbExps = db.toySourceFilters, db.toyExpansionFilters
-    if C_ToyBox.SetCollectedShown then C_ToyBox.SetCollectedShown(db.toyFilterCollected ~= false) end
-    if C_ToyBox.SetUncollectedShown then C_ToyBox.SetUncollectedShown(db.toyFilterNotCollected == true) end
-    if C_ToyBox.SetUnusableShown then C_ToyBox.SetUnusableShown(db.toyFilterUnusable ~= false) end
+    local wantOwned, wantUnowned = db.toyFilterCollected ~= false, db.toyFilterNotCollected == true
+    local wantUnusable = db.toyFilterUnusable ~= false
+    if C_ToyBox.SetCollectedShown then C_ToyBox.SetCollectedShown(true) end
+    if C_ToyBox.SetUncollectedShown then C_ToyBox.SetUncollectedShown(true) end
+    if C_ToyBox.SetUnusableShown then C_ToyBox.SetUnusableShown(true) end
     if C_ToyBox.SetSourceTypeFilter then
         for i = 1, 12 do C_ToyBox.SetSourceTypeFilter(i, not (dbSources and dbSources[i] == false)) end
     end
@@ -2609,36 +2672,62 @@ function Database:PopulateDynamicToys()
         end
     end
 
+    -- Read whole before the first slice yields: filters held across frames
+    -- let other code refilter the list mid-read.
+    local ids = {}
+    for i = 1, numToys or 0 do
+        local itemID = GetToyFromIndex(i)
+        if itemID and itemID > 0 then ids[#ids + 1] = itemID end
+    end
+    restoreFilters()
+
+    local hasToy = PlayerHasToy or C_ToyBox.PlayerHasToy
+    local owned, ownedCount = {}, 0
+    for i = 1, #ids do
+        local mine = not hasToy or hasToy(ids[i]) and true or false
+        owned[i] = mine
+        if mine then ownedCount = ownedCount + 1 end
+    end
+
+    local late = Database.LateNames
+    local learned = C_ToyBox.GetNumLearnedDisplayedToys and C_ToyBox.GetNumLearnedDisplayedToys()
+    if learned and ownedCount < learned and late.toyRereads < late.REREADS and late.ToyFiltersAreDefault(db) then
+        late.toyRereads = late.toyRereads + 1
+        Utils.SafeAfter(late.REREAD_DELAY, function() Database:MarkDynamicCategoryDirty("toys") end)
+    end
+
     RemoveEntriesByCategory("Toy")
 
-    for i = 1, numToys or 0 do
+    local isToyUsable = C_ToyBox.IsToyUsable
+    for i = 1, #ids do
         Utils.SliceCheckpoint()
-        local itemID = GetToyFromIndex(i)
-        if itemID and itemID > 0 then
+        local itemID = ids[i]
+        if owned[i] and wantOwned or not owned[i] and wantUnowned then
+            -- IsToyUsable matches the Toy Box's Use button; an unusable toy's
+            -- row routes to the Toy Box instead of a use that does nothing.
+            local isUsable = true
+            if isToyUsable then
+                local ok, usable = pcall(isToyUsable, itemID)
+                if ok and usable == false then isUsable = false end
+            end
             local _, toyName, toyIcon = GetToyInfo(itemID)
-            if toyName and toyName ~= "" then
-                -- Tag faction/class-restricted toys so the click handler routes to
-                -- ToyBox highlight instead of a silently no-op secure use.
-                -- IsToyUsable matches the default UI's Use button state; the broader
-                -- IsUsableItem can fail when item info isn't cached at PLAYER_LOGIN.
-                local isUsable = true
-                if C_ToyBox and C_ToyBox.IsToyUsable then
-                    local ok, usable = pcall(C_ToyBox.IsToyUsable, itemID)
-                    if ok and usable == false then isUsable = false end
+            if isUsable or wantUnusable then
+                if not toyName or toyName == "" then
+                    late.Await(itemID, "toys")
+                else
+                    local entry = setmetatable({
+                        name = toyName,
+                        icon = toyIcon,
+                        toyItemID = itemID,
+                        nameLower = slower(toyName),
+                    }, TOY_MT)
+                    if not isUsable then entry.isToyboxOnly = true end
+                    uiSearchData[#uiSearchData + 1] = entry
                 end
-                local entry = setmetatable({
-                    name = toyName,
-                    icon = toyIcon,
-                    toyItemID = itemID,
-                    nameLower = slower(toyName),
-                }, TOY_MT)
-                if not isUsable then entry.isToyboxOnly = true end
-                uiSearchData[#uiSearchData + 1] = entry
             end
         end
     end
 
-    restoreFilters()
     return true
 end
 
@@ -2772,6 +2861,8 @@ function Database:PopulateDynamicHeirlooms()
                 if self:HeirloomPassesSearchFilters(entry) then
                     uiSearchData[#uiSearchData + 1] = entry
                 end
+            else
+                Database.LateNames.Await(itemID, "heirlooms")
             end
         end
     end
