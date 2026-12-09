@@ -265,6 +265,8 @@ local FIRST_PARTY = {
     { addon = "EasyFind_AuctionMaster", project = "EasyFind: AuctionMaster Extension", slug = "easyfind-auctionmaster-extension",
       title = "AuctionMaster", icon = TEX .. "ext-auctionmaster", blurb = L["EXT_CARD_AUCTIONMASTER"],
       host = "AuctionMaster", hosts = { "AuctionMaster" }, games = { "retail", "mists", "forever" } },
+    { addon = "EasyFind_CVarBrowser", project = "EasyFind: CVar Browser Extension", slug = "easyfind-cvar-browser-extension",
+      title = "CVar Browser", icon = TEX .. "ext-cvars", blurb = L["EXT_CARD_CVARS"] },
 }
 -- Another addon doing an extension's job: its line says what ours does
 -- inside EasyFind (2026-12-05: "focus on why our native version is better").

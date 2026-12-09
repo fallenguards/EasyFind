@@ -1373,6 +1373,7 @@ L["EXT_CARD_PAWN"]                      = "모든 장비 줄에 Pawn의 업그�
 L["EXT_CARD_TSM"]                       = "TradeSkillMaster 그룹과 가격을 검색에서 확인합니다."
 L["EXT_CARD_RESTEDXP"]                  = "RestedXP 가이드의 각 단계로 가는 GPS 길안내."
 L["EXT_CARD_AUCTIONMASTER"]             = "모든 아이템 줄에 AuctionMaster 가격을 표시합니다."
+L["EXT_CARD_CVARS"]                     = "모든 콘솔 변수(CVar)를 검색하고 그 줄에서 바로 바꿉니다."
 L["EXT_CARD_CALCULATOR"]                = "검색창이나 전용 창에서 계산과 골드 계산."
 L["EXT_CARD_ICONSEARCH"]                = "모든 게임 아이콘을 이름으로 검색."
 L["EXT_CARD_SNIPPETS"]                  = "자주 쓰는 문구를 채팅에서 키워드로 펼치기."

@@ -1373,6 +1373,7 @@ L["EXT_CARD_PAWN"]                      = "每一行裝備都顯示 Pawn 評出�
 L["EXT_CARD_TSM"]                       = "在搜尋中查看你的 TradeSkillMaster 群組和價格。"
 L["EXT_CARD_RESTEDXP"]                  = "為你的 RestedXP 指南每一步提供 GPS 導航。"
 L["EXT_CARD_AUCTIONMASTER"]             = "每一行物品都顯示 AuctionMaster 價格。"
+L["EXT_CARD_CVARS"]                     = "搜尋中的每個主控台變數（CVar），直接在其列上修改。"
 L["EXT_CARD_CALCULATOR"]                = "在搜尋列或獨立視窗中計算，包括金幣計算。"
 L["EXT_CARD_ICONSEARCH"]                = "按名稱搜尋所有遊戲圖示。"
 L["EXT_CARD_SNIPPETS"]                  = "常用文字，在聊天中由關鍵字展開。"

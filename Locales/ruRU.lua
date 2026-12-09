@@ -1373,6 +1373,7 @@ L["EXT_CARD_PAWN"]                      = "Улучшение по оценке 
 L["EXT_CARD_TSM"]                       = "Группы и цены TradeSkillMaster в поиске."
 L["EXT_CARD_RESTEDXP"]                  = "GPS-маршрут к каждому шагу вашего гайда RestedXP."
 L["EXT_CARD_AUCTIONMASTER"]             = "Цены AuctionMaster в каждой строке предмета."
+L["EXT_CARD_CVARS"]                     = "Все консольные переменные (CVar) в поиске, меняются прямо в их строке."
 L["EXT_CARD_CALCULATOR"]                = "Счёт и расчёты золота, в строке поиска или в своём окне."
 L["EXT_CARD_ICONSEARCH"]                = "Любой значок игры, с поиском по названию."
 L["EXT_CARD_SNIPPETS"]                  = "Частый текст, раскрываемый из ключевого слова в чате."

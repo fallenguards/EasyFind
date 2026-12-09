@@ -1373,6 +1373,7 @@ L["EXT_CARD_PAWN"]                      = "La mejora según Pawn en cada fila de
 L["EXT_CARD_TSM"]                       = "Tus grupos y precios de TradeSkillMaster en la búsqueda."
 L["EXT_CARD_RESTEDXP"]                  = "Indicaciones GPS a cada paso de tu guía de RestedXP."
 L["EXT_CARD_AUCTIONMASTER"]             = "Los precios de AuctionMaster en cada fila de objeto."
+L["EXT_CARD_CVARS"]                     = "Todas las variables de consola (CVar) en la búsqueda, editables en su propia fila."
 L["EXT_CARD_CALCULATOR"]                = "Cuentas y cálculos de oro, en la barra o en su propia ventana."
 L["EXT_CARD_ICONSEARCH"]                = "Todos los iconos del juego, buscables por nombre."
 L["EXT_CARD_SNIPPETS"]                  = "Texto frecuente, expandido desde una palabra clave en el chat."
