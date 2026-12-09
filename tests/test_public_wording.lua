@@ -72,5 +72,20 @@ function tests.noColonsPastStoreNames()
     H.assertEq(table.concat(bad, "\n"), "", "a colon only where the sentence cannot work without one")
 end
 
+-- Every English string: "addon", never "add-on"; an extension is never
+-- called free (2026-12-09: "CUT THE HYPHEN! and no shit they're addons and
+-- no shit they're free").
+function tests.addonsNeverHyphened_extensionsNeverCalledFree()
+    local bad = {}
+    for key, value in pairs(English()) do
+        if type(value) == "string" then
+            local low = value:lower()
+            if low:find("add-on", 1, true) or low:find("%f[%a]free%f[%A]") then bad[#bad + 1] = key .. ": " .. value end
+        end
+    end
+    table.sort(bad)
+    H.assertEq(#bad, 0, table.concat(bad, "\n"))
+end
+
 local pass, fail, failures = H.runSuite("PublicWording", tests)
 return { pass = pass, fail = fail, failures = failures }
