@@ -217,6 +217,10 @@ local NAME_PREFIX_SCORE = 500
 -- Blackrock Depths at 220 sat 140 rows over the dungeon's 210, the Era
 -- audit 2026-11-01).
 local NAME_REORDERED_SCORE = 495
+-- The query is a whole later word of the name ("master" in "stable
+-- master"): above every word sum, under a name start. A part of a word
+-- there stays 120 ("mast").
+local NAME_WORD_SCORE = 300
 -- A keyword of three letters or fewer typed whole ("ah", "rep", "inn") is
 -- an abbreviation the row answers to: above a name that merely starts
 -- with those letters, under a whole name.
@@ -259,6 +263,19 @@ function Database:FindAtWordBoundary(text, query)
            or prev == 58 or prev == 47 or prev == 46 then
             return true
         end
+        found = sfind(text, query, found + 1, true)
+    end
+    return false
+end
+
+-- The query whole as a later word of text: no letter or digit on either side.
+function Database.HasWholeWord(text, query, queryLen)
+    local found = sfind(text, query, 2, true)
+    while found do
+        local before, after = sbyte(text, found - 1), sbyte(text, found + queryLen)
+        local wordBefore = before >= 128 or (before >= 48 and before <= 57) or (before >= 97 and before <= 122)
+        local wordAfter = after and (after >= 128 or (after >= 48 and after <= 57) or (after >= 97 and after <= 122))
+        if not wordBefore and not wordAfter then return true end
         found = sfind(text, query, found + 1, true)
     end
     return false
@@ -739,7 +756,7 @@ local function ScoreNameAs(nameLower, query, queryLen, optQueryWords, plain)
     elseif found == 1 then
         score = NAME_PREFIX_SCORE
     elseif found and Database:FindAtWordBoundary(nameLower, query) then
-        score = 120
+        score = Database.HasWholeWord(nameLower, query, queryLen) and NAME_WORD_SCORE or 120
     elseif found then
         score = 30
     end

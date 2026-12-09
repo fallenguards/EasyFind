@@ -34,8 +34,26 @@ local function KindRank(d)
     return 0
 end
 
+-- Unless its whole name was typed, a row from a big catalog or out in the
+-- world counts for less than the player's own and the game's rows: the
+-- item catalog, loot, creatures, other addons' settings, housing decor,
+-- subzones and an extension's catalog rows (API `catalog`) filled the rows
+-- above what was meant (the retail and Forever audits, 2026-12-08).
+local BULK_WEIGHT = 0.45
+local BULK_CATEGORY = { Loot = true, npc = true, ["AddOn Settings"] = true, Housing = true, subzone = true }
+local function Relevance(r)
+    local s = r.score or 0
+    if s >= 1000 then return s end
+    local d = r.data
+    if d.catalogItem or BULK_CATEGORY[d.category] then return s * BULK_WEIGHT end
+    local ext = ns.Extensions
+    local p = ext and ext.ProviderOf and ext.ProviderOf(d)
+    if p and p.catalog then return s * BULK_WEIGHT end
+    return s
+end
+
 local function FlatNameLess(ra, rb)
-    local sa, sb = ra.score or 0, rb.score or 0
+    local sa, sb = Relevance(ra), Relevance(rb)
     if sa ~= sb then return sa > sb end
     -- Rows a provider ordered itself (the clipboard list, newest or
     -- oldest first) keep that order among equal scores; a name sort

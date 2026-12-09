@@ -591,7 +591,7 @@ local PROVIDER_FIELDS = {
     aliases = "table", options = "table", rows = "function", select = "function", tooltip = "function",
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
     place = "function", places = "function", link = "table", menu = "function", pages = "function",
-    compare = "any",
+    compare = "any", catalog = "boolean",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end
