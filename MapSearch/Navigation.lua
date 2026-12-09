@@ -968,9 +968,15 @@ function MapSearch:SelectResult(data, directOverride)
     end
 end
 
+-- Past this many spots each is a plain icon: no glow, box, arrow or blink
+-- (88 Solid Chests in Stranglethorn were a wall of yellow: "it's too much
+-- when there's this many items", 2026-12-09).
+MapSearch.PLAIN_OVER = 5
+
 -- Show multiple waypoints for duplicate POIs (e.g., multiple auction houses)
 function MapSearch:ShowMultipleWaypoints(instances)
     self:ClearHighlight()
+    local plain = #instances > MapSearch.PLAIN_OVER
 
     -- Save multi-pin state for restore after map close/reopen
     activePinState = {
@@ -1100,39 +1106,48 @@ function MapSearch:ShowMultipleWaypoints(instances)
 
             if pin.glow then
                 pin.glow:SetSize(glowSize, glowSize)
+                pin.glow:SetShown(not plain)
             end
 
             pin:Show()
+            pin.plainSpot = plain or nil
+            if plain then
+                if pin.animGroup then pin.animGroup:Stop() end
+                pin:SetAlpha(1)
+                highlight:Hide()
+                if ind.animGroup then ind.animGroup:Stop() end
+                ind:Hide()
+            else
+                -- Position and show the highlight box
+                highlight:SetSize(highlightSize, highlightSize)
+                highlight:ClearAllPoints()
+                highlight:SetPoint("CENTER", pin, "CENTER", 0, 0)
+                ResizeHighlightBorders(highlight)
+                highlight:Show()
+                ApplyHighlightStyle(highlight)
 
-            -- Position and show the highlight box
-            highlight:SetSize(highlightSize, highlightSize)
-            highlight:ClearAllPoints()
-            highlight:SetPoint("CENTER", pin, "CENTER", 0, 0)
-            ResizeHighlightBorders(highlight)
-            highlight:Show()
-            ApplyHighlightStyle(highlight)
-
-            -- Position and show the indicator
-            ind:SetSize(indicatorSize, indicatorSize)
-            if ind.glow then
-                ind.glow:SetSize(indicatorGlowSize, indicatorGlowSize)
-            end
-            ind:ClearAllPoints()
-            ind:SetPoint("BOTTOM", highlight, "TOP", 0, 2)
-            ind:Show()
-
-            if ind.animGroup then
-                ind:SetAlpha(1)
-                ind.animGroup:Play()
-            end
-            if EasyFind.db.blinkingPins then
-                if pin.animGroup then
-                    pin:SetAlpha(1)
-                    pin.animGroup:Play()
+                -- Position and show the indicator
+                ind:SetSize(indicatorSize, indicatorSize)
+                if ind.glow then
+                    ind.glow:SetSize(indicatorGlowSize, indicatorGlowSize)
                 end
-                if highlight.animGroup then
-                    highlight:SetAlpha(1)
-                    highlight.animGroup:Play()
+                ind:ClearAllPoints()
+                ind:SetPoint("BOTTOM", highlight, "TOP", 0, 2)
+                ind:Show()
+
+                if ind.animGroup then
+                    ind:SetAlpha(1)
+                    ind.animGroup:Play()
+                end
+                if EasyFind.db.blinkingPins then
+                    if pin.animGroup then
+                        pin:SetAlpha(1)
+                        pin.animGroup:Play()
+                    end
+                    if highlight.animGroup then
+                        highlight:SetAlpha(1)
+                        highlight.animGroup:Play()
+                    end
                 end
             end
         end
@@ -1218,9 +1233,11 @@ function MapSearch:ShowWaypointAt(x, y, icon, category, arrowOnly, displayID)
         return
     end
 
-    -- Resize the pin and glow
+    -- Resize the pin and glow; one pin glows, whatever a many-spot row left.
     waypointPin:SetSize(iconSize, iconSize)
     waypointPin.glow:SetSize(glowSize, glowSize)
+    waypointPin.glow:Show()
+    waypointPin.plainSpot = nil
 
     -- Use category icon if no specific icon provided
     local iconTexture = GetCategoryIcon(category or "unknown")

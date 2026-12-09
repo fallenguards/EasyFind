@@ -69,7 +69,7 @@ function MapSearch:UpdateBlinkingPins()
 
     local function Toggle(frame)
         if not frame or not frame.animGroup then return end
-        if blinking and frame:IsShown() then
+        if blinking and frame:IsShown() and not frame.plainSpot then
             frame.animGroup:Play()
         else
             frame.animGroup:Stop()
