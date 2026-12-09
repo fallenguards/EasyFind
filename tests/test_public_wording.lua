@@ -12,7 +12,7 @@ local function English()
     return L
 end
 
-local CHECKED = { "WHATSNEW_BODY", "WHATSNEW_EXT_CHAT_FMT", "EXT_THANKS_FMT", "EXT_NUDGE_FMT",
+local CHECKED = { "WHATSNEW_BODY", "WHATSNEW_EXT_CHAT_FMT", "EXT_REMIND_FMT", "EXT_NUDGE_FMT",
     "EXT_NUDGE_SHORTEST_PATH_FMT", "EXT_NUDGE_MANY_FMT", "EXT_WINDOW_YOURS" }
 -- " our ": the player cannot tell whose ("with our Extensions").
 local BANNED = { "on its own", "on their own", "by itself", "from where you stand", "turns it off", "turns them off",

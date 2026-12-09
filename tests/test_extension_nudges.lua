@@ -53,9 +53,9 @@ local function Load(installed, caps)
             FILTER_EXTENSIONS = "Extensions", EXT_PAGE_TT = "page", EXT_INSTALLED = "have",
             TUT_EXT_INTRO = "Click one for its link.", EXT_WINDOW_YOURS = "For yours.",
             EXT_OUTDATED_FMT = "%s %s is old.",
-            EXT_THANKS_FMT = "Thanks! %s.", EXT_NUDGE_FMT = "Using %s? Try %s.",
+            EXT_REMIND_FMT = "More with %s!", EXT_NUDGE_FMT = "Using %s? Try %s.",
             EXT_NUDGE_SHORTEST_PATH_FMT = "Using %s? %s does it in EasyFind.",
-            EXT_NUDGE_MANY_FMT = "Several: %s.", EXT_NUDGE_LOOK = "here",
+            EXT_NUDGE_MANY_FMT = "Several: %s.", EXT_NUDGE_LOOK = "here", EXT_SUGGEST_STOP = "no",
         },
         EasyFind = { db = { tutorialDone = true } },
         C_AddOns = {
@@ -67,6 +67,8 @@ local function Load(installed, caps)
             end,
         },
         InCombatLockdown = function() return inCombat end,
+        time = function() return 1800000000 end,
+        GetTime = function() return 100 end,
         print = function(line) said[#said + 1] = line end,
     }, { __index = _G })
     assert(load(src:sub(s, e - 1), "=Extensions.lua notice", "t", env))()
@@ -90,7 +92,8 @@ function tests.anAddonWeExtend_withoutItsExtension_isOffered()
     local ns = Load({ Auctionator = "1.0" })
     local lines = ns.ExtensionNudgeLines(false)
     H.assertEq(#lines, 1)
-    H.assertEq(lines[1], "Using Auctionator? Try [EasyFind: Auctionator Extension](easyfind:page:easyfind-auctionator-extension).")
+    H.assertEq(lines[1], "Using Auctionator? Try [EasyFind: Auctionator Extension](easyfind:page:easyfind-auctionator-extension)."
+        .. " [no](easyfind:nosuggest:EasyFind_Auctionator)")
 end
 
 function tests.itsExtensionInstalled_noLine()
@@ -100,15 +103,17 @@ end
 
 function tests.oneAddon_itsOwnLine()
     local ns, _, said = Load({ Pawn = "1.0" })
-    ns.TellExtensionNudge()
-    H.assertEq(said[1], "EF Using Pawn? Try [EasyFind: Pawn Extension](easyfind:page:easyfind-pawn-extension).")
+    ns.TellExtensionTip()
+    H.assertEq(said[1], "EF Using Pawn? Try [EasyFind: Pawn Extension](easyfind:page:easyfind-pawn-extension)."
+        .. " [no](easyfind:nosuggest:EasyFind_Pawn)")
 end
 
 function tests.several_oneLine_itsLinkListsThem()
     local ns, _, said, _, menus = Load({ Pawn = "1.0", TradeSkillMaster = "4.0", RXPGuides = "4.0" })
-    ns.TellExtensionNudge()
+    ns.TellExtensionTip()
     H.assertEq(#said, 1, "one line, never one each")
-    H.assertEq(said[1], "EF Several: [here](easyfind:offers).")
+    H.assertEq(said[1], "EF Several: [here](easyfind:offers)."
+        .. " [no](easyfind:nosuggest:EasyFind_Pawn,EasyFind_TSM,EasyFind_RestedXP)", "its way out turns off all three")
     ns.ShowExtensionOffers(false)
     local names = {}
     for _, e in ipairs(menus[1].list) do names[#names + 1] = e.project end
@@ -116,23 +121,28 @@ function tests.several_oneLine_itsLinkListsThem()
     H.assertEq(menus[1].intro, "For yours.", "the window says they are for the player's addons")
 end
 
-function tests.none_theThanksLine()
+function tests.none_theReminder_untilAllAreInstalled()
     local ns, _, said = Load({})
-    ns.TellExtensionNudge()
-    H.assertEq(said[1], "EF Thanks! [Extensions](easyfind:extensions).")
+    ns.TellExtensionTip()
+    H.assertEq(said[1], "EF More with [Extensions](easyfind:extensions)!")
+    local all = {}
+    for _, e in ipairs(ns.FirstPartyExtensions) do all[e.addon] = "9.9.9" end
+    local full, _, fullSaid = Load(all)
+    full.TellExtensionTip()
+    H.assertEq(#fullSaid, 0, "nothing left to get: no reminder")
 end
 
 function tests.beforeTheTutorial_nothing()
     local ns, db, said = Load({ Pawn = "1.0", TradeSkillMaster = "4.0" })
     db.tutorialDone = false
-    ns.TellExtensionNudge()
+    ns.TellExtensionTip()
     H.assertEq(#said, 0)
 end
 
 function tests.tipsHidden_nothing()
     local ns, db, said = Load({ Pawn = "1.0" })
     db.hideExtensionTips = true
-    ns.TellExtensionNudge()
+    ns.TellExtensionTip()
     H.assertEq(#said, 0)
 end
 
@@ -157,7 +167,8 @@ function tests.thePreview_listsEveryLine()
         H.assertTrue(Has(lines, "EasyFind: " .. project .. " Extension"), project)
     end
     H.assertTrue(Has(lines, "Using Shortest Path?"))
-    H.assertEq(ns.ExtensionOffersLine(true), "Several: [here](easyfind:offers:all).", "the preview's lists every one")
+    H.assertTrue(ns.ExtensionOffersLine(true):find("Several: [here](easyfind:offers:all). [no](easyfind:nosuggest:", 1, true) == 1,
+        "the preview's lists every one")
 end
 
 function tests.anExtensionsNews_onceAVersion_neverOnANewInstall()

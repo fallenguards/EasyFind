@@ -720,6 +720,8 @@ local function InstallWhatsNewHyperlinkHook()
             ns.ShowExtensionPage(link:sub(#PAGE_LINK_PREFIX + 1))
         elseif link == EXTENSIONS_LINK then
             ns.ShowExtensionPages()
+        elseif ns.StopSuggesting and ns.StopSuggesting(link) then
+            return
         elseif ns.OFFERS_LINK and link and link:sub(1, #ns.OFFERS_LINK) == ns.OFFERS_LINK then
             ns.ShowExtensionOffers(link == ns.OFFERS_LINK .. ":all")
         end

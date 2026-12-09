@@ -62,6 +62,7 @@ local function Load(installed, caps)
             end,
         },
         InCombatLockdown = function() return inCombat end,
+        time = os.time,
         print = function(line) said[#said + 1] = line end,
     }, { __index = _G })
     assert(load(src:sub(s, e - 1), "=Extensions.lua notice", "t", env))()

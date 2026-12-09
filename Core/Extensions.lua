@@ -319,10 +319,90 @@ local function Join(list)
     return L["EXT_AND_FMT"]:format(table.concat(list, ", ", 1, #list - 1), list[#list])
 end
 
+-- Tips in chat (2026-12-09): one pitch at a fixed rate trains players to
+-- ignore it, then to turn every tip off. One tip line a day, reloads
+-- included: an extension suggested for what the player does (an addon it
+-- works with on, a /console typed), else the [Extensions] reminder. Each
+-- extension's suggestion at most SUGGEST_MAX times, SUGGEST_GAPS apart, and
+-- never again once its page is opened, it is installed or the player says
+-- so; the reminder weekly once the window was opened, never with nothing
+-- left to get. db.extSuggest[addon] = { n, at, off }; db.extTipAt,
+-- extRemindAt, extWindowAt: time()s; db.extConsoleUsed.
+local SUGGEST_MAX = 3
+local SUGGEST_GAPS = { 7 * 86400, 30 * 86400 }   -- after the first, after the second
+local TIP_APART = 20 * 3600                       -- once a day for a daily player
+local REMIND_SEEN_APART = 7 * 86400
+local SUGGEST_LINK = "easyfind:nosuggest:"
+local suggest = {}
+local issecret = _G.issecretvalue or function() return false end
+
+local function SuggestState(addon)
+    local db = EasyFind.db
+    if type(db.extSuggest) ~= "table" then db.extSuggest = {} end
+    local s = db.extSuggest[addon]
+    if type(s) ~= "table" then
+        s = { n = 0 }
+        db.extSuggest[addon] = s
+    end
+    return s
+end
+
+local function Suggestable(e)
+    local all = EasyFind.db and EasyFind.db.extSuggest
+    local s = type(all) == "table" and all[e.addon]
+    if type(s) ~= "table" then return true end
+    local n = tonumber(s.n) or 0
+    if s.off or n >= SUGGEST_MAX then return false end
+    local gap = SUGGEST_GAPS[n]
+    return not gap or time() - (tonumber(s.at) or 0) >= gap
+end
+
+local function TippedToday()
+    return time() - (tonumber(EasyFind.db.extTipAt) or 0) < TIP_APART
+end
+
+local function Tell(line)
+    EasyFind.db.extTipAt = time()
+    print(ns.CHAT_LOGO .. line)
+end
+
+local function Suggested(list)
+    for _, e in ipairs(list) do
+        local s = SuggestState(e.addon)
+        s.n, s.at = (tonumber(s.n) or 0) + 1, time()
+    end
+end
+
+-- A suggestion's line: its text, then its own way out, which turns off
+-- the extensions it names.
+local function SuggestLine(text, list)
+    local addons = {}
+    for i, e in ipairs(list) do addons[i] = e.addon end
+    return text .. " " .. ns.BlueChatLink(SUGGEST_LINK .. table.concat(addons, ","), L["EXT_SUGGEST_STOP"])
+end
+
+-- The way out clicked: those never suggested again, and every line that
+-- carries it gone from chat at once.
+function ns.StopSuggesting(link)
+    if type(link) ~= "string" or link:sub(1, #SUGGEST_LINK) ~= SUGGEST_LINK then return false end
+    for addon in link:sub(#SUGGEST_LINK + 1):gmatch("[^,]+") do SuggestState(addon).off = true end
+    local needle = "|H" .. link .. "|h"
+    local function Carries(message)
+        return not issecret(message) and type(message) == "string" and message:find(needle, 1, true) ~= nil
+    end
+    for i = 1, NUM_CHAT_WINDOWS or 10 do
+        local frame = _G["ChatFrame" .. i]
+        if frame and frame.RemoveMessagesByPredicate then frame:RemoveMessagesByPredicate(Carries) end
+    end
+    return true
+end
+
 -- A page link clicked in chat: the address to copy (no browser from here).
+-- Looked at, it is not suggested again.
 function ns.ShowExtensionPage(slug)
     for _, e in ipairs(FIRST_PARTY) do
         if e.slug == slug then
+            SuggestState(e.addon).off = true
             ns.ShowThemedDialog({ text = e.project .. "\n" .. L["EXT_PAGE_COPY"], hasEditBox = true, readOnly = true,
                 editBoxDefault = PAGE .. slug, single = true, acceptText = _G["OKAY"] or "Okay" })
             return
@@ -373,6 +453,7 @@ end
 -- The [Extensions] link: every extension for this game, the ones for the
 -- player's addons first.
 function ns.ShowExtensionPages()
+    EasyFind.db.extWindowAt = time()
     local yours, rest = {}, {}
     for _, e in ipairs(FIRST_PARTY) do
         if e.slug and ns.ExtensionRunsHere(e) then
@@ -495,17 +576,31 @@ local function Offers(all)
     return out
 end
 
+-- The line suggesting these offers, with its way out: one's own text;
+-- several, one line whose link lists them (all: the preview's, every one).
+local function OfferLine(offers, all)
+    local list = {}
+    for i, o in ipairs(offers) do list[i] = o.e end
+    local text
+    if #offers == 1 then
+        text = L[offers[1].key]:format(offers[1].host, PageLink(offers[1].e))
+    else
+        local link = ns.BlueChatLink(OFFERS_LINK .. (all and ":all" or ""), L["EXT_NUDGE_LOOK"])
+        text = L["EXT_NUDGE_MANY_FMT"]:format(link)
+    end
+    return SuggestLine(text, list), list
+end
+
 -- Each offer's own line.
 function ns.ExtensionNudgeLines(all)
     local out = {}
-    for _, o in ipairs(Offers(all)) do out[#out + 1] = L[o.key]:format(o.host, PageLink(o.e)) end
+    for _, o in ipairs(Offers(all)) do out[#out + 1] = OfferLine({ o }) end
     return out
 end
 
--- The line for several; its link lists them (all: the preview's, every one).
+-- The line for several (all: the preview's, every one).
 function ns.ExtensionOffersLine(all)
-    local link = ns.BlueChatLink(OFFERS_LINK .. (all and ":all" or ""), L["EXT_NUDGE_LOOK"])
-    return L["EXT_NUDGE_MANY_FMT"]:format(link)
+    return (OfferLine(Offers(all), all))
 end
 
 -- The several's link: their extensions in the window.
@@ -516,25 +611,87 @@ function ns.ShowExtensionOffers(all)
 end
 ns.OFFERS_LINK = OFFERS_LINK
 
-function ns.ExtensionThanksLine()
-    return L["EXT_THANKS_FMT"]:format(ns.BlueChatLink(EXTENSIONS_LINK, L["FILTER_EXTENSIONS"]))
+function ns.ExtensionReminderLine()
+    return L["EXT_REMIND_FMT"]:format(ns.BlueChatLink(EXTENSIONS_LINK, L["FILTER_EXTENSIONS"]))
 end
 
-local function TellNudge()
+local function ReminderDue()
     local db = EasyFind.db
-    if not db or db.hideExtensionTips or not db.tutorialDone then return end
-    local offers = Offers(false)
-    local line
-    if #offers == 1 then
-        line = L[offers[1].key]:format(offers[1].host, PageLink(offers[1].e))
-    elseif #offers > 1 then
-        line = ns.ExtensionOffersLine(false)
-    else
-        line = ns.ExtensionThanksLine()
+    if db.extWindowAt and time() - (tonumber(db.extRemindAt) or 0) < REMIND_SEEN_APART then return false end
+    for _, e in ipairs(FIRST_PARTY) do
+        if e.slug and ns.ExtensionRunsHere(e) and not Installed(e.addon) then return true end
     end
-    print(ns.CHAT_LOGO .. line)
+    return false
 end
-ns.TellExtensionNudge = TellNudge
+
+-- /console typed or run from a macro: CVar Browser suggested a few seconds
+-- on, out of a fight, or at a later day's tip. Hooked on ConsoleExec, as
+-- the chat box runs commands from a cached copy of the slash table; only
+-- when the client's /console handler called it, never an addon's own call.
+local SUGGEST_DELAY = 3
+local CONSOLE_OFFER = "EasyFind_CVarBrowser"
+local function ConsoleLine(e) return SuggestLine(L["EXT_SUGGEST_CONSOLE_FMT"]:format(PageLink(e)), { e }) end
+function ns.ExtensionConsoleLine() return ConsoleLine(ByAddon(CONSOLE_OFFER)) end
+
+local function ConsoleOffer()
+    local e = ByAddon(CONSOLE_OFFER)
+    return e and e.slug and not Installed(e.addon) and Suggestable(e) and e or nil
+end
+
+-- The day's tip: a suggestion due for an addon, then for /console, else the
+-- reminder.
+local function TellTip()
+    local db = EasyFind.db
+    if not db or db.hideExtensionTips or not db.tutorialDone or TippedToday() then return end
+    local due = {}
+    for _, o in ipairs(Offers(false)) do
+        if Suggestable(o.e) then due[#due + 1] = o end
+    end
+    local cvars = db.extConsoleUsed and ConsoleOffer()
+    if #due > 0 then
+        local line, list = OfferLine(due)
+        Suggested(list)
+        Tell(line)
+    elseif cvars then
+        Suggested({ cvars })
+        Tell(ConsoleLine(cvars))
+    elseif ReminderDue() then
+        db.extRemindAt = time()
+        Tell(ns.ExtensionReminderLine())
+    end
+end
+ns.TellExtensionTip = TellTip
+
+local function OnConsole()
+    local db = EasyFind.db
+    if suggest.pending or not (db and db.tutorialDone) or db.hideExtensionTips then return end
+    local e = ConsoleOffer()
+    if not e then return end
+    local stack = debugstack(2, 6, 0) or ""
+    if not (stack:find("SlashCommands", 1, true) or stack:find("ChatFrame", 1, true)) then return end
+    db.extConsoleUsed = true
+    if TippedToday() then return end
+    suggest.pending = true
+    C_Timer.After(SUGGEST_DELAY, function()
+        suggest.pending = nil
+        if TippedToday() or InCombatLockdown() then return end
+        Suggested({ e })
+        Tell(ConsoleLine(e))
+    end)
+end
+ns.ExtensionConsoleUsed = OnConsole   -- tests
+if _G.ConsoleExec then hooksecurefunc("ConsoleExec", OnConsole) end
+
+-- The day's tip comes some minutes into play, out of a fight and an
+-- instance: at login it is lost among every addon's lines (2026-12-09).
+local TIP_AFTER_MIN, TIP_AFTER_MAX, TIP_RETRY = 300, 1200, 30
+local function TipWhenFree()
+    if InCombatLockdown() or IsInInstance() then
+        C_Timer.After(TIP_RETRY, TipWhenFree)
+        return
+    end
+    TellTip()
+end
 
 local noticeWatch = CreateFrame("Frame")
 noticeWatch:Hide()
@@ -544,6 +701,6 @@ noticeWatch:SetScript("OnEvent", function(self)
     C_Timer.After(10, function()
         TellExtensions()
         TellOutdated()
-        TellNudge()
     end)
+    C_Timer.After(math.random(TIP_AFTER_MIN, TIP_AFTER_MAX), TipWhenFree)
 end)
