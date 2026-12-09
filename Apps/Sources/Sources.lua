@@ -547,11 +547,11 @@ function SourceData.Sections(itemID)
         local zone = ZoneName(e[1])
         if zone then fished[#fished + 1] = { name = zone, icon = KIND_ICONS.fish, note = Pct(e[2]) or "" } end
     end
-    Add(out, L["SOURCES_GATHERED"], gathered)
+    Add(out, L["SOURCES_GATHERED"], gathered, "gathered")
     local skinned, picked, drops = {}, {}, {}
     CreatureRows(rec.s, skinned)
     Add(out, L["SOURCES_SKINNED"], skinned)
-    Add(out, L["SOURCES_FISHED"], fished)
+    Add(out, L["SOURCES_FISHED"], fished, "fished")
     CreatureRows(rec.d, drops, true)
     if rec.w then
         drops[#drops + 1] = { name = L["SOURCES_WORLD_DROP"], icon = WORLD_DROP_ICON,

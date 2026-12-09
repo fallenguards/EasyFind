@@ -169,6 +169,7 @@ local function AppendProviderRows(fresh, query, onlyMap)
                 -- A row with water or a list is listed under its map's continent and zone.
                 if p.areas or p.children then
                     poi.mapID, poi.level, poi.note, poi.wholeZone = d.mapID, d.level, d.note, d.wholeZone
+                    poi.noteState = d.noteState
                     if d.note then poi.matchNote = nil end
                 end
                 fresh[#fresh + 1] = poi

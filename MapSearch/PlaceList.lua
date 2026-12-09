@@ -41,6 +41,11 @@ local SHOW_MORE = { isShowMore = true }
 local function PaintRowFace(row, face) SetPortraitTextureFromCreatureDisplayID(row.icon, face) end
 
 local function NameLess(a, b) return a.name < b.name end
+
+-- A note's state (a row's noteState, MINOR 18): within reach, nearly, not yet.
+local NOTE_COLORS = { good = { 0.25, 0.8, 0.25 }, warn = { 1, 0.75, 0.1 }, bad = { 0.95, 0.3, 0.25 } }
+local NOTE_GRAY = { 0.5, 0.5, 0.5 }
+local HEADER_NOTE = { 0.8, 0.73, 0.47 }
 local function ZoneMapIDDesc(a, b) return (a.zoneMapID or 0) > (b.zoneMapID or 0) end
 
 local function ScaleFont(fs, template, scale)
@@ -738,7 +743,6 @@ local function CreateGroupHeader(list)
     note:SetPoint("RIGHT", toggleBtn, "LEFT", -8, 0)
     note:SetJustifyH("RIGHT")
     note:SetMaxLines(1)
-    note:SetTextColor(0.8, 0.73, 0.47)
     note:Hide()
     hdr.note = note
 
@@ -781,7 +785,9 @@ function List:AcquireGroupHeader(labelText, groupKey, collapsed, navigateData, h
         hdr:SetHeight(self:Scaled(GROUP_HEADER_H))
     end
     local note = navigateData and navigateData.note
+    local c = NOTE_COLORS[navigateData and navigateData.noteState] or HEADER_NOTE
     hdr.note:SetText(note or "")
+    hdr.note:SetTextColor(c[1], c[2], c[3])
     hdr.note:SetShown(note ~= nil)
     hdr.label:SetPoint("RIGHT", note and hdr.note or hdr.toggleBtn, "LEFT", note and -6 or -4, 0)
     skin.toggle(hdr.toggleBtn.icon, collapsed)
@@ -913,7 +919,9 @@ function List:Render(args)
         -- A vendor found by what it sells says so in the path's place.
         if data.matchNote then pathText = data.matchNote end
         if data.note then
+            local c = NOTE_COLORS[data.noteState] or NOTE_GRAY
             row.sideNote:SetText(data.note)
+            row.sideNote:SetTextColor(c[1], c[2], c[3])
             row.sideNote:Show()
             row.text:SetPoint("RIGHT", row.sideNote, "LEFT", -8, 0)
             row.text:SetText(data.name or "")

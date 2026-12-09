@@ -27,6 +27,7 @@ local function ChildPlace(parent, row)
     if place.name ~= row.name then place.name, place.nameLower, place.nameNorm = row.name, nil, nil end
     place.icon, place.keywords = row.icon, row.keywords
     place.mapID, place.level, place.note, place.wholeZone = row.mapID, row.level, row.note, row.wholeZone
+    place.noteState = row.noteState
     return place
 end
 

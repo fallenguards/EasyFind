@@ -188,6 +188,36 @@ function tests.aRegionsDots_areGoldDiscs()
         "the probe's count after the row it already reads")
 end
 
+-- A row's noteState paints its note (MINOR 18): a fishing zone's skill
+-- range green within reach, yellow while fish still get away, red below.
+function tests.aNotesState_paintsIt_carriedToChildRows()
+    local function Read(path)
+        local f = assert(io.open(H.ADDON_ROOT .. "/" .. path, "rb"))
+        local src = f:read("*a"):gsub("\r\n", "\n")
+        f:close()
+        return src
+    end
+    local list = Read("MapSearch/PlaceList.lua")
+    H.assertTrue(list:find("local c = NOTE_COLORS[data.noteState] or NOTE_GRAY", 1, true) ~= nil, "painted by state")
+    H.assertTrue(list:find("row.sideNote:SetTextColor(c[1], c[2], c[3])", 1, true) ~= nil, "every draw, a reused row too")
+    H.assertTrue(list:find("local c = NOTE_COLORS[navigateData and navigateData.noteState] or HEADER_NOTE", 1, true) ~= nil
+        and list:find("hdr.note:SetTextColor(c[1], c[2], c[3])", 1, true) ~= nil,
+        "a zone heading its group, its note too (Silverpine above its recipe seller, 2026-12-10)")
+    H.assertTrue(Read("MapSearch/ProviderLists.lua"):find("place.noteState = row.noteState", 1, true) ~= nil, "a child row's")
+    H.assertTrue(Read("MapSearch/Search/Results.lua"):find("poi.noteState = d.noteState", 1, true) ~= nil, "a row's own")
+end
+
+-- An extension opens an item's sources page (MINOR 18), as an item row's click does.
+function tests.showItemSources_opensTheItemsPage()
+    local f = assert(io.open(H.ADDON_ROOT .. "/Core/API.lua", "rb"))
+    local src = f:read("*a"):gsub("\r\n", "\n")
+    f:close()
+    local at = assert(src:find("function API.ShowItemSources(itemID)", 1, true))
+    local body = src:sub(at, assert(src:find("\nend\n", at, true)))
+    H.assertTrue(body:find("ns.ItemSources:Show({ itemID = itemID, name = name })", 1, true) ~= nil)
+    H.assertTrue(body:find("Utils.SafeAfter(0", 1, true) ~= nil, "a frame later, as ShowScope")
+end
+
 function tests.theWatersFill_isStrips_anIslandAHole()
     local env = H.newEnv()
     local ns = H.newNs(env)

@@ -1447,6 +1447,21 @@ function API.ShowRows(key, title, rows, parentKey)
     return true
 end
 
+-- An item's sources page in the bar, as an item row's click opens it
+-- (MINOR 18). A frame later, as ShowScope; false for an item the client
+-- has no name for yet.
+function API.ShowItemSources(itemID)
+    local name = type(itemID) == "number" and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID)
+    if type(name) ~= "string" or not (ns.ItemSources and ns.ItemSources.Show) then return false end
+    Utils.SafeAfter(0, function()
+        local Search = ns.Search
+        if Search and Search.Show then Search:Show(false) end
+        local frame = Search and Search.GetSearchFrame and Search:GetSearchFrame()
+        if frame and frame:IsShown() then ns.ItemSources:Show({ itemID = itemID, name = name }) end
+    end)
+    return true
+end
+
 -- A quest's item rewards as a page in the bar, as a boss's loot (MINOR
 -- 14), on the clients whose item sources data has them (Forever, Era,
 -- TBC): false elsewhere.

@@ -100,6 +100,7 @@
 ---@field cvar? string The game's console variable the row is: it drops beside EasyFind's own row for that setting (MINOR 16).
 ---@field level? number The level it is for (MINOR 17): in the map search a number typed with its words keeps the rows at the highest level not above it ("fishing 150"), a range those inside it, lowest first ("fishing 50-100").
 ---@field note? string Its note in the map search (a chance, a level), kept whole at the row's right: a long name is cut instead (MINOR 17).
+---@field noteState? '"good"'|'"warn"'|'"bad"' Its note painted green, yellow or red in the map search, as a skill against what the row asks (MINOR 18). Gray without it.
 ---@field wholeZone? boolean The row stands for its whole map (mapID) (MINOR 17): it heads its zone's group, and listed, its list's places in that zone replace your other rows there.
 
 ---@class EasyFindRowDecorator
@@ -312,6 +313,10 @@ function API.ShowQuestRewards(questID, title) end
 ---@param rows table[]
 ---@return boolean
 function API.ShowRows(key, title, rows, parentKey) end
+---The search bar on an item's sources page, as an item row's click opens it (MINOR 18). False for an item the client has no name for yet.
+---@param itemID integer
+---@return boolean
+function API.ShowItemSources(itemID) end
 ---EasyFind's own row for a name on a map (MINOR 6): the creature's id when the loaded catalog has one so named with a spot on the map or its zone, true for a place or service row there, else false. Any case.
 ---@return integer|boolean
 function API.HasRow(name, mapID) end

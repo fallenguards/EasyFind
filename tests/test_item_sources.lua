@@ -190,6 +190,52 @@ function tests.anExtensionsSections_nameEasyFindsOwnRows()
     H.assertEq(rows[7].data.matchNote, "Mining")
 end
 
+-- An extension's checked list stands in for EasyFind's own Fished in
+-- (MINOR 18): the client's copy listed albacore in Durotar, where no one
+-- catches it (2026-12-09). Empty, it leaves the section out.
+function tests.anExtensionsSection_withReplace_standsInForEasyFindsOwn()
+    local Sources, shown, _, ns = fresh()
+    ns.RequestSourceData = function() return true end
+    ns.SourceData = { Sections = function()
+        return { { label = "Fished in", key = "fished", rows = { { name = "Durotar", note = "0.3%" } } } }
+    end }
+    local give = { { name = "Wetlands", note = "Fishing 55-150" } }
+    Sources.Register("fishing", "Fishing", function()
+        return { sections = { { key = "fished", replace = true, rows = give } } }
+    end)
+    Sources:ShowView({ sourcesItem = { itemID = 6361, name = "Raw Rainbow Fin Albacore" } }, "")
+    local rows = shown()
+    H.assertEq(rows[1].name, "Fished in", "EasyFind's heading kept")
+    H.assertEq(rows[2].name, "Wetlands")
+    H.assertNil(rows[3], "Durotar gone: " .. tostring(rows[3] and rows[3].name))
+    give = {}
+    Sources:ShowView({ sourcesItem = { itemID = 6361, name = "Raw Rainbow Fin Albacore" } }, "")
+    for _, r in ipairs(shown()) do H.assertTrue(r.name ~= "Durotar" and r.name ~= "Fished in", "the section left out") end
+end
+
+-- Joining EasyFind's own section, a row named as one already there takes
+-- its place (MINOR 18): GatherLite's Copper Vein, with the player's own
+-- record of it, once, where EasyFind's stood.
+function tests.aJoiningRow_namedAsOneThere_takesItsPlace()
+    local Sources, shown, _, ns = fresh()
+    ns.RequestSourceData = function() return true end
+    ns.SourceData = { Sections = function()
+        return { { label = "Gathered from", key = "gathered",
+                   rows = { { name = "Copper Vein", note = "Mining 1" }, { name = "Tin Vein", note = "Mining 65" } } } }
+    end }
+    Sources.Register("gatherlite", "GatherLite", function()
+        return { sections = { { key = "gathered", rows = { { name = "copper vein", note = "Gathered 12 times" },
+                                                           { name = "Silver Vein", note = "Gathered once" } } } } }
+    end)
+    Sources:ShowView({ sourcesItem = { itemID = 2770, name = "Copper Ore" } }, "")
+    local rows = shown()
+    H.assertEq(rows[1].name, "Gathered from")
+    H.assertEq(rows[2].data.sourceNote, "Gathered 12 times", "the extension's row where EasyFind's stood")
+    H.assertEq(rows[3].name, "Tin Vein")
+    H.assertEq(rows[4].name, "Silver Vein", "a new one joins at the end")
+    H.assertNil(rows[5], "no second Copper Vein")
+end
+
 -- An extension's line of text wears its extension's glyph at the left and
 -- its own icon at the right, as its search rows do (2026-12-01).
 function tests.anExtensionsLines_wearItsGlyph_theirIconAtTheRight()

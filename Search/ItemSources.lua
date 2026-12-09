@@ -164,31 +164,47 @@ local function Resolve(spec, glyph)
              lookupRow = true, noPin = true, noLearn = true, noMenu = true }
 end
 
-local function AddSection(out, label, rows, key, glyph)
+-- replace: the section stands in for EasyFind's own of its key (an
+-- extension's checked list for the client's own, MINOR 18), even empty.
+-- Joining, a row named as one already there takes its place (MINOR 18):
+-- one Copper Vein, the extension's, which knows more of it.
+local function AddSection(out, label, rows, key, glyph, replace)
     local list = {}
     for i = 1, #rows do
         local row = Resolve(rows[i], glyph)
         if row then list[#list + 1] = row end
     end
-    if #list == 0 then return end
     for i = 1, #out do
         if key and out[i].key == key then
-            for j = 1, #list do out[i].rows[#out[i].rows + 1] = list[j] end
+            if replace then
+                if #list > 0 then out[i].rows = list else table.remove(out, i) end
+                return
+            end
+            local there = out[i].rows
+            for j = 1, #list do
+                local name, at = slower(list[j].name or ""), #there + 1
+                for k = 1, #there do
+                    if slower(there[k].name or "") == name then at = k break end
+                end
+                there[at] = list[j]
+            end
             return
         end
     end
+    if #list == 0 then return end
     out[#out + 1] = { label = label, rows = list, key = key }
 end
 
 -- An extension gives rows under its name, or sections of its own
--- ({ sections = { { label, rows, key }, ... } }); a section keyed "sold"
--- or "dropped" joins EasyFind's own.
+-- ({ sections = { { label, rows, key, replace }, ... } }); a section keyed
+-- "sold", "dropped", "fished" or "gathered" joins EasyFind's own, or with
+-- replace stands in for it.
 local function AddExtension(out, label, given, glyph)
     if type(given) ~= "table" then return end
     if type(given.sections) ~= "table" then return AddSection(out, label, given, nil, glyph) end
     for _, section in ipairs(given.sections) do
         if type(section) == "table" and type(section.rows) == "table" then
-            AddSection(out, section.label or label, section.rows, section.key, glyph)
+            AddSection(out, section.label or label, section.rows, section.key, glyph, section.replace == true)
         end
     end
 end
