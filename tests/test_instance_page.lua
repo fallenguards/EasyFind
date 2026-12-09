@@ -163,6 +163,35 @@ function tests.aDungeonWithNoDataStillShowsItsDoor()
     H.assertEq(Headers(shown()), "Location")
 end
 
+-- Words on a dungeon's page keep the items that are what they name, as
+-- in loot search (2026-12-09, "@Ruins of Lordaeron priest", "cloth",
+-- "mail": every word left only "No known source for Ruins of Lordaeron",
+-- labeled Item); a word nothing matches says so, unlabeled.
+function tests.aClassOrArmorWord_keepsTheItemsThatAreIt()
+    local Page, shown, _, ns = fresh()
+    ns.STATIC_LOOT = { { inst = ROL, enc = 3353, boss = "Witherfang", items = { 271201, 271204 } } }
+    ns.Database.LootWordScore = function(row, word)
+        local robe = row.itemID == 271201
+        if word == "priest" or word == "cloth" then return robe and 110 or 0 end
+        if word == "plate" then return robe and 0 or 115 end
+        return nil
+    end
+    local view = Page.ResolveToken("ruinsoflordaeron")
+    local function Names()
+        local names = {}
+        for _, row in ipairs(shown()) do names[#names + 1] = row.name end
+        return table.concat(names, ", ")
+    end
+    Page:ShowView(view, "priest loot")
+    H.assertEq(Names(), "Loot, Item 271201", "the priest's item, under its heading")
+    Page:ShowView(view, "plate")
+    H.assertEq(Names(), "Loot, Item 271204", "the plate one")
+    Page:ShowView(view, "zzz")
+    local only = shown()[1]
+    H.assertEq(only.name, "SOURCES_NONE_MATCH_FMT", "what the words missed")
+    H.assertEq(only.data and only.data.sourceNote, "", "no Item label under it")
+end
+
 -- A page that opens in the bar comes before the click's dismiss: the
 -- dungeon page's Ctrl ran after it, so the click closed the bar and the
 -- page opened into nothing (2026-12-09: "it just closes the search").

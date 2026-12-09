@@ -300,6 +300,15 @@ end
 
 -- Each typed word is in the row's name, its note, its place or its
 -- section's heading.
+-- An item answers an armor type or a class by what it is, as in loot
+-- search ("priest", "cloth", "mail" on a dungeon's page; 2026-12-09:
+-- every word left the page empty).
+local function ItemIs(row, word)
+    local Db = ns.Database
+    local score = row.itemID and Db and Db.LootWordScore and Db.LootWordScore(row, word)
+    return score ~= nil and score > 0
+end
+
 local function Matches(row, heading)
     if #words == 0 then return true end
     local low = row.nameLower or slower(row.name or "")
@@ -309,7 +318,8 @@ local function Matches(row, heading)
     for w = 1, #words do
         local word = words[w]
         if not (sfind(low, word, 1, true) or (note and sfind(note, word, 1, true))
-                or (heading and sfind(heading, word, 1, true)) or (places and InPlace(places, word))) then
+                or (heading and sfind(heading, word, 1, true)) or (places and InPlace(places, word))
+                or ItemIs(row, word)) then
             return false
         end
     end
@@ -375,9 +385,13 @@ local function Fill(sections, n, itemName, keep)
             end
         end
     end
+    -- Nothing kept: what the words missed, else that nothing is known; a
+    -- line, never labeled an item.
     if n == start then
         n = n + 1
-        SetEntry(n, { name = sformat(L["SOURCES_NONE"], itemName), category = "Item", noPin = true, noLearn = true,
+        local text = #words > 0 and sformat(L["SOURCES_NONE_MATCH_FMT"], tconcat(words, " "))
+            or sformat(L["SOURCES_NONE"], itemName)
+        SetEntry(n, { name = text, category = "Item", sourceNote = "", noPin = true, noLearn = true,
                       noMenu = true, lookupRow = true })
     end
     for i = n + 1, #entries do entries[i] = nil end

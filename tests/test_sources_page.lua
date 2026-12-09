@@ -22,7 +22,8 @@ local function Page(sections, typed)
     env.EasyFind = { API = {} }
     local shown, kept, selected = nil, nil, 0
     ns.L = setmetatable({ SOURCES_SHOW_MORE_FMT = "Show %d more", SOURCES_NOT_SHOWN_FMT = "%d not shown",
-                          SOURCES_NONE = "No known source for %s", HINT_SOURCES = "Sources" },
+                          SOURCES_NONE = "No known source for %s", HINT_SOURCES = "Sources",
+                          SOURCES_NONE_MATCH_FMT = "Nothing on this page matches %s." },
         { __index = function(_, k) return k end })
     ns.Extensions = { Run = function(fn, ...) return pcall(fn, ...) end }
     ns.Filters = { ApplyQuickFilter = function() end }
@@ -145,7 +146,7 @@ function tests.typingAPlace_keepsTheRowsThere()
     View("barr", page, view)
     H.assertEq(Names()[2], "Creature 3", "part of a zone's name")
     View("ka", page, view)
-    H.assertEq(Names()[1], "No known source for Linen Cloth", "two letters are no part of a place's name, and no row's")
+    H.assertEq(Names()[1], "Nothing on this page matches ka.", "two letters are no part of a place's name, and no row's")
     View("westfall 2", page, view)
     H.assertEq(Names()[2], "Creature 2", "a place and a name together")
 end
@@ -159,7 +160,7 @@ function tests.aPlaceRowAnswersToEveryMapItHasASpotOn()
     View("ek", page, view)
     H.assertEq(Names()[2], "Copper Vein")
     View("northrend", page, view)
-    H.assertEq(Names()[1], "No known source for Linen Cloth")
+    H.assertEq(Names()[1], "Nothing on this page matches northrend.")
 end
 
 function tests.typingAHeading_keepsItsWholeSection()
