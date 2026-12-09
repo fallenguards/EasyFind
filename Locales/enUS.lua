@@ -32,6 +32,7 @@ L["UITREE_PORTRAIT_MENU"]               = "Portrait Menu"
 L["UITREE_CALENDAR"]                    = "Calendar"
 L["KEYBIND_TOGGLE_FMT"]                 = "Toggle %s"
 L["UITREE_DISMISS_PET"]                 = "Dismiss Pet"
+L["UITREE_CLEAR_CHAT"]                  = "Clear Chat"
 L["UITREE_CALCULATOR"]                  = "Calculator"
 L["ERR_DATABASE_INIT_FAILED"]           = "EasyFind Database failed to initialize: "
 

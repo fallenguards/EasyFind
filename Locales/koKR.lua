@@ -25,6 +25,7 @@ L["UITREE_PORTRAIT_MENU"]               = "초상화 메뉴"
 L["UITREE_CALENDAR"]                    = "달력"
 L["KEYBIND_TOGGLE_FMT"]                 = "%s 전환"
 L["UITREE_DISMISS_PET"]                 = "소환수 돌려보내기"
+L["UITREE_CLEAR_CHAT"]                  = "대화창 지우기"
 L["UITREE_CALCULATOR"]                  = "계산기"
 L["ERR_DATABASE_INIT_FAILED"]           = "EasyFind 데이터베이스 초기화에 실패했습니다: "
 

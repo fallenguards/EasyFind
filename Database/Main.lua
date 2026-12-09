@@ -7578,6 +7578,7 @@ function Database:FlattenTree(tree, parentPath, parentSteps, parentButtonFrame, 
         if node.caps then entry.caps = node.caps end
         if node.canQueue then entry.canQueue = true end
         if node.slashCommand then entry.slashCommand = node.slashCommand end
+        if node.run then entry.run = node.run end
         if myIsPvP then entry.isPvP = true end
         if myIsPvE then entry.isPvE = true end
 
@@ -8169,6 +8170,18 @@ function Database:BuildUIDatabase()
             category = "Action",
             icon = 631719,
             slashCommand = "/dismisspet\n/run local g = C_PetJournal and C_PetJournal.GetSummonedPetGUID and C_PetJournal.GetSummonedPetGUID(); if g then C_PetJournal.SummonPetByGUID(g) end",
+        },
+        -- The chat tab being looked at, emptied: a plain frame call, no macro
+        -- (a /run line can stop on the game's allow-scripts prompt).
+        {
+            name = L["UITREE_CLEAR_CHAT"],
+            keywords = {"clear chat", "clear", "chat", "wipe chat", "clean chat", "empty chat", "clear messages"},
+            category = "Action",
+            icon = "Interface\\ChatFrame\\UI-ChatIcon-Chat-Up",
+            run = function()
+                local frame = SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
+                if frame and frame.Clear then frame:Clear() end
+            end,
         },
     }
 

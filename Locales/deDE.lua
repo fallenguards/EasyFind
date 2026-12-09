@@ -27,6 +27,7 @@ L["UITREE_PORTRAIT_MENU"]               = "Porträtmenü"
 L["UITREE_CALENDAR"]                    = "Kalender"
 L["KEYBIND_TOGGLE_FMT"]                 = "%s umschalten"
 L["UITREE_DISMISS_PET"]                 = "Begleiter entlassen"
+L["UITREE_CLEAR_CHAT"]                  = "Chat leeren"
 L["UITREE_CALCULATOR"]                  = "Rechner"
 L["ERR_DATABASE_INIT_FAILED"]           = "EasyFind-Datenbank konnte nicht initialisiert werden: "
 

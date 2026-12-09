@@ -25,6 +25,7 @@ L["UITREE_PORTRAIT_MENU"]               = "Menú del retrato"
 L["UITREE_CALENDAR"]                    = "Calendario"
 L["KEYBIND_TOGGLE_FMT"]                 = "Activar/desactivar %s"
 L["UITREE_DISMISS_PET"]                 = "Descartar mascota"
+L["UITREE_CLEAR_CHAT"]                  = "Borrar chat"
 L["UITREE_CALCULATOR"]                  = "Calculadora"
 L["ERR_DATABASE_INIT_FAILED"]           = "No se pudo inicializar la base de datos de EasyFind: "
 
