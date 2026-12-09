@@ -331,14 +331,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r A Calendar category in search for holidays and your own, guild and community events. Clicking one opens the calendar with its days lit\n" ..
-    "    |cff999999-|r Map search finds towns and sub-zones even without EasyFind: GPS Navigation Extension\n" ..
+    "    |cff999999-|r Ctrl-click a dungeon's row, or type its tag like @rfk, for one page with its place, bosses, loot, creatures and quests\n" ..
+    "    |cff999999-|r An item's bag row and its sources page start with how many each of your characters holds\n" ..
     "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 leads you up towers such as Orgrimmar's flight tower. Routes no longer include your %s, and a line under the route suggests it when it would be faster\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 has three levels for avoiding dangerous areas, and on WoW Forever Alt+click on a Craftsman's Writ gives directions to its customer\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 lists a dungeon's quests on its page\n" ..
     "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r Graphics Quality changed from the search results now takes effect when you press Apply\n" ..
-    "    |cff999999-|r iLvl Upgrades Only now hides items that are not upgrades over what you wear\n" ..
-    "    |cff999999-|r Item sources no longer list quests from the other faction's quest givers\n"
+    "    |cff999999-|r The bug report window scrolls and has Select all\n" ..
+    "    |cff999999-|r Extensions you switched off for a character no longer show in its menus\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

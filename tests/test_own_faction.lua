@@ -147,7 +147,7 @@ function tests.era_andTBC_tooFromTheSameTool()
     end
 end
 
--- Retail's and Mists' from TrinityCore's database (retail_npcs.py).
+-- Retail's and Mists' from a retail world database (retail_npcs.py).
 function tests.retail_andMists_fromTheirTool()
     for _, f in ipairs({ { "StaticLocations_Retail.lua", "retail" }, { "StaticLocations_Mists.lua", "mists" } }) do
         local places = Places(f[1], f[2])

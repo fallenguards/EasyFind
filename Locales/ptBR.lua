@@ -300,14 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo par
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Uma categoria Calendário na busca para eventos sazonais e seus próprios eventos, de guilda e de comunidade. Clicar em um abre o calendário com os dias destacados\n" ..
-    "    |cff999999-|r A busca do mapa encontra cidades e subzonas mesmo sem o EasyFind: GPS Navigation Extension\n" ..
+    "    |cff999999-|r Ctrl-clique na linha de uma masmorra, ou digite sua etiqueta como @rfk, para uma página com local, chefes, saque, criaturas e missões\n" ..
+    "    |cff999999-|r A linha de bolsa de um item e sua página de fontes começam com quantos cada um dos seus personagens tem\n" ..
     "|cffFFD100\226\128\162|r |cffffffffExtensões|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 guia você ao topo de torres como a torre de voo de Orgrimmar. As rotas não incluem mais sua %s, e uma linha abaixo da rota a sugere quando seria mais rápido\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 tem três níveis para evitar áreas perigosas, e no WoW Forever Alt+clique em uma ordem de artesão dá o caminho até o cliente\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 lista as missões de uma masmorra na página dela\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r A qualidade gráfica alterada pelos resultados da busca agora vale ao clicar em Aplicar\n" ..
-    "    |cff999999-|r Somente melhorias de nível de item agora oculta itens que não melhoram o que você usa\n" ..
-    "    |cff999999-|r As fontes de itens não listam mais missões de quem dá missões da outra facção\n"
+    "    |cff999999-|r A janela de relatório de erros rola e tem Selecionar tudo\n" ..
+    "    |cff999999-|r Extensões desligadas para um personagem não aparecem mais nos menus dele\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

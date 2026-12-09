@@ -1,5 +1,5 @@
 -- MoP Classic's places (Database/StaticLocations_Mists.lua): from
--- TrinityCore's retail database, only the creatures and objects MoP has, on
+-- a retail world database, only the creatures and objects MoP has, on
 -- MoP's own maps, class trainers by their titles (MoP has no recorded
 -- ones). MoP loaded no places at all before.
 local H = require("Harness")

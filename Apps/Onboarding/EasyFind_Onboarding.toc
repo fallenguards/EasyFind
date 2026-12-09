@@ -12,7 +12,7 @@
 ## Title-zhTW: EasyFind [Onboarding] |cff00ff00(核心)|r
 ## Notes: Tutorial, What's New, and new-feature spotlight companion for EasyFind, loaded while onboarding is pending
 ## Author: justawower
-## Version: 5.11.0
+## Version: 5.12.0
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
 ## Group: EasyFind
 ## Category: UI

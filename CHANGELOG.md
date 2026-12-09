@@ -4,6 +4,55 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.12.0] - 2026-12-09
+
+### Added
+- **Dungeon pages**: Ctrl-click a dungeon's row, or type its name as a tag (@rfk, @ruinsoflordaeron), for one page with its place on the map, its bosses, boss loot and trash loot apart, creatures and quests, each under a header you can fold. Type a class or an armor type ("priest", "cloth") to keep the loot that suits it
+- **More dungeon loot**: loot search lists what a dungeon's regular monsters drop, not only its bosses, and finds a dungeon's wing by name ("armory loot"). Add a class to keep what that class wants ("armory priest loot")
+- **Who has how many**: an item's bag row and its sources page start with how many each of your characters holds
+- **Extensions window search**: a search box for names and descriptions and a Not installed switch. The card of one you have installed has a round button with its CurseForge link to share, and a line at the bottom asks what else you would like
+- **CVar Browser**: EasyFind: CVar Browser Extension is in the Extensions window and the tutorial's cards
+- **Clear chat**: typing "clear chat" finds /clear
+- **Gear sources**: gear dropped by a dungeon's trash and rare creatures, with their levels. Gear rows say when an item is PvP gear or asks for a reputation, and a quest reward's row the level its quest asks
+
+### Changed
+- **Extension tips**: at most one tip a day, some minutes into play and never in a fight or an instance, instead of a line at every login. Each extension is suggested at most three times, and its own "don't suggest this" removes the line from chat and stops it
+- **Ranking**: a whole word you typed counts more than part of one, and rows from long lists (items, loot, creatures) rank below a closer name unless you typed theirs
+- **Map search across zones**: a place found in many zones, such as a chest found in every starting zone, is listed under each zone that has it. Picking one opens that zone with all of them marked
+- **Many spots on the map**: a row with more than 5 spots marks each with a plain icon, without glow or arrows
+- **Several words in map search**: "undercity ah" finds Undercity's auction house in the map's search too, as in the search bar
+- **Nearest first**: a kind of place ("inn", "mailbox") lists the ones on your continent first
+- **Short names**: "rol" finds Ruins of Lordaeron, raid shorthands work on every language's client, and city shorthands like "sw" and "tb" put the city first
+- **Dungeon short names**: a dungeon's short name typed whole ("sm quests") means the dungeon, not names that start with those letters
+- **Tags**: a tag opens on Tab or Enter, and Space types a space
+- **Pop out as a button**: the new button follows your cursor until you click where it goes
+- **EasyFind in the game's Options**: Options > AddOns > EasyFind has a button that opens EasyFind's settings window
+- **/ef bug and /ef status**: open the setup report to copy
+- **Items in your bags**: an item in your bags keeps its item row, with its sources, beside its bag row
+- **Quicklists with Hold**: a press of the key opens the list and runs nothing. Hold the key and let go over a row to run it
+- **Settings dropdowns**: a long list scrolls inside a fixed height, and the Extensions page's list ends with Find more, a link to see them all on CurseForge
+
+### Fixed
+- **Copy and import boxes**: the bug report and every import box scroll with the mouse wheel, their scroll bar and the arrow keys, and the report has Select all
+- **Extensions switched off**: one switched off for this character in the game's addon list no longer shows in the search bar's menu or the settings
+- **Typing in the search bar**: a click on a slider or box in a result row keeps what you typed
+- **Item search**: placeholder and developer test items no longer show
+- **A profession just learned**: it shows in search right away on game versions with a Skills tab
+- **Recipes under ClassicUI Forever**: a click opens a closed profession window
+- **Game Waypoint Only**: holds for places picked in the search bar too
+- **Map search**: no longer misses zones when its list was reset while being built
+- **Shift on an item row**: shows the comparison tooltip again
+- **Pet search**: no longer changes the Pet Journal's filters
+- **Oribos**: its profession and pet trainers list under their own kind
+- **A plain word**: always a search, never an @ page
+- **Item sources**: the other faction's reputation goods no longer show among gear sold, and on WoW Forever a side's reputation vendor gear is no longer marked PvP
+
+### Technical Notes
+- Extension API MINOR 18: a provider's compare, an extension's switches on its flyout, row controls and value boxes, a provider's water and lists on the map with their color and dots; a provider can no longer take one of EasyFind's own categories
+- A release check runs search accuracy, search speed and the GPS route set against the last release
+
+---
+
 ## [5.11.0] - 2026-12-06
 
 ### Added

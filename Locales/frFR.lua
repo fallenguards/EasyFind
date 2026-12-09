@@ -300,14 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic pour ouvrir, re-clic pour fermer
 L["SHOWME_SAY_REMOVE"]                  = "Glisser ici pour retirer"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNouveautés|r\n" ..
-    "    |cff999999-|r Une catégorie Calendrier dans la recherche pour les fêtes et vos propres événements, de guilde et de communauté. Un clic ouvre le calendrier avec leurs jours mis en évidence\n" ..
-    "    |cff999999-|r La recherche sur la carte trouve les villes et sous-zones même sans EasyFind: GPS Navigation Extension\n" ..
+    "    |cff999999-|r Ctrl-clic sur la ligne d'un donjon, ou tapez son tag comme @rfk, pour une page avec son emplacement, ses boss, son butin, ses créatures et ses quêtes\n" ..
+    "    |cff999999-|r La ligne de sac d'un objet et sa page de sources commencent par combien en a chacun de vos personnages\n" ..
     "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 vous guide en haut des tours comme la tour de vol d'Orgrimmar. Les itinéraires n'incluent plus votre %s, et une ligne sous l'itinéraire la suggère quand elle serait plus rapide\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 a trois niveaux pour éviter les zones dangereuses, et sur WoW Forever Alt+clic sur une commande d'artisan donne l'itinéraire vers son client\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 liste les quêtes d'un donjon sur sa page\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigé|r\n" ..
-    "    |cff999999-|r La qualité graphique changée depuis les résultats de recherche s'applique désormais quand vous cliquez sur Appliquer\n" ..
-    "    |cff999999-|r Améliorations de niveau d'objet uniquement masque désormais les objets qui n'améliorent pas votre équipement\n" ..
-    "    |cff999999-|r Les sources d'objets ne listent plus les quêtes des donneurs de quêtes de l'autre faction\n"
+    "    |cff999999-|r La fenêtre de rapport de bug défile et a Tout sélectionner\n" ..
+    "    |cff999999-|r Les extensions désactivées pour un personnage n'apparaissent plus dans ses menus\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Ajouter un alias"

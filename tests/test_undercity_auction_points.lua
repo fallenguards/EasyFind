@@ -1,6 +1,6 @@
 -- Undercity's auction house on the classic clients is no hall: its eight
 -- auctioneers stand in pairs on the four sides of the ring around the bank,
--- about 50 yards out (VMaNGOS spawns). A point beside the bankers sent
+-- about 50 yards out (world database spawns). A point beside the bankers sent
 -- "Walk to Auction House" to the bank (2026-11-04).
 local H = require("Harness")
 

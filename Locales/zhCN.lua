@@ -300,14 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "点击打开，再点关闭"
 L["SHOWME_SAY_REMOVE"]                  = "拖到这里即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r 搜索中新增日历分类，涵盖节日以及你自己的、公会和社区的活动。点击一项会打开日历并高亮其日期\n" ..
-    "    |cff999999-|r 即使没有 EasyFind: GPS Navigation Extension，地图搜索也能找到城镇和子区域\n" ..
+    "    |cff999999-|r Ctrl-点击副本的行，或输入它的标签（如 @rfk），即可在一页中查看它的位置、首领、掉落、生物和任务\n" ..
+    "    |cff999999-|r 物品的背包行和来源页面会先显示你每个角色各有多少\n" ..
     "|cffFFD100\226\128\162|r |cffffffff扩展|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 会引导你登上高塔，例如奥格瑞玛的飞行塔。路线不再包含你的%s，在使用它更快时，路线下方会有一行建议使用\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 有三档避开危险区域的设置；在 WoW Forever 中按住 Alt 点击工匠委托可导航到委托人\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 会在副本页面列出该副本的任务\n" ..
     "|cffFFD100\226\128\162|r |cffffffff修复|r\n" ..
-    "    |cff999999-|r 在搜索结果中更改的图像质量，现在点击应用后即会生效\n" ..
-    "    |cff999999-|r 仅物品等级提升现在会隐藏不比你身上装备更好的物品\n" ..
-    "    |cff999999-|r 物品来源不再列出另一阵营任务发布者的任务\n"
+    "    |cff999999-|r 错误报告窗口可以滚动，并有全选按钮\n" ..
+    "    |cff999999-|r 为某个角色关闭的扩展不再出现在该角色的菜单中\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "添加别名"

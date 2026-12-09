@@ -300,14 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic per aprire, di nuovo per chiuder
 L["SHOWME_SAY_REMOVE"]                  = "Trascina qui per rimuovere"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovità|r\n" ..
-    "    |cff999999-|r Una categoria Calendario nella ricerca per le festività e i tuoi eventi, di gilda e di community. Un clic apre il calendario con i loro giorni evidenziati\n" ..
-    "    |cff999999-|r La ricerca sulla mappa trova città e sottozone anche senza EasyFind: GPS Navigation Extension\n" ..
+    "    |cff999999-|r Ctrl-clic sulla riga di un dungeon, o scrivi il suo tag come @rfk, per una pagina con luogo, boss, bottino, creature e missioni\n" ..
+    "    |cff999999-|r La riga borsa di un oggetto e la sua pagina delle fonti iniziano con quanti ne ha ciascuno dei tuoi personaggi\n" ..
     "|cffFFD100\226\128\162|r |cffffffffEstensioni|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 ti guida in cima a torri come la torre di volo di Orgrimmar. I percorsi non includono più la tua %s, e una riga sotto il percorso la suggerisce quando sarebbe più veloce\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 ha tre livelli per evitare le zone pericolose, e su WoW Forever Alt+clic su un ordine d'artigiano dà le indicazioni fino al suo cliente\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 elenca le missioni di un dungeon nella sua pagina\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorretto|r\n" ..
-    "    |cff999999-|r La qualità grafica cambiata dai risultati di ricerca ora ha effetto quando premi Applica\n" ..
-    "    |cff999999-|r Solo miglioramenti di liv. oggetto ora nasconde gli oggetti che non migliorano ciò che indossi\n" ..
-    "    |cff999999-|r Le fonti degli oggetti non elencano più le missioni dei datori di missioni dell'altra fazione\n"
+    "    |cff999999-|r La finestra di segnalazione bug scorre e ha Seleziona tutto\n" ..
+    "    |cff999999-|r Le estensioni disattivate per un personaggio non compaiono più nei suoi menu\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Aggiungi alias"

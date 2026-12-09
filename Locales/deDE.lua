@@ -302,14 +302,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließ
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Eine Kategorie Kalender in der Suche für Feiertage sowie deine eigenen, Gilden- und Community-Termine. Ein Klick öffnet den Kalender mit ihren Tagen hervorgehoben\n" ..
-    "    |cff999999-|r Die Kartensuche findet Städte und Unterzonen auch ohne EasyFind: GPS Navigation Extension\n" ..
+    "    |cff999999-|r Ctrl-Klick auf die Zeile eines Dungeons oder sein Tag wie @rfk öffnet eine Seite mit Ort, Bossen, Beute, Gegnern und Quests\n" ..
+    "    |cff999999-|r Die Taschenzeile eines Gegenstands und seine Quellenseite zeigen zuerst, wie viele jeder deiner Charaktere hat\n" ..
     "|cffFFD100\226\128\162|r |cffffffffErweiterungen|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.14.0 führt dich Türme hinauf, etwa den Flugturm von Orgrimmar. Routen beziehen deinen %s nicht mehr ein, und eine Zeile unter der Route schlägt ihn vor, wenn er schneller wäre\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 hat drei Stufen, um gefährliche Gebiete zu meiden, und auf WoW Forever führt Alt+Klick auf einen Handwerksauftrag zu seinem Kunden\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 zeigt die Quests eines Dungeons auf seiner Seite\n" ..
     "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Die Grafikqualität, in den Suchergebnissen geändert, wirkt jetzt, sobald du Übernehmen drückst\n" ..
-    "    |cff999999-|r Nur GS-Verbesserungen blendet jetzt Gegenstände aus, die keine Verbesserung gegenüber deiner Ausrüstung sind\n" ..
-    "    |cff999999-|r Gegenstandsquellen listen keine Quests mehr von Questgebern der anderen Fraktion\n"
+    "    |cff999999-|r Das Fenster für Fehlerberichte scrollt und hat Alles auswählen\n" ..
+    "    |cff999999-|r Für einen Charakter abgeschaltete Erweiterungen erscheinen nicht mehr in seinen Menüs\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

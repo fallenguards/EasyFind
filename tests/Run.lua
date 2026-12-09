@@ -42,6 +42,15 @@ local function listTestFiles()
         end
     end
     table.sort(files)
+    -- lua tests/Run.lua <part of a name>: only the matching files (one test in seconds).
+    local only = arg and arg[1]
+    if only and only ~= "" then
+        local kept = {}
+        for _, f in ipairs(files) do
+            if f:match("[^/\\]+$"):find(only, 1, true) then kept[#kept + 1] = f end
+        end
+        files = kept
+    end
     return files
 end
 

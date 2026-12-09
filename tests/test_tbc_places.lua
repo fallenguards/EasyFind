@@ -1,5 +1,5 @@
 -- TBC Anniversary's places (Database/StaticLocations_TBC.lua): from the
--- cMaNGOS TBC world database on Anniversary's own map tables, Outland's
+-- a TBC world database on Anniversary's own map tables, Outland's
 -- cities included. TBC renumbered the NPC flags: read with 1.x's bits every
 -- vendor came out an innkeeper (fifteen inns in the Exodar).
 local H = require("Harness")
