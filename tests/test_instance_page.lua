@@ -163,5 +163,20 @@ function tests.aDungeonWithNoDataStillShowsItsDoor()
     H.assertEq(Headers(shown()), "Location")
 end
 
+-- A page that opens in the bar comes before the click's dismiss: the
+-- dungeon page's Ctrl ran after it, so the click closed the bar and the
+-- page opened into nothing (2026-12-09: "it just closes the search").
+function tests.pagesInTheBar_openBeforeTheDismiss()
+    local fh = assert(io.open(H.ADDON_ROOT .. "/Search/Results/Handlers/Selection.lua", "rb"))
+    local src = fh:read("a"):gsub("\r\n", "\n")
+    fh:close()
+    local dismiss = src:find("    self:FinishResultSelection()\n\n    -- the secure macrotext", 1, true)
+    H.assertTrue(dismiss ~= nil, "the click's dismiss")
+    for _, call in ipairs({ "ns.InstancePage:Show(data)", "ns.ItemSources:ShowWares(data)", "ns.RecipeMats:Show(data)" }) do
+        local at = src:find(call, 1, true)
+        H.assertTrue(at ~= nil and at < dismiss, call .. " runs before the bar closes")
+    end
+end
+
 local pass, fail, failures = H.runSuite("InstancePage", tests)
 return { pass = pass, fail = fail, failures = failures }

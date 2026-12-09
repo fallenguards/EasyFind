@@ -527,6 +527,12 @@ function Handlers:SelectResult(data, forceGuide)
         ns.RecipeMats:Show(data)
         return
     end
+    -- A dungeon's page (Ctrl) opens in the bar, so above the dismiss below:
+    -- under it the click closed the bar first (2026-12-09).
+    if ns.InstancePage and ns.ResultGestures.KindOf(data) == "instance"
+       and ns.ResultGestures.Does(data, "overview") and ns.InstancePage:Show(data) then
+        return
+    end
     -- A recipe the character cannot craft: the made item's sources (its
     -- reagents, who teaches it); an enchant makes none: its mats. A page in
     -- the bar, so above the dismiss below (the click closed the bar).
@@ -1032,7 +1038,6 @@ function Handlers:SelectResult(data, forceGuide)
             EasyFind.API.CallAction("gps", "navigate", data, { popout = true })
             return
         end
-        if action == "overview" and ns.InstancePage and ns.InstancePage:Show(data) then return end
         if action == "none" then return end
     end
 
