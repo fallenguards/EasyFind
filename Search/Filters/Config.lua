@@ -309,8 +309,8 @@ local UI_FILTER_OPTIONS = {
     { key = "commands",    label = L["FILTER_COMMANDS"], iconTex = ns.COMMANDS_ICON_TEX,
       flyoutRadio = {
           checkboxes = {
-              { dbKey = "commandShowNative", label = _G["DEFAULT"] or "Default" },
-              { dbKey = "commandShowCustom", label = L["FILTER_EXTRA"] },
+              { dbKey = "commandShowNative", label = _G["DEFAULT"] or "Default", tooltip = L["FILTER_COMMANDS_NATIVE_TT"] },
+              { dbKey = "commandShowCustom", label = L["FILTER_EXTRA"], tooltip = L["FILTER_COMMANDS_EXTRA_TT"] },
           },
       } },
 }

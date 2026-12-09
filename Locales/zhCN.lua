@@ -25,7 +25,6 @@ L["UITREE_PORTRAIT_MENU"]               = "头像菜单"
 L["UITREE_CALENDAR"]                    = "日历"
 L["KEYBIND_TOGGLE_FMT"]                 = "切换%s"
 L["UITREE_DISMISS_PET"]                 = "解散宠物"
-L["UITREE_CLEAR_CHAT"]                  = "清空聊天"
 L["UITREE_CALCULATOR"]                  = "计算器"
 L["ERR_DATABASE_INIT_FAILED"]           = "EasyFind 数据库初始化失败："
 
@@ -664,6 +663,8 @@ L["ONBOARDING_MODULE_DISABLED"] = "教程和新功能介绍不可用：请在插
 L["CTX_COPY_ICON_NAME"] = "复制图标名称"
 L["CTX_COPY_ICON_PATH"] = "复制材质路径"
 L["FILTER_EXTRA"]                       = "额外"
+L["FILTER_COMMANDS_NATIVE_TT"]          = "游戏和你的插件提供的所有斜杠命令，包括表情 (/dance, /reload)。"
+L["FILTER_COMMANDS_EXTRA_TT"]           = "EasyFind 自带的搜索栏命令，例如 /reset。"
 
 -- MapTab labels and tooltips
 L["MAP_SEARCH_PLACEHOLDER"]             = "搜索区域、副本和兴趣点……"

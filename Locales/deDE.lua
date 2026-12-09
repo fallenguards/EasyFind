@@ -27,7 +27,6 @@ L["UITREE_PORTRAIT_MENU"]               = "Porträtmenü"
 L["UITREE_CALENDAR"]                    = "Kalender"
 L["KEYBIND_TOGGLE_FMT"]                 = "%s umschalten"
 L["UITREE_DISMISS_PET"]                 = "Begleiter entlassen"
-L["UITREE_CLEAR_CHAT"]                  = "Chat leeren"
 L["UITREE_CALCULATOR"]                  = "Rechner"
 L["ERR_DATABASE_INIT_FAILED"]           = "EasyFind-Datenbank konnte nicht initialisiert werden: "
 
@@ -666,6 +665,8 @@ L["ONBOARDING_MODULE_DISABLED"] = "Tutorial und Neuigkeiten sind nicht verfügba
 L["CTX_COPY_ICON_NAME"] = "Symbolnamen kopieren"
 L["CTX_COPY_ICON_PATH"] = "Texturpfad kopieren"
 L["FILTER_EXTRA"]                       = "Extra"
+L["FILTER_COMMANDS_NATIVE_TT"]          = "Jeder Slash-Befehl, den das Spiel und eure Addons kennen, Emotes eingeschlossen (/dance, /reload)."
+L["FILTER_COMMANDS_EXTRA_TT"]           = "EasyFinds eigene Befehle für die Suchleiste, etwa /reset."
 
 -- MapTab labels and tooltips
 L["MAP_SEARCH_PLACEHOLDER"]             = "Nach Zonen, Instanzen und Orten von Interesse suchen …"

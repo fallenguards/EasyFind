@@ -25,7 +25,6 @@ L["UITREE_PORTRAIT_MENU"]               = "Menú del retrato"
 L["UITREE_CALENDAR"]                    = "Calendario"
 L["KEYBIND_TOGGLE_FMT"]                 = "Activar/desactivar %s"
 L["UITREE_DISMISS_PET"]                 = "Descartar mascota"
-L["UITREE_CLEAR_CHAT"]                  = "Borrar chat"
 L["UITREE_CALCULATOR"]                  = "Calculadora"
 L["ERR_DATABASE_INIT_FAILED"]           = "No se pudo inicializar la base de datos de EasyFind: "
 
@@ -664,6 +663,8 @@ L["ONBOARDING_MODULE_DISABLED"] = "El tutorial y las novedades no están disponi
 L["CTX_COPY_ICON_NAME"] = "Copiar nombre del icono"
 L["CTX_COPY_ICON_PATH"] = "Copiar ruta de la textura"
 L["FILTER_EXTRA"]                       = "Extra"
+L["FILTER_COMMANDS_NATIVE_TT"]          = "Todos los comandos de barra que conocen el juego y tus addons, emotes incluidos (/dance, /reload)."
+L["FILTER_COMMANDS_EXTRA_TT"]           = "Los comandos propios de EasyFind para la barra de búsqueda, como /reset."
 
 -- MapTab labels and tooltips
 L["MAP_SEARCH_PLACEHOLDER"]             = "Buscar zonas, instancias y puntos de interés…"

@@ -17,6 +17,12 @@ local IsUIItemPinned = ns.UIPins.IsPinned
 ns.SYSTEM_COMMANDS = { "/reload", "/logout", "/camp", "/quit", "/exit", "/macro" }
 -- What players type for a system command besides its name.
 local SYSTEM_KEYWORDS = { ["/reload"] = { "reload", "rl", "reloadui", "reload ui" } }
+-- Words a registered command answers to beyond its own: "clear chat" found
+-- nothing, the /clear row knowing only "clear" (2026-12-09).
+local SLASH_KEYWORDS = {
+    EASYFINDCLEARCHAT = { "clear", "clear chat", "wipe chat", "clean chat", "empty chat", "clear messages",
+        slower(L["CMD_DESC_CLEAR_CHAT"]) },
+}
 
 local function GetSearchFrame()
     return Search:GetSearchFrame()
@@ -201,6 +207,7 @@ local function CollectNativeCommandDefs()
                     display = slower(slash),
                     lower = slower(slash:gsub("^/", "")),
                     subLabel = CHAT_CMD_LABELS[key],
+                    keywords = SLASH_KEYWORDS[key],
                     run = function() pcall(h, "", DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox) end,
                 }
             end

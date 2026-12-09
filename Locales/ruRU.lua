@@ -25,7 +25,6 @@ L["UITREE_PORTRAIT_MENU"]               = "Меню портрета"
 L["UITREE_CALENDAR"]                    = "Календарь"
 L["KEYBIND_TOGGLE_FMT"]                 = "Вкл./выкл. %s"
 L["UITREE_DISMISS_PET"]                 = "Отозвать питомца"
-L["UITREE_CLEAR_CHAT"]                  = "Очистить чат"
 L["UITREE_CALCULATOR"]                  = "Калькулятор"
 L["ERR_DATABASE_INIT_FAILED"]           = "Не удалось инициализировать базу данных EasyFind: "
 
@@ -664,6 +663,8 @@ L["ONBOARDING_MODULE_DISABLED"] = "Обучение и список новшес
 L["CTX_COPY_ICON_NAME"] = "Скопировать имя значка"
 L["CTX_COPY_ICON_PATH"] = "Скопировать путь текстуры"
 L["FILTER_EXTRA"]                       = "Прочее"
+L["FILTER_COMMANDS_NATIVE_TT"]          = "Все слеш-команды игры и ваших аддонов, включая эмоции (/dance, /reload)."
+L["FILTER_COMMANDS_EXTRA_TT"]           = "Собственные команды EasyFind для строки поиска, например /reset."
 
 -- MapTab labels and tooltips
 L["MAP_SEARCH_PLACEHOLDER"]             = "Поиск зон, подземелий и интересных мест…"

@@ -32,7 +32,6 @@ L["UITREE_PORTRAIT_MENU"]               = "Portrait Menu"
 L["UITREE_CALENDAR"]                    = "Calendar"
 L["KEYBIND_TOGGLE_FMT"]                 = "Toggle %s"
 L["UITREE_DISMISS_PET"]                 = "Dismiss Pet"
-L["UITREE_CLEAR_CHAT"]                  = "Clear Chat"
 L["UITREE_CALCULATOR"]                  = "Calculator"
 L["ERR_DATABASE_INIT_FAILED"]           = "EasyFind Database failed to initialize: "
 
@@ -750,6 +749,8 @@ L["ONBOARDING_MODULE_DISABLED"] = "The tutorial and What's New are unavailable: 
 L["CTX_COPY_ICON_NAME"] = "Copy icon name"
 L["CTX_COPY_ICON_PATH"] = "Copy texture path"
 L["FILTER_EXTRA"]                       = "Extra"
+L["FILTER_COMMANDS_NATIVE_TT"]          = "Every slash command the game and your addons know, emotes included (/dance, /reload)."
+L["FILTER_COMMANDS_EXTRA_TT"]           = "EasyFind's own commands for the search bar, such as /reset."
 
 -- =============================================================================
 -- MapSearch/MapTab.lua  --  map search UI labels and tooltips

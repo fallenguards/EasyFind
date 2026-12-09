@@ -646,14 +646,6 @@ function Handlers:SelectResult(data, forceGuide)
         return
     end
 
-    -- An action of EasyFind's own (Clear Chat): its function, no macro.
-    if type(data.run) == "function" then
-        local run = data.run
-        self:FinishResultSelection()
-        run()
-        return
-    end
-
     -- Pinned native command: storage keeps only strings, so the run
     -- callback is re-resolved by name. Secure ones carry slashCommand and
     -- already ran via the row's macrotext attribute instead.
