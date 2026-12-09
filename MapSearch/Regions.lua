@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- An extension's water on the world map (a provider's areas(row), MINOR 17):
--- violet or its areaColor with a white edge, on the map in view, a zone's water on its
+-- violet or its areaColor with a white edge and gold dots (MINOR 18), on the map in view, a zone's water on its
 -- continent too. The hovered row's water shows over the picked row's,
 -- which comes back as the hover ends.
 local Regions = {}
@@ -16,6 +16,8 @@ local ROWS = 300                    -- fill strips over a map's height
 local FILL_R, FILL_G, FILL_B, FILL_A = 0.67, 0.35, 0.94, 0.6   -- violet: blue hid on the water
 local EDGE_R, EDGE_G, EDGE_B, EDGE_A = 0.93, 0.97, 1, 0.95
 local EDGE_PX = 1.5
+local DOT_PX, DOT_RIM_PX = 9, 1.5
+local DOT_TEX = "Interface\\AddOns\\EasyFind\\textures\\FilterButtonCircle"
 local NONE = {}
 
 -- Strips filling rings (flat map 0-1 points, even-odd: an island is a hole),
@@ -75,7 +77,7 @@ local Placement = Regions.Placement
 -- Drawing ---------------------------------------------------------------------
 
 local layer
-local strips, lines = {}, {}
+local strips, lines, dots = {}, {}, {}
 local spansOf = setmetatable({}, { __mode = "k" })
 
 local function Layer()
@@ -112,8 +114,22 @@ local function Edge(i)
     return l
 end
 
--- regions: { { mapID, fill = { ring }, edges = { line } } }, filled in
--- color { r, g, b }. True when any of it lies on the map in view.
+-- A gold disc on a dark rim.
+local function Dot(i)
+    local d = dots[i]
+    if not d then
+        d = { rim = layer:CreateTexture(nil, "OVERLAY", nil, 1), core = layer:CreateTexture(nil, "OVERLAY", nil, 2) }
+        d.rim:SetTexture(DOT_TEX)
+        d.rim:SetVertexColor(0.22, 0.14, 0, 1)
+        d.core:SetTexture(DOT_TEX)
+        d.core:SetVertexColor(1, 0.77, 0.16, 1)
+        dots[i] = d
+    end
+    return d
+end
+
+-- regions: { { mapID, fill = { ring }, edges = { line }, dots = { x, y, ... } } },
+-- filled in color { r, g, b }. True when any of it lies on the map in view.
 local function Draw(regions, color)
     local f = Layer()
     if not f then return false end
@@ -121,7 +137,9 @@ local function Draw(regions, color)
     local canvas = f:GetParent()
     local W, H = canvas:GetWidth(), canvas:GetHeight()
     local thick = ns.UIToCanvas and ns.UIToCanvas(EDGE_PX) or EDGE_PX
-    local s, n = 0, 0
+    local dot = ns.UIToCanvas and ns.UIToCanvas(DOT_PX) or DOT_PX
+    local rim = ns.UIToCanvas and ns.UIToCanvas(DOT_RIM_PX) or DOT_RIM_PX
+    local s, n, m = 0, 0, 0
     for _, region in ipairs(regions) do
         local left, top, w, h = Placement(region.mapID, viewed)
         if left then
@@ -151,11 +169,27 @@ local function Draw(regions, color)
                     l:Show()
                 end
             end
+            local spots = region.dots or NONE
+            for k = 1, #spots - 1, 2 do
+                m = m + 1
+                local d = Dot(m)
+                local x, y = (left + spots[k] * w) * W, -(top + spots[k + 1] * h) * H
+                d.rim:SetSize(dot, dot)
+                d.rim:SetPoint("CENTER", f, "TOPLEFT", x, y)
+                d.core:SetSize(dot - 2 * rim, dot - 2 * rim)
+                d.core:SetPoint("CENTER", f, "TOPLEFT", x, y)
+                d.rim:Show()
+                d.core:Show()
+            end
         end
     end
     for i = s + 1, #strips do strips[i]:Hide() end
     for i = n + 1, #lines do lines[i]:Hide() end
-    local any = s > 0 or n > 0
+    for i = m + 1, #dots do
+        dots[i].rim:Hide()
+        dots[i].core:Hide()
+    end
+    local any = s > 0 or n > 0 or m > 0
     f:SetShown(any)
     return any
 end
@@ -238,10 +272,11 @@ function Regions.MapOf(data)
     return regions[1].mapID
 end
 
--- For EasyFindDev: the layer shown, strips and lines drawn, the row drawn.
+-- For EasyFindDev: the layer shown, strips and lines drawn, the row drawn, dots drawn.
 function Regions._peek()
-    local s, n = 0, 0
+    local s, n, m = 0, 0, 0
     for i = 1, #strips do if strips[i]:IsShown() then s = s + 1 end end
     for i = 1, #lines do if lines[i]:IsShown() then n = n + 1 end end
-    return layer and layer:IsShown() or false, s, n, previewing or picked
+    for i = 1, #dots do if dots[i].core:IsShown() then m = m + 1 end end
+    return layer and layer:IsShown() or false, s, n, previewing or picked, m
 end

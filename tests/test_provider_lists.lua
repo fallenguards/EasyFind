@@ -173,6 +173,21 @@ function tests.theWatersColor_violetOrTheProviders()
     H.assertTrue(api:find("ns.CreateRingedWell(swatch, 4)", 1, true) ~= nil, "a small swatch keeps its ring")
 end
 
+-- A fishing school's spots stood nowhere apart from open water (2026-12-09):
+-- a region's dots, gold discs on a dark rim, a set size on screen.
+function tests.aRegionsDots_areGoldDiscs()
+    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/Regions.lua", "rb"))
+    local src = f:read("*a"):gsub("\r\n", "\n")
+    f:close()
+    H.assertTrue(src:find("local spots = region.dots or NONE", 1, true) ~= nil, "a region's dots")
+    H.assertTrue(src:find("d.core:SetVertexColor(1, 0.77, 0.16, 1)", 1, true) ~= nil, "gold")
+    H.assertTrue(src:find("local dot = ns.UIToCanvas and ns.UIToCanvas(DOT_PX) or DOT_PX", 1, true) ~= nil,
+        "sized for the screen at the map's zoom")
+    H.assertTrue(src:find("local any = s > 0 or n > 0 or m > 0", 1, true) ~= nil, "dots alone still show the layer")
+    H.assertTrue(src:find("return layer and layer:IsShown() or false, s, n, previewing or picked, m", 1, true) ~= nil,
+        "the probe's count after the row it already reads")
+end
+
 function tests.theWatersFill_isStrips_anIslandAHole()
     local env = H.newEnv()
     local ns = H.newNs(env)
