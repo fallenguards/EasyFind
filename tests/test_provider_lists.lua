@@ -209,5 +209,54 @@ function tests.theWatersFill_isStrips_anIslandAHole()
     H.assertEq(#Regions.Spans({}, 10), 0)
 end
 
+-- A row whose spots lie in several zones (a chest found all over): one
+-- same-named place a zone, the viewed zone's under This Zone, each with its
+-- zone's spots (2026-12-09: "only showing a fraction of the actual zones").
+local function Chest(spotsByMap)
+    local spots = {}
+    for _, m in ipairs(spotsByMap) do
+        for i = 1, m[2] do spots[#spots + 1] = { coordMapID = m[1], x = i / 10, y = i / 10 } end
+    end
+    return { name = "Battered Chest", category = "gathering", providerRow = {}, matchNote = "Gathering",
+             icon = 1, score = 90, spots = spots }
+end
+
+function tests.aRowFoundAllOver_isAPlaceInEachZone()
+    local Lists = Load()
+    local chest = Chest({ { 1411, 3 }, { 1420, 5 }, { 1438, 2 } })
+    local localList, globalList = { chest }, {}
+    Lists.SplitSpots(localList, globalList, function(place) return place.mapID == 1411 end)
+    H.assertEq(#localList, 1, "the viewed zone's under This Zone")
+    H.assertEq(localList[1].mapID, 1411)
+    H.assertEq(#localList[1].allInstances, 3, "its own zone's spots")
+    H.assertEq(#globalList, 2, "each other zone across the world")
+    H.assertEq(Names(globalList), "Battered Chest, Battered Chest", "same-named places")
+    H.assertEq(globalList[1].mapID .. "," .. globalList[2].mapID, "1420,1438", "each under its zone")
+    H.assertEq(#globalList[1].allInstances, 5)
+    H.assertEq(globalList[2].matchNote, "Gathering", "its provider's label")
+    H.assertTrue(globalList[1].zonePartOf == chest and globalList[1].placeOf == nil,
+        "its own spots decide, never the provider's one place")
+end
+
+function tests.aRowInOneZone_staysOneRow()
+    local Lists = Load()
+    local chest = Chest({ { 1411, 4 } })
+    local localList, globalList = {}, { chest }
+    Lists.SplitSpots(localList, globalList, NotOn)
+    H.assertEq(#globalList, 1)
+    H.assertTrue(globalList[1] == chest)
+end
+
+function tests.zoneParts_areKeptAcrossSearches()
+    local Lists = Load()
+    local chest = Chest({ { 1411, 1 }, { 1420, 1 } })
+    local a, b = {}, { chest }
+    Lists.SplitSpots(a, b, NotOn)
+    local first = b[1]
+    local c, d = {}, { chest }
+    Lists.SplitSpots(c, d, NotOn)
+    H.assertTrue(d[1] == first, "the same part, so a pick or a hover keeps its row")
+end
+
 local pass, fail, failures = H.runSuite("ProviderLists", tests)
 return { pass = pass, fail = fail, failures = failures }

@@ -114,6 +114,71 @@ function Lists.Expand(localList, globalList, onViewed)
     for i = 1, #toLocal do localList[#localList + 1] = toLocal[i] end
 end
 
+-- A row whose spots lie in several zones (a chest found all over) as one
+-- same-named place in each, listed under its continent and zone; each
+-- folds that zone's spots (2026-12-09: "only showing a fraction of the
+-- actual zones where these live"). Spots with no map stay with the row.
+local zoneParts = setmetatable({}, { __mode = "k" })
+
+local function ZoneParts(r)
+    local cached = zoneParts[r]
+    if cached and cached.spots == r.spots then return cached.parts end
+    local byMap, order = {}, {}
+    for _, s in ipairs(r.spots) do
+        local m = s.coordMapID
+        if m then
+            local here = byMap[m]
+            if not here then
+                here = {}
+                byMap[m], order[#order + 1] = here, m
+            end
+            here[#here + 1] = s
+        end
+    end
+    local parts = {}
+    if #order > 1 then
+        for i, m in ipairs(order) do
+            local spots = byMap[m]
+            parts[i] = { category = r.category, providerRow = r.providerRow, zonePartOf = r, mapID = m,
+                         coordMapID = m, x = spots[1].x, y = spots[1].y, allInstances = spots }
+        end
+    end
+    zoneParts[r] = { spots = r.spots, parts = parts }
+    return parts
+end
+
+function Lists.SplitSpots(localList, globalList, onViewed)
+    local toLocal = {}
+    for _, list in ipairs({ localList, globalList }) do
+        local out, split = {}, false
+        for i = 1, #list do
+            local r = list[i]
+            local parts = r.spots and not r.zonePartOf and ZoneParts(r)
+            if parts and #parts > 0 then
+                split = true
+                for _, part in ipairs(parts) do
+                    part.name, part.nameLower, part.nameNorm = r.name, r.nameLower, r.nameNorm
+                    part.icon, part.keywords, part.matchNote, part.score = r.icon, r.keywords, r.matchNote, r.score
+                    if onViewed(part) then
+                        if list == localList then out[#out + 1] = part else toLocal[#toLocal + 1] = part end
+                    elseif list == globalList then
+                        out[#out + 1] = part
+                    else
+                        globalList[#globalList + 1] = part
+                    end
+                end
+            else
+                out[#out + 1] = r
+            end
+        end
+        if split then
+            for i = #list, 1, -1 do list[i] = nil end
+            for i = 1, #out do list[i] = out[i] end
+        end
+    end
+    for i = 1, #toLocal do localList[#localList + 1] = toLocal[i] end
+end
+
 -- Levels ------------------------------------------------------------------
 
 -- A typed number or range: lo, hi (a lone number: nil, n).

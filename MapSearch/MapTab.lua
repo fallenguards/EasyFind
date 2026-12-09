@@ -931,10 +931,12 @@ function MapTab.Results(text, viewedMapID, aliasMatches)
             globalFiltered = Lists.KeepLevels(globalFiltered, tokens, best)
         end
         local viewed = MapSearch.ViewedMapID()
-        ns.ProviderLists.Expand(localFiltered, globalFiltered, function(place)
+        local function OnViewed(place)
             return ResultIsOnViewedMap(place, viewed)
                 or (place.mapID and MapUtils.GetZoneUnderAncestor(place.mapID, viewed) ~= nil)
-        end)
+        end
+        ns.ProviderLists.Expand(localFiltered, globalFiltered, OnViewed)
+        ns.ProviderLists.SplitSpots(localFiltered, globalFiltered, OnViewed)
         return localRaw, localFiltered, globalFiltered
     end
     if viewedMapID then return MapSearch.SearchUnder(viewedMapID, Run) end

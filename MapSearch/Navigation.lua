@@ -480,6 +480,10 @@ end
 local function ShowPendingWaypoint(self, waypoint)
     Utils.SafeAfter(0.1, function()
         self:ClearZoneHighlight()
+        if waypoint.spots then
+            self:ShowMultipleWaypoints(waypoint.spots)
+            return
+        end
         -- After the map change settles, the destination's native pins
         -- have spawned. Glow the in-game pin if we can find it by name
         -- so click matches hover; fall back to the EasyFind waypoint
@@ -889,17 +893,20 @@ function MapSearch:SelectResult(data, directOverride)
         -- A spot on another map (a creature, a place across the world):
         -- open that map and pin it there, or guide the way to it. A folded
         -- row pins its spots on the viewed map, else its own on its map.
-        local spots = data.allInstances
+        -- A zone's part of a row found all over: its spots, shown together
+        -- once its map opens.
+        local spots, away = data.allInstances, nil
         if spots and #spots > 1 then
-            spots = MapSearch.SpotsOnMap(spots, WorldMapFrame:GetMapID())
-            if #spots == 0 then spots = { data } end
+            local here = MapSearch.SpotsOnMap(spots, WorldMapFrame:GetMapID())
+            if #here == 0 and data.zonePartOf then away = spots end
+            spots = #here > 0 and here or { data }
         end
         local spot = spots and #spots == 1 and spots[1] or data
         local spotMapID = not (spots and #spots > 1) and spot.coordMapID
         if spotMapID and spot.x and spot.y and spotMapID ~= WorldMapFrame:GetMapID() then
             self:ClearHighlight()
             self.pendingWaypoint = { x = spot.x, y = spot.y, icon = spot.icon, category = spot.category,
-                mapID = spotMapID, name = data.name, displayID = spot.displayID }
+                mapID = spotMapID, name = data.name, displayID = spot.displayID, spots = away }
             if directMode or IsOrphanZone(spotMapID) then
                 self:ClearZoneHighlight()
                 MapSearch.TurnMap(spotMapID)
