@@ -763,70 +763,103 @@ local function FilterAndDedupe(results, seen, isLocal)
     return out
 end
 
+-- t at the start of a word of s (lowercase): "ah" is no match inside
+-- "Jeremiah" (2026-12-09: "undercity ah" on the map listed that quest and
+-- no auction house, the bar the auction house). A byte past ASCII is a
+-- letter, so no word starts inside an accented name either.
+local function StartsWord(s, t)
+    local from = 1
+    while true do
+        local a = s:find(t, from, true)
+        if not a then return false end
+        local b = a > 1 and s:byte(a - 1)
+        if not b or not ((b >= 48 and b <= 57) or (b >= 97 and b <= 122) or b >= 128) then return true end
+        from = a + 1
+    end
+end
+
 -- Token must be lowercase. Checks name, keywords, category (with plural
--- flex), pathPrefix, ancestor names; falls back to abbrev expansion so
--- "nr" resolves against "northrend".
-local function POIMatchesToken(poi, t)
+-- flex, or the kind the token names, as the bar reads it: "ah", "fp"),
+-- pathPrefix, ancestor names, each by a word's start; falls back to
+-- abbrev expansion so "nr" resolves against "northrend".
+local function POIMatchesToken(poi, t, kind)
     -- A number against a row's level (an extension's, MINOR 17): "fishing 150".
     local byLevel = ns.ProviderLists.LevelMatch(poi, t)
     if byLevel ~= nil then return byLevel end
-    if poi.name and poi.name:lower():find(t, 1, true) then return true end
+    if poi.name and StartsWord(poi.name:lower(), t) then return true end
     if poi.keywords then
         for i = 1, #poi.keywords do
-            if poi.keywords[i]:lower():find(t, 1, true) then return true end
+            if StartsWord(poi.keywords[i]:lower(), t) then return true end
         end
     end
     if poi.category then
         local c = poi.category:lower()
         if c == t or c == t .. "s" then return true end
         if #t > 1 and t:sub(-1) == "s" and c == t:sub(1, -2) then return true end
+        if kind and poi.category == kind then return true end
     end
-    if poi.pathPrefix and poi.pathPrefix:lower():find(t, 1, true) then return true end
+    if poi.pathPrefix and StartsWord(poi.pathPrefix:lower(), t) then return true end
     local mapID = poi.mapID or poi.zoneMapID or poi.entranceMapID
     local names = GetAncestorNames(mapID)
     for i = 1, #names do
-        if names[i]:find(t, 1, true) then return true end
+        if StartsWord(names[i], t) then return true end
     end
     local expanded = ExpandZoneAbbrev(t)
     if expanded then
-        if poi.name and poi.name:lower():find(expanded, 1, true) then return true end
+        if poi.name and StartsWord(poi.name:lower(), expanded) then return true end
         for i = 1, #names do
-            if names[i]:find(expanded, 1, true) then return true end
+            if StartsWord(names[i], expanded) then return true end
         end
     end
     return false
 end
 
--- Per token, build a candidate set; union by identity; keep only POIs
--- where every token matches some facet. Enables "northrend raid",
--- "org fp", "dalaran bank".
-local function BuildMultiTokenResults(tokens, isGlobal)
+local function PoiKey(r)
+    return (r.mapID or 0) .. ":" .. (r.name or "") .. ":" .. (r.x or 0) .. ":" .. (r.y or 0) .. ":" .. (r.category or "")
+end
+
+-- The whole text first, as the bar reads it ("undercity ah": the auction
+-- house in Undercity, a place and a kind); then per token, a candidate set,
+-- union by identity, kept where every token matches some facet: "northrend
+-- raid", "org fp", "dalaran bank". The whole text's rows lead.
+local function BuildMultiTokenResults(tokens, isGlobal, text)
     local MapSearch = ns.MapSearch
     if not MapSearch or not MapSearch.BuildResults then return {} end
     local seenKeys = SEARCH_SCRATCH.seenKeys
     local candidates = SEARCH_SCRATCH.multiTokenCandidates
     wipe(seenKeys)
     wipe(candidates)
+    local out = {}
+    if text then
+        local whole = MapSearch:BuildResults(text, isGlobal, true)
+        for i = 1, #whole do
+            local k = PoiKey(whole[i])
+            if not seenKeys[k] then
+                seenKeys[k] = true
+                out[#out + 1] = whole[i]
+            end
+        end
+    end
     for _, tok in ipairs(tokens) do
         local perRef = MapSearch:BuildResults(tok, isGlobal, true)
         for i = 1, #perRef do
             local r = perRef[i]
-            local k = (r.mapID or 0) .. ":" .. (r.name or "")
-                   .. ":" .. (r.x or 0) .. ":" .. (r.y or 0)
-                   .. ":" .. (r.category or "")
+            local k = PoiKey(r)
             if not seenKeys[k] then
                 seenKeys[k] = true
                 candidates[#candidates + 1] = r
             end
         end
     end
-    local tokensLower = {}
-    for i, tok in ipairs(tokens) do tokensLower[i] = tok:lower() end
-    local out = {}
+    local tokensLower, kinds = {}, {}
+    for i, tok in ipairs(tokens) do
+        tokensLower[i] = tok:lower()
+        kinds[i] = MapSearch.GetCategoryMatch and MapSearch:GetCategoryMatch(tokensLower[i]) or false
+    end
     for _, r in ipairs(candidates) do
         local matches = true
         for i = 1, #tokensLower do
-            if not POIMatchesToken(r, tokensLower[i]) then
+            if not POIMatchesToken(r, tokensLower[i], kinds[i] or nil) then
                 matches = false
                 break
             end
@@ -858,7 +891,7 @@ function MapTab.Results(text, viewedMapID, aliasMatches)
         wipe(seen)
         local localRaw
         if multiToken then
-            localRaw = BuildMultiTokenResults(tokens, false)
+            localRaw = BuildMultiTokenResults(tokens, false, text)
         else
             local localRawRef = MapSearch:BuildResults(text, false, true)
             localRaw = {}
@@ -868,7 +901,7 @@ function MapTab.Results(text, viewedMapID, aliasMatches)
         local localFiltered = FilterAndDedupe(localRaw, seen, true)
         local globalRaw
         if multiToken then
-            globalRaw = BuildMultiTokenResults(tokens, true)
+            globalRaw = BuildMultiTokenResults(tokens, true, text)
         else
             globalRaw = MapSearch:BuildResults(text, true, true)
         end
