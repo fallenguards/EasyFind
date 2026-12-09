@@ -795,8 +795,10 @@ end
 
 -- The Extensions deck's cards, laid out like the website's: an icon well,
 -- the name, a short line and a pill saying where the player stands with
--- it. A card to get grows on hover and gives its download address.
+-- it. A card to get grows on hover and gives its download address; an
+-- installed one has a round share button for it (2026-12-09).
 local CARD_W, CARD_H, CARD_GAP = 156, 132, 10
+local SHARE_SIZE = 20
 local CARD_CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
 
 local function ExtensionCard(parent)
@@ -855,6 +857,28 @@ local function ExtensionCard(parent)
     ApplyInter(pillText, "semibold", 10)
     pillText._efOwnColor = true
 
+    local share = CreateFrame("Button", nil, card)
+    share:SetSize(SHARE_SIZE, SHARE_SIZE)
+    share:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -8, 6)
+    share:SetFrameLevel(card:GetFrameLevel() + 4)
+    ns.CreateRingedWell(share, SHARE_SIZE / 2)
+    local shareIcon = share.ringInset:CreateTexture(nil, "OVERLAY")
+    shareIcon:SetSize(12, 12)
+    shareIcon:SetPoint("CENTER", share, "CENTER", 0, 0)
+    shareIcon:SetTexture(ns.LINK_ICON_TEX)
+    shareIcon:SetAlpha(0.8)
+    share:SetScript("OnEnter", function(self)
+        shareIcon:SetAlpha(1)
+        ns.ShowHintTooltip(self, "ANCHOR_RIGHT", nil, L["EXT_SHARE_TT"])
+    end)
+    share:SetScript("OnLeave", function(self)
+        shareIcon:SetAlpha(0.8)
+        ns.HideHintTooltip(self)
+    end)
+    share:SetScript("OnClick", function(self)
+        if self.slug then ns.ShowExtensionPage(self.slug) end
+    end)
+
     local hoverGlow = card:CreateTexture(nil, "ARTWORK", nil, -8)
     hoverGlow:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     hoverGlow:SetBlendMode("ADD")
@@ -911,6 +935,15 @@ local function ExtensionCard(parent)
 
         local have = e.addon and ns.ExtensionInstalled(e.addon)
         card.slug = (e.addon and not have) and e.slug or nil
+        share.slug = have and e.slug or nil
+        share:SetShown(share.slug ~= nil)
+        if share.slug then
+            local palette = ns.ACTIVE_UI_PALETTE
+            local line = palette and palette.separator or { 0.42, 0.42, 0.42 }
+            ns.PaintRingedWell(share, palette and palette.borderColor or { line[1], line[2], line[3], 0.7 },
+                { r * 0.6, g * 0.6, b * 0.6, 1 })
+            ns.PaintAppGlyph(shareIcon)
+        end
         check:ClearAllPoints()
         pillText:ClearAllPoints()
         if have then
