@@ -134,9 +134,7 @@ function Rows:ResultMenuModel(row)
         end
         -- Notes is a separate sibling addon; offer the note action only
         -- when it is installed and enabled for this character.
-        local notesState = C_AddOns and C_AddOns.GetAddOnEnableState
-            and C_AddOns.GetAddOnEnableState("EasyFind_Notes")
-        if notesState and notesState > 0 then
+        if ns.IsCompanionLoadable and ns.IsCompanionLoadable("EasyFind_Notes") then
             extra.onSnippetInsertNote = function()
                 ns.Snippets:InsertIntoNote(pinData.name)
             end

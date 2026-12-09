@@ -389,6 +389,9 @@ function ns.IsCompanionLoadable(name)
     if ns.OldExtensionCopy and ns.OldExtensionCopy(name) then return false end
     if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(name) then return true end
     if not (C_AddOns and C_AddOns.GetAddOnEnableState) then return true end
-    local ok, state = pcall(C_AddOns.GetAddOnEnableState, name)
+    -- This character's state, as the game's addon list asks it: without one
+    -- the answer is "on for some character" (2026-12-09: Notes disabled here
+    -- still listed).
+    local ok, state = pcall(C_AddOns.GetAddOnEnableState, name, UnitGUID and UnitGUID("player") or nil)
     return ok and (tonumber(state) or 0) > 0
 end
