@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 17 }
+local API = { VERSION = 1, MINOR = 18 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -426,6 +426,65 @@ local function Kit(ctx)
         local make = ctx.CreateButton or ns.CreateModernButton
         return make(parent, text, width or 120, height or 22)
     end
+    -- A color: its swatch at the row's end opens the game's color picker,
+    -- Default beside it while the color is another (MINOR 18). get() gives
+    -- { r, g, b }; set({ r, g, b }), or set(nil) for default.
+    function kit.Color(parent, label, get, set, tooltip, default)
+        local row = CreateFrame("Frame", nil, parent)
+        row:SetSize(ctx.SELECTOR_ROW_W, 22)
+        local text = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
+        text:SetPoint("LEFT", row, "LEFT", 8, 0)
+        text:SetJustifyH("LEFT")
+        text:SetWordWrap(false)
+        text:SetText(label)
+        text._efSearchLabel = true
+        local swatch = CreateFrame("Button", nil, row)
+        swatch:SetSize(28, 14)
+        swatch:SetPoint("RIGHT", row, "RIGHT", -4, 0)
+        ns.CreateRingedWell(swatch, 4)
+        local reset = kit.Button(row, _G["DEFAULT"] or "Default", 60, 18)
+        local resetText = reset._label or (reset.GetFontString and reset:GetFontString())
+        if resetText then reset:SetWidth(resetText:GetStringWidth() + 20) end
+        reset:SetPoint("RIGHT", swatch, "LEFT", -8, 0)
+        text:SetPoint("RIGHT", reset, "LEFT", -8, 0)
+        local read = Read(get)
+        local function Color()
+            local c = read()
+            if type(c) == "table" and type(c[1]) == "number" and type(c[2]) == "number" and type(c[3]) == "number" then
+                return c
+            end
+            return default or { 1, 1, 1 }
+        end
+        local function Show()
+            local c = Color()
+            local look = ns.ThemeSetOf and ns.ThemeSetOf(swatch) or ns
+            local palette = look.palette or ns.ACTIVE_UI_PALETTE
+            local ring = palette and palette.borderColor or { 0.42, 0.42, 0.42, 0.7 }
+            ns.PaintRingedWell(swatch, ring, { c[1], c[2], c[3], 1 })
+            local changed = false
+            if default then changed = c[1] ~= default[1] or c[2] ~= default[2] or c[3] ~= default[3] end
+            reset:SetShown(changed)
+        end
+        swatch:SetScript("OnClick", function()
+            local c = Color()
+            ns.PickColor(c[1], c[2], c[3], function(r, g, b)
+                Run(set, { r, g, b })
+                Show()
+            end)
+        end)
+        if tooltip then
+            swatch:SetScript("OnEnter", function(self) ns.ShowHintTooltip(self, "ANCHOR_TOP", label, tooltip) end)
+            swatch:SetScript("OnLeave", function(self) ns.HideHintTooltip(self) end)
+        end
+        reset:SetScript("OnClick", function()
+            Run(set, nil)
+            Show()
+        end)
+        Show()
+        ns.KitSyncs[row] = Show
+        row.swatch, row.reset = swatch, reset
+        return row
+    end
     return kit
 end
 
@@ -591,7 +650,7 @@ local PROVIDER_FIELDS = {
     aliases = "table", options = "table", rows = "function", select = "function", tooltip = "function",
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
     place = "function", places = "function", link = "table", menu = "function", pages = "function",
-    compare = "any", catalog = "boolean", areas = "function", children = "function",
+    compare = "any", catalog = "boolean", areas = "function", children = "function", areaColor = "function",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end

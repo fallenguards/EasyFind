@@ -54,7 +54,8 @@
 ---@field pages? fun(): { title: string, words: string[], rows: fun(): EasyFindRow[] }[] Pages under the scope (MINOR 15): a page's word typed there shows its rows in order; Space, Tab or @word makes it a pill.
 ---@field place? fun(row: EasyFindRow): { name: string, mapID: number, x: number, y: number, step: string? }|nil Where the row is now: its rows are found from the map search and the GPS too.
 ---@field places? fun(row: EasyFindRow): { name: string, mapID: number, x: number, y: number, step: string?, icon: string|number? }[] Every spot the row stands for (MINOR 3): one map row, its spots pinned together on the viewed map, ranked by the nearest; place stays the GPS's one spot.
----@field areas? fun(row: EasyFindRow): { mapID: number, fill: number[][], edges: number[][] }[] The row's water or ground, one region a map (MINOR 17): fill, closed rings of flat map 0-1 points (even-odd, an island is a hole); edges, open lines to stroke. Drawn on the world map in blue as the row is hovered or picked in the map search, its map turned to while the hover lasts.
+---@field areas? fun(row: EasyFindRow): { mapID: number, fill: number[][], edges: number[][] }[] The row's water or ground, one region a map (MINOR 17): fill, closed rings of flat map 0-1 points (even-odd, an island is a hole); edges, open lines to stroke. Drawn on the world map in violet (or areaColor) as the row is hovered or picked in the map search, its map turned to while the hover lasts.
+---@field areaColor? fun(row: EasyFindRow): number[] { r, g, b } (0-1), the fill of the row's areas, asked at each drawing; violet without it (MINOR 18).
 ---@field children? fun(row: EasyFindRow): EasyFindRow[] The row's own list (MINOR 17): the map search lists them in its place (a fish as the zones it is caught in, a zone as its fish), under their continent and zone. Rows of yours, with their own areas and place.
 ---@field link? EasyFindLink A row's EasyFind link carries your key; the receiver's copy resolves it.
 ---@field menu? fun(row: EasyFindRow): EasyFindMenuRow[]|nil Rows for the result's right-click menu, under your extension's name.
@@ -165,6 +166,13 @@ function kit.Section(page, title) end
 ---@param items { label: string, get: fun(): boolean, set: fun(on: boolean), tooltip?: string }[]
 ---@return Frame
 function kit.Checks(page, label, items, tooltip) end
+
+---A color: a swatch at the row's end opens the game's color picker, a Default button beside it while the color differs from default (MINOR 18).
+---@param get fun(): number[] { r, g, b }, 0-1.
+---@param set fun(color: number[]|nil) { r, g, b } on every change, nil from Default.
+---@param default? number[] { r, g, b }
+---@return Frame
+function kit.Color(page, label, get, set, tooltip, default) end
 
 ---@class EasyFindSettingsRow
 ---@field name string The setting's label.

@@ -151,6 +151,28 @@ function tests.aMapRowsCompare_onlyOnTheKey_outward()
         1, true) ~= nil, "the key watch follows the tooltip's owner, a map row too")
 end
 
+-- Blue water hid on the map's own blue (2026-12-09): violet, or the
+-- provider's areaColor read at each drawing (a color picked in its settings).
+function tests.theWatersColor_violetOrTheProviders()
+    local function Read(path)
+        local f = assert(io.open(H.ADDON_ROOT .. "/" .. path, "rb"))
+        local src = f:read("*a"):gsub("\r\n", "\n")
+        f:close()
+        return src
+    end
+    local regions = Read("MapSearch/Regions.lua")
+    H.assertTrue(regions:find("local FILL_R, FILL_G, FILL_B, FILL_A = 0.67, 0.35, 0.94, 0.6", 1, true) ~= nil, "violet")
+    H.assertTrue(regions:find("t:SetColorTexture(color[1], color[2], color[3], FILL_A)", 1, true) ~= nil,
+        "each strip colored at its drawing")
+    H.assertTrue(regions:find("Draw(regions, FillOf(data))", 1, true) ~= nil, "in the row's provider's color")
+    H.assertTrue(regions:find("ns.Extensions.Run(provider.areaColor, data.providerRow)", 1, true) ~= nil,
+        "asked guarded, of the row")
+    local api = Read("Core/API.lua")
+    H.assertTrue(api:find('areaColor = "function"', 1, true) ~= nil, "a provider field")
+    H.assertTrue(api:find("function kit.Color(parent, label, get, set, tooltip, default)", 1, true) ~= nil, "the kit's row")
+    H.assertTrue(api:find("ns.CreateRingedWell(swatch, 4)", 1, true) ~= nil, "a small swatch keeps its ring")
+end
+
 function tests.theWatersFill_isStrips_anIslandAHole()
     local env = H.newEnv()
     local ns = H.newNs(env)

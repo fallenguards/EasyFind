@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- An extension's water on the world map (a provider's areas(row), MINOR 17):
--- blue with a white edge, on the map in view, a zone's water on its
+-- violet or its areaColor with a white edge, on the map in view, a zone's water on its
 -- continent too. The hovered row's water shows over the picked row's,
 -- which comes back as the hover ends.
 local Regions = {}
@@ -13,7 +13,7 @@ local CreateFrame = CreateFrame
 local GetMapRectOnMap = C_Map and C_Map.GetMapRectOnMap
 
 local ROWS = 300                    -- fill strips over a map's height
-local FILL_R, FILL_G, FILL_B, FILL_A = 0.37, 0.69, 0.89, 0.55
+local FILL_R, FILL_G, FILL_B, FILL_A = 0.67, 0.35, 0.94, 0.6   -- violet: blue hid on the water
 local EDGE_R, EDGE_G, EDGE_B, EDGE_A = 0.93, 0.97, 1, 0.95
 local EDGE_PX = 1.5
 local NONE = {}
@@ -97,7 +97,6 @@ local function Strip(i)
     local t = strips[i]
     if not t then
         t = layer:CreateTexture(nil, "ARTWORK")
-        t:SetColorTexture(FILL_R, FILL_G, FILL_B, FILL_A)
         strips[i] = t
     end
     return t
@@ -113,9 +112,9 @@ local function Edge(i)
     return l
 end
 
--- regions: { { mapID, fill = { ring }, edges = { line } } }. True when any
--- of it lies on the map in view.
-local function Draw(regions)
+-- regions: { { mapID, fill = { ring }, edges = { line } } }, filled in
+-- color { r, g, b }. True when any of it lies on the map in view.
+local function Draw(regions, color)
     local f = Layer()
     if not f then return false end
     local viewed = WorldMapFrame:GetMapID()
@@ -134,6 +133,7 @@ local function Draw(regions)
             for k = 1, #spans, 4 do
                 s = s + 1
                 local t = Strip(s)
+                t:SetColorTexture(color[1], color[2], color[3], FILL_A)
                 local x0 = left + spans[k + 2] * w
                 local y0 = top + spans[k] * h
                 t:ClearAllPoints()
@@ -176,12 +176,25 @@ function Regions.Of(data)
 end
 
 local previewing, picked
+local VIOLET = { FILL_R, FILL_G, FILL_B }
+
+-- The provider's own fill (areaColor, MINOR 18), else violet.
+local function FillOf(data)
+    local provider = ns.Extensions.ProviderOf(data)
+    if not (provider and provider.areaColor) then return VIOLET end
+    local ok, color = ns.Extensions.Run(provider.areaColor, data.providerRow)
+    if ok and type(color) == "table" and type(color[1]) == "number" and type(color[2]) == "number"
+        and type(color[3]) == "number" then
+        return color
+    end
+    return VIOLET
+end
 
 function Regions.Redraw()
     local data = previewing or picked
     local regions = data and Regions.Of(data)
     if regions then
-        Draw(regions)
+        Draw(regions, FillOf(data))
     elseif layer then
         layer:Hide()
     end
