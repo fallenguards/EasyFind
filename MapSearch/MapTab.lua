@@ -591,6 +591,7 @@ local function RowOnClick(row, button)
 
     MapTab:PushRecentSearch(currentQuery)
     TriggerResultSelect(data)
+    if MapSearch and MapSearch.KeepHeldTurn and MapSearch:KeepHeldTurn() then RefreshCurrentSearch() end
 end
 
 -- Pinning a parent here promotes it into the Pinned section,
@@ -766,6 +767,9 @@ end
 -- flex), pathPrefix, ancestor names; falls back to abbrev expansion so
 -- "nr" resolves against "northrend".
 local function POIMatchesToken(poi, t)
+    -- A number against a row's level (an extension's, MINOR 17): "fishing 150".
+    local byLevel = ns.ProviderLists.LevelMatch(poi, t)
+    if byLevel ~= nil then return byLevel end
     if poi.name and poi.name:lower():find(t, 1, true) then return true end
     if poi.keywords then
         for i = 1, #poi.keywords do
@@ -886,6 +890,18 @@ function MapTab.Results(text, viewedMapID, aliasMatches)
                 end
             end
         end
+        -- A number typed with a row's words: the highest level over both parts.
+        if multiToken then
+            local Lists = ns.ProviderLists
+            local best = Lists.BestLevel(globalFiltered, Lists.BestLevel(localFiltered))
+            localFiltered = Lists.KeepLevels(localFiltered, tokens, best)
+            globalFiltered = Lists.KeepLevels(globalFiltered, tokens, best)
+        end
+        local viewed = MapSearch.ViewedMapID()
+        ns.ProviderLists.Expand(localFiltered, globalFiltered, function(place)
+            return ResultIsOnViewedMap(place, viewed)
+                or (place.mapID and MapUtils.GetZoneUnderAncestor(place.mapID, viewed) ~= nil)
+        end)
         return localRaw, localFiltered, globalFiltered
     end
     if viewedMapID then return MapSearch.SearchUnder(viewedMapID, Run) end
@@ -3256,6 +3272,8 @@ function MapTab:Initialize()
     -- "This Zone" label and contents are zone-scoped, so refresh when
     -- the displayed map changes (right-click to zoom out, etc.).
     hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+        -- Not for a hovered row's turn: the rows would move under the cursor.
+        if ns.MapSearch and ns.MapSearch:HoldsTurn() then return end
         if selectedIsOurs and panel and panel:IsShown() then
             RefreshCurrentSearch()
         end

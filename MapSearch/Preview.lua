@@ -126,6 +126,14 @@ function MapSearch:RunHoverPreview(data)
         self._previewingZone = data.zoneMapID
     end
 
+    -- An extension's row with water: the water, on the row's own map.
+    local Regions = ns.MapRegions
+    if data.areasOf and Regions and Regions.Of(data) then
+        self:HoldTurnTo(Regions.MapOf(data))
+        Regions.Preview(data)
+        return
+    end
+
     if not self.GetPreviewCoords then return end
     local coords = self:GetPreviewCoords(data)
     if not coords then
@@ -189,9 +197,48 @@ function MapSearch:RunHoverPreview(data)
     self:SetActivePinState(self._savedPinState)
 end
 
+-- A hovered row's own map, turned to while the hover lasts (the open map
+-- only, never in a fight); the map in view before comes back a moment
+-- after the hover ends, unless another hover or a click takes it.
+local TURN_BACK_DELAY = 0.15
+function MapSearch:HoldTurnTo(mapID)
+    if not (mapID and WorldMapFrame and WorldMapFrame:IsShown()) or InCombatLockdown() then return end
+    local viewed = WorldMapFrame:GetMapID()
+    if mapID == viewed then return end
+    self._heldFrom = self._heldFrom or viewed
+    self._holdGen = (self._holdGen or 0) + 1
+    MapSearch.TurnMap(mapID)
+end
+
+function MapSearch:HoldsTurn() return self._heldFrom ~= nil or self._turningBack == true end
+
+-- A click on the hovered row: the map stays where the hover turned it.
+-- True when there was such a turn.
+function MapSearch:KeepHeldTurn()
+    if not self._heldFrom then return false end
+    self._heldFrom = nil
+    return true
+end
+
+local function TurnBack(gen)
+    local self = MapSearch
+    if self._previewing or self._holdGen ~= gen or not self._heldFrom then return end
+    local back = self._heldFrom
+    self._heldFrom = nil
+    if not (WorldMapFrame and WorldMapFrame:IsShown()) or InCombatLockdown() then return end
+    self._turningBack = true
+    MapSearch.TurnMap(back)
+    self._turningBack = nil
+end
+
 function MapSearch:EndHoverPreview()
     if not self._previewing then return end
     self._previewing = nil
+    if ns.MapRegions then ns.MapRegions.EndPreview() end
+    if self._heldFrom then
+        local gen = self._holdGen
+        Utils.SafeAfter(TURN_BACK_DELAY, function() TurnBack(gen) end)
+    end
     if self._previewingZone then
         -- preserveBreadcrumb keeps the click-driven gold breadcrumb
         -- and pendingZoneHighlight intact while we drop the hover

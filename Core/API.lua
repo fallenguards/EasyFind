@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 16 }
+local API = { VERSION = 1, MINOR = 17 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -591,7 +591,7 @@ local PROVIDER_FIELDS = {
     aliases = "table", options = "table", rows = "function", select = "function", tooltip = "function",
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
     place = "function", places = "function", link = "table", menu = "function", pages = "function",
-    compare = "any", catalog = "boolean",
+    compare = "any", catalog = "boolean", areas = "function", children = "function",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end

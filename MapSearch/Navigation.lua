@@ -777,6 +777,8 @@ end
 
 function MapSearch:SelectResult(data, directOverride)
     if data and data.placeOf then self.ResolvePlace(data) end
+    -- A row with water keeps it drawn; any other pick clears it.
+    if ns.MapRegions then ns.MapRegions.Pick(data and data.areasOf and data or nil) end
     self._previewing = nil
     self._savedPinState = nil
     self._suppressTextChanged = true
@@ -1324,6 +1326,7 @@ function MapSearch:ClearAll()
     activePinState = nil
     routeEndPinned = false
     self:ClearHighlight()
+    if ns.MapRegions then ns.MapRegions.Pick(nil) end
     -- One still waiting for the map to close goes too.
     MapSearch.DropWaypointChange("place")
     -- Only clear Blizzard waypoint if EasyFind placed it

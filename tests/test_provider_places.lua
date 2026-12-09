@@ -104,6 +104,20 @@ function tests.theGpsSpot_carriesItsMapForThePins()
     H.assertEq(data.destName, "Lake")
 end
 
+-- The GPS could not reach the water: the spot goes, the row's own map
+-- stays (Silithus listed with no map, 2026-12-09).
+function tests.noSpot_keepsTheRowsOwnMap()
+    local MapSearch = Chunk("MapSearch/Search/Results.lua", "function MapSearch.ResolvePlace",
+        "-- Pure result computation", "MapSearch", Env({ GetTime = function() return 100 end }))
+    local data = { placeOf = function() return nil end, providerRow = { mapID = 1451 }, mapID = 1451, x = 0.5 }
+    MapSearch.ResolvePlace(data)
+    H.assertEq(data.mapID, 1451, "its map")
+    H.assertNil(data.x, "no spot")
+    local spotless = { placeOf = function() return nil end, providerRow = {} }
+    MapSearch.ResolvePlace(spotless)
+    H.assertNil(spotless.mapID, "a row naming no map has none")
+end
+
 function tests.showPlaces_opensTheMapTabOnTheRowWithItsSpots()
     local opened, selected
     local env = Env({

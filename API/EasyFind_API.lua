@@ -54,6 +54,8 @@
 ---@field pages? fun(): { title: string, words: string[], rows: fun(): EasyFindRow[] }[] Pages under the scope (MINOR 15): a page's word typed there shows its rows in order; Space, Tab or @word makes it a pill.
 ---@field place? fun(row: EasyFindRow): { name: string, mapID: number, x: number, y: number, step: string? }|nil Where the row is now: its rows are found from the map search and the GPS too.
 ---@field places? fun(row: EasyFindRow): { name: string, mapID: number, x: number, y: number, step: string?, icon: string|number? }[] Every spot the row stands for (MINOR 3): one map row, its spots pinned together on the viewed map, ranked by the nearest; place stays the GPS's one spot.
+---@field areas? fun(row: EasyFindRow): { mapID: number, fill: number[][], edges: number[][] }[] The row's water or ground, one region a map (MINOR 17): fill, closed rings of flat map 0-1 points (even-odd, an island is a hole); edges, open lines to stroke. Drawn on the world map in blue as the row is hovered or picked in the map search, its map turned to while the hover lasts.
+---@field children? fun(row: EasyFindRow): EasyFindRow[] The row's own list (MINOR 17): the map search lists them in its place (a fish as the zones it is caught in, a zone as its fish), under their continent and zone. Rows of yours, with their own areas and place.
 ---@field link? EasyFindLink A row's EasyFind link carries your key; the receiver's copy resolves it.
 ---@field menu? fun(row: EasyFindRow): EasyFindMenuRow[]|nil Rows for the result's right-click menu, under your extension's name.
 ---@field catalog? boolean Its rows are a large catalog: one whose whole name was not typed sorts below the player's own and the game's rows of the same match (MINOR 16).
@@ -95,6 +97,9 @@
 ---@field scopedName? boolean Its name is searched only under the provider's @scope; elsewhere only its keywords find it (MINOR 7).
 ---@field control? EasyFindSettingsControl Drawn on the row and changed where it stands; Alt-click calls select (MINOR 16).
 ---@field cvar? string The game's console variable the row is: it drops beside EasyFind's own row for that setting (MINOR 16).
+---@field level? number The level it is for (MINOR 17): in the map search a number typed with its words keeps the rows at the highest level not above it ("fishing 150"), a range those inside it, lowest first ("fishing 50-100").
+---@field note? string Its note in the map search (a chance, a level), kept whole at the row's right: a long name is cut instead (MINOR 17).
+---@field wholeZone? boolean The row stands for its whole map (mapID) (MINOR 17): it heads its zone's group, and listed, its list's places in that zone replace your other rows there.
 
 ---@class EasyFindRowDecorator
 ---@field id string The extension of that id lends its icon.

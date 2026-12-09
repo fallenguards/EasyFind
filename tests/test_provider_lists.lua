@@ -1,0 +1,176 @@
+-- An extension's row with a list of its own (children, MINOR 17) is listed
+-- in the map's search as that list: a fish as its zones, a zone as its fish
+-- under its header, the zone's other rows of the provider dropped; two
+-- fish whose lists name the same zone stay rows. A row's level answers a
+-- typed number ("fishing 150") or range ("fishing 50-100"). The water's
+-- fill is strips, an island a hole (2026-12-09).
+local H = require("Harness")
+
+local function Load()
+    local env = H.newEnv()
+    local ns = H.newNs(env)
+    ns.Extensions = { Run = function(fn, ...) return pcall(fn, ...) end }
+    H.loadModule("MapSearch/ProviderLists.lua", env, ns)
+    return ns.ProviderLists, ns, env
+end
+
+-- A fish row whose list is its zones (whole zones) and a zone row whose list is its fish.
+local function Fish(name, zones)
+    local row = { name = name, zones = zones }
+    return { name = name, category = "fishing", providerRow = row,
+             childrenOf = function(r)
+                 local out = {}
+                 for _, z in ipairs(r.zones) do
+                     out[#out + 1] = { name = "Zone" .. z, mapID = z, wholeZone = true, note = "50%" }
+                 end
+                 return out
+             end }
+end
+
+local function Zone(mapID, fish)
+    local row = { name = "Fishing in Zone" .. mapID, mapID = mapID, fish = fish }
+    return { name = row.name, category = "fishingZones", providerRow = row, mapID = mapID, wholeZone = true,
+             note = "skill 150",
+             childrenOf = function(r)
+                 local out = {}
+                 for _, f in ipairs(r.fish) do out[#out + 1] = { name = f, mapID = r.mapID } end
+                 return out
+             end }
+end
+
+local function Names(list)
+    local out = {}
+    for i, r in ipairs(list) do out[i] = r.name end
+    return table.concat(out, ", ")
+end
+
+local function NotOn() return false end
+
+local tests = {}
+
+function tests.aFishAlone_isListedAsItsZones()
+    local Lists = Load()
+    local localList, globalList = {}, { Fish("Albacore", { 10, 20 }) }
+    Lists.Expand(localList, globalList, NotOn)
+    H.assertEq(Names(globalList), "Zone10, Zone20")
+    H.assertTrue(globalList[1].wholeZone and globalList[1].isChild, "each zone a place of its own")
+    H.assertEq(globalList[1].note, "50%")
+    H.assertEq(globalList[1].category, "fishing", "the fish's provider answers its clicks and tooltip")
+end
+
+function tests.aZoneOnTheViewedMap_goesToThisZone()
+    local Lists = Load()
+    local localList, globalList = {}, { Fish("Albacore", { 10, 20 }) }
+    Lists.Expand(localList, globalList, function(p) return p.mapID == 20 end)
+    H.assertEq(Names(globalList), "Zone10")
+    H.assertEq(Names(localList), "Zone20")
+end
+
+function tests.twoFishInOneZone_stayRows()
+    local Lists = Load()
+    local localList, globalList = {}, { Fish("Albacore", { 10, 20 }), Fish("Snapper", { 20, 30 }), Fish("Eel", { 40 }) }
+    Lists.Expand(localList, globalList, NotOn)
+    H.assertEq(Names(globalList), "Albacore, Snapper, Zone40", "Zone20 twice could not be told apart")
+end
+
+function tests.aZone_headsItsFish_andItsOtherRowsDrop()
+    local Lists = Load()
+    local sub = { name = "Fishing in Bay", category = "fishingZones", mapID = 10 }
+    local elsewhere = { name = "Fishing in Coast", category = "fishingZones", mapID = 99 }
+    local otherKind = { name = "Bay Inn", category = "inn", mapID = 10 }
+    local localList = { Zone(10, { "Albacore", "Oily" }), sub, otherKind }
+    local globalList = { elsewhere }
+    Lists.Expand(localList, globalList, NotOn)
+    H.assertEq(Names(localList), "Fishing in Zone10, Albacore, Oily, Bay Inn",
+        "the zone's own row first, its fish under it; its subzone's row covered, an inn kept")
+    H.assertEq(Names(globalList), "Fishing in Coast", "another zone's row stays")
+end
+
+function tests.aListKeepsItsPlaces_acrossSearches()
+    local Lists = Load()
+    local fish = Fish("Albacore", { 10 })
+    local first = Lists.Children(fish)[1]
+    H.assertTrue(Lists.Children(fish)[1] == first, "the same place, so a pick and its pin hold")
+end
+
+function tests.aNumber_andARange_answerALevel()
+    local Lists = Load()
+    local at75, at150 = { level = 75 }, { level = 150 }
+    H.assertTrue(Lists.LevelMatch(at75, "150"), "a lone number: at or under it")
+    H.assertFalse(Lists.LevelMatch(at150, "100"))
+    H.assertTrue(Lists.LevelMatch(at75, "50-100"))
+    H.assertFalse(Lists.LevelMatch(at150, "50-100"))
+    H.assertTrue(Lists.LevelMatch(at150, "200-100"), "a range either way round")
+    H.assertNil(Lists.LevelMatch(at75, "fishing"), "words decide the rest")
+    H.assertNil(Lists.LevelMatch({}, "150"), "a row with no level: its words decide")
+end
+
+function tests.aLoneNumber_keepsTheHighestLevelUnderIt_aRange_lowestFirst()
+    local Lists = Load()
+    local trainer = { name = "Trainer" }
+    local rows = { { name = "A", level = 75 }, { name = "B", level = 150 }, trainer, { name = "C", level = 150 } }
+    H.assertEq(Names(Lists.KeepLevels(rows, { "fishing", "150" })), "B, C, Trainer")
+    local ranged = { { name = "A", level = 75 }, { name = "D", level = 25 }, { name = "E", level = 75 } }
+    H.assertEq(Names(Lists.KeepLevels(ranged, { "fishing", "20-80" })), "D, A, E", "lowest first, as matched within a level")
+    H.assertEq(Names(Lists.KeepLevels(rows, { "fishing" })), "A, B, Trainer, C", "no number: as matched")
+    -- This Zone's part held only a 75 while the world's had 150s (Orgrimmar, 2026-12-09).
+    local here = { { name = "Orgrimmar", level = 75 } }
+    H.assertEq(#Lists.KeepLevels(here, { "fishing", "150" }, Lists.BestLevel(rows, Lists.BestLevel(here))), 0,
+        "the best over both parts")
+end
+
+-- A row's tooltip over the map hid the water it was hovered for (2026-12-09).
+function tests.aRowsTooltip_opensBesideTheMap_neverOverIt()
+    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/PlaceList.lua", "rb"))
+    local src = f:read("*a")
+    f:close()
+    H.assertTrue(src:find("local function TooltipBeside", 1, true) ~= nil, "one placement for the list's tooltips")
+    H.assertNil(src:find("ANCHOR_LEFT", 1, true), "no tooltip opened toward the map")
+    H.assertNil(src:find("ANCHOR_CURSOR", 1, true), "nor at the cursor over it")
+end
+
+-- A gear catch's worn piece covered the list beside its tooltip (2026-12-09):
+-- the map tab keeps the bar's rule, the compare only while Shift is held.
+function tests.aMapRowsCompare_onlyOnTheKey_outward()
+    local function Read(path)
+        local f = assert(io.open(H.ADDON_ROOT .. "/" .. path, "rb"))
+        local src = f:read("*a"):gsub("\r\n", "\n")
+        f:close()
+        return src
+    end
+    local src = Read("MapSearch/PlaceList.lua")
+    H.assertTrue(src:find('GameTooltip:SetOwner(row, "ANCHOR_PRESERVE")', 1, true) ~= nil, "the slide keeps its points")
+    H.assertNil(src:find("ANCHOR_NONE", 1, true), "never ANCHOR_NONE")
+    H.assertTrue(src:find('ns.ResultTooltips:KeepCompareOutward(GameTooltip, beside, "right", compareAlways)', 1, true) ~= nil,
+        "the bar's compare rule")
+    H.assertTrue(src:find("if data.providerRow.itemID then ns.WatchCompareKey() end", 1, true) ~= nil,
+        "an item's tooltip watches the key")
+    H.assertTrue(src:find("row._efRedrawTooltip = RedrawTooltip", 1, true) ~= nil, "and is drawn again on it")
+    local rows = Read("Search/Results/Rows/Tooltips.lua")
+    H.assertTrue(rows:find("local row = GameTooltip:GetOwner()\n    if row and row._efRedrawTooltip then WatchHeldKeys(row) end",
+        1, true) ~= nil, "the key watch follows the tooltip's owner, a map row too")
+end
+
+function tests.theWatersFill_isStrips_anIslandAHole()
+    local env = H.newEnv()
+    local ns = H.newNs(env)
+    H.loadModule("MapSearch/Regions.lua", env, ns)
+    local Regions = ns.MapRegions
+    local square = { 0.2, 0.2, 0.8, 0.2, 0.8, 0.8, 0.2, 0.8 }
+    local spans = Regions.Spans({ square }, 10)
+    H.assertEq(#spans / 4, 6, "rows 2 to 7 of 10")
+    H.assertEq(spans[3], 0.2)
+    H.assertEq(spans[4], 0.8)
+    local island = { 0.4, 0.4, 0.6, 0.4, 0.6, 0.6, 0.4, 0.6 }
+    local holed = Regions.Spans({ square, island }, 10)
+    H.assertEq(#holed / 4, 8, "two strips each in rows 4 and 5, around the island")
+    local row4 = {}
+    for k = 1, #holed, 4 do
+        if holed[k] == 0.4 then row4[#row4 + 1] = holed[k + 2] .. "-" .. holed[k + 3] end
+    end
+    H.assertEq(table.concat(row4, " "), "0.2-0.4 0.6-0.8")
+    H.assertEq(#Regions.Spans({}, 10), 0)
+end
+
+local pass, fail, failures = H.runSuite("ProviderLists", tests)
+return { pass = pass, fail = fail, failures = failures }

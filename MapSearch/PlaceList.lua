@@ -165,7 +165,14 @@ function PlaceList.GroupBySharedParent(results)
                         subgroups[zoneName] = sub
                         subgroupOrder[#subgroupOrder + 1] = sub
                     end
+                    -- The zone's own result heads its group; an extension's row
+                    -- for the whole zone (MINOR 17) where none does.
                     if itemMapID == zoneMapID and item.isZone and item.category == "zone" then
+                        if sub.headerData and sub.headerData.wholeZone then
+                            sub.items[#sub.items + 1] = sub.headerData
+                        end
+                        sub.headerData = item
+                    elseif itemMapID == zoneMapID and item.wholeZone and not sub.headerData then
                         sub.headerData = item
                     else
                         sub.items[#sub.items + 1] = item
@@ -308,6 +315,54 @@ local function RowClick(row, button)
     list.host.click(row, button)
 end
 
+-- A row's tooltip beside the world map, never over it: the map shows what
+-- the row is hovered for. Past the screen's edge it comes back over the list.
+-- ANCHOR_PRESERVE: the one anchor the compare's slide leaves its points on.
+local function TooltipBeside(row, compareAlways)
+    GameTooltip:SetOwner(row, "ANCHOR_PRESERVE")
+    GameTooltip:ClearAllPoints()
+    local map = WorldMapFrame
+    local mapRight, rowRight = map and map:IsShown() and map:GetRight(), row:GetRight()
+    local x, beside = 6, row
+    if mapRight and rowRight then
+        local s = row:GetEffectiveScale()
+        local past = (mapRight * map:GetEffectiveScale() - rowRight * s) / s
+        if past > 0 then x, beside = x + past, map end
+    end
+    GameTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", x, 0)
+    -- A gear catch's worn piece only while Shift is held, outward of it.
+    ns.ResultTooltips:KeepCompareOutward(GameTooltip, beside, "right", compareAlways)
+end
+
+-- Drawn again as Shift goes down or up (ns.WatchCompareKey).
+local function RowTooltip(row)
+    local data = row.data
+    local provider = data.providerRow and ns.Extensions.ProviderOf(data)
+    if provider and provider.tooltip then
+        TooltipBeside(row, ns.Extensions.CompareAlways(provider, data.providerRow))
+        local ok, filled = ns.Extensions.Run(provider.tooltip, data.providerRow, GameTooltip)
+        if ok and filled == true then
+            GameTooltip:Show()
+            if data.providerRow.itemID then ns.WatchCompareKey() end
+        else
+            GameTooltip:Hide()
+        end
+        return
+    end
+    -- A vendor found by its goods, not its name, says so.
+    if data.soldName then
+        TooltipBeside(row)
+        GameTooltip:SetText(data.name or "", 1, 1, 1)
+        GameTooltip:AddLine(L["MAP_FOUND_BY_SELLS_FMT"]:format(data.soldName), 0.7, 0.7, 0.7, true)
+        GameTooltip:Show()
+    end
+end
+
+local function RedrawTooltip(row)
+    GameTooltip:Hide()
+    if row.data then RowTooltip(row) end
+end
+
 local function RowEnter(row)
     local data = row.data
     if not data or data.isShowMore then return end
@@ -317,13 +372,7 @@ local function RowEnter(row)
     end
     local host = row.list.host
     if host.preview then host.preview(data) end
-    -- A vendor found by its goods, not its name, says so.
-    if data.soldName then
-        GameTooltip:SetOwner(row, "ANCHOR_LEFT")
-        GameTooltip:SetText(data.name or "", 1, 1, 1)
-        GameTooltip:AddLine(L["MAP_FOUND_BY_SELLS_FMT"]:format(data.soldName), 0.7, 0.7, 0.7, true)
-        GameTooltip:Show()
-    end
+    RowTooltip(row)
 end
 
 local function RowLeave(row)
@@ -370,6 +419,14 @@ local function CreateResultRow(list)
     text:SetWordWrap(false)
     row.text = text
 
+    -- An extension's note (a chance, a level), kept whole at the right: the name is cut instead.
+    local sideNote = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    sideNote:SetJustifyH("RIGHT")
+    sideNote:SetWordWrap(false)
+    sideNote:SetTextColor(0.5, 0.5, 0.5)
+    sideNote:Hide()
+    row.sideNote = sideNote
+
     -- One highlight texture covers mouse hover and keyboard selection
     -- (via LockHighlight) so both look identical.
     if not (ns.Caps and ns.Caps.questLogAtlas == false) then
@@ -389,7 +446,16 @@ local function CreateResultRow(list)
     row:SetScript("OnClick", RowClick)
     row:SetScript("OnEnter", RowEnter)
     row:SetScript("OnLeave", RowLeave)
+    row._efRedrawTooltip = RedrawTooltip
     if list.host.decorate then list.host.decorate(row) end
+    -- The name's right edge as the host left it (its own note may hold it).
+    for i = 1, row.text:GetNumPoints() or 0 do
+        local point, rel, relPoint, x = row.text:GetPoint(i)
+        if point == "RIGHT" then row.textRight = { rel, relPoint, x } end
+    end
+    local edge = row.textRight or { deleteBtn, "LEFT", -4 }
+    row.textRight = edge
+    sideNote:SetPoint("RIGHT", edge[1], edge[2], edge[3], 0)
     return row
 end
 
@@ -437,7 +503,13 @@ function List:AcquireRow()
     if row.fontScale ~= s then
         row.fontScale = s
         ScaleFont(row.text, "GameFontNormal", s)
+        ScaleFont(row.sideNote, "GameFontNormal", s)
         row:SetHeight(self:Scaled(ROW_HEIGHT))
+    end
+    if row.sideNote:IsShown() then
+        row.sideNote:Hide()
+        local edge = row.textRight
+        row.text:SetPoint("RIGHT", edge[1], edge[2], edge[3], 0)
     end
     row:EnableMouse(true)
     if row.UnlockHighlight then row:UnlockHighlight() end
@@ -661,6 +733,15 @@ local function CreateGroupHeader(list)
     fs:SetMaxLines(1)
     hdr.label = fs
 
+    -- An extension's note on the zone it heads (a level), at the right.
+    local note = hdr:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    note:SetPoint("RIGHT", toggleBtn, "LEFT", -8, 0)
+    note:SetJustifyH("RIGHT")
+    note:SetMaxLines(1)
+    note:SetTextColor(0.8, 0.73, 0.47)
+    note:Hide()
+    hdr.note = note
+
     hdr:SetScript("OnEnter", function(self)
         HeaderHover(self, true)
         if self.navigateData and list.host.preview then list.host.preview(self.navigateData) end
@@ -696,8 +777,13 @@ function List:AcquireGroupHeader(labelText, groupKey, collapsed, navigateData, h
     if hdr.fontScale ~= s then
         hdr.fontScale = s
         if skin.setFont then skin.setFont(hdr.label, s) else ScaleFont(hdr.label, HEADER_FONT, s) end
+        ScaleFont(hdr.note, "GameFontNormal", s)
         hdr:SetHeight(self:Scaled(GROUP_HEADER_H))
     end
+    local note = navigateData and navigateData.note
+    hdr.note:SetText(note or "")
+    hdr.note:SetShown(note ~= nil)
+    hdr.label:SetPoint("RIGHT", note and hdr.note or hdr.toggleBtn, "LEFT", note and -6 or -4, 0)
     skin.toggle(hdr.toggleBtn.icon, collapsed)
     hdr.toggleBtn:SetShown(hasChildren and true or false)
     hdr.groupKey = groupKey
@@ -826,7 +912,12 @@ function List:Render(args)
         end
         -- A vendor found by what it sells says so in the path's place.
         if data.matchNote then pathText = data.matchNote end
-        if pathText ~= "" then
+        if data.note then
+            row.sideNote:SetText(data.note)
+            row.sideNote:Show()
+            row.text:SetPoint("RIGHT", row.sideNote, "LEFT", -8, 0)
+            row.text:SetText(data.name or "")
+        elseif pathText ~= "" then
             row.text:SetText((data.name or "") .. "  |cff808080" .. pathText .. "|r")
         else
             row.text:SetText(data.name or "")

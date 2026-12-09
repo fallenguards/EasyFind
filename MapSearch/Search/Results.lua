@@ -104,8 +104,35 @@ end
 -- offered to the map search by name and keywords, the spot asked for when
 -- one is picked. onlyMap: those the row says are on that map. One map row
 -- per search row, kept across queries; its spots fold under it as
--- same-named places do.
+-- same-named places do. Its water (areas) and its list (children) go
+-- with it (MINOR 17).
 local providerPOIs = setmetatable({}, { __mode = "k" })
+
+-- A provider with water or a list (MINOR 17) loads its rows for the map's
+-- search too, when eager or one of its words is typed: the bar's words
+-- never ran it there. Its rows join a frame after they come.
+local loadingForMap = {}
+local function LoadForMap(p, query)
+    local Database = ns.Database
+    if loadingForMap[p.key] or not (Database and Database.IsDynamicProviderLoaded)
+       or Database:IsDynamicProviderLoaded(p.key) then return end
+    local wanted = p.eager
+    if not wanted and p.words then
+        local padded = " " .. slower(query) .. " "
+        for i = 1, #p.words do
+            if padded:find(" " .. p.words[i] .. " ", 1, true) then wanted = true break end
+        end
+    end
+    if not wanted then return end
+    loadingForMap[p.key] = true
+    Database:EnsureDynamicProviderLoaded(p.key, function()
+        loadingForMap[p.key] = nil
+        Utils.SafeAfter(0, function()
+            if ns.MapTab and ns.MapTab.RefreshSearch then ns.MapTab:RefreshSearch() end
+        end)
+    end)
+end
+
 local function AppendProviderRows(fresh, query, onlyMap)
     local Extensions, data = ns.Extensions, ns.Database and ns.Database.uiSearchData
     if not (Extensions and Extensions.Providers and data and query and #query >= 2) then return end
@@ -114,6 +141,7 @@ local function AppendProviderRows(fresh, query, onlyMap)
         if p.place or p.places then
             wanted = wanted or {}
             wanted[p.category] = p
+            if p.areas or p.children then LoadForMap(p, query) end
         end
     end
     if not wanted then return end
@@ -123,16 +151,26 @@ local function AppendProviderRows(fresh, query, onlyMap)
         if p and d.name then
             local poi = providerPOIs[d]
             if not poi then
-                poi = { category = p.category, providerRow = d, placeOf = p.place }
+                poi = { category = p.category, providerRow = d, placeOf = p.place, areasOf = p.areas,
+                        childrenOf = p.children }
                 if p.places then poi.spots = ProviderSpots(p, d) end
                 providerPOIs[d] = poi
             end
             local here = not onlyMap or d.mapID == onlyMap
             if onlyMap and poi.spots then here = AnySpotOn(poi.spots, onlyMap) end
+            -- A row with water or a list counts on the continent its zone lies on.
+            if not here and d.mapID and (p.areas or p.children) then
+                here = ns.MapUtils.GetZoneUnderAncestor(d.mapID, onlyMap) ~= nil
+            end
             if here then
                 if poi.name ~= d.name then poi.name, poi.nameLower, poi.nameNorm, poi.searchMask = d.name, nil, nil, nil end
                 if poi.keywords ~= d.keywords then poi.keywords, poi.kwLower, poi.searchMask = d.keywords, nil, nil end
                 poi.icon, poi.matchNote, poi.allInstances = d.icon, p.label, nil
+                -- A row with water or a list is listed under its map's continent and zone.
+                if p.areas or p.children then
+                    poi.mapID, poi.level, poi.note, poi.wholeZone = d.mapID, d.level, d.note, d.wholeZone
+                    if d.note then poi.matchNote = nil end
+                end
                 fresh[#fresh + 1] = poi
             end
         end
@@ -154,7 +192,9 @@ function MapSearch.ResolvePlace(data)
         local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(place.mapID)
         data.zoneName = info and info.name or nil
     else
-        data.mapID, data.coordMapID, data.x, data.y, data.step, data.destName = nil, nil, nil, nil, nil, nil
+        -- No spot: a row that names its own map keeps it (its place in the list).
+        local own = data.providerRow and data.providerRow.mapID
+        data.mapID, data.coordMapID, data.x, data.y, data.step, data.destName = own, nil, nil, nil, nil, nil
     end
     return data
 end

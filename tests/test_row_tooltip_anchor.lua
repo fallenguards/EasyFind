@@ -56,7 +56,8 @@ function tests.aProvidersCompare_onItsRowsOnly()
     local anchor = src:sub(at)
     H.assertTrue(anchor:find('tooltip:SetOwner(ownerFrame, "ANCHOR_PRESERVE")\n    tooltip._efCompareAlways = nil', 1, true)
         ~= nil, "every row's tooltip starts without it")
-    H.assertTrue(anchor:find("self._efCompareAlways = nil", 1, true) ~= nil, "and it goes with the tooltip")
+    local hooks = src:sub(assert(src:find("local function InstallEdgeHooks(tooltip)", 1, true)), at)
+    H.assertTrue(hooks:find("self._efCompareAlways = nil", 1, true) ~= nil, "and it goes with the tooltip")
     H.assertTrue(src:find("tooltip._efCompareAlways = ns.Extensions.CompareAlways(provider, data) or nil\n"
         .. "        local ok, filled = ns.Extensions.Run(provider.tooltip, data, tooltip)", 1, true) ~= nil,
         "a link's hover of a provider's row")

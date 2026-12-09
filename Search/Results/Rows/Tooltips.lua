@@ -57,12 +57,12 @@ local function WatchHeldKeys(row)
     keyWatch:Show()
 end
 
--- A compare put away for want of the key: the hovered row's tooltip is drawn
--- anew as the key goes down or up, as a hover again draws it (the key's
--- edge reaches no event while the bar's box has focus).
+-- A compare put away for want of the key: the row owning the tooltip (the
+-- bar's or the map tab's) draws it anew as the key goes down or up, as a
+-- hover again draws it (the key's edge reaches no event while a box has focus).
 function ns.WatchCompareKey()
-    local row = Results._hoverRow
-    if row and GameTooltip:IsOwned(row) then WatchHeldKeys(row) end
+    local row = GameTooltip:GetOwner()
+    if row and row._efRedrawTooltip then WatchHeldKeys(row) end
 end
 
 -- The hovered row's tooltip drawn again (API.RedrawRowTooltip).

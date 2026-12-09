@@ -17,16 +17,19 @@ local unearnedTooltip
 -- Row tooltips (GameTooltip + the unearned message) are UIParent-level, so they
 -- don't inherit the search-bar scale. Match it, remembering the base scale and
 -- restoring it on hide (GameTooltip is shared, so its scale must be put back).
+local function HookScaleRestore(tooltip)
+    if tooltip._efScaleHooked then return end
+    tooltip._efScaleHooked = true
+    tooltip:HookScript("OnHide", function(self)
+        if self._efBaseScale then
+            self:SetScale(self._efBaseScale)
+            self._efBaseScale = nil
+        end
+    end)
+end
+
 local function ApplySearchTooltipScale(tooltip)
-    if not tooltip._efScaleHooked then
-        tooltip._efScaleHooked = true
-        tooltip:HookScript("OnHide", function(self)
-            if self._efBaseScale then
-                self:SetScale(self._efBaseScale)
-                self._efBaseScale = nil
-            end
-        end)
-    end
+    HookScaleRestore(tooltip)
     -- Set every time, scale 1 included: a tooltip re-owned while up (the
     -- client no longer hides it on ANCHOR_PRESERVE) still wears the last
     -- showing's fit-shrunk scale, and a fit from that shrank it again at
@@ -224,6 +227,35 @@ local function HookCompareTooltip(compare, tooltip)
     end)
 end
 
+local function InstallEdgeHooks(tooltip)
+    if tooltip._efEdgeFitHooked then return end
+    tooltip._efEdgeFitHooked = true
+    tooltip:HookScript("OnSizeChanged", FitEdgeTooltip)
+    tooltip:HookScript("OnShow", FitEdgeTooltip)
+    tooltip:HookScript("OnHide", function(self)
+        self._efEdgePanel = nil
+        self._efEdgeBaseScale = nil
+        self._efCompareAlways = nil
+    end)
+    HookCompareTooltip(_G["ShoppingTooltip1"], tooltip)
+    HookCompareTooltip(_G["ShoppingTooltip2"], tooltip)
+    InstallCompareGuards()
+end
+
+-- A tooltip its caller set beside panel (side "right" or "left") keeps a
+-- row tooltip's compare: the worn piece on the key only (always: a
+-- provider's compare), outward of it.
+function Tooltips:KeepCompareOutward(tooltip, panel, side, always)
+    HookScaleRestore(tooltip)
+    if not tooltip._efBaseScale then tooltip._efBaseScale = tooltip:GetScale() or 1.0 end
+    tooltip:SetScale(tooltip._efBaseScale)
+    tooltip._efCompareAlways = always or nil
+    tooltip._efEdgePanel, tooltip._efEdgeSide = panel, side
+    tooltip._efEdgeBaseScale = tooltip:GetScale()
+    InstallEdgeHooks(tooltip)
+    FitEdgeTooltip(tooltip)
+end
+
 function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)
     -- ANCHOR_PRESERVE, not ANCHOR_NONE: the client's comparison manager
     -- slides a tooltip whose compare frames do not fit beside it with
@@ -247,19 +279,7 @@ function Tooltips:AnchorRowTooltip(tooltip, ownerFrame)
         tooltip._efBaseScale = tooltip:GetScale() or 1.0
     end
     tooltip._efEdgeBaseScale = tooltip:GetScale()
-    if not tooltip._efEdgeFitHooked then
-        tooltip._efEdgeFitHooked = true
-        tooltip:HookScript("OnSizeChanged", FitEdgeTooltip)
-        tooltip:HookScript("OnShow", FitEdgeTooltip)
-        tooltip:HookScript("OnHide", function(self)
-            self._efEdgePanel = nil
-            self._efEdgeBaseScale = nil
-            self._efCompareAlways = nil
-        end)
-        HookCompareTooltip(_G["ShoppingTooltip1"], tooltip)
-        HookCompareTooltip(_G["ShoppingTooltip2"], tooltip)
-        InstallCompareGuards()
-    end
+    InstallEdgeHooks(tooltip)
     FitEdgeTooltip(tooltip)
 end
 

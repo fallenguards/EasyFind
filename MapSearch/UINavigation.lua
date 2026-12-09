@@ -97,8 +97,23 @@ end
 
 -- An extension's row from its own click (API.ShowPlaces): the map tab
 -- searched for it, its spots pinned on the viewed map, else the nearest
--- one's map opened; its place(row), when it has one, leads the GPS.
+-- one's map opened; its place(row), when it has one, leads the GPS. A row
+-- with water or a list (MINOR 17): the map tab lists it, its water drawn
+-- and kept on the map of its nearest piece.
 function MapSearch:ShowProviderPlaces(p, row)
+    if not p.places and (p.areas or p.children) then
+        local data = { name = row.name, category = p.category, providerRow = row, placeOf = p.place,
+                       areasOf = p.areas, mapID = row.mapID }
+        if ns.MapTab and ns.MapTab.OpenWithQuery then ns.MapTab:OpenWithQuery(row.name) end
+        MapSearch.OpenMap()
+        self.ResolvePlace(data)
+        local mapID = data.mapID or (ns.MapRegions and ns.MapRegions.MapOf(data))
+        if mapID and WorldMapFrame and WorldMapFrame:IsShown() and WorldMapFrame:GetMapID() ~= mapID then
+            MapSearch.TurnMap(mapID)
+        end
+        if ns.MapRegions then ns.MapRegions.Pick(data) end
+        return true
+    end
     local spots = p.places and self.ProviderSpots(p, row)
     if not spots then return false end
     local data = { name = row.name, category = p.category, icon = row.icon, matchNote = p.label,
