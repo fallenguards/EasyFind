@@ -2591,132 +2591,72 @@ function Database:PopulateDynamicToys()
     return true
 end
 
+-- A pet's source (1..12, the journal's source filters) from its source
+-- text's leading label; nil when the text names none.
+function Database.PetSourceIndex(text)
+    text = (text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    for i = 1, 12 do
+        local label = _G["BATTLE_PET_SOURCE_" .. i]
+        if label and label ~= "" and ssub(text, 1, #label) == label then return i end
+    end
+    return nil
+end
+
+-- Owned pets by GetOwnedPetIDs, the rest by species, EasyFind's own pet
+-- filters applied to its rows. The journal's filters are never written:
+-- saved, flipped and put back on each load, a read before the journal's
+-- state was in put "unchecked" back for good (a player's journal went
+-- blank), and the list read right after the flip came back empty, so no
+-- pet had a row (`/efd petlist`, retail 12.1.7: 0 rows, 392 now).
 function Database:PopulateDynamicPets()
-    if not C_PetJournal or not C_PetJournal.GetNumPets then return false end
-
-    -- Filter OUR results by the pet filter menu WITHOUT changing the player's
-    -- pet journal: save the journal's current filters, set them to our db
-    -- values, enumerate, then restore. Independent -- the journal is left
-    -- exactly as the player had it; the only deliberate change is at reveal.
+    local PJ = C_PetJournal
+    if not (PJ and PJ.GetOwnedPetIDs and PJ.GetPetInfoByPetID and PJ.GetPetInfoBySpeciesID and PJ.GetNumPets) then
+        return false
+    end
     local db = EasyFind and EasyFind.db or {}
-    local savedString = C_PetJournal.GetSearchFilter and C_PetJournal.GetSearchFilter() or ""
-    local savedCollected = C_PetJournal.IsFilterChecked and C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED)
-    local savedNotCollected = C_PetJournal.IsFilterChecked and C_PetJournal.IsFilterChecked(LE_PET_JOURNAL_FILTER_NOT_COLLECTED)
-    local numSources = C_PetJournal.GetNumPetSources and C_PetJournal.GetNumPetSources() or 12
-    local numTypes = C_PetJournal.GetNumPetTypes and C_PetJournal.GetNumPetTypes() or 10
-    local savedSources, savedTypes
-    if C_PetJournal.IsPetSourceChecked then
-        savedSources = {}
-        for i = 1, numSources do savedSources[i] = C_PetJournal.IsPetSourceChecked(i) end
-    end
-    if C_PetJournal.IsPetTypeChecked then
-        savedTypes = {}
-        for i = 1, numTypes do savedTypes[i] = C_PetJournal.IsPetTypeChecked(i) end
-    end
+    local wantColl, wantNot = db.petFilterCollected ~= false, db.petFilterNotCollected == true
     local dbSources, dbTypes = db.petSourceFilters, db.petTypeFilters
-    -- Which filters we actually flipped, so the restore touches only those.
-    local changedColl, changedNot, changedSearch
-    local changedSources, changedTypes
-
-    -- Each SetPet*Checked re-filters the whole journal, so flipping all ~22
-    -- source/type filters (then restoring all) was a login-frame stall.
-    -- Only flip the ones that actually differ from the current state (a
-    -- no-op set still costs a refilter), record which, and yield between
-    -- them so any real storm spreads across frames instead of one hitch.
-    if C_PetJournal.SetFilterChecked then
-        local wantColl = db.petFilterCollected ~= false
-        local wantNot = db.petFilterNotCollected == true
-        if savedCollected == nil or savedCollected ~= wantColl then
-            C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, wantColl); changedColl = true
-        end
-        if savedNotCollected == nil or savedNotCollected ~= wantNot then
-            C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_NOT_COLLECTED, wantNot); changedNot = true
-        end
-    end
-    if C_PetJournal.SetPetSourceChecked then
-        for i = 1, numSources do
-            local want = not (dbSources and dbSources[i] == false)
-            if not savedSources or savedSources[i] ~= want then
-                C_PetJournal.SetPetSourceChecked(i, want)
-                if savedSources then changedSources = changedSources or {}; changedSources[i] = true end
-                Utils.SliceCheckpoint()
-            end
-        end
-    end
-    if C_PetJournal.SetPetTypeFilter then
-        for i = 1, numTypes do
-            local want = not (dbTypes and dbTypes[i] == false)
-            if not savedTypes or savedTypes[i] ~= want then
-                C_PetJournal.SetPetTypeFilter(i, want)
-                if savedTypes then changedTypes = changedTypes or {}; changedTypes[i] = true end
-                Utils.SliceCheckpoint()
-            end
-        end
-    end
-    if C_PetJournal.SetSearchFilter and savedString ~= "" then
-        C_PetJournal.SetSearchFilter(""); changedSearch = true
-    end
-
-    local function restoreFilters()
-        if C_PetJournal.SetFilterChecked then
-            if changedColl and savedCollected ~= nil then C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_COLLECTED, savedCollected) end
-            if changedNot and savedNotCollected ~= nil then C_PetJournal.SetFilterChecked(LE_PET_JOURNAL_FILTER_NOT_COLLECTED, savedNotCollected) end
-        end
-        if savedSources and C_PetJournal.SetPetSourceChecked then
-            if changedSources then
-                for i in pairs(changedSources) do C_PetJournal.SetPetSourceChecked(i, savedSources[i]); Utils.SliceCheckpoint() end
-            end
-        elseif C_PetJournal.SetPetSourceChecked then
-            for i = 1, numSources do C_PetJournal.SetPetSourceChecked(i, not (dbSources and dbSources[i] == false)) end
-        end
-        if savedTypes and C_PetJournal.SetPetTypeFilter then
-            if changedTypes then
-                for i in pairs(changedTypes) do C_PetJournal.SetPetTypeFilter(i, savedTypes[i]); Utils.SliceCheckpoint() end
-            end
-        elseif C_PetJournal.SetPetTypeFilter then
-            for i = 1, numTypes do C_PetJournal.SetPetTypeFilter(i, not (dbTypes and dbTypes[i] == false)) end
-        end
-        if changedSearch and C_PetJournal.SetSearchFilter then C_PetJournal.SetSearchFilter(savedString) end
-    end
-
-    local numPets, numOwned = C_PetJournal.GetNumPets()
-    if not numPets or numPets == 0 then
-        -- Zero pets can mean the journal has not streamed yet
-        -- (PET_JOURNAL_LIST_UPDATE pending) OR the user filtered everything
-        -- out. Only the former is not-ready; distinguish by numOwned (the
-        -- collection is non-empty even when every filter hides it). Checked
-        -- BEFORE the category wipe so a transient zero cannot empty entries.
-        if not numOwned or numOwned == 0 then
-            restoreFilters()
-            return false
-        end
-    end
+    local ownedIDs = PJ.GetOwnedPetIDs() or {}
+    local _, numOwned = PJ.GetNumPets()
+    -- Not streamed yet: checked BEFORE the wipe so a login zero cannot
+    -- empty good rows.
+    if #ownedIDs == 0 and (numOwned or 0) == 0 then return false end
 
     RemoveEntriesByCategory("Pet")
-
-    local seen = {}
-    for i = 1, numPets or 0 do
+    local ownedBy = {}
+    for i = 1, #ownedIDs do
         Utils.SliceCheckpoint()
-        -- No `owned` gate: our Not-Collected filter (applied above) decides
-        -- whether unowned species appear, exactly like the pet journal itself.
-        -- `owned` rides along as isCollected so the click can summon a pet you
-        -- have and open the journal on one you do not (the mount pattern).
-        local petID, speciesID, owned, _, _, _, _,
-              speciesName, icon = C_PetJournal.GetPetInfoByIndex(i)
-        if speciesName and speciesName ~= "" and speciesID and not seen[speciesID] then
-            seen[speciesID] = true
-            uiSearchData[#uiSearchData + 1] = setmetatable({
-                name = speciesName,
-                icon = icon,
-                petID = petID,
-                speciesID = speciesID,
-                isCollected = owned and true or false,
-                nameLower = slower(speciesName),
-            }, PET_MT)
+        local petID = ownedIDs[i]
+        local speciesID = PJ.GetPetInfoByPetID(petID)
+        if speciesID and not ownedBy[speciesID] then ownedBy[speciesID] = petID end
+    end
+    local function Add(speciesID, petID)
+        local name, icon, petType, _, source, _, _, _, _, _, obtainable = PJ.GetPetInfoBySpeciesID(speciesID)
+        if not name or name == "" or not (petID or obtainable) then return end
+        if dbTypes and petType and dbTypes[petType] == false then return end
+        local sourceIndex = Database.PetSourceIndex(source)
+        if dbSources and sourceIndex and dbSources[sourceIndex] == false then return end
+        uiSearchData[#uiSearchData + 1] = setmetatable({
+            name = name,
+            icon = icon,
+            petID = petID,
+            speciesID = speciesID,
+            isCollected = petID ~= nil,
+            nameLower = slower(name),
+        }, PET_MT)
+    end
+    if wantColl then
+        for speciesID, petID in pairs(ownedBy) do
+            Utils.SliceCheckpoint()
+            Add(speciesID, petID)
         end
     end
-
-    restoreFilters()
+    if wantNot then
+        for speciesID = 1, 6000 do   -- past the highest species id on any client
+            if speciesID % 200 == 0 then Utils.SliceCheckpoint() end
+            if not ownedBy[speciesID] then Add(speciesID, nil) end
+        end
+    end
     return true
 end
 
