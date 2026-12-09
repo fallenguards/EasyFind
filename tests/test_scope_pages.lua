@@ -1,8 +1,8 @@
 -- A provider's pages under its @scope (Search/ScopePages.lua, its pages
--- field, MINOR 15): on @bis, "@feet" lists the foot slot's page and Space or
--- Tab makes it a pill of its own (BiS extension's ask, 2026-12-01). A plain
+-- field, MINOR 15): on @bis, "@feet" lists the foot slot's page and Tab
+-- makes it a pill of its own (BiS extension's ask, 2026-12-01). A plain
 -- word is a search, never a page: an item's name may start with a page's
--- word (2026-12-09).
+-- word; Space is a space (2026-12-09).
 local H = require("Harness")
 
 local function Read(rel)
@@ -64,12 +64,11 @@ function tests.aPlainWord_isASearch_neverAPage()
     for _, word in ipairs({ "feet", "Boots", "f", "ring" }) do
         H.assertEq(Pages:ShowView(st.scope, word), false, word .. ": the search runs")
     end
-    st.text = "feet "
-    H.assertEq(Pages:AcceptTyped(st.box), false, "Space after a plain word types a space")
     st.text = "fe"
     H.assertEq(Pages:AcceptTab(st.box), false, "Tab after a plain word: the toolbar's")
     H.assertNil(st.applied)
     H.assertNil(Pages.Offer, "no pages over the results either")
+    H.assertNil(Pages.AcceptTyped, "Space is a space")
 end
 
 -- "@f": the pages it starts, in the provider's order, each opening as a
@@ -88,16 +87,16 @@ function tests.anAtWordsStart_listsThePagesItStarts()
     H.assertEq(Names(st.entries), "Finger, Rings set", "a word another page goes on past")
 end
 
--- "@bis @feet": the word with an @ lists its page and Space opens it, never
+-- "@bis @feet": the word with an @ lists its page and Tab opens it, never
 -- the word alone (2026-12-09); @ alone lists them all.
-function tests.theWordWithAnAt_listsItsPage_spaceOpensIt()
+function tests.theWordWithAnAt_listsItsPage_tabOpensIt()
     local Pages, st = Load()
     H.assertTrue(Pages:ShowView(st.scope, "@feet"))
     H.assertNil(st.applied, "typed whole: listed, not opened")
     H.assertEq(Names(st.entries), "Feet")
-    st.text = "@feet "
-    H.assertTrue(Pages:AcceptTyped(st.box))
-    H.assertEq(st.applied.token, "@Feet", "Space opens it")
+    st.text = "@feet"
+    H.assertTrue(Pages:AcceptTab(st.box))
+    H.assertEq(st.applied.token, "@Feet", "Tab opens it")
     st.applied = nil
     H.assertTrue(Pages:ShowView(st.scope, "@"))
     H.assertEq(Names(st.entries), "Feet, Finger, Trinket, Rings set")
@@ -106,25 +105,7 @@ function tests.theWordWithAnAt_listsItsPage_spaceOpensIt()
     H.assertTrue(st.entries[1].data.lookupRow)
 end
 
-function tests.spaceAfterTheAtWord_makesItAPill_theRestTyped()
-    local Pages, st = Load()
-    st.text = "@feet "
-    H.assertTrue(Pages:AcceptTyped(st.box))
-    H.assertEq(st.applied.token, "@Feet")
-    H.assertEq(st.rest, "")
-    st.text = "@ring lea"
-    H.assertTrue(Pages:AcceptTyped(st.box), "a finished word is whole")
-    H.assertEq(st.applied.token, "@Finger")
-    H.assertEq(st.rest, "lea")
-    st.applied, st.text = nil, "@fe "
-    H.assertEq(Pages:AcceptTyped(st.box), false, "only a whole word")
-    st.text = "@feet"
-    H.assertEq(Pages:AcceptTyped(st.box), false, "not before the space")
-    st.scope, st.text = nil, "@feet "
-    H.assertEq(Pages:AcceptTyped(st.box), false, "only under a scope with pages")
-end
-
-function tests.tab_takesTheFirstPageTheAtWordStarts()
+function tests.tab_takesThePageTheAtWordNames_elseTheFirstItStarts()
     local Pages, st = Load()
     st.text = "@fi"
     H.assertTrue(Pages:AcceptTab(st.box))
@@ -132,6 +113,13 @@ function tests.tab_takesTheFirstPageTheAtWordStarts()
     st.text = "@f"
     H.assertTrue(Pages:AcceptTab(st.box))
     H.assertEq(st.applied.token, "@Feet")
+    st.text = "@ring"
+    H.assertTrue(Pages:AcceptTab(st.box))
+    H.assertEq(st.applied.token, "@Finger", "the page it names, before Rings set it starts")
+    local scope = st.scope
+    st.applied, st.scope = nil, nil
+    H.assertEq(Pages:AcceptTab(st.box), false, "only under a scope with pages")
+    st.scope = scope
     st.text = "@fi"
     st.cursor = 2
     H.assertTrue(Pages:AcceptTab(st.box), "to the cursor: a ghost past it is not typed")
@@ -146,11 +134,11 @@ end
 -- provider's order, asked for each time it shows, so they follow its rebuilds.
 function tests.aPage_isOneDef_itsRowsInOrder_askedEachTime()
     local Pages, st = Load()
-    st.text = "@feet "
-    Pages:AcceptTyped(st.box)
+    st.text = "@feet"
+    Pages:AcceptTab(st.box)
     local first = st.applied
-    st.text = "@boots "
-    Pages:AcceptTyped(st.box)
+    st.text = "@boots"
+    Pages:AcceptTab(st.box)
     H.assertTrue(first ~= nil and st.applied == first)
     local before = st.rebuilt
     st.ns.RowsPage:ShowView(first, "")
@@ -182,7 +170,7 @@ function tests.thePages_areWired()
     H.assertTrue(query:find("if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or \"\") then return end", 1, true) ~= nil)
     H.assertTrue(query:find("ScopePages:Offer", 1, true) == nil, "no pages over a plain search's results")
     local qf = Read("Search/Filters/QuickFilter.lua")
-    H.assertTrue(qf:find("ns.ScopePages:AcceptTyped(editBox)", 1, true) ~= nil)
+    H.assertTrue(qf:find("AcceptTyped", 1, true) == nil, "Space is a space")
     H.assertTrue(qf:find('key == "TAB" and ns.ScopePages and ns.ScopePages:AcceptTab(editBox)', 1, true) ~= nil)
     H.assertTrue(Read("EasyFind.toc"):find("Search/RowsPage.lua\nSearch/ScopePages.lua\n", 1, true) ~= nil)
     H.assertTrue(Read("API/README.md"):find("| `pages` | function | MINOR 15.", 1, true) ~= nil)

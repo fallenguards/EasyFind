@@ -1008,7 +1008,7 @@ function Search:CreateSearchFrame()
         end,
         backspaceAutocompleteTarget = function(_, typed)
             if not Filters:IsQuickFilterSuggestionsActive() or not typed then return nil end
-            if not typed:match("^%s*@" .. Filters.TAG_CHARS .. "*$") then return nil end
+            if not typed:match("^%s*@" .. Filters.TAG_TEXT .. "*$") then return nil end
             local text = typed:sub(1, -2)
             return text, #text
         end,
@@ -1027,7 +1027,7 @@ function Search:CreateSearchFrame()
         onAccepted = function(text)
             if text and text ~= "" then
                 local box = searchFrame and searchFrame.editBox
-                if box and text:match("^%s*@" .. Filters.TAG_CHARS .. "+$") and Filters:UpdateQuickFilterSuggestions(box) then
+                if box and text:match("^%s*@" .. Filters.TAG_TEXT .. "+$") and Filters:UpdateQuickFilterSuggestions(box) then
                     return
                 end
                 Search:OnSearchTextChanged(text, true)

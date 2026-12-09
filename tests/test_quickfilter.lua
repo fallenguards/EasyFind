@@ -188,18 +188,60 @@ function tests.decoratorScope_mapRowsItTakes_joinedProviderRows()
     ns.Extensions.DecoratorTakes = was
 end
 
--- No tag opens as it is typed, @icons neither: Space opens it (2026-12-09).
-function tests.icons_opensOnSpace_neverAsItIsTyped()
+-- A tag opens on Tab or Enter alone: never as it is typed, never on Space
+-- (2026-12-09: "maybe we should stop allowing spaces to do this and only allow tabbing").
+function tests.aTag_opensOnTab_neverAsTypedOrOnSpace()
     local text = ""
     local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
     Filters._quickFilter = nil
-    text = "@icons"
-    Filters:HandleQuickFilterTextChanged(box)
-    H.assertNil(Filters:GetQuickFilter(), "typed whole: waits")
-    text = "@icons "
-    Filters:HandleQuickFilterTextChanged(box)
-    H.assertEq(Filters:GetQuickFilter() and Filters:GetQuickFilter().key, "icons", "Space opens it")
+    for _, typed in ipairs({ "@icons", "@icons " }) do
+        text = typed
+        Filters:HandleQuickFilterTextChanged(box)
+        H.assertNil(Filters:GetQuickFilter(), typed .. ": waits")
+        H.assertFalse(Filters:HandleQuickFilterKeyDown(box, "SPACE"), "Space types a space")
+        H.assertNil(Filters:GetQuickFilter())
+    end
+    H.assertTrue(Filters:HandleQuickFilterKeyDown(box, "TAB"))
+    H.assertEq(Filters:GetQuickFilter() and Filters:GetQuickFilter().key, "icons", "Tab opens it")
     Filters._quickFilter = nil
+    text = "@mou"
+    Filters:HandleQuickFilterTextChanged(box)
+    H.assertTrue(Filters:HandleQuickFilterKeyDown(box, "ENTER"))
+    H.assertEq(Filters:GetQuickFilter() and Filters:GetQuickFilter().key, "mounts", "Enter opens it")
+    Filters._quickFilter = nil
+end
+
+-- Tab on an @ word no tag takes goes to the toolbar; words past a space no
+-- tag goes on with are a search.
+function tests.aDeadTag_leavesTabToTheToolbar_andWordsPastASpaceSearch()
+    local text = ""
+    local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
+    Filters._quickFilter = nil
+    text = "@zzqx"
+    H.assertTrue(Filters:HandleQuickFilterTextChanged(box), "still a tag being typed")
+    H.assertFalse(Filters:HandleQuickFilterKeyDown(box, "TAB"), "Tab left to the bar: the toolbar")
+    H.assertNil(Filters:GetQuickFilter())
+    text = "@mounts tiger"
+    H.assertFalse(Filters:HandleQuickFilterTextChanged(box), "a search")
+    H.assertFalse(Filters:IsQuickFilterSuggestionsActive())
+end
+
+-- A quicklist whose name has a space stays in the tag list past it; Tab opens it.
+function tests.aNameWithASpace_staysATag_tabOpensIt()
+    local def = { key = "quicklist", label = "My Farm Route", token = "My Farm Route", displayToken = "My Farm Route",
+                  aliases = {} }
+    ns.Quicklists = { Candidates = function(_, token, out)
+        if token ~= "" and ("my farm route"):find(token, 1, true) == 1 then out[#out + 1] = { def = def, rank = 25 } end
+        return out
+    end }
+    local text = "@my farm"
+    local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
+    Filters._quickFilter = nil
+    H.assertTrue(Filters:HandleQuickFilterTextChanged(box), "still a tag being typed")
+    H.assertTrue(Filters:HandleQuickFilterKeyDown(box, "TAB"))
+    H.assertTrue(Filters:GetQuickFilter() == def, "Tab opens the list")
+    Filters._quickFilter = nil
+    ns.Quicklists = nil
 end
 
 local pass, fail, failures = H.runSuite("QuickFilter", tests)

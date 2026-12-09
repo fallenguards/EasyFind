@@ -94,6 +94,20 @@ function Quicklists:ResolveToken(token)
     return nil
 end
 
+-- The lists a typed tag names or starts, spaces and all, for the tag list:
+-- { def, rank } into out.
+function Quicklists:Candidates(token, out)
+    local want = type(token) == "string" and token:lower() or ""
+    if want == "" then return out end
+    for _, list in ipairs(Store.All()) do
+        local name = list.name and list.name:lower()
+        if name and name:find(want, 1, true) == 1 then
+            out[#out + 1] = { def = Pill(list), rank = #name == #want and 3 or 25 }
+        end
+    end
+    return out
+end
+
 function Quicklists:IsOpen(id)
     local qf = ns.Filters and ns.Filters:GetQuickFilter()
     if not (qf and qf.quicklistID == id) then return false end

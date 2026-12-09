@@ -924,7 +924,7 @@ local function SubWords(sub)
     return { sub.unique and sub.canonical or sub.aliases[1] }
 end
 
--- An @ word typed on a page: the pages it starts, to pick; Space or Tab opens one.
+-- An @ word typed on a page: the pages it starts, to pick; Tab or Enter opens one.
 local function ShowSubPages(def, tag)
     local folded = Data.Fold(tag)
     local n = 0
@@ -949,51 +949,26 @@ local function ShowSubPages(def, tag)
     ns.Results:ShowHierarchicalResults(entries)
 end
 
--- The page under def an @ word names whole, one only; first: else the first it starts.
-local function SubPageFor(def, tag, first)
+-- The page under def an @ word names, else the first it starts.
+local function SubPageFor(def, tag)
     local folded = Data.Fold(tag)
-    local whole, start, wholes = nil, nil, 0
+    local start
     for _, sub in ipairs(SubPages(def)) do
-        local named, starts = false, false
         for _, word in ipairs(SubWords(sub)) do
-            if word == folded then named = true elseif word:find(folded, 1, true) == 1 then starts = true end
+            if word == folded then return sub end
+            if not start and word:find(folded, 1, true) == 1 then start = sub end
         end
-        if named then
-            wholes = wholes + 1
-            whole = whole or sub
-        end
-        if (named or starts) and not start then start = sub end
     end
-    if wholes == 1 then return whole end
-    if first then return whole or start end
-    return nil
-end
-
-local function OnAPage(editBox)
-    local def = ns.Filters:GetQuickFilter()
-    if editBox and def and def.charView and def.charView ~= "grid" then return def end
-    return nil
-end
-
--- Space after an @ word on a page ("@bob "): the page it names whole.
-function Characters:AcceptTyped(editBox)
-    local def = OnAPage(editBox)
-    local tag, rest
-    if def then tag, rest = (editBox:GetText() or ""):match("^%s*@(" .. ns.Filters.TAG_CHARS .. "+)%s+(.-)%s*$") end
-    local sub = tag and SubPageFor(def, tag, false)
-    if not sub then return false end
-    return ns.Filters:ApplyQuickFilter(sub, rest)
+    return start
 end
 
 -- Tab on an @ word or its start on a page: the page it names, else the first it starts.
 function Characters:AcceptTab(editBox)
-    local def = OnAPage(editBox)
-    local tag
-    if def then
-        local text = editBox:GetText() or ""
-        tag = text:sub(1, editBox:GetCursorPosition() or #text):match("^%s*@(" .. ns.Filters.TAG_CHARS .. "+)$")
-    end
-    local sub = tag and SubPageFor(def, tag, true)
+    local def = ns.Filters:GetQuickFilter()
+    if not (editBox and def and def.charView and def.charView ~= "grid") then return false end
+    local text = editBox:GetText() or ""
+    local tag = text:sub(1, editBox:GetCursorPosition() or #text):match("^%s*@(" .. ns.Filters.TAG_CHARS .. "+)$")
+    local sub = tag and SubPageFor(def, tag)
     if not sub then return false end
     return ns.Filters:ApplyQuickFilter(sub, "")
 end

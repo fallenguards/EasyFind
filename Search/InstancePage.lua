@@ -84,10 +84,31 @@ local function DefOf(info)
     local def = defs[info.key]
     if not def then
         def = { key = "instancePage", instancePage = info, canonical = Squeeze(info.name), token = "@" .. info.name,
-                label = info.name, aliases = {}, nestedParent = true, categoryLookup = {}, bucketLookup = {} }
+                displayToken = "@" .. info.name, label = info.name, aliases = {}, nestedParent = true,
+                categoryLookup = {}, bucketLookup = {} }
         defs[info.key] = def
     end
     return def
+end
+
+-- The dungeons a typed tag names or starts, spaces and all, for the tag
+-- list: { def, rank } into out, its whole or short name ranked first.
+function InstancePage.Candidates(token, out)
+    if type(token) ~= "string" then return out end
+    local want = Squeeze(token)
+    if want == "" then return out end
+    Known()
+    local Abbrs = ns.Database and ns.Database.InstanceAbbrs
+    for _, info in ipairs(list) do
+        local squeezed, rank = Squeeze(info.name), nil
+        if squeezed == want then rank = 2 end
+        for _, abbr in ipairs(Abbrs and Abbrs(info.key) or {}) do
+            if abbr == want then rank = 2 end
+        end
+        if not rank and #want >= TOKEN_PREFIX_MIN and squeezed:find(want, 1, true) == 1 then rank = 30 end
+        if rank then out[#out + 1] = { def = DefOf(info), rank = rank } end
+    end
+    return out
 end
 
 -- A tag naming a dungeon: its short name (rfk, sm), its name with no

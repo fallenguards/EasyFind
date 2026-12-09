@@ -24,6 +24,9 @@ local sfind, slower = Utils.sfind, Utils.slower
 -- A tag's letters: a character's name may carry any script.
 local TAG = "[%w_%-:\128-\255]"
 Filters.TAG_CHARS = TAG
+-- A tag as typed: its letters and a name's spaces and marks ("@ruins of l").
+local TAG_TEXT = "[%w_%-:\128-\255'%. ]"
+Filters.TAG_TEXT = TAG_TEXT
 local tsort = Utils.tsort
 local tremove = Utils.tremove
 local mmax = Utils.mmax
@@ -523,6 +526,7 @@ function Filters:HideQuickFilterSuggestions()
     Filters._quickFilterFirstSuggestion = nil
 end
 
+local extraBuf = {}
 function Filters:GetQuickFilterSuggestionEntries(token)
     local suggestions = Filters.quickFilterSuggestionBuf
     wipe(suggestions)
@@ -542,6 +546,16 @@ function Filters:GetQuickFilterSuggestionEntries(token)
     -- The characters join once a letter is typed (nestedParent).
     if ns.Characters then
         for _, def in ipairs(ns.Characters:Defs()) do Consider(def) end
+    end
+    -- Dungeons and quicklists by their names, spaces and all.
+    wipe(extraBuf)
+    if ns.InstancePage and ns.InstancePage.Candidates then ns.InstancePage.Candidates(token, extraBuf) end
+    if ns.Quicklists and ns.Quicklists.Candidates then ns.Quicklists:Candidates(token, extraBuf) end
+    for _, c in ipairs(extraBuf) do
+        n = n + 1
+        local item = suggestions[n] or {}
+        item.def, item.rank = c.def, c.rank
+        suggestions[n] = item
     end
     for i = n + 1, #suggestions do suggestions[i] = nil end
     if n == 0 then return nil end
@@ -594,13 +608,19 @@ function Filters:UpdateQuickFilterSuggestions(editBox)
 
     local cursor = editBox:GetCursorPosition() or #(editBox:GetText() or "")
     local typed = (editBox:GetText() or ""):sub(1, cursor)
-    local token = typed:match("^%s*@(" .. TAG .. "*)$")
+    local token = typed:match("^%s*@(" .. TAG_TEXT .. "*)$")
     if not token then
         self:HideQuickFilterSuggestions()
         return false
     end
-
+    -- Words past a space stay a tag only while some tag's name goes on so.
+    local spaced = token:find("%s%S") ~= nil
+    token = token:gsub("%s+$", "")
     local entries, firstDef = self:GetQuickFilterSuggestionEntries(token)
+    if spaced and not entries then
+        self:HideQuickFilterSuggestions()
+        return false
+    end
     Filters._quickFilterSuggestionsActive = true
     Filters._quickFilterFirstSuggestion = firstDef
     if entries then
@@ -727,11 +747,8 @@ function Filters:TryAcceptQuickFilterToken(editBox, includeWhitespace)
     return self:ApplyQuickFilter(def, remaining)
 end
 
--- A tag becomes a pill on Space, Tab or Enter alone, never as it is typed.
+-- Typing only lists what a tag could be: Tab or Enter makes it a pill, Space is a space (2026-12-09).
 function Filters:HandleQuickFilterTextChanged(editBox)
-    if self:TryAcceptQuickFilterToken(editBox, true) then return true end
-    if ns.ScopePages and ns.ScopePages:AcceptTyped(editBox) then return true end
-    if ns.Characters and ns.Characters.AcceptTyped and ns.Characters:AcceptTyped(editBox) then return true end
     if self:UpdateQuickFilterSuggestions(editBox) then
         if editBox and editBox.ResetPendingSearch then editBox:ResetPendingSearch() end
         if editBox and editBox.UpdateAutocomplete then
@@ -761,7 +778,7 @@ function Filters:HandleQuickFilterSuggestionBackspace(editBox)
     if cursor <= 0 then return false end
 
     local before = text:sub(1, cursor)
-    if not before:match("^%s*@" .. TAG .. "*$") then return false end
+    if not before:match("^%s*@" .. TAG_TEXT .. "*$") then return false end
 
     local newBefore = before:sub(1, -2)
     local newText = newBefore .. text:sub(cursor + 1)
@@ -801,15 +818,10 @@ function Filters:HandleQuickFilterKeyDown(editBox, key)
         return true
     end
 
-    if Filters._quickFilterSuggestionsActive and key == "TAB" then
-        -- Straight to the suggested def. The old path accepted the ghost
-        -- text and re-parsed it back into a def, and any hiccup in that
-        -- roundtrip ate the keypress with nothing applied. With suggestions
-        -- on screen, Tab's intent IS the suggestion; apply the def object
-        -- directly, no text roundtrip (ApplyQuickFilter owns ghost cleanup
-        -- and token stripping at the gate). `or true` still consumes Tab on
-        -- a dead token so focus doesn't jump to the toolbar mid-@.
-        return self:AcceptQuickFilterSuggestion() or true
+    -- Tab picks the suggested def itself (ApplyQuickFilter strips the ghost and
+    -- the token); an @ word no tag takes leaves Tab to the toolbar.
+    if Filters._quickFilterSuggestionsActive and key == "TAB" and self:AcceptQuickFilterSuggestion() then
+        return true
     end
     if key == "TAB" and ns.ScopePages and ns.ScopePages:AcceptTab(editBox) then return true end
     if key == "TAB" and ns.Characters and ns.Characters.AcceptTab and ns.Characters:AcceptTab(editBox) then
@@ -817,18 +829,6 @@ function Filters:HandleQuickFilterKeyDown(editBox, key)
     end
     if Filters._quickFilterSuggestionsActive and key == "ENTER" then
         return self:AcceptQuickFilterSuggestion()
-    end
-    if key == "SPACE" then
-        if self:TryAcceptQuickFilterToken(editBox, false) then
-            self:SuppressQuickFilterLeakedText(" ")
-            return true
-        end
-        if Filters._quickFilterSuggestionsActive then
-            if self:AcceptQuickFilterSuggestion() then
-                self:SuppressQuickFilterLeakedText(" ")
-                return true
-            end
-        end
     end
     return false
 end

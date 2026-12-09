@@ -561,7 +561,7 @@ function Search:OnSearchTextChangedNow(text, force)
     -- of its letters: a provider landing mid-tag ran "@alts" as text and
     -- its rows replaced them.
     if text and not Search:GetQuickFilter() and Search:IsQuickFilterSuggestionsActive()
-       and text:match("^%s*@" .. Filters.TAG_CHARS .. "*$") then
+       and text:match("^%s*@" .. Filters.TAG_TEXT .. "*$") then
         Search:UpdateQuickFilterSuggestions()
         return
     end

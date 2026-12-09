@@ -75,25 +75,34 @@ function tests.aTagNamesADungeonByShortNameWholeNameOrItsOneStart()
     H.assertEq(Page.ResolveToken("rfk").token, "@Razorfen Kraul", "the pill names it")
 end
 
--- 2026-12-08: "@spoken" typed became a dungeon's page at "@spo"; a page
--- opens on Space alone ("why would we ever open by itself without a space or tab?").
-function tests.aTypedTagOpensThePageOnSpaceAlone()
+-- 2026-12-08: "@spoken" typed became a dungeon's page at "@spo". A dungeon
+-- is listed as it is typed, spaces and all, and opens on Tab or Enter alone
+-- (2026-12-09: "a general issue too for things like dungeons ... that have spaces").
+function tests.aDungeonIsListedAsTyped_spacesAndAll_tabOrEnterOpensIt()
     local _, _, _, ns = fresh({ bar = true })
-    local text = ""
+    local text, listed = "", nil
     local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
+    ns.Filters.ShowHierarchicalResults = function(_, entries) listed = entries end
+    ns.Filters.HideResults = function() listed = nil end
     local function Typed(now)
         ns.Filters._quickFilter = nil
         text = now
         ns.Filters:HandleQuickFilterTextChanged(box)
-        local def = ns.Filters:GetQuickFilter()
-        return def and def.instancePage and def.instancePage.name or nil
+        local names = {}
+        for i, e in ipairs(listed or {}) do names[i] = e.name end
+        return table.concat(names, ", ")
     end
-    H.assertNil(Typed("@raz"), "three letters of one dungeon's name: waits")
-    H.assertNil(Typed("@ruinsofl"), "more of one dungeon's name: waits")
-    H.assertNil(Typed("@rfk"), "its short name, whole: waits")
-    H.assertNil(Typed("@ruinsoflordaeron"), "its name, whole: waits")
-    H.assertEq(Typed("@rfk "), "Razorfen Kraul", "its short name and a space")
-    H.assertEq(Typed("@ruinsofl "), "Ruins of Lordaeron", "a start and a space picks it")
+    H.assertEq(Typed("@spo"), "", "no dungeon starts so: nothing")
+    H.assertEq(Typed("@raz"), "@Razorfen Kraul", "a start: listed")
+    H.assertNil(ns.Filters:GetQuickFilter(), "listed, not opened")
+    H.assertEq(Typed("@ruins of l"), "@Ruins of Lordaeron", "spaces and all")
+    H.assertFalse(ns.Filters:HandleQuickFilterKeyDown(box, "SPACE"))
+    H.assertNil(ns.Filters:GetQuickFilter(), "Space types a space")
+    H.assertTrue(ns.Filters:HandleQuickFilterKeyDown(box, "TAB"))
+    H.assertEq(ns.Filters:GetQuickFilter().instancePage.name, "Ruins of Lordaeron", "Tab opens it")
+    H.assertEq(Typed("@rfk"), "@Razorfen Kraul", "its short name")
+    H.assertTrue(ns.Filters:HandleQuickFilterKeyDown(box, "ENTER"))
+    H.assertEq(ns.Filters:GetQuickFilter().instancePage.name, "Razorfen Kraul", "Enter opens it")
 end
 
 function tests.ctrlOpensThePageForTheRowsDungeon()
