@@ -17,7 +17,7 @@ local SourceData = {}
 local Utils = ns.Utils
 local L = ns.L
 local ipairs, pairs, type, tonumber = Utils.ipairs, Utils.pairs, Utils.type, Utils.tonumber
-local sformat, tsort = Utils.sformat, Utils.tsort
+local sformat, tsort, mfloor = Utils.sformat, Utils.tsort, Utils.mfloor
 local C_Map = C_Map
 local GetItemInfoInstant = C_Item and C_Item.GetItemInfoInstant
 local QUEST_ITEM = Enum and Enum.ItemClass and Enum.ItemClass.Questitem or 12
@@ -474,6 +474,42 @@ end
 function SourceData.Pvp(itemID)
     D = D or ns.SOURCE_DATA
     return D ~= nil and D.pvp ~= nil and D.pvp[itemID] == true
+end
+
+-- A gear item's quality, binding (1 on pickup, 2 when equipped) and item
+-- set; nil where the data has none (Forever's only).
+function SourceData.ItemFacts(itemID)
+    D = D or ns.SOURCE_DATA
+    local packed = D and D.gear and D.gear[itemID]
+    if not packed then return nil end
+    return packed % 8, mfloor(packed / 8) % 8, packed >= 64 and mfloor(packed / 64) or nil
+end
+
+local function Mask(n)
+    n = tonumber(n)
+    return n and n > 0 and n or nil
+end
+
+-- Whether the game files a quest as a dungeon quest, and the classes and
+-- races it allows (masks, a bit per id - 1; nil: any).
+function SourceData.QuestLimits(questID)
+    D = D or ns.SOURCE_DATA
+    local s = D and D.questLimits and D.questLimits[questID]
+    if not s then return nil end
+    local dungeon, classes, races = s:match("^(%d),(%d+),(%d+)$")
+    return dungeon == "1" or nil, Mask(classes), Mask(races)
+end
+
+-- A vendor's zone's lowest level (0 in a capital), and in a starting zone
+-- the races born there (a mask, a bit per race id - 1).
+function SourceData.Vendor(npcID)
+    D = D or ns.SOURCE_DATA
+    local s = D and D.vendors and D.vendors[npcID]
+    if not s then return nil end
+    local level, born = s:match("^(%d+):?([%d.]*)$")
+    local races
+    for id in born:gmatch("%d+") do races = (races or 0) + 2 ^ (tonumber(id) - 1) end
+    return tonumber(level), races
 end
 
 -- Has this client's data anything on the item: a source or a use.

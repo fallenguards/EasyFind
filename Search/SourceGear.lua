@@ -36,9 +36,10 @@ end
 local function ByID(a, b) return a.itemID < b.itemID end
 
 -- { itemID, name, equipLoc, kind ("quest", "crafted", "world", "dungeon", "sold"),
--- note, keywords, pvp, repFaction, repStanding, and questID, level, minLevel /
--- skill, rank / minLevel, maxLevel (the dropping creatures' levels) and
--- instanceID, side / npcID }, by item id.
+-- note, keywords, pvp, repFaction, repStanding, quality, boe, setID, and questID,
+-- level, minLevel, dungeonQuest, reqClass, reqRace / skill, rank, bop / minLevel,
+-- maxLevel (the dropping creatures' levels) and instanceID, side / npcID,
+-- minLevel (its zone's), startRaces }, by item id.
 function SourceGear.List()
     if list then return list end
     if not (GetItemInfoInstant and ns.RequestSourceData()) then return {} end
@@ -57,12 +58,22 @@ function SourceGear.List()
                                 note = vendor and (L["SOURCES_SOLD_BY"] .. ": " .. vendor) or L["SOURCES_SOLD_BY"] }
         end
     end
-    local Rep, Pvp = ns.SourceData.Rep, ns.SourceData.Pvp
+    local SourceData = ns.SourceData
+    local Rep, Pvp, Facts = SourceData.Rep, SourceData.Pvp, SourceData.ItemFacts
     for i = 1, #list do
         local row = list[i]
         row.name, row.equipLoc = Name(row.itemID), equipLocs[row.itemID]
         row.pvp = Pvp(row.itemID) or nil
         row.repFaction, row.repStanding = Rep(row.itemID)
+        local quality, binding, setID = Facts(row.itemID)
+        row.quality, row.boe, row.setID = quality, binding == 2 or nil, setID
+        if row.kind == "crafted" then
+            row.bop = binding == 1 or nil
+        elseif row.kind == "quest" then
+            row.dungeonQuest, row.reqClass, row.reqRace = SourceData.QuestLimits(row.questID)
+        elseif row.kind == "sold" then
+            row.minLevel, row.startRaces = SourceData.Vendor(row.npcID)
+        end
     end
     table.sort(list, ByID)
     return list

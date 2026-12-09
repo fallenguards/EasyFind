@@ -1757,6 +1757,55 @@ function Database:GetLootItemLink(entry)
     return nil
 end
 
+-- Forever's loot facts, read once: each item's packed facts, each boss's
+-- wing (its first word) by encounter, each trash drop's wings (dot-joined).
+function Corpora.StaticLootIndex()
+    local index = Corpora.staticLootIndex
+    if index then return index end
+    index = { items = {}, boss = {}, trash = {} }
+    for id, packed in (ns.STATIC_LOOT_ITEMS or ""):gmatch("(%d+):(%d+)") do
+        index.items[tonumber(id)] = tonumber(packed)
+    end
+    local byBoss = Database.BOSS_WING_WORDS or {}
+    for _, boss in ipairs(ns.STATIC_LOOT or {}) do
+        local words = boss.boss and byBoss[slower(boss.boss)]
+        if words then index.boss[boss.enc] = words[1] end
+    end
+    for _, list in pairs(ns.STATIC_TRASH or {}) do
+        for id, held in list:gmatch("(%d+):?([%a.]*)") do
+            if held ~= "" then index.trash[tonumber(id)] = held end
+        end
+    end
+    Corpora.staticLootIndex = index
+    return index
+end
+
+-- Forever's facts on a drop (Database/LootTrash_Forever.lua): the item's
+-- quality, binding and set, its boss's creature, and the lowest level of its
+-- boss's wing (a trash drop's lowest wing), else of its instance.
+function Corpora.AddStaticLootFacts(row)
+    if not ns.STATIC_LOOT_ITEMS then return end
+    local index = Corpora.StaticLootIndex()
+    local packed = index.items[row.itemID]
+    if packed then
+        row.quality, row.boe = packed % 8, math.floor(packed / 8) % 8 == 2 or nil
+        row.setID = packed >= 64 and math.floor(packed / 64) or nil
+    end
+    local enc = row.encounterID
+    row.npcID = enc and ns.STATIC_LOOT_NPCS and ns.STATIC_LOOT_NPCS[enc]
+    local levels = ns.STATIC_LOOT_LEVELS and ns.STATIC_LOOT_LEVELS[row.instanceID]
+    if not levels then return end
+    local wing = enc and index.boss[enc]
+    local lowest = wing and levels[wing]
+    if not enc then
+        for held in (index.trash[row.itemID] or ""):gmatch("[^.]+") do
+            local level = levels[held]
+            if level and (not lowest or level < lowest) then lowest = level end
+        end
+    end
+    row.minLevel = lowest or levels[1]
+end
+
 -- The loot actions other extensions call (EasyFind.API, id "loot"): a
 -- load that calls back once the provider is in, the cached drops as
 -- plain copies, the link a row shows, and the row's own click. The
@@ -1775,9 +1824,11 @@ EasyFind.API.RegisterAction("loot", "entries", function()
     for itemID, e in pairs(lootItemCache) do
         local links = {}
         for k, v in pairs(e.lootItemLinks or {}) do links[k] = v end
-        out[#out + 1] = { itemID = itemID, name = e.name, icon = e.icon, slotName = e.lootSlotName, links = links,
+        local row = { itemID = itemID, name = e.name, icon = e.icon, slotName = e.lootSlotName, links = links,
             bossName = e.lootSourceName, encounterID = e.encounterID, instanceName = e.lootInstanceName,
             instanceID = e.instanceID, isRaid = e.lootSourceType == "Raid" }
+        Corpora.AddStaticLootFacts(row)
+        out[#out + 1] = row
     end
     return out
 end)

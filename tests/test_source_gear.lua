@@ -155,5 +155,120 @@ function tests.registeredAsTheSourcesGearAction()
     H.assertTrue(st.actions["sources.gear"] == Gear.List)
 end
 
+-- ==== WoW Forever's facts on each row ===========================================
+-- What the Forever Leveling BiS extension weighs a source by (2026-12-09):
+-- the item's quality, binding and set, a quest's kind and who may take it,
+-- a vendor's zone level and the races born there. Every item counts as gear
+-- here; the vendors' wares are ids of no real item, so only their vendor
+-- speaks.
+
+-- Vendors: Corina Steele (Goldshire, Elwynn Forest), Thurman Mullby
+-- (Stormwind), Durnan Furcutter (Dun Morogh), Destin Thriceforged (Zephras
+-- Isle, where the Skyborne begin), William MacGregor (Westfall).
+local CORINA, THURMAN, DURNAN, DESTIN, WILLIAM = 54, 1285, 836, 251364, 1668
+local SOLD = { [999981] = CORINA, [999982] = THURMAN, [999983] = DURNAN, [999984] = DESTIN, [999985] = WILLIAM }
+local HUMAN, DWARF, NIGHT_ELF, GNOME = 1, 3, 4, 7
+local WARRIOR, PRIEST = 1, 5
+local function bit(id) return 2 ^ (id - 1) end
+
+local function LoadForever(faction, strip)
+    local env = H.newEnv()
+    local ns = H.newNs(env)
+    env.EasyFind = { _ns = ns, API = { RegisterAction = function() end } }
+    ns.Caps = { forever = true, sourceData = true }
+    ns.L = setmetatable({}, { __index = function(_, k) return ENGLISH[k] or k end })
+    env.C_Spell = { GetSpellName = function(id) return SPELLS[id] end }
+    env.C_Map = { GetMapInfo = function(m) return { name = "Map " .. m } end }
+    env.C_QuestLog = { GetTitleForQuestID = function() return nil end }
+    env.C_Item = {
+        GetItemInfoInstant = function(id) return id, "Armor", "Cloth", "INVTYPE_CHEST" end,
+        GetItemNameByID = function() return nil end,
+    }
+    env.UnitFactionGroup = function() return faction end
+    local own = {}
+    for _, f in ipairs({ "Sources.lua", "Data_Forever.lua" }) do
+        assert(loadfile(H.ADDON_ROOT .. "/Apps/Sources/" .. f, "t", env))("EasyFind_Sources", own)
+    end
+    if strip then ns.SOURCE_DATA.gear, ns.SOURCE_DATA.questLimits, ns.SOURCE_DATA.vendors = nil, nil, nil end
+    ns.RequestSourceData = function() return true end
+    ns.FOREVER_INSTANCES = {}
+    ns.MapSearch = { PlaceFaction = function() return nil end }
+    ns.Npcs = { SoldItems = function() return SOLD end, NameOfID = function() return "Someone" end }
+    H.loadModule("Search/SourceGear.lua", env, ns)
+    return ns.SourceGear.List()
+end
+
+function tests.forever_questRows_theirKindClassesAndRaces()
+    local by = ByItem(LoadForever("Alliance"))
+    -- Slick Deviate Leggings: Deviate Hides, a Wailing Caverns quest.
+    local leggings = by[6480]
+    H.assertEq(leggings.questID, 1486)
+    H.assertTrue(leggings.dungeonQuest, "filed as a Dungeon quest")
+    H.assertNil(leggings.reqClass, "any class")
+    H.assertNil(leggings.reqRace, "any race")
+    -- Whirlwind Axe: Whirlwind Weapon, warriors only.
+    H.assertEq(by[6975].questID, 1792)
+    H.assertEq(by[6975].reqClass, bit(WARRIOR))
+    H.assertNil(by[6975].dungeonQuest)
+    -- Moon Robes of Elune: Garments of the Moon, Night Elf priests only.
+    H.assertEq(by[16604].questID, 5621)
+    H.assertEq(by[16604].reqClass, bit(PRIEST))
+    H.assertEq(by[16604].reqRace, bit(NIGHT_ELF))
+    -- Vile Protector: Compendium of the Fallen, a Scarlet Monastery quest
+    -- for the Horde but the Forsaken.
+    by = ByItem(LoadForever("Horde"))
+    H.assertEq(by[7747].questID, 1049)
+    H.assertTrue(by[7747].dungeonQuest)
+    H.assertEq(by[7747].reqRace, bit(2) + bit(6) + bit(8), "orcs, tauren and trolls")
+end
+
+function tests.forever_qualityBindingAndSet()
+    local by = ByItem(LoadForever("Alliance"))
+    -- Imperial Plate Chest: crafted, binds when equipped, of the Imperial Plate set.
+    local chest = by[12422]
+    H.assertEq(chest.kind, "crafted")
+    H.assertEq(chest.quality, 2, "uncommon")
+    H.assertTrue(chest.boe)
+    H.assertNil(chest.bop)
+    H.assertEq(chest.setID, 321)
+    -- Robe of Power: crafted, binds on pickup.
+    local robe = by[7054]
+    H.assertEq(robe.kind, "crafted")
+    H.assertTrue(robe.bop)
+    H.assertNil(robe.boe)
+    H.assertNil(robe.setID)
+    H.assertEq(by[6480].quality, 2, "a quest row's item too")
+end
+
+function tests.forever_soldRows_theZonesLevelAndTheRacesBornThere()
+    local by = ByItem(LoadForever("Alliance"))
+    local function Vendor(npcID)
+        for itemID, id in pairs(SOLD) do if id == npcID then return by[itemID] end end
+    end
+    H.assertEq(Vendor(CORINA).minLevel, 1, "Elwynn Forest")
+    H.assertEq(Vendor(CORINA).startRaces, bit(HUMAN))
+    H.assertEq(Vendor(THURMAN).minLevel, 0, "a capital")
+    H.assertNil(Vendor(THURMAN).startRaces)
+    H.assertEq(Vendor(DURNAN).startRaces, bit(DWARF) + bit(GNOME))
+    H.assertEq(Vendor(DESTIN).startRaces, bit(95) + bit(96), "both Skyborne")
+    H.assertEq(Vendor(WILLIAM).minLevel, 9, "Westfall's lowest")
+    H.assertNil(Vendor(WILLIAM).startRaces, "no one begins in Westfall")
+end
+
+-- The facts mark rows; no row comes or goes with them.
+function tests.forever_theSameRows_withOrWithoutTheFacts()
+    local marked, plain = LoadForever("Alliance"), LoadForever("Alliance", true)
+    H.assertEq(#marked, #plain)
+    for i = 1, #plain do
+        local a, b = marked[i], plain[i]
+        H.assertEq(a.itemID, b.itemID)
+        H.assertEq(a.kind, b.kind)
+        H.assertEq(a.note, b.note)
+        if a.kind ~= "sold" then H.assertEq(a.minLevel, b.minLevel) end
+        H.assertNil(b.quality)
+        H.assertNil(b.dungeonQuest)
+    end
+end
+
 local pass, fail, failures = H.runSuite("SourceGear", tests)
 return { pass = pass, fail = fail, failures = failures }
