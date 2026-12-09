@@ -924,20 +924,14 @@ local function SubWords(sub)
     return { sub.unique and sub.canonical or sub.aliases[1] }
 end
 
--- An @ word typed on a page: the pages it starts, to pick; the whole word
--- of one, unless a longer word starts with it, opens that page.
+-- An @ word typed on a page: the pages it starts, to pick; Space or Tab opens one.
 local function ShowSubPages(def, tag)
     local folded = Data.Fold(tag)
-    local subs = SubPages(def)
-    local exact, longer = nil, false
     local n = 0
-    for _, sub in ipairs(subs) do
+    for _, sub in ipairs(SubPages(def)) do
         local starts = false
         for _, word in ipairs(SubWords(sub)) do
-            if word:find(folded, 1, true) == 1 then
-                starts = true
-                if #word == #folded then exact = exact or sub else longer = true end
-            end
+            if word:find(folded, 1, true) == 1 then starts = true end
         end
         if starts then
             local entry = sub.key == "character" and Data.Get(sub.charKey)
@@ -946,10 +940,6 @@ local function ShowSubPages(def, tag)
                 { quickFilterDef = sub, nameHex = entry and ClassHex(entry.class) }))
         end
     end
-    if exact and not longer then
-        ns.Filters:ApplyQuickFilter(exact, "")
-        return
-    end
     if n == 0 then
         n = 1
         SetEntry(1, { name = _G["BROWSE_NO_RESULTS"] or L["CHAR_NO_MATCH"], category = "Character",
@@ -957,6 +947,55 @@ local function ShowSubPages(def, tag)
     end
     for i = n + 1, #entries do entries[i] = nil end
     ns.Results:ShowHierarchicalResults(entries)
+end
+
+-- The page under def an @ word names whole, one only; first: else the first it starts.
+local function SubPageFor(def, tag, first)
+    local folded = Data.Fold(tag)
+    local whole, start, wholes = nil, nil, 0
+    for _, sub in ipairs(SubPages(def)) do
+        local named, starts = false, false
+        for _, word in ipairs(SubWords(sub)) do
+            if word == folded then named = true elseif word:find(folded, 1, true) == 1 then starts = true end
+        end
+        if named then
+            wholes = wholes + 1
+            whole = whole or sub
+        end
+        if (named or starts) and not start then start = sub end
+    end
+    if wholes == 1 then return whole end
+    if first then return whole or start end
+    return nil
+end
+
+local function OnAPage(editBox)
+    local def = ns.Filters:GetQuickFilter()
+    if editBox and def and def.charView and def.charView ~= "grid" then return def end
+    return nil
+end
+
+-- Space after an @ word on a page ("@bob "): the page it names whole.
+function Characters:AcceptTyped(editBox)
+    local def = OnAPage(editBox)
+    local tag, rest
+    if def then tag, rest = (editBox:GetText() or ""):match("^%s*@(" .. ns.Filters.TAG_CHARS .. "+)%s+(.-)%s*$") end
+    local sub = tag and SubPageFor(def, tag, false)
+    if not sub then return false end
+    return ns.Filters:ApplyQuickFilter(sub, rest)
+end
+
+-- Tab on an @ word or its start on a page: the page it names, else the first it starts.
+function Characters:AcceptTab(editBox)
+    local def = OnAPage(editBox)
+    local tag
+    if def then
+        local text = editBox:GetText() or ""
+        tag = text:sub(1, editBox:GetCursorPosition() or #text):match("^%s*@(" .. ns.Filters.TAG_CHARS .. "+)$")
+    end
+    local sub = tag and SubPageFor(def, tag, true)
+    if not sub then return false end
+    return ns.Filters:ApplyQuickFilter(sub, "")
 end
 
 function Characters:ShowView(def, text)

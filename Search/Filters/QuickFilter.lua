@@ -727,76 +727,11 @@ function Filters:TryAcceptQuickFilterToken(editBox, includeWhitespace)
     return self:ApplyQuickFilter(def, remaining)
 end
 
--- True when token is exactly one of def's aliases (or its canonical) AND not
--- a proper prefix of a longer one, i.e. typing cannot be mid-word ("ic" and
--- "icon" are prefixes of "icons", so they suggest; "icons" is complete).
-local function IsCompleteToken(def, token)
-    token = slower(token)
-    local exact = slower(def.canonical) == token
-    if not exact and def.aliases then
-        for i = 1, #def.aliases do
-            if slower(def.aliases[i]) == token then
-                exact = true
-                break
-            end
-        end
-    end
-    if not exact then return false end
-    local canonical = slower(def.canonical)
-    if #canonical > #token and sfind(canonical, token, 1, true) == 1 then return false end
-    if def.aliases then
-        for i = 1, #def.aliases do
-            local alias = slower(def.aliases[i])
-            if #alias > #token and sfind(alias, token, 1, true) == 1 then return false end
-        end
-    end
-    return true
-end
-
--- A page's tag (@alts, a character, a dungeon) is whole when no longer
--- tag starts with it ("@bob" waits while Bobby is there, "@raz" for
--- Razorfen Kraul); a character's own name-realm form does not count.
-local function NoLongerTag(def, token)
-    local Characters = ns.Characters
-    local folded = def.fold and def.fold(token) or slower(token)
-    local function Longer(word)
-        return word ~= nil and #word > #folded and sfind(word, folded, 1, true) == 1
-    end
-    for _, other in ipairs(Filters.quickFilterOptions) do
-        if Longer(slower(other.canonical)) then return false end
-        for _, alias in ipairs(other.aliases or {}) do
-            if Longer(slower(alias)) then return false end
-        end
-    end
-    for _, other in ipairs(Characters and Characters:Defs() or {}) do
-        if Longer(other.canonical) or (other ~= def and Longer(other.aliases[1])) then return false end
-    end
-    if ns.InstancePage and ns.InstancePage.LongerTag(token) then return false end
-    return true
-end
-
+-- A tag becomes a pill on Space, Tab or Enter alone, never as it is typed.
 function Filters:HandleQuickFilterTextChanged(editBox)
     if self:TryAcceptQuickFilterToken(editBox, true) then return true end
     if ns.ScopePages and ns.ScopePages:AcceptTyped(editBox) then return true end
-    -- @icons opens on the bare token, no trailing space needed: whenever a
-    -- complete icons token is present, the grid shows. The grid is a view,
-    -- not a narrowing filter, so there is nothing to wait for. (Other
-    -- filters keep the space/Tab handshake: applying them changes what a
-    -- continued query means.)
-    if not Filters._quickFilter and editBox then
-        local text = editBox:GetText() or ""
-        local bareToken = text:match("^%s*@(" .. TAG .. "+)%s*$")
-        if bareToken then
-            local def = self:ResolveQuickFilterToken(bareToken)
-            if def and def.key == "icons" and IsCompleteToken(def, bareToken) then
-                return self:ApplyQuickFilter(def, "")
-            end
-            -- A page (@alts, a character's, a dungeon's) is a view too.
-            if def and (def.charView or def.instancePage) and NoLongerTag(def, bareToken) then
-                return self:ApplyQuickFilter(def, "")
-            end
-        end
-    end
+    if ns.Characters and ns.Characters.AcceptTyped and ns.Characters:AcceptTyped(editBox) then return true end
     if self:UpdateQuickFilterSuggestions(editBox) then
         if editBox and editBox.ResetPendingSearch then editBox:ResetPendingSearch() end
         if editBox and editBox.UpdateAutocomplete then
@@ -877,6 +812,9 @@ function Filters:HandleQuickFilterKeyDown(editBox, key)
         return self:AcceptQuickFilterSuggestion() or true
     end
     if key == "TAB" and ns.ScopePages and ns.ScopePages:AcceptTab(editBox) then return true end
+    if key == "TAB" and ns.Characters and ns.Characters.AcceptTab and ns.Characters:AcceptTab(editBox) then
+        return true
+    end
     if Filters._quickFilterSuggestionsActive and key == "ENTER" then
         return self:AcceptQuickFilterSuggestion()
     end

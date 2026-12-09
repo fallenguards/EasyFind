@@ -75,8 +75,9 @@ function tests.aTagNamesADungeonByShortNameWholeNameOrItsOneStart()
     H.assertEq(Page.ResolveToken("rfk").token, "@Razorfen Kraul", "the pill names it")
 end
 
--- 2026-12-08: "@spoken" typed became a dungeon's page at "@spo".
-function tests.aTypedTagOpensThePageOnItsWholeTagNeverAStart()
+-- 2026-12-08: "@spoken" typed became a dungeon's page at "@spo"; a page
+-- opens on Space alone ("why would we ever open by itself without a space or tab?").
+function tests.aTypedTagOpensThePageOnSpaceAlone()
     local _, _, _, ns = fresh({ bar = true })
     local text = ""
     local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
@@ -89,8 +90,9 @@ function tests.aTypedTagOpensThePageOnItsWholeTagNeverAStart()
     end
     H.assertNil(Typed("@raz"), "three letters of one dungeon's name: waits")
     H.assertNil(Typed("@ruinsofl"), "more of one dungeon's name: waits")
-    H.assertEq(Typed("@rfk"), "Razorfen Kraul", "its short name, whole")
-    H.assertEq(Typed("@ruinsoflordaeron"), "Ruins of Lordaeron", "its name, whole")
+    H.assertNil(Typed("@rfk"), "its short name, whole: waits")
+    H.assertNil(Typed("@ruinsoflordaeron"), "its name, whole: waits")
+    H.assertEq(Typed("@rfk "), "Razorfen Kraul", "its short name and a space")
     H.assertEq(Typed("@ruinsofl "), "Ruins of Lordaeron", "a start and a space picks it")
 end
 

@@ -135,12 +135,16 @@ function tests.tab_takesTheFirstPageTheWordStarts()
     H.assertEq(Pages:AcceptTab(st.box), false)
 end
 
--- "@bis @feet": the word with an @ opens it at once; its start lists the
--- pages; @ alone lists them all.
-function tests.theWordWithAnAt_opensIt_itsStartListsThePages()
+-- "@bis @feet": the word with an @ lists its page and Space opens it, never
+-- the word alone (2026-12-09); its start lists the pages; @ alone lists them all.
+function tests.theWordWithAnAt_listsItsPage_spaceOpensIt()
     local Pages, st = Load()
     H.assertTrue(Pages:ShowView(st.scope, "@feet"))
-    H.assertEq(st.applied.token, "@Feet")
+    H.assertNil(st.applied, "typed whole: listed, not opened")
+    H.assertEq(Names(st.entries), "Feet")
+    st.text = "@feet "
+    H.assertTrue(Pages:AcceptTyped(st.box))
+    H.assertEq(st.applied.token, "@Feet", "Space opens it")
     st.applied = nil
     H.assertTrue(Pages:ShowView(st.scope, "@fi"))
     H.assertNil(st.applied)
@@ -156,10 +160,12 @@ end
 -- for each time it shows, so they follow the provider's rebuilds.
 function tests.aPage_isOneDef_itsRowsAskedEachTime()
     local Pages, st = Load()
-    Pages:ShowView(st.scope, "@feet")
+    st.text = "@feet "
+    Pages:AcceptTyped(st.box)
     local first = st.applied
-    Pages:ShowView(st.scope, "@boots")
-    H.assertTrue(st.applied == first)
+    st.text = "@boots "
+    Pages:AcceptTyped(st.box)
+    H.assertTrue(first ~= nil and st.applied == first)
     local before = st.rebuilt
     Pages:ShowView(st.scope, "feet")
     st.feet[#st.feet + 1] = { name = "Swiftwalker Boots" }

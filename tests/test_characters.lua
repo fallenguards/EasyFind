@@ -535,7 +535,19 @@ function tests.altsPage_charactersAndProfessions_eachAPageOfTheirOwn()
     H.assertEq(ns.Filters:PillText(profs), "@alts @professions")
 end
 
-function tests.anAtWordOnAPage_opensThePageUnderIt()
+-- The page open now takes Space after typed text, or Tab on it.
+local function SpaceAfter(ns, typed)
+    local text = typed .. " "
+    return ns.Characters:AcceptTyped({ GetText = function() return text end, GetCursorPosition = function() return #text end })
+end
+
+local function TabOn(ns, typed)
+    return ns.Characters:AcceptTab({ GetText = function() return typed end, GetCursorPosition = function() return #typed end })
+end
+
+-- An @ word on a page lists the pages under it; Space or Tab opens one,
+-- never the word as it is typed (2026-12-09).
+function tests.anAtWordOnAPage_listsThePagesUnderIt_spaceOrTabOpensOne()
     local _, ns, shown = Pages(TwoJainas())
     local alts = ns.Filters:ResolveQuickFilterToken("alts")
     ns.Filters:ApplyQuickFilter(alts, "")
@@ -546,15 +558,23 @@ function tests.anAtWordOnAPage_opensThePageUnderIt()
     H.assertEq(#shown, 1)
     H.assertEq(shown[1].data.searchCommandDesc, "@items")
     ns.Characters:ShowView(alts, "@items")
-    H.assertEq(ns.Filters:GetQuickFilter().gridKind, "items", "the whole word opens it")
+    H.assertEq(ns.Filters:GetQuickFilter(), alts, "the whole word typed: listed, not opened")
+    H.assertEq(shown[1].data.searchCommandDesc, "@items")
+    H.assertTrue(SpaceAfter(ns, "@items"))
+    H.assertEq(ns.Filters:GetQuickFilter().gridKind, "items", "Space opens it")
     H.assertEq(ns.Filters:PillText(ns.Filters:GetQuickFilter()), "@alts @items")
+    ns.Filters:ApplyQuickFilter(alts, "")
     ns.Characters:ShowView(alts, "@bob")
-    local bob = ns.Filters:GetQuickFilter()
-    H.assertEq(bob.charKey, "Bôb-Realm", "a character's name opens their page")
-    ns.Characters:ShowView(bob, "@gear")
+    H.assertEq(ns.Filters:GetQuickFilter(), alts, "a character's name typed: waits")
+    H.assertTrue(SpaceAfter(ns, "@bob"))
+    H.assertEq(ns.Filters:GetQuickFilter().charKey, "Bôb-Realm", "Space opens their page")
+    H.assertTrue(TabOn(ns, "@ge"), "Tab takes a start")
     H.assertEq(ns.Filters:PillText(ns.Filters:GetQuickFilter()), "@alts @Bôb @gear")
+    ns.Filters:ApplyQuickFilter(alts, "")
     ns.Characters:ShowView(alts, "@jaina")
     H.assertEq(#shown, 2, "two Jainas: both listed, neither opened")
+    H.assertEq(SpaceAfter(ns, "@jaina"), false, "Space on a name two share opens neither")
+    H.assertEq(ns.Filters:GetQuickFilter(), alts)
 end
 
 -- The money row opens every character's gold, the richest first (2026-11-04).
@@ -580,8 +600,8 @@ function tests.altsMoney_opensEachCharactersGold()
     H.assertEq(shown[1].data.copyText, "100c")
     H.assertEq(ns.Filters:PillText(page), "@alts @money")
     ns.Filters:ApplyQuickFilter(alts, "")
-    ns.Characters:ShowView(alts, "@money")
-    H.assertEq(ns.Filters:GetQuickFilter(), page, "typed on @alts too")
+    H.assertTrue(SpaceAfter(ns, "@money"))
+    H.assertEq(ns.Filters:GetQuickFilter(), page, "typed on @alts too, then Space")
 end
 
 function tests.bagsAndBank_openTheItemGrid()
@@ -597,7 +617,8 @@ function tests.bagsAndBank_openTheItemGrid()
     end
 end
 
-function tests.aPagesTag_opensOnTheWholeWord_unlessALongerOneStartsSo()
+-- A page's tag opens on Space, never as it is typed (2026-12-09).
+function tests.aPagesTag_opensOnSpace_neverAsItIsTyped()
     local db = TwoJainas()
     db.charProfileCache["Bôbby-Realm"] = { name = "Bôbby", realm = "Realm", class = "MAGE" }
     local _, ns = Pages(db)
@@ -605,14 +626,17 @@ function tests.aPagesTag_opensOnTheWholeWord_unlessALongerOneStartsSo()
     local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
     text = "@alts"
     ns.Filters:HandleQuickFilterTextChanged(box)
-    H.assertEq(ns.Filters:GetQuickFilter().key, "alts", "@alts opens at once")
-    ns.Filters._quickFilter = nil
-    text = "@bob"
+    H.assertNil(ns.Filters:GetQuickFilter(), "@alts typed: waits")
+    text = "@alts "
     ns.Filters:HandleQuickFilterTextChanged(box)
-    H.assertNil(ns.Filters:GetQuickFilter(), "Bôbby starts with it: waits")
+    H.assertEq(ns.Filters:GetQuickFilter().key, "alts", "Space opens it")
+    ns.Filters._quickFilter = nil
     text = "@bobby"
     ns.Filters:HandleQuickFilterTextChanged(box)
-    H.assertEq(ns.Filters:GetQuickFilter().charKey, "Bôbby-Realm")
+    H.assertNil(ns.Filters:GetQuickFilter(), "a whole name typed: waits")
+    text = "@bob "
+    ns.Filters:HandleQuickFilterTextChanged(box)
+    H.assertEq(ns.Filters:GetQuickFilter().charKey, "Bôb-Realm", "Space on Bôb is Bôb, Bôbby there or not")
 end
 
 function tests.characterPage_itsRows_andItsItemsFound()
@@ -1122,7 +1146,7 @@ function tests.rested_noRowWhereNoCharacterIsLeveling()
     ns.Characters:ShowView(alts, "")
     for _, e in ipairs(shown) do H.assertTrue(e.name ~= "CHAR_RESTED", "no rested row") end
     ns.Filters:ApplyQuickFilter(alts, "")
-    ns.Characters:ShowView(alts, "@rested")
+    H.assertTrue(SpaceAfter(ns, "@rested"))
     ns.Characters:ShowView(ns.Filters:GetQuickFilter(), "")
     H.assertEq(#shown, 1)
     H.assertEq(shown[1].name, "CHAR_RESTED_NONE", "typed anyway: one line saying so")

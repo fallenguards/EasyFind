@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- A provider's pages under its @scope (MINOR 15): "feet" on @bis shows that
--- page, a word's start offers the pages over the results; Space, Tab or
--- "@feet" makes it a pill (@bis @Feet) that Backspace leaves.
+-- page, a word's start offers the pages over the results; Space or Tab
+-- after it makes it a pill (@bis @Feet) that Backspace leaves.
 local ScopePages = {}
 ns.ScopePages = ScopePages
 
@@ -74,20 +74,16 @@ local function SetEntry(n, data)
     e.isSectionHeader = nil
 end
 
--- The page the text names whole, or the pages an @ word starts, drawn
--- here; false leaves the search to run.
+-- The page the text names whole, or the pages an @ word starts (its whole
+-- word too, for Space to take), drawn here; false leaves the search to run.
 function ScopePages:ShowView(scope, text)
     local tag = text:match("^@(%S*)$")
     if tag then
-        local whole = Match(scope, Fold(tag))
+        Match(scope, Fold(tag))
         if tag == "" then
             for _, page in ipairs(scope.pages()) do
                 if Valid(page) then found[#found + 1] = page end
             end
-        end
-        if whole then
-            ns.Filters:ApplyQuickFilter(PageDef(scope, whole), "")
-            return true
         end
         local n = #found
         for i = 1, n do SetEntry(i, PageDef(scope, found[i]).offer) end

@@ -188,5 +188,19 @@ function tests.decoratorScope_mapRowsItTakes_joinedProviderRows()
     ns.Extensions.DecoratorTakes = was
 end
 
+-- No tag opens as it is typed, @icons neither: Space opens it (2026-12-09).
+function tests.icons_opensOnSpace_neverAsItIsTyped()
+    local text = ""
+    local box = { GetText = function() return text end, GetCursorPosition = function() return #text end }
+    Filters._quickFilter = nil
+    text = "@icons"
+    Filters:HandleQuickFilterTextChanged(box)
+    H.assertNil(Filters:GetQuickFilter(), "typed whole: waits")
+    text = "@icons "
+    Filters:HandleQuickFilterTextChanged(box)
+    H.assertEq(Filters:GetQuickFilter() and Filters:GetQuickFilter().key, "icons", "Space opens it")
+    Filters._quickFilter = nil
+end
+
 local pass, fail, failures = H.runSuite("QuickFilter", tests)
 return { pass = pass, fail = fail, failures = failures }
