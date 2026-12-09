@@ -145,7 +145,9 @@ end
 
 -- Its bosses and their loot: the static loot tables where the client has
 -- them, the boss and loot rows of the search data by the dungeon's name.
-local function BossesAndLoot(info, bosses, loot)
+-- A drop with no boss (no encounter) is the trash's, a section of its own
+-- (2026-12-09: "it is extremely bad to lump all trash loot in with boss loot").
+local function BossesAndLoot(info, bosses, loot, trash)
     local seenBoss, seenItem = {}, {}
     local IS = ns.ItemSources
     for _, boss in ipairs(ns.STATIC_LOOT or {}) do
@@ -165,7 +167,8 @@ local function BossesAndLoot(info, bosses, loot)
         elseif category == "Loot" and d.itemID and not seenItem[d.itemID]
                and type(d.lootInstanceName) == "string" and slower(d.lootInstanceName) == info.key then
             seenItem[d.itemID] = true
-            loot[#loot + 1] = d
+            local list = d.encounterID and loot or trash
+            list[#list + 1] = d
         end
     end
     if #loot == 0 then
@@ -189,16 +192,18 @@ local function Sections(info, from)
     local IS = ns.ItemSources
     local out = {}
     IS.AddSection(out, LOCATION, Location(info, from), "location")
-    local bosses, loot = {}, {}
-    local seenItem = BossesAndLoot(info, bosses, loot)
+    local bosses, loot, trash = {}, {}, {}
+    local seenItem = BossesAndLoot(info, bosses, loot, trash)
     IS.AddSection(out, _G["RAID_BOSSES"] or "Bosses", bosses, "bosses")
     local data = ns.RequestSourceData and ns.RequestSourceData() and ns.SourceData
     local creatures, drops, quests
     if data and data.Instance then creatures, drops, quests = data.Instance(info.map) end
+    -- The creatures' drops the sources know: the trash's, past the bosses'.
     for _, row in ipairs(drops or {}) do
-        if not seenItem[row.item] then loot[#loot + 1] = row end
+        if not seenItem[row.item] then trash[#trash + 1] = row end
     end
-    IS.AddSection(out, _G["LOOT"] or "Loot", loot, "loot")
+    IS.AddSection(out, L["INSTANCE_PAGE_BOSS_LOOT"], loot, "loot")
+    IS.AddSection(out, L["INSTANCE_PAGE_TRASH_LOOT"], trash, "trash")
     IS.AddSection(out, L["INSTANCE_PAGE_CREATURES"], creatures or {}, "creatures")
     local ext = {}
     for i = 1, #added do

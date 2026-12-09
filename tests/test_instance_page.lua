@@ -47,6 +47,8 @@ local function fresh(opts)
         if got then return got.creatures, got.drops, got.quests end
     end }
     rawset(ns.L, "INSTANCE_PAGE_CREATURES", "Creatures")
+    rawset(ns.L, "INSTANCE_PAGE_BOSS_LOOT", "Boss loot")
+    rawset(ns.L, "INSTANCE_PAGE_TRASH_LOOT", "Trash loot")
     env._G.RAID_BOSSES, env._G.LOOT, env._G.QUESTS_LABEL, env._G.LOCATION_COLON = "Bosses", "Loot", "Quests", "Location:"
     env.C_Item = { GetItemNameByID = function(id) return "Item " .. id end, GetItemQualityByID = function() return 2 end,
                    RequestLoadItemDataByID = function() end }
@@ -118,7 +120,7 @@ function tests.thePageHoldsLocationBossesLootCreaturesQuests()
     local boss = { name = "Agathelos the Raging", nameLower = "agathelos the raging", category = "Boss", encounterID = 1,
                    instanceName = "Razorfen Kraul" }
     local loot = { name = "Swinetusk Shank", nameLower = "swinetusk shank", category = "Loot", itemID = 6690,
-                   lootInstanceName = "Razorfen Kraul" }
+                   lootInstanceName = "Razorfen Kraul", encounterID = 1 }
     local Page, shown = fresh({
         rows = { boss, loot },
         instance = { [RFK] = {
@@ -130,13 +132,13 @@ function tests.thePageHoldsLocationBossesLootCreaturesQuests()
     local def = Page.ResolveToken("rfk")
     Page:ShowView(def, "")
     local rows = shown()
-    H.assertEq(Headers(rows), "Location | Bosses | Loot | Creatures | Quests")
+    H.assertEq(Headers(rows), "Location | Bosses | Boss loot | Trash loot | Creatures | Quests")
     H.assertEq(rows[2].data.entranceMapID, 1413, "the door, led to as a map row")
     H.assertEq(rows[4].data, boss, "the boss row of the search data")
     H.assertEq(rows[6].data, loot, "its loot row")
-    H.assertEq(rows[7].data.itemID, 2264, "then its creatures' drops, the boss's own not twice")
-    H.assertEq(rows[9].data.name, "Razorfen Quilguard")
-    H.assertEq(rows[11].data.name, "Blueleaf Tubers")
+    H.assertEq(rows[8].data.itemID, 2264, "then its creatures' drops as trash, the boss's own not twice")
+    H.assertEq(rows[10].data.name, "Razorfen Quilguard")
+    H.assertEq(rows[12].data.name, "Blueleaf Tubers")
     Page:ShowView(def, "quilguard")
     H.assertEq(Headers(shown()), "Creatures", "typing narrows the rows, their headings follow")
 end
@@ -151,7 +153,7 @@ function tests.anExtensionsQuestsStandInForEasyFindsOwn()
     local def = Page.ResolveToken("rfk")
     Page:ShowView(def, "")
     local rows = shown()
-    H.assertEq(Headers(rows), "Location | Bosses | Loot | Quests")
+    H.assertEq(Headers(rows), "Location | Bosses | Boss loot | Quests")
     local quests
     for i, row in ipairs(rows) do if row.name == "Quests" then quests = rows[i + 1] end end
     H.assertEq(quests.data, real, "the extension's quests, not the guess")
@@ -183,13 +185,29 @@ function tests.aClassOrArmorWord_keepsTheItemsThatAreIt()
         return table.concat(names, ", ")
     end
     Page:ShowView(view, "priest loot")
-    H.assertEq(Names(), "Loot, Item 271201", "the priest's item, under its heading")
+    H.assertEq(Names(), "Boss loot, Item 271201", "the priest's item, under its heading")
     Page:ShowView(view, "plate")
-    H.assertEq(Names(), "Loot, Item 271204", "the plate one")
+    H.assertEq(Names(), "Boss loot, Item 271204", "the plate one")
     Page:ShowView(view, "zzz")
     local only = shown()[1]
     H.assertEq(only.name, "SOURCES_NONE_MATCH_FMT", "what the words missed")
     H.assertEq(only.data and only.data.sourceNote, "", "no Item label under it")
+end
+
+-- Trash drops (no boss) are a section of their own, apart from the bosses'
+-- (2026-12-09: "it is extremely bad to lump all trash loot in with boss loot").
+function tests.trashLoot_isItsOwnSection()
+    local trashRow = { name = "Scouting Belt", nameLower = "scouting belt", category = "Loot", itemID = 900,
+                       lootInstanceName = "Ruins of Lordaeron" }
+    local bossRow = { name = "Witherfang's Fang", nameLower = "witherfang's fang", category = "Loot", itemID = 901,
+                      lootInstanceName = "Ruins of Lordaeron", encounterID = 3353 }
+    local Page, shown = fresh({ rows = { trashRow, bossRow } })
+    Page:ShowView(Page.ResolveToken("ruinsoflordaeron"), "")
+    local order = {}
+    for _, row in ipairs(shown()) do
+        if row.header or row.name == "Scouting Belt" or row.name == "Witherfang's Fang" then order[#order + 1] = row.name end
+    end
+    H.assertEq(table.concat(order, " | "), "Location | Boss loot | Witherfang's Fang | Trash loot | Scouting Belt")
 end
 
 -- A page that opens in the bar comes before the click's dismiss: the
