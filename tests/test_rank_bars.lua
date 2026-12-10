@@ -206,6 +206,24 @@ function tests.aStacksCountBoundsTheTextBeforeTheIcon()
     H.assertEq(row.text.points[2][2], row.icon, "no count: the icon bounds it")
 end
 
+-- A clipboard history text row wears a typeset letter where the icon
+-- would sit: the name ran under it (2026-12-10).
+function tests.aTypesetLetterBoundsTheTextLikeAnIcon()
+    local Render = loadFlatAnchoring()
+    local row = stubRow()
+    row.pathSubtext = row.text
+    function row.repBar:IsShown() return false end
+    function row.icon:IsShown() return false end
+    row.iconLetter = { IsShown = function() return true end }
+    local entry = { isFlat = true, data = { clipID = 4, clipLetter = "T" } }
+    Render.ApplyFlatResultAnchoring(row, entry, { stackHalfGap = 0, stackGap = 0, indPx = 10 })
+    H.assertEq(row.text.points[2][2], row.iconLetter, "the text ends before the letter")
+    H.assertEq(row.text.points[2][3], "LEFT")
+    row.iconLetter.IsShown = function() return false end
+    Render.ApplyFlatResultAnchoring(row, entry, { stackHalfGap = 0, stackGap = 0, indPx = 10 })
+    H.assertEq(row.text.points[2][2], row, "no letter: the row's edge")
+end
+
 function tests.skillRowHidesItsIconTalentKeepsIt()
     local Render, hidden = loadRender()
     local skillRow, talentRow = stubRow(), stubRow()

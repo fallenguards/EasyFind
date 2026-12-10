@@ -73,6 +73,9 @@ function Render.ApplyFlatResultAnchoring(resultRow, entry, state)
         else
             rightAnchor, rightOffset = resultRow.icon, -4
         end
+    elseif resultRow.iconLetter and resultRow.iconLetter:IsShown() then
+        -- A typeset letter stands where the icon would.
+        rightAnchor, rightOffset = resultRow.iconLetter, -4
     elseif resultRow.settingSliderGroup and resultRow.settingSliderGroup:IsShown() then
         rightAnchor, rightOffset = resultRow.settingSliderGroup, -4
     elseif resultRow.settingDropdownGroup and resultRow.settingDropdownGroup:IsShown() then
