@@ -177,5 +177,22 @@ function tests.thePages_areWired()
     H.assertTrue(Read("Search/ScopePages.lua"):find("ns.CharacterData.Fold(s)", 1, true) ~= nil, "folded as names are")
 end
 
+-- The help under a typed tag and the keys help still said Tab/Space after
+-- Space stopped making a tag (2026-12-10): no locale names it.
+local SPACE_KEYS = { "Tab/Space", "Tab/Leertaste", "Tab/Espacio", "Tab/Espace", "Tab/Spazio", "Tab/Espa\195\167o",
+                     "Tab/\208\159\209\128\208\190\208\177\208\181\208\187", "Tab/\231\169\186\230\160\188",
+                     "Tab/\231\169\186\231\153\189\233\141\181" }
+function tests.theTagHelp_namesNoSpaceKey()
+    for _, locale in ipairs({ "enUS", "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }) do
+        local text = Read("Locales/" .. locale .. ".lua")
+        for _, key in ipairs(SPACE_KEYS) do
+            H.assertTrue(text:find(key, 1, true) == nil, locale .. " names the Space key for a tag")
+        end
+    end
+    local english = Read("Locales/enUS.lua")
+    H.assertTrue(english:find("Tab/Enter selects a category.", 1, true) ~= nil, "the line under a typed tag")
+    H.assertTrue(english:find("|cFF00FF00Tab/Enter|r selects a category.", 1, true) ~= nil, "the keys help")
+end
+
 local pass, fail, failures = H.runSuite("ScopePages", tests)
 return { pass = pass, fail = fail, failures = failures }
