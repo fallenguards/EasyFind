@@ -925,6 +925,42 @@ function API.RegisterAddTarget(def)
     return true
 end
 
+-- ==== list actions ============================================================
+
+-- A button for a whole result list, on the strip above its first row
+-- (MINOR 18). def: key, extension (required, with its icon: the button
+-- wears it), label(rows) (the button's words for this list, nil for no
+-- button; asked at each new list, so it reads and never loads),
+-- onClick(rows). rows: the list's rows in order, pins left out; EasyFind's
+-- own table, read and never kept. Registering a key again replaces it.
+local ListActions = {}
+Extensions.ListActions = ListActions
+local LIST_ACTION_FIELDS = { key = "string", extension = "string", label = "function", onClick = "function" }
+function API.RegisterListAction(def)
+    if type(def) ~= "table" then Fail("RegisterListAction", "expects a table") end
+    for k, want in pairs(LIST_ACTION_FIELDS) do
+        if type(def[k]) ~= want then Fail("RegisterListAction", k .. " must be a " .. want) end
+    end
+    local owner = Extensions.Get(def.extension)
+    if not (owner and owner.icon) then
+        Fail("RegisterListAction", "extension '" .. def.extension .. "' must be registered first, with its icon")
+    end
+    for i = 1, #ListActions do
+        if ListActions[i].key == def.key then
+            ListActions[i] = def
+            return true
+        end
+    end
+    ListActions[#ListActions + 1] = def
+    return true
+end
+
+-- An action's words changed with nothing typed (a window opened, a switch
+-- flipped): the shown list's strip follows.
+function API.RefreshListActions()
+    if ns.Results and ns.Results.RefreshShownResults then ns.Results:RefreshShownResults(true) end
+end
+
 -- The map and, under a dungeon, building or orphan map, the zones up to
 -- the one holding it; one scratch set.
 local mapAndZone = {}

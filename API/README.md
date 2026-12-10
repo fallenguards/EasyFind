@@ -288,6 +288,33 @@ API.RegisterAddTarget({
 })
 ```
 
+### RegisterListAction(def)
+
+A button for a whole result list (MINOR 18), on a strip above its first row: search every item of the list at the auction house, save them all somewhere. The strip shows only while an action has words for the list.
+
+| Field | Type | |
+| --- | --- | --- |
+| `key` | string | Required. Registering a key again replaces it. |
+| `extension` | string | Required, registered first. Its icon stands before the button. |
+| `label` | function `(rows)` | Required. The button's words for this list, or nil for no button. Asked at each new list, so it reads what it has and loads nothing. |
+| `onClick` | function `(rows)` | Required. `rows` are the list's rows in order, pinned rows left out. The table is EasyFind's own: read it, never keep it. |
+
+```lua
+API.RegisterListAction({
+    key = "wishlist", extension = "mywishlist",
+    label = function(rows)
+        local n = 0
+        for i = 1, #rows do if rows[i].itemID then n = n + 1 end end
+        return n >= 2 and ("Add all to wishlist (" .. n .. ")") or nil
+    end,
+    onClick = function(rows)
+        for i = 1, #rows do if rows[i].itemID then AddToWishlist(rows[i].itemID) end end
+    end,
+})
+```
+
+`RefreshListActions()` asks the shown list for your words again when they changed with nothing typed (your window opened, your switch flipped).
+
 ### RegisterRowDecorator(def)
 
 Your mark on rows another provider owns (MINOR 4): a price at the right of EasyFind's item rows, your entries on the right-click menu of quest, zone or boss rows. No rows of your own, nothing typed to find them: the rows EasyFind already has carry it.

@@ -69,6 +69,7 @@ function Results:ClearRowsForGrid(resultsFrame)
     if resultsFrame.pinSeparator then resultsFrame.pinSeparator:Hide() end
     for _, sep in ipairs(resultsFrame.categorySeps or {}) do sep:Hide() end
     if resultsFrame.quickFilterHelp then resultsFrame.quickFilterHelp:Hide() end
+    if ns.ListActionStrip then ns.ListActionStrip.Hide() end
     ns.Search:ClearResultShortcutBindings()
     if ns.ResultRender.RetireRows then ns.ResultRender:RetireRows() end
 end

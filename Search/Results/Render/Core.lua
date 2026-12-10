@@ -634,6 +634,13 @@ function Render:ExtendResults(hierarchical, from)
        or #hierarchical < from or InCombatLockdown() then return end
     local resultsFrame = st.resultsFrame
     if not (resultsFrame and resultsFrame:IsShown()) then return end
+    -- The later rows changed the strip's buttons: the list again, under it.
+    local headSig = self._lastRenderSig
+    local strip = ns.ListActionStrip
+    if headSig and strip and strip.Collect(hierarchical) ~= headSig.listActions then
+        self._lastRenderSig = false
+        return self:ShowHierarchicalResults(hierarchical, true)
+    end
     local visible = st.visible
     local n2 = CollapseInto(visible, n, hierarchical, from, #hierarchical)
     if n2 == n then return end
@@ -714,6 +721,7 @@ function Render:ShowSearchingOnly()
     local fontScale = EasyFind.db.fontSize or 1.0
     local padT = mmax(mfloor((theme.resultsPadTop or 0) * fontScale + 0.5), theme.resultsPadTop or 0)
     local padB = mmax(mfloor((theme.resultsPadBot or 0) * fontScale + 0.5), theme.resultsPadBot or 0)
+    if ns.ListActionStrip then ns.ListActionStrip.Hide() end
     Render:ApplyResultsFrameLayout(resultsFrame, 0, 0, padT, padB, 0, false)
 end
 
@@ -771,6 +779,8 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
         local bar = Search:GetSearchFrame()
         local frameEdge = mfloor(((bar and (EasyFind.db.uiResultsAbove and bar:GetTop() or bar:GetBottom())) or 0) + 0.5)
         local quickFilterHelp = self:IsQuickFilterSuggestionsActive() and 1 or 0
+        local strip = ns.ListActionStrip
+        local listActions = strip and strip.Collect(hierarchical) or 0
         local n = #hierarchical
         local last = self._lastRenderSig
         local same = last and last.n == n
@@ -782,6 +792,7 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
             and last.customResultsW == customResultsW
             and last.maxResultsH == maxResultsH
             and last.quickFilterHelp == quickFilterHelp
+            and last.listActions == listActions
             and last.frameEdge == frameEdge
             and last.searching == Render:IsSearching()
             and resultsFrame:IsShown()
@@ -812,6 +823,7 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
         last.customResultsW = customResultsW
         last.maxResultsH = maxResultsH
         last.quickFilterHelp = quickFilterHelp
+        last.listActions = listActions
         last.frameEdge = frameEdge
         last.searching = Render:IsSearching()
         for hi = 1, n do
@@ -847,6 +859,7 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
         end
     end
     padT = padT + quickFilterHelpH
+    if ns.ListActionStrip then padT = padT + ns.ListActionStrip.Layout(resultsFrame, padT) end
     -- Scale row icons to match leaf font height so icon top/bottom
     -- align with text top/bottom instead of overflowing the cap line.
     local iconScale = 1.12

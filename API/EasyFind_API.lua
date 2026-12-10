@@ -73,6 +73,12 @@
 ---@field new? fun() Makes a new, empty one: Notes' + menu lists it, with newLabel.
 ---@field newLabel? string Its New entry's name ("New shopping list"); needed with new.
 
+---@class EasyFindListAction
+---@field key string Required; registering it again replaces it.
+---@field extension string Required, registered first: its icon stands before the button.
+---@field label fun(rows: EasyFindRow[]): string|nil Required: the button's words for this list, nil for no button. Asked at each new list: read, never load.
+---@field onClick fun(rows: EasyFindRow[]) Required. rows is EasyFind's own table: read it, never keep it.
+
 ---@class EasyFindLink
 ---@field key fun(row: EasyFindRow): string|nil A short string the link carries (an id, the sender's progress).
 ---@field resolve fun(tail: string): EasyFindRow|nil The row the receiver shows for it.
@@ -251,6 +257,12 @@ function API.RegisterSearchProvider(def) end
 ---@param def EasyFindAddTarget
 ---@return boolean
 function API.RegisterAddTarget(def) end
+---A button for a whole result list, on a strip above its first row (MINOR 18).
+---@param def EasyFindListAction
+---@return boolean
+function API.RegisterListAction(def) end
+---Your action's words changed with nothing typed (your window opened): the shown list's strip follows (MINOR 18).
+function API.RefreshListActions() end
 ---Your mark on rows another provider owns (MINOR 4): text at an item row's right, lines under its tooltip, entries on its menu wearing your icon, a part after its subtext.
 ---@param def EasyFindRowDecorator
 ---@return boolean
