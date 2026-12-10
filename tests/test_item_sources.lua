@@ -190,6 +190,23 @@ function tests.anExtensionsSections_nameEasyFindsOwnRows()
     H.assertEq(rows[7].data.matchNote, "Mining")
 end
 
+-- A dungeon's creature the catalog has no row for (Forever's own dungeons)
+-- drew the question mark (2026-12-10): EasyFind's own line wears the
+-- creature glyph, an extension's keeps its glyph and gains nothing.
+function tests.aCreatureTheCatalogLacks_wearsTheCreatureGlyph()
+    local Sources, _, _, ns = fresh()
+    ns.MapSearchData = { CATEGORY_ICONS = { npc = 134148 } }
+    local out = {}
+    Sources.AddSection(out, "Creatures", { { creature = 250484, name = "Spider", note = "Levels 15-22" },
+                                           { name = "World drop", note = "Any creature" } }, "creatures")
+    H.assertEq(out[1].rows[1].name, "Spider")
+    H.assertEq(out[1].rows[1].icon, 134148, "the creature glyph, never the question mark")
+    H.assertEq(out[1].rows[2].icon, nil, "a line of text is no creature")
+    Sources.AddSection(out, "Theirs", { { creature = 250484, name = "Spider" } }, "theirs", "glyph")
+    H.assertEq(out[2].rows[1].icon, nil, "an extension's row: its glyph at the left")
+    H.assertEq(out[2].rows[1].specificIcon, nil)
+end
+
 -- An extension's checked list stands in for EasyFind's own Fished in
 -- (MINOR 18): the client's copy listed albacore in Durotar, where no one
 -- catches it (2026-12-09). Empty, it leaves the section out.

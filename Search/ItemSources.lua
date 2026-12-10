@@ -159,7 +159,13 @@ local function Resolve(spec, glyph)
         return row
     end
     if type(spec.name) ~= "string" then return nil end
-    return { name = spec.label or spec.name, icon = not glyph and spec.icon or nil, category = "Item",
+    -- A creature the catalog has no row for wears the creature glyph.
+    local icon = spec.icon
+    if not icon and spec.creature and not glyph then
+        local icons = ns.MapSearchData and ns.MapSearchData.CATEGORY_ICONS
+        icon = icons and icons.npc or nil
+    end
+    return { name = spec.label or spec.name, icon = not glyph and icon or nil, category = "Item",
              glyph = glyph, specificIcon = glyph and spec.icon or nil, sourceNote = spec.note,
              lookupRow = true, noPin = true, noLearn = true, noMenu = true }
 end
