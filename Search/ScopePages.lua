@@ -2,12 +2,13 @@ local _, ns = ...
 
 -- A provider's pages under its @scope (MINOR 15): "@feet" on @bis lists the
 -- pages it starts; Tab or Enter makes one a pill (@bis @Feet) that Backspace
--- leaves. A plain word is a search, never a page (an item's name may start so).
+-- leaves. A page's word and nothing more shows its rows, no pill made; any
+-- other text is a search (an item's name may start with the word).
 local ScopePages = {}
 ns.ScopePages = ScopePages
 
 local Utils = ns.Utils
-local sfind = Utils.sfind
+local sfind, slower = Utils.sfind, Utils.slower
 local L = ns.L
 
 local found = {}
@@ -73,10 +74,32 @@ local function SetEntry(n, data)
     e.isSectionHeader = nil
 end
 
--- The pages an @ word starts, drawn here; false leaves the search to run.
+-- The page whose word is all the text says, its rows drawn here.
+local function ShowWhole(scope, text)
+    text = text:match("^%s*(.-)%s*$")
+    local page = not sfind(text, "@", 1, true) and Match(scope, Fold(text))
+    if not page then return false end
+    ns.RowsPage:ShowView(PageDef(scope, page), "")
+    return true
+end
+
+-- "bis neck" or "neck bis" with no pill: a scope's word and a page's.
+function ScopePages:ShowPlain(text)
+    local byAlias = ns.Filters.quickFilterByAlias
+    if not byAlias then return false end
+    local first, rest = text:match("^%s*(%S+)%s+(.-)%s*$")
+    local scope = first and byAlias[slower(first)]
+    if scope and scope.pages and ShowWhole(scope, rest) then return true end
+    local head, last = text:match("^%s*(.-)%s+(%S+)%s*$")
+    scope = last and byAlias[slower(last)]
+    return scope ~= nil and scope.pages ~= nil and ShowWhole(scope, head)
+end
+
+-- The page a word names whole, or the pages an @ word starts, drawn here;
+-- false leaves the search to run.
 function ScopePages:ShowView(scope, text)
     local tag = text:match("^@(%S*)$")
-    if not tag then return false end
+    if not tag then return ShowWhole(scope, text) end
     Match(scope, Fold(tag))
     if tag == "" then
         for _, page in ipairs(scope.pages()) do

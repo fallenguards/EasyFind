@@ -640,8 +640,10 @@ function Search:OnSearchTextChangedNow(text, force)
         if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text) end
         return
     end
-    -- A scope's pages by an @ word ("@feet" on @bis; Search/ScopePages.lua).
+    -- A scope's pages by an @ word ("@feet" on @bis), or one by its own
+    -- word there or after the scope's typed plain ("bis neck").
     if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or "") then return end
+    if not quickFilter and text and ns.ScopePages:ShowPlain(text) then return end
     -- A vendor's wares page (Search/ItemSources.lua).
     if quickFilter and quickFilter.vendorWares then
         if ns.ItemSources then ns.ItemSources:ShowWaresView(quickFilter, text) end

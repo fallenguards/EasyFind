@@ -1,8 +1,10 @@
 -- A provider's pages under its @scope (Search/ScopePages.lua, its pages
 -- field, MINOR 15): on @bis, "@feet" lists the foot slot's page and Tab
--- makes it a pill of its own (BiS extension's ask, 2026-12-01). A plain
--- word is a search, never a page: an item's name may start with a page's
--- word; Space is a space (2026-12-09).
+-- makes it a pill of its own (BiS extension's ask, 2026-12-01). A page's
+-- word and nothing more shows its rows with no pill, under the scope or
+-- after its word typed plain ("bis neck", 2026-12-11); any other text is a
+-- search: an item's name may start with a page's word. Space is a space
+-- (2026-12-09).
 local H = require("Harness")
 
 local function Read(rel)
@@ -58,17 +60,48 @@ end
 
 local tests = {}
 
--- "feet" on @bis searches for feet: no page shown, offered or opened.
-function tests.aPlainWord_isASearch_neverAPage()
+-- "feet" on @bis: the foot page's rows in its order, no pill made.
+function tests.aPagesWordAlone_showsItsRows_noPill()
     local Pages, st = Load()
-    for _, word in ipairs({ "feet", "Boots", "f", "ring" }) do
-        H.assertEq(Pages:ShowView(st.scope, word), false, word .. ": the search runs")
+    for _, word in ipairs({ "feet", "Boots", " feet " }) do
+        st.entries = nil
+        H.assertTrue(Pages:ShowView(st.scope, word), word .. ": its page")
+        H.assertEq(Names(st.entries), "Boots of the Shifting Sands, Fiery Boots")
+    end
+    H.assertTrue(Pages:ShowView(st.scope, "ring"))
+    H.assertEq(Names(st.entries), "Band of Accuria", "the page it names, before Rings set it starts")
+    H.assertNil(st.applied, "shown, never opened as a pill")
+end
+
+-- One more letter and it is a search: a name may start with a page's word.
+function tests.anyOtherText_isASearch()
+    local Pages, st = Load()
+    for _, text in ipairs({ "f", "fee", "feets", "boots of", "ring o", "feet boots", "" }) do
+        H.assertEq(Pages:ShowView(st.scope, text), false, "'" .. text .. "': the search runs")
     end
     st.text = "fe"
     H.assertEq(Pages:AcceptTab(st.box), false, "Tab after a plain word: the toolbar's")
     H.assertNil(st.applied)
     H.assertNil(Pages.Offer, "no pages over the results either")
     H.assertNil(Pages.AcceptTyped, "Space is a space")
+end
+
+-- "bis neck" typed with no pill showed keyword matches, a pair of shoes
+-- among them (2026-12-11): the scope's word and a page's is that page.
+function tests.theScopesWordTypedPlain_andAPagesWord_isThatPage()
+    local Pages, st = Load()
+    st.ns.Filters.quickFilterByAlias = { bis = st.scope, mount = { key = "mount" } }
+    for _, text in ipairs({ "bis feet", "feet bis", "BIS Boots", "bis  feet" }) do
+        st.entries = nil
+        H.assertTrue(Pages:ShowPlain(text), text .. ": the foot page")
+        H.assertEq(Names(st.entries), "Boots of the Shifting Sands, Fiery Boots")
+    end
+    H.assertNil(st.applied, "no pill made")
+    for _, text in ipairs({ "bis", "bis fee", "bis feet of", "feet", "gear feet", "mount feet", "bis @feet" }) do
+        H.assertEq(Pages:ShowPlain(text), false, "'" .. text .. "': the search runs")
+    end
+    st.ns.Filters.quickFilterByAlias = nil
+    H.assertEq(Pages:ShowPlain("bis feet"), false, "no scopes yet")
 end
 
 -- "@f": the pages it starts, in the provider's order, each opening as a
@@ -168,6 +201,7 @@ function tests.thePages_areWired()
     H.assertTrue(api:find("local ok, rows = Run(page.rows)", 1, true) ~= nil)
     local query = Read("Search/Query.lua")
     H.assertTrue(query:find("if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or \"\") then return end", 1, true) ~= nil)
+    H.assertTrue(query:find("if not quickFilter and text and ns.ScopePages:ShowPlain(text) then return end", 1, true) ~= nil)
     H.assertTrue(query:find("ScopePages:Offer", 1, true) == nil, "no pages over a plain search's results")
     local qf = Read("Search/Filters/QuickFilter.lua")
     H.assertTrue(qf:find("AcceptTyped", 1, true) == nil, "Space is a space")
