@@ -74,32 +74,33 @@ local function SetEntry(n, data)
     e.isSectionHeader = nil
 end
 
--- The page whose word is all the text says, its rows drawn here.
-local function ShowWhole(scope, text)
+-- The page whose word is all the text says, its rows drawn here. keep:
+-- a redraw in place.
+local function ShowWhole(scope, text, keep)
     text = text:match("^%s*(.-)%s*$")
     local page = not sfind(text, "@", 1, true) and Match(scope, Fold(text))
     if not page then return false end
-    ns.RowsPage:ShowView(PageDef(scope, page), "")
+    ns.RowsPage:ShowView(PageDef(scope, page), "", keep)
     return true
 end
 
 -- "bis neck" or "neck bis" with no pill: a scope's word and a page's.
-function ScopePages:ShowPlain(text)
+function ScopePages:ShowPlain(text, keep)
     local byAlias = ns.Filters.quickFilterByAlias
     if not byAlias then return false end
     local first, rest = text:match("^%s*(%S+)%s+(.-)%s*$")
     local scope = first and byAlias[slower(first)]
-    if scope and scope.pages and ShowWhole(scope, rest) then return true end
+    if scope and scope.pages and ShowWhole(scope, rest, keep) then return true end
     local head, last = text:match("^%s*(.-)%s+(%S+)%s*$")
     scope = last and byAlias[slower(last)]
-    return scope ~= nil and scope.pages ~= nil and ShowWhole(scope, head)
+    return scope ~= nil and scope.pages ~= nil and ShowWhole(scope, head, keep)
 end
 
 -- The page a word names whole, or the pages an @ word starts, drawn here;
 -- false leaves the search to run.
-function ScopePages:ShowView(scope, text)
+function ScopePages:ShowView(scope, text, keep)
     local tag = text:match("^@(%S*)$")
-    if not tag then return ShowWhole(scope, text) end
+    if not tag then return ShowWhole(scope, text, keep) end
     Match(scope, Fold(tag))
     if tag == "" then
         for _, page in ipairs(scope.pages()) do

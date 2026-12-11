@@ -29,7 +29,7 @@ local function Load()
     ns.CharacterData = { Fold = function(s) return (s or ""):lower() end }
     ns.Filters.ApplyQuickFilter = function(_, def, text) st.applied, st.rest = def, text return true end
     ns.Filters.GetQuickFilter = function() return st.scope end
-    ns.Results.ShowHierarchicalResults = function(_, entries) st.entries = entries end
+    ns.Results.ShowHierarchicalResults = function(_, entries, keep) st.entries, st.keep = entries, keep end
     H.loadModule("Search/RowsPage.lua", env, ns)
     H.loadModule("Search/ScopePages.lua", env, ns)
     local feet = Rows("Boots of the Shifting Sands", "Fiery Boots")
@@ -71,6 +71,27 @@ function tests.aPagesWordAlone_showsItsRows_noPill()
     H.assertTrue(Pages:ShowView(st.scope, "ring"))
     H.assertEq(Names(st.entries), "Band of Accuria", "the page it names, before Rings set it starts")
     H.assertNil(st.applied, "shown, never opened as a pill")
+end
+
+-- A ranking still taking in verdicts was drawn again from the top at each
+-- one, throwing a scrolled list back up (2026-12-11): the same text and
+-- pill again is a redraw in place.
+function tests.thePageAgain_isRedrawnWhereItStands()
+    local Pages, st = Load()
+    st.ns.Filters.quickFilterByAlias = { bis = st.scope }
+    H.assertTrue(Pages:ShowView(st.scope, "feet"))
+    H.assertNil(st.keep, "a first draw starts at the top")
+    H.assertTrue(Pages:ShowView(st.scope, "feet", true))
+    H.assertEq(st.keep, true)
+    H.assertTrue(Pages:ShowPlain("bis feet", true))
+    H.assertEq(st.keep, true)
+    H.assertTrue(Pages:ShowPlain("bis feet"))
+    H.assertNil(st.keep)
+    local query = Read("Search/Query.lua")
+    H.assertTrue(query:find("ns.RowsPage:ShowView(quickFilter, text, pageAgain)", 1, true) ~= nil, "a page's pill")
+    H.assertTrue(query:find('ns.ScopePages:ShowView(quickFilter, text or "", pageAgain)', 1, true) ~= nil, "a page by its word")
+    H.assertTrue(query:find("ns.ScopePages:ShowPlain(text, pageAgain)", 1, true) ~= nil, "typed plain")
+    H.assertTrue(query:find("SCRATCH.pageText, SCRATCH.pageFilter = nil, nil", 1, true) ~= nil, "any other draw forgets it")
 end
 
 -- One more letter and it is a search: a name may start with a page's word.
@@ -200,8 +221,8 @@ function tests.thePages_areWired()
     H.assertTrue(api:find("local ok, list = Run(p.pages)", 1, true) ~= nil, "its code run safe")
     H.assertTrue(api:find("local ok, rows = Run(page.rows)", 1, true) ~= nil)
     local query = Read("Search/Query.lua")
-    H.assertTrue(query:find("if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or \"\") then return end", 1, true) ~= nil)
-    H.assertTrue(query:find("if not quickFilter and text and ns.ScopePages:ShowPlain(text) then return end", 1, true) ~= nil)
+    H.assertTrue(query:find("if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or \"\", pageAgain) then", 1, true) ~= nil)
+    H.assertTrue(query:find("if not quickFilter and text and ns.ScopePages:ShowPlain(text, pageAgain) then", 1, true) ~= nil)
     H.assertTrue(query:find("ScopePages:Offer", 1, true) == nil, "no pages over a plain search's results")
     local qf = Read("Search/Filters/QuickFilter.lua")
     H.assertTrue(qf:find("AcceptTyped", 1, true) == nil, "Space is a space")

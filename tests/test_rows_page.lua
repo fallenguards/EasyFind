@@ -133,7 +133,7 @@ function tests.thePage_isWired()
         f:close()
         return src
     end
-    H.assertTrue(Read("Search/Query.lua"):find("if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text) end", 1, true) ~= nil)
+    H.assertTrue(Read("Search/Query.lua"):find("if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text, pageAgain) end", 1, true) ~= nil)
     local api = Read("Core/API.lua")
     H.assertTrue(api:find("local API = { VERSION = 1, MINOR = 1", 1, true) ~= nil)
     H.assertTrue(api:find("ns.RowsPage:Show(p.category, title, rows, parent)", 1, true) ~= nil)

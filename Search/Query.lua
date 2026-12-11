@@ -591,6 +591,13 @@ function Search:OnSearchTextChangedNow(text, force)
     if not rowsOnly and text ~= tipText then Tooltips:ClearResultTooltips() end
     tipText = text
     local quickFilter = self:GetQuickFilter()
+    -- A rows page drawn again for the same text and pill stays where it is
+    -- scrolled: each late verdict of a ranking threw it back to the top
+    -- (2026-12-11). Any other draw forgets it.
+    local resultsNow = Search:GetResultsFrame()
+    local pageAgain = SCRATCH.pageText == text and SCRATCH.pageFilter == (quickFilter or false)
+        and resultsNow ~= nil and resultsNow:IsShown()
+    SCRATCH.pageText, SCRATCH.pageFilter = nil, nil
     -- @icons owns the whole dropdown: the icon grid renders instead of the
     -- row pipeline, filtered live by whatever follows the token. The grid
     -- lives in the LoadOnDemand companion; first use pulls it in here.
@@ -637,13 +644,20 @@ function Search:OnSearchTextChangedNow(text, force)
     end
     -- An extension's rows in its order (Search/RowsPage.lua, API.ShowRows).
     if quickFilter and quickFilter.rowsPage then
-        if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text) end
+        if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text, pageAgain) end
+        SCRATCH.pageText, SCRATCH.pageFilter = text, quickFilter
         return
     end
     -- A scope's pages by an @ word ("@feet" on @bis), or one by its own
     -- word there or after the scope's typed plain ("bis neck").
-    if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or "") then return end
-    if not quickFilter and text and ns.ScopePages:ShowPlain(text) then return end
+    if quickFilter and quickFilter.pages and ns.ScopePages:ShowView(quickFilter, text or "", pageAgain) then
+        SCRATCH.pageText, SCRATCH.pageFilter = text, quickFilter
+        return
+    end
+    if not quickFilter and text and ns.ScopePages:ShowPlain(text, pageAgain) then
+        SCRATCH.pageText, SCRATCH.pageFilter = text, false
+        return
+    end
     -- A vendor's wares page (Search/ItemSources.lua).
     if quickFilter and quickFilter.vendorWares then
         if ns.ItemSources then ns.ItemSources:ShowWaresView(quickFilter, text) end
