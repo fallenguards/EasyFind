@@ -28,12 +28,14 @@ local function ClassToken(className)
     return classOf[className]
 end
 
-local classGlyphs = {}
-local function Glyph(class, kind)
+-- A person's own icon, at the row's right: their class. The friends or
+-- guild glyph stays the general one at its left.
+local classIcons = {}
+local function ClassIcon(class)
     local coords = class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
-    if not coords then return GLYPH[kind] end
-    classGlyphs[class] = classGlyphs[class] or { tex = CLASS_SHEET, coords = coords }
-    return classGlyphs[class]
+    if not coords then return nil end
+    classIcons[class] = classIcons[class] or { file = CLASS_SHEET, coords = coords }
+    return classIcons[class]
 end
 
 local function ClassHex(class)
@@ -59,7 +61,7 @@ local function Row(category, kind, words, name, class, line, who, bnet)
     for i = 1, #words do kw[#kw + 1] = words[i] end
     return {
         name = name, nameLower = lower, category = category, keywords = kw, keywordsLower = kw,
-        nameHex = ClassHex(class), glyph = Glyph(class, kind), searchCommandDesc = line,
+        nameHex = ClassHex(class), glyph = GLYPH[kind], specificIcon = ClassIcon(class), searchCommandDesc = line,
         socialName = who, socialBNet = bnet, noPin = true, noLearn = true,
     }
 end

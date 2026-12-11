@@ -103,6 +103,30 @@ function tests.guild_everyMemberButThePlayer()
     H.assertEq(t.asked.guild, 1, "the roster is not asked for at every populate")
 end
 
+-- A person's class icon stood in the general spot at the row's left, the
+-- friends or guild glyph gone (2026-12-11): the glyph is the general one,
+-- the class the specific one at the right.
+function tests.aPersonsClassIcon_isTheSpecificOne_theGlyphTheGeneral()
+    local ns = World()
+    ns.Database:PopulateDynamicFriends()
+    ns.Database:PopulateDynamicGuildMembers()
+    local rows = ByName(ns)
+    H.assertEq(rows.Jaina.glyph.tex, "Interface\\FriendsFrame\\UI-Toast-FriendOnlineIcon", "a friend wears the friends glyph")
+    H.assertEq(rows.Jaina.specificIcon.file, "Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
+    H.assertEq(rows.Jaina.specificIcon.coords[2], 0.25, "her class's cell of the sheet")
+    H.assertEq(rows.Cairne.glyph.tex, "Interface\\GossipFrame\\TabardGossipIcon", "a guild member the guild's")
+    H.assertTrue(rows.Cairne.specificIcon ~= nil and rows.Cairne.specificIcon == rows.Jaina.specificIcon, "one table a class")
+    H.assertTrue(rows.Bob.glyph == rows.Jaina.glyph, "the same general glyph whatever the class")
+    H.assertNil(rows.Bob.specificIcon, "a class without a cell: the glyph alone")
+    local icons = H.Read and H.Read("Search/Results/Icons.lua")
+    if not icons then
+        local f = assert(io.open(H.ADDON_ROOT .. "/Search/Results/Icons.lua", "rb"))
+        icons = f:read("*a")
+        f:close()
+    end
+    H.assertTrue(icons:find("or d.specificIcon or d.specificIconFrame", 1, true) ~= nil, "a specific icon sits at the right")
+end
+
 function tests.aClickWhispers_shiftInvites()
     local ns, t = World()
     ns.Database:PopulateDynamicFriends()
