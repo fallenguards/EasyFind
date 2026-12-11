@@ -237,6 +237,10 @@ end
 -- Show one registered page in the panel: an id selects that page, false
 -- selects the search page, nil keeps whichever was showing last.
 local SEARCH_WIDGETS = { "searchBox", "cog", "scrollFrame", "scrollBar", "emptyMsg", "recentCheck", "expandCheck" }
+-- The search bar's strip over the panel; a page takes it. A page with a
+-- cog of its own starts its scroll bar this far down, under the cog.
+local SEARCH_STRIP = 29
+MapTab.PAGE_STRIP = SEARCH_STRIP
 
 -- The directions bar: one themed line above the results, shown while a
 -- search is up and a keepSearch page has content, leading back to it.
@@ -294,12 +298,15 @@ local function SelectPage(id)
     if id and not pages[id] then id = nil end
     activePage = id
     -- A page has its own fields and its return bar: the search bar goes
-    -- and the panel takes its strip.
+    -- and the panel takes its strip. The cog stays for a page with a menu
+    -- of its own (def.cog), where it stood.
+    local pageCog = id ~= nil and pages[id].cog ~= nil
     for i = 1, #SEARCH_WIDGETS do
         local w = panel[SEARCH_WIDGETS[i]]
-        if w then w:SetShown(id == nil) end
+        if w then w:SetShown(id == nil or (pageCog and SEARCH_WIDGETS[i] == "cog")) end
     end
-    if panel.anchor then panel:SetPoint("TOPLEFT", panel.anchor, "TOPLEFT", 0, id and 0 or -29) end
+    if panel.anchor then panel:SetPoint("TOPLEFT", panel.anchor, "TOPLEFT", 0, id and 0 or -SEARCH_STRIP) end
+    if panel.cog then panel.cog:SetPoint("TOPRIGHT", panel, "TOPRIGHT", 19, id and 25 - SEARCH_STRIP or 25) end
     if id then ns.HideTogglePopup("EasyFindMapTabOptions") end
     UpdatePageBar()
     for pid, def in pairs(pages) do
@@ -2664,7 +2671,7 @@ local function CreatePanel(qmf)
     end
 
     local p = CreateFrame("Frame", "EasyFindMapSearchPanel", outer)
-    p:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, -29)
+    p:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, -SEARCH_STRIP)
     -- The scroll bars' strip right of the panel: retail's matches its quest
     -- log's; the side panel's holds the bar and no more.
     local strip = SidePanel.frame and 16 or 22
@@ -2728,6 +2735,9 @@ local function CreatePanel(qmf)
     end
     p.OnFontPicked = OnFontPicked
     cog:SetScript("OnClick", function()
+        -- On a page with a menu of its own: that menu.
+        local page = activePage and pages[activePage]
+        if page and page.cog then return page.cog(cog) end
         local defs = MapOptionsDefs(OnFilterChanged, OnFontPicked)
         if not ShowNativeMapOptions(cog, defs) then ns.ShowTogglePopup("EasyFindMapTabOptions", cog, defs, {}) end
     end)
@@ -2946,8 +2956,9 @@ local function CreatePanel(qmf)
 end
 
 -- A page under the search tab, registered by an extension:
--- { id, icon, coords, iconSize, title, tooltip, build(frame), onShow(frame) }.
--- build fills the frame once; onShow runs every time the page comes up.
+-- { id, icon, coords, iconSize, title, tooltip, build(frame), onShow(frame),
+-- cog(anchor) }. build fills the frame once; onShow runs every time the page
+-- comes up; cog keeps the tab's cog on the page, a click calling it.
 function MapTab:RegisterPage(def)
     if not (def and def.id) then return end
     if not pages[def.id] then pageOrder[#pageOrder + 1] = def.id end
