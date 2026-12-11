@@ -1764,12 +1764,18 @@ function Database:SearchUI(query, skipCategories, nameScope)
     end
 
     -- A provider's scopedName rows answer by name only under its @scope
-    -- (nameScope: the scope's categories); elsewhere by keywords alone.
+    -- (nameScope: the scope's categories) or with the scope's word in the
+    -- query ("tsm linen"); elsewhere by keywords alone.
     local nameShut = next(self.nameScopedCategories) and self.nameScopedCategories or nil
     local nameOpen = nameOpenBuf
     wipe(nameOpen)
     if nameShut then
         for i = 1, nameScope and #nameScope or 0 do nameOpen[nameScope[i]] = true end
+        if scopedByCat then
+            for cat in pairs(nameShut) do
+                if scopedByCat[cat] then nameOpen[cat] = true end
+            end
+        end
         skipKey = skipKey .. "\2" .. (nameScope and tconcat(nameScope, ",") or "")
     end
 

@@ -655,6 +655,24 @@ function tests.scopedName_matchesByNameOnlyUnderItsScope()
     Database.nameScopedCategories.TSM = nil
 end
 
+-- The scope's word typed plain opens the names as its pill does: "bis
+-- jarkal" found nothing while "@bis jarkal" found the necklace (2026-12-11).
+function tests.scopedName_matchesByNameWithTheScopesWordInTheQuery()
+    local item = { name = "Linen Cloth", nameLower = "linen cloth", category = "TSMSteered", scopedName = true,
+        keywordsLower = { "blacksmithing" } }
+    local own = { name = "Linen Cloth", nameLower = "linen cloth", category = "Item" }
+    Database.nameScopedCategories.TSMSteered = true
+    ns.SearchSteer.Add("TSMSteered", "tsmsteer")
+    withEntries({ item, own }, function()
+        H.assertTrue(findsEntry(Database:SearchUI("tsmsteer linen"), item), "the scope's word, then its name")
+        H.assertTrue(findsEntry(Database:SearchUI("linen tsmsteer"), item), "in either order")
+        H.assertFalse(findsEntry(Database:SearchUI("tsmsteer linen"), own), "the other rows need every word")
+        H.assertFalse(findsEntry(Database:SearchUI("linen cloth"), item), "without the word: not by name")
+        H.assertTrue(findsEntry(Database:SearchUI("linen cloth"), own))
+    end)
+    Database.nameScopedCategories.TSMSteered = nil
+end
+
 -- The scope reaches the scan, and a provider's rows mark their category.
 function tests.scopedName_isWiredFromTheScopeAndTheProvider()
     local function Read(path)
