@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 18 }
+local API = { VERSION = 1, MINOR = 19 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -386,11 +386,10 @@ local function Kit(ctx)
         row.button = btn
         return row
     end
-    -- One of the addon's key bindings (its Bindings.xml action), set on the
-    -- extension's own page as on the general one: a click captures a key,
-    -- a right-click unbinds. Label and button line up with a Choice row's;
-    -- the button is a plain one, as the page has no card under it.
-    function kit.Keybind(parent, label, action, tooltip)
+    -- A key's row: label and button line up with a Choice row's; the button
+    -- is a plain one, as the page has no card under it. A click captures a
+    -- key, a right-click unbinds.
+    local function KeyRow(parent, label, tooltip, keyText, onClick)
         local row = CreateFrame("Frame", nil, parent)
         row:SetSize(ctx.SELECTOR_ROW_W, 24)
         local text = row:CreateFontString(nil, "OVERLAY", Font("GameFontHighlightSmall"))
@@ -404,22 +403,68 @@ local function Kit(ctx)
         btn:SetHighlightFontObject(Font("GameFontHighlightSmall"))
         btn:SetSize(ctx.SELECTOR_BTN_W, 22)
         btn:SetPoint("RIGHT", row, "RIGHT", -8, 0)
-        btn:SetText(ctx.GetCurrentKeybindText(action))
-        ns.KitSyncs[btn] = function() btn:SetText(ctx.GetCurrentKeybindText(action)) end
+        btn:SetText(keyText())
+        ns.KitSyncs[btn] = function() btn:SetText(keyText()) end
         btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         btn:SetScript("OnClick", function(self, button)
             -- The release of a click that closed a flyout is no click here.
             if ns._efFlyoutClosedAt and GetTime() - ns._efFlyoutClosedAt < 0.30 then return end
-            if button == "RightButton" then
-                EasyFind:SetAccountKeybind(action, nil)
-                self:SetText(_G["NOT_BOUND"] or "Not Bound")
-            else
-                ctx.StartCapture(self, action)
-            end
+            onClick(self, button)
         end)
         if tooltip then ctx.MakeKeybindTooltip(btn, label, tooltip) end
         row.button = btn
         return row
+    end
+    -- One of EasyFind's own keys (account-wide, the hover note's), set on
+    -- the extension's page as on the general one.
+    function kit.Keybind(parent, label, action, tooltip)
+        local function keyText() return ctx.GetCurrentKeybindText(action) end
+        return KeyRow(parent, label, tooltip, keyText, function(btn, button)
+            if button == "RightButton" then
+                EasyFind:SetAccountKeybind(action, nil)
+                btn:SetText(keyText())
+            else
+                ctx.StartCapture(btn, action)
+            end
+        end)
+    end
+    -- One of the extension's game key bindings (its Bindings.xml action, in
+    -- the game's key bindings too): set and cleared as that window does,
+    -- never in a fight (MINOR 19).
+    local function GameKeyText(action)
+        return GetBindingKey(action) or _G["NOT_BOUND"] or "Not Bound"
+    end
+    local function SetGameKey(action, combo)
+        if InCombatLockdown() then return end
+        local old = { GetBindingKey(action) }
+        for i = 1, #old do SetBinding(old[i]) end
+        if combo then SetBinding(combo, action) end
+        SaveBindings(GetCurrentBindingSet())
+    end
+    function kit.GameKeybind(parent, label, action, tooltip)
+        local function keyText() return GameKeyText(action) end
+        local function Stop(btn)
+            btn.waitingForKey = false
+            btn:SetText(keyText())
+            btn:UnlockHighlight()
+            Utils.DisarmBindingCapture(btn)
+        end
+        return KeyRow(parent, label, tooltip, keyText, function(btn, button)
+            if btn.waitingForKey then return Stop(btn) end
+            if button == "RightButton" then
+                SetGameKey(action, nil)
+                btn:SetText(keyText())
+                return
+            end
+            if InCombatLockdown() then return end
+            btn.waitingForKey = true
+            btn:SetText(L["OPT_KB_PRESS_KEY"])
+            btn:LockHighlight()
+            Utils.ArmBindingCapture(btn, function(self, combo)
+                if combo ~= "stop" then SetGameKey(action, combo) end
+                Stop(self)
+            end)
+        end)
     end
     -- A button in the window's own text, as its other buttons.
     function kit.Button(parent, text, width, height)
