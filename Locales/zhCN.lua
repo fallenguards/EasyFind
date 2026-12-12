@@ -300,14 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "点击打开，再点关闭"
 L["SHOWME_SAY_REMOVE"]                  = "拖到这里即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r Ctrl-点击副本的行，或输入它的标签（如 @rfk），即可在一页中查看它的位置、首领、掉落、生物和任务\n" ..
-    "    |cff999999-|r 物品的背包行和来源页面会先显示你每个角色各有多少\n" ..
+    "    |cff999999-|r 在搜索词前输入扩展的关键词即可找到它的条目，例如在 EasyFind: TradeSkillMaster Extension 中输入 tsm linen\n" ..
     "|cffFFD100\226\128\162|r |cffffffff扩展|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 有三档避开危险区域的设置；在 WoW Forever 中按住 Alt 点击工匠委托可导航到委托人\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 会在副本页面列出该副本的任务\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0 可以跟随你追踪的任务，一步步带你到交任务\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.6.0 在你按住 Alt 点击世界地图上的任务图标时提供前往该任务的导航\n" ..
+    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0 可在拍卖行搜索结果中的每件物品，或将它们保存为购物清单\n" ..
     "|cffFFD100\226\128\162|r |cffffffff修复|r\n" ..
-    "    |cff999999-|r 错误报告窗口可以滚动，并有全选按钮\n" ..
-    "    |cff999999-|r 为某个角色关闭的扩展不再出现在该角色的菜单中\n"
+    "    |cff999999-|r 你拥有的玩具在登录后立即可以搜到，玩具过滤器中的未收集选项决定是否显示你没有的玩具\n" ..
+    "    |cff999999-|r 列表更新时，结果页面会停留在你滚动到的位置\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "添加别名"

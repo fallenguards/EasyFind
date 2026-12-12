@@ -331,14 +331,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Ctrl-click a dungeon's row, or type its tag like @rfk, for one page with its place, bosses, loot, creatures and quests\n" ..
-    "    |cff999999-|r An item's bag row and its sources page start with how many each of your characters holds\n" ..
+    "    |cff999999-|r Type an extension's word before your search to find its rows, like tsm linen with EasyFind: TradeSkillMaster Extension\n" ..
     "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 has three levels for avoiding dangerous areas, and on WoW Forever Alt+click on a Craftsman's Writ gives directions to its customer\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 lists a dungeon's quests on its page\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0 can follow the quest you track, step by step to the turn-in\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.6.0 gives directions to a quest when you Alt-click its icon on the world map\n" ..
+    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0 searches every item in your results at the auction house, or saves them as a shopping list\n" ..
     "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r The bug report window scrolls and has Select all\n" ..
-    "    |cff999999-|r Extensions you switched off for a character no longer show in its menus\n"
+    "    |cff999999-|r Toys you own are found right after login, and the toy filter's Not Collected box decides whether toys you don't own show\n" ..
+    "    |cff999999-|r Result pages stay where you scrolled when their list updates\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

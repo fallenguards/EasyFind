@@ -300,14 +300,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "클릭하면 열리고 다시 클릭�
 L["SHOWME_SAY_REMOVE"]                  = "여기로 드래그하면 제거됩니다"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff새 기능|r\n" ..
-    "    |cff999999-|r 던전 행을 Ctrl-클릭하거나 @rfk 같은 태그를 입력하면 위치, 우두머리, 전리품, 생물, 퀘스트가 한 페이지에 나옵니다\n" ..
-    "    |cff999999-|r 아이템의 가방 행과 출처 페이지 맨 위에 각 캐릭터가 가진 개수가 나옵니다\n" ..
+    "    |cff999999-|r EasyFind: TradeSkillMaster Extension의 tsm linen처럼 검색어 앞에 확장 기능의 단어를 입력하면 그 줄을 찾습니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff확장 기능|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0은 위험 지역을 피하는 세 단계가 있으며, WoW Forever에서는 장인의 의뢰서를 Alt+클릭하면 의뢰인에게 가는 길을 안내합니다\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.5.0은 던전 페이지에 그 던전의 퀘스트를 표시합니다\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0은 추적하는 퀘스트를 완료 보고까지 단계별로 따라갈 수 있습니다\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.6.0은 세계 지도의 퀘스트 아이콘을 Alt+클릭하면 그 퀘스트로 길 안내를 합니다\n" ..
+    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0은 검색 결과의 모든 아이템을 경매장에서 검색하거나 쇼핑 목록으로 저장합니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff수정|r\n" ..
-    "    |cff999999-|r 버그 보고 창이 스크롤되며 모두 선택 버튼이 있습니다\n" ..
-    "    |cff999999-|r 캐릭터에서 끈 확장 기능은 더 이상 그 캐릭터의 메뉴에 나오지 않습니다\n"
+    "    |cff999999-|r 보유한 장난감은 접속 직후 바로 검색되며, 장난감 필터의 미수집 상자로 보유하지 않은 장난감을 표시할지 정합니다\n" ..
+    "    |cff999999-|r 목록이 갱신되어도 결과 페이지가 스크롤한 위치에 그대로 있습니다\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "별칭 추가"

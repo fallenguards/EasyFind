@@ -2628,7 +2628,7 @@ function Database:PopulateDynamicToys()
     end
 
     -- Owned and usable are ours to decide per toy: retail 12.x lists unowned
-    -- toys whatever SetUncollectedShown says (/efd toys, 2026-12-09).
+    -- toys whatever SetUncollectedShown says (measured 2026-12-09).
     local dbSources, dbExps = db.toySourceFilters, db.toyExpansionFilters
     local wantOwned, wantUnowned = db.toyFilterCollected ~= false, db.toyFilterNotCollected == true
     local wantUnusable = db.toyFilterUnusable ~= false
@@ -2747,7 +2747,7 @@ end
 -- saved, flipped and put back on each load, a read before the journal's
 -- state was in put "unchecked" back for good (a player's journal went
 -- blank), and the list read right after the flip came back empty, so no
--- pet had a row (`/efd petlist`, retail 12.1.7: 0 rows, 392 now).
+-- pet had a row (measured on retail 12.1.7: 0 rows, 392 now).
 function Database:PopulateDynamicPets()
     local PJ = C_PetJournal
     if not (PJ and PJ.GetOwnedPetIDs and PJ.GetPetInfoByPetID and PJ.GetPetInfoBySpeciesID and PJ.GetNumPets) then

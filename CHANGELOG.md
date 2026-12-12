@@ -4,10 +4,24 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [5.13.0] - 2026-12-12
+
+### Added
+- **Extension words in plain search**: an extension's word typed before your search finds its rows, like tsm linen with EasyFind: TradeSkillMaster Extension
+- **EasyFind: Forever Leveling BiS Extension**: in the extensions list on WoW Forever
+
+### Changed
+- **People rows**: the class icon sits at the row's right, the friends or guild icon at its left
 
 ### Fixed
-- **Toys in search**: every toy you own is found right after you log in, without opening the Toy Box first. Toys you do not own no longer show as toy rows unless Not Collected is checked in the toy filter
+- **Toys in search**: every toy you own is found right after you log in, without opening the Toy Box first, and the toy filter's Not Collected box now decides whether toys you don't own show
+- **Heirlooms and toys**: ones whose names the game had not loaded yet at login show up once it has
+- **Scrolled result pages**: a page stays where you scrolled when its list updates, instead of jumping back to the top
+- **Hover tips**: a tip closes when what is under the pointer hides, instead of staying on screen
+- **Dungeon pages**: a creature with no picture in the catalog shows the creature icon
+- **Clipboard History**: a text entry's name no longer runs under its letter
+- **Map search**: on a page with a menu of its own, like GPS, the cog stays where it was and opens that page's menu
+- **Quick filter help**: names Tab and Enter, the keys that pick a category
 
 ---
 

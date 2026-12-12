@@ -272,7 +272,7 @@ function Regions.MapOf(data)
     return regions[1].mapID
 end
 
--- For EasyFindDev: the layer shown, strips and lines drawn, the row drawn, dots drawn.
+-- The layer shown, strips and lines drawn, the row drawn, dots drawn.
 function Regions._peek()
     local s, n, m = 0, 0, 0
     for i = 1, #strips do if strips[i]:IsShown() then s = s + 1 end end

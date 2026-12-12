@@ -302,14 +302,14 @@ L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließ
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Ctrl-Klick auf die Zeile eines Dungeons oder sein Tag wie @rfk öffnet eine Seite mit Ort, Bossen, Beute, Gegnern und Quests\n" ..
-    "    |cff999999-|r Die Taschenzeile eines Gegenstands und seine Quellenseite zeigen zuerst, wie viele jeder deiner Charaktere hat\n" ..
+    "    |cff999999-|r Tippe vor deiner Suche das Wort einer Erweiterung, um ihre Zeilen zu finden, etwa tsm linen mit EasyFind: TradeSkillMaster Extension\n" ..
     "|cffFFD100\226\128\162|r |cffffffffErweiterungen|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.15.0 hat drei Stufen, um gefährliche Gebiete zu meiden, und auf WoW Forever führt Alt+Klick auf einen Handwerksauftrag zu seinem Kunden\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.5.0 zeigt die Quests eines Dungeons auf seiner Seite\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0 kann der verfolgten Quest folgen, Schritt für Schritt bis zur Abgabe\n" ..
+    "    |cff999999-|r EasyFind: Questie Extension 1.6.0 gibt eine Route zu einer Quest, wenn du ihr Symbol auf der Weltkarte mit Alt anklickst\n" ..
+    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0 sucht jeden Gegenstand deiner Ergebnisse im Auktionshaus oder speichert sie als Einkaufsliste\n" ..
     "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Das Fenster für Fehlerberichte scrollt und hat Alles auswählen\n" ..
-    "    |cff999999-|r Für einen Charakter abgeschaltete Erweiterungen erscheinen nicht mehr in seinen Menüs\n"
+    "    |cff999999-|r Deine Spielzeuge werden direkt nach dem Einloggen gefunden, und das Kästchen Nicht gesammelt im Spielzeugfilter entscheidet, ob Spielzeuge erscheinen, die du nicht hast\n" ..
+    "    |cff999999-|r Ergebnisseiten bleiben dort, wo du hingescrollt hast, wenn sich ihre Liste aktualisiert\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"
