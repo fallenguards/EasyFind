@@ -1965,10 +1965,13 @@ function Utils.AttachDelayedTooltip(frame, anchor, resolve)
             ns.ShowHintTooltip(self, anchor, title, body, dimLine)
         end)
     end)
-    frame:HookScript("OnLeave", function(self)
+    -- A frame hidden under the cursor gets no OnLeave: its hide does it.
+    local function Leave(self)
         self._efTipToken = (self._efTipToken or 0) + 1
         ns.HideHintTooltip(self)
-    end)
+    end
+    frame:HookScript("OnLeave", Leave)
+    frame:HookScript("OnHide", Leave)
 end
 function ns.GetSearchWindowAlpha()
     local db = EasyFind and EasyFind.db
