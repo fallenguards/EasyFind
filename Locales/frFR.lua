@@ -1378,6 +1378,7 @@ L["EXT_CARD_TSM"]                       = "Vos groupes et prix TradeSkillMaster 
 L["EXT_CARD_RESTEDXP"]                  = "Un itinéraire GPS vers chaque étape de votre guide RestedXP."
 L["EXT_CARD_AUCTIONMASTER"]             = "Les prix d'AuctionMaster sur chaque ligne d'objet."
 L["EXT_CARD_CVARS"]                     = "Chaque variable de console (CVar) dans la recherche, modifiable sur sa ligne."
+L["EXT_CARD_FOREVERBIS"]                = "Votre meilleur équipement par emplacement et vos listes de souhaits de Forever Leveling BiS, avec son gain sur chaque ligne d'équipement."
 L["EXT_SUGGEST_CONSOLE_FMT"]            = "Vous modifiez des CVars ? %s les trouve et les modifie depuis la barre de recherche."
 L["EXT_SUGGEST_STOP"]                   = "ne plus suggérer"
 L["EXT_WINDOW_NOT_INSTALLED"]           = "Non installées"

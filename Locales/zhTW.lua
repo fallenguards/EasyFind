@@ -1379,6 +1379,7 @@ L["EXT_CARD_TSM"]                       = "在搜尋中查看你的 TradeSkillMa
 L["EXT_CARD_RESTEDXP"]                  = "為你的 RestedXP 指南每一步提供 GPS 導航。"
 L["EXT_CARD_AUCTIONMASTER"]             = "每一行物品都顯示 AuctionMaster 價格。"
 L["EXT_CARD_CVARS"]                     = "搜尋中的每個主控台變數（CVar），直接在其列上修改。"
+L["EXT_CARD_FOREVERBIS"]                = "Forever Leveling BiS 的各部位最佳裝備和願望清單，每一行裝備都顯示它算出的提升。"
 L["EXT_SUGGEST_CONSOLE_FMT"]            = "在修改CVar嗎？%s 可在搜尋列中直接查找和修改。"
 L["EXT_SUGGEST_STOP"]                   = "不再推薦"
 L["EXT_WINDOW_NOT_INSTALLED"]           = "未安裝"

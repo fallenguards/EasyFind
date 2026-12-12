@@ -181,12 +181,12 @@ function tests.theExtensionsLinkListsEveryPage()
     local ns, _, _, _, windows = Load({ EasyFind_GPS = true })
     ns.ShowExtensionPages()
     local shown = windows[1]
-    H.assertEq(#shown.list, 15, "every page with a slug, on WoW Forever")
+    H.assertEq(#shown.list, 16, "every page with a slug, on WoW Forever")
     local order = {}
     for _, e in ipairs(shown.list) do order[#order + 1] = (e.project:gsub("^EasyFind: ", ""):gsub(" Extension$", "")) end
     H.assertEq(table.concat(order, ", "), "GPS Navigation, Notes, Chat, Questie, HandyNotes, Auctionator, "
         .. "DungeonJournal, Classic Bestiary, Spoken, ALL THE THINGS, Pawn, TradeSkillMaster, RestedXP, AuctionMaster, "
-        .. "CVar Browser",
+        .. "CVar Browser, Forever Leveling BiS",
         "the order the cards show too")
     H.assertEq(shown.intro, "Click one for its link.")
 

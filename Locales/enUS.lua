@@ -1444,6 +1444,7 @@ L["EXT_CARD_TSM"]                       = "Your TradeSkillMaster groups and pric
 L["EXT_CARD_RESTEDXP"]                  = "GPS directions to each step of your RestedXP guide."
 L["EXT_CARD_AUCTIONMASTER"]             = "AuctionMaster's prices on every item row in search."
 L["EXT_CARD_CVARS"]                     = "Every console variable (CVar) in search, changed right on its row."
+L["EXT_CARD_FOREVERBIS"]                = "Your best gear per slot and wish lists from Forever Leveling BiS, with its gain on each gear row."
 L["EXT_SUGGEST_CONSOLE_FMT"]            = "Changing CVars? %s finds and changes them right from the search bar."
 L["EXT_SUGGEST_STOP"]                   = "don't suggest this"
 L["EXT_WINDOW_NOT_INSTALLED"]           = "Not installed"

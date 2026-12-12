@@ -1379,6 +1379,7 @@ L["EXT_CARD_TSM"]                       = "TradeSkillMaster 그룹과 가격을 
 L["EXT_CARD_RESTEDXP"]                  = "RestedXP 가이드의 각 단계로 가는 GPS 길안내."
 L["EXT_CARD_AUCTIONMASTER"]             = "모든 아이템 줄에 AuctionMaster 가격을 표시합니다."
 L["EXT_CARD_CVARS"]                     = "모든 콘솔 변수(CVar)를 검색하고 그 줄에서 바로 바꿉니다."
+L["EXT_CARD_FOREVERBIS"]                = "Forever Leveling BiS가 고른 부위별 최고 장비와 위시리스트, 모든 장비 줄에 그 향상치를 표시합니다."
 L["EXT_SUGGEST_CONSOLE_FMT"]            = "CVar를 바꾸시나요? %s 확장으로 검색창에서 바로 찾고 바꿀 수 있습니다."
 L["EXT_SUGGEST_STOP"]                   = "다시 추천하지 않기"
 L["EXT_WINDOW_NOT_INSTALLED"]           = "미설치"

@@ -267,6 +267,10 @@ local FIRST_PARTY = {
       host = "AuctionMaster", hosts = { "AuctionMaster" }, games = { "retail", "mists", "forever" } },
     { addon = "EasyFind_CVarBrowser", project = "EasyFind: CVar Browser Extension", slug = "easyfind-cvar-browser-extension",
       title = "CVar Browser", icon = TEX .. "ext-cvars", blurb = L["EXT_CARD_CVARS"] },
+    { addon = "EasyFind_ForeverLevelingBiS", project = "EasyFind: Forever Leveling BiS Extension",
+      slug = "easyfind-forever-leveling-bis-extension",
+      title = "Forever Leveling BiS", icon = TEX .. "ext-bis", blurb = L["EXT_CARD_FOREVERBIS"], games = { "forever" },
+      host = "Forever Leveling BiS", hosts = { "ForeverLevelingBiS" } },
 }
 -- Another addon doing an extension's job: its line says what ours does
 -- inside EasyFind (2026-12-05: "focus on why our native version is better").
