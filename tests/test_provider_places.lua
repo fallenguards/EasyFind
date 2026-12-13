@@ -31,7 +31,10 @@ local function Vec(x, y) return { x = x, y = y, GetXY = function(self) return se
 
 local function Env(extra)
     local env = { ns = { Extensions = EXT, Database = { uiSearchData = ROWS } }, MapSearch = {},
-                  C_Map = { GetMapInfo = function(id) return { name = "Zone" .. id } end } }
+                  C_Map = { GetMapInfo = function(id) return { name = "Zone" .. id } end },
+                  -- The file's own locals the cut piece reads.
+                  wipe = function(t) for k in pairs(t) do t[k] = nil end return t end, tsort = table.sort,
+                  Utils = { SliceCheckpoint = function() end } }
     for k, v in pairs(extra or {}) do env[k] = v end
     return env
 end
@@ -65,6 +68,35 @@ function tests.aRowsSpots_areMapPlacesOfItsNameFoldedUnderIt()
     H.assertEq(fresh[2].spots, nil, "a row with no spots is the plain place row it was")
     fns.append(fresh, "mud", nil)
     H.assertEq(fresh[3], head, "one map row per search row, kept across queries")
+end
+
+-- Each provider's rows are kept between queries until they change
+-- (Database.rowsGen): a walk of the whole search data on every one, two to
+-- six per map tab search, was part of its 150-550 ms frames (2026-12-13).
+function tests.aProvidersRows_areKeptUntilTheyChange()
+    local rows = { { name = "Mud Snapper", category = "fishing", spots = SPOTS } }
+    local env = Env()
+    env.ns.Database = { uiSearchData = rows, rowsGen = { fishing = 1 } }
+    local fns = Chunk("MapSearch/Search/Results.lua", "-- Every spot a provider's row stands for",
+        "-- The spot a provider's row stands for", "{ append = AppendProviderRows }", env)
+    local fresh = {}
+    fns.append(fresh, "mud", nil)
+    H.assertEq(#fresh, 1, "the first query walks")
+    rows[2] = { name = "Mud Eel", category = "fishing", spots = {} }
+    fresh = {}
+    fns.append(fresh, "mud", nil)
+    H.assertEq(#fresh, 1, "no walk while its rows are unchanged")
+    env.ns.Database.rowsGen.fishing = 2
+    fresh = {}
+    fns.append(fresh, "mud", nil)
+    H.assertEq(#fresh, 2, "walked again once they changed")
+    local src = Read("Database/Main.lua")
+    local at = assert(src:find("local function RemoveEntriesByCategory(category)", 1, true))
+    H.assertTrue(src:find("Database.rowsGen[category] = (Database.rowsGen[category] or 0) + 1", at, true) ~= nil,
+        "a removal changes the count")
+    at = assert(src:find("function Database:ReplaceCategoryEntries", 1, true))
+    H.assertTrue(src:find("self.rowsGen[category] = self.rowsGen[category] + 1", at, true) ~= nil,
+        "and so do the rows that replace them")
 end
 
 function tests.theMapsOwnList_showsARowWhereOneOfItsSpotsIs()

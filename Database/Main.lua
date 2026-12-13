@@ -44,8 +44,13 @@ local EMPTY_KEYWORDS = {}
 -- packedLive: category -> the saved blob its rows on show were built from.
 local Corpora = { packedLive = {} }
 
+-- rowsGen[category] changes whenever its rows do: the map search keeps an
+-- extension's rows between queries until then (MapSearch/Search/Results.lua).
+Database.rowsGen = {}
+
 local function RemoveEntriesByCategory(category)
     Corpora.packedLive[category] = nil
+    Database.rowsGen[category] = (Database.rowsGen[category] or 0) + 1
     local before = #uiSearchData
     local writeIdx = 0
     for i = 1, before do
@@ -3065,6 +3070,7 @@ function Database:ReplaceCategoryEntries(category, entries, scopedName)
     for i = 1, #entries do
         uiSearchData[#uiSearchData + 1] = entries[i]
     end
+    self.rowsGen[category] = self.rowsGen[category] + 1
     return true
 end
 

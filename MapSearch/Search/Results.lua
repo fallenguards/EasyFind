@@ -133,47 +133,83 @@ local function LoadForMap(p, query)
     end)
 end
 
+-- Each placed provider's rows, kept between queries until its rows change
+-- (Database.rowsGen): one walk of the whole search data per query, two to
+-- six of them per map tab search, was a part of its 150-550 ms frames.
+local providerRows = {}   -- category -> { gen, rows }
+local wantedOrder = {}
+
+local function KeepProviderRows(wanted, data)
+    local gens = ns.Database.rowsGen or {}
+    local stale
+    for category in pairs(wanted) do
+        local kept = providerRows[category]
+        if not kept or kept.gen ~= gens[category] then
+            stale = stale or {}
+            stale[category] = { gen = gens[category], rows = {} }
+        end
+    end
+    if not stale then return end
+    for i = 1, #data do
+        if i % 512 == 0 then Utils.SliceCheckpoint() end
+        local d = data[i]
+        local s = d.category and stale[d.category]
+        if s and d.name then s.rows[#s.rows + 1] = d end
+    end
+    for category, s in pairs(stale) do providerRows[category] = s end
+end
+
+-- One provider row's map row, made once and kept; into fresh where onlyMap
+-- (nil: everywhere) has it.
+local function AppendProviderRow(fresh, p, d, onlyMap)
+    local poi = providerPOIs[d]
+    if not poi then
+        poi = { category = p.category, providerRow = d, placeOf = p.place, areasOf = p.areas,
+                childrenOf = p.children }
+        if p.places then poi.spots = ProviderSpots(p, d) end
+        providerPOIs[d] = poi
+    end
+    local here = not onlyMap or d.mapID == onlyMap
+    if onlyMap and poi.spots then here = AnySpotOn(poi.spots, onlyMap) end
+    -- A row with water or a list counts on the continent its zone lies on.
+    if not here and d.mapID and (p.areas or p.children) then
+        here = ns.MapUtils.GetZoneUnderAncestor(d.mapID, onlyMap) ~= nil
+    end
+    if not here then return end
+    if poi.name ~= d.name then poi.name, poi.nameLower, poi.nameNorm, poi.searchMask = d.name, nil, nil, nil end
+    if poi.keywords ~= d.keywords then poi.keywords, poi.kwLower, poi.searchMask = d.keywords, nil, nil end
+    poi.icon, poi.matchNote, poi.allInstances = d.icon, p.label, nil
+    -- A row with water or a list is listed under its map's continent and zone.
+    if p.areas or p.children then
+        poi.mapID, poi.level, poi.note, poi.wholeZone = d.mapID, d.level, d.note, d.wholeZone
+        poi.noteState = d.noteState
+        if d.note then poi.matchNote = nil end
+    end
+    fresh[#fresh + 1] = poi
+end
+
 local function AppendProviderRows(fresh, query, onlyMap)
     local Extensions, data = ns.Extensions, ns.Database and ns.Database.uiSearchData
     if not (Extensions and Extensions.Providers and data and query and #query >= 2) then return end
     local wanted
+    wipe(wantedOrder)
     for _, p in pairs(Extensions.Providers.byKey) do
         if p.place or p.places then
             wanted = wanted or {}
+            if not wanted[p.category] then wantedOrder[#wantedOrder + 1] = p.category end
             wanted[p.category] = p
             if p.areas or p.children then LoadForMap(p, query) end
         end
     end
     if not wanted then return end
-    for i = 1, #data do
-        local d = data[i]
-        local p = d.category and wanted[d.category]
-        if p and d.name then
-            local poi = providerPOIs[d]
-            if not poi then
-                poi = { category = p.category, providerRow = d, placeOf = p.place, areasOf = p.areas,
-                        childrenOf = p.children }
-                if p.places then poi.spots = ProviderSpots(p, d) end
-                providerPOIs[d] = poi
-            end
-            local here = not onlyMap or d.mapID == onlyMap
-            if onlyMap and poi.spots then here = AnySpotOn(poi.spots, onlyMap) end
-            -- A row with water or a list counts on the continent its zone lies on.
-            if not here and d.mapID and (p.areas or p.children) then
-                here = ns.MapUtils.GetZoneUnderAncestor(d.mapID, onlyMap) ~= nil
-            end
-            if here then
-                if poi.name ~= d.name then poi.name, poi.nameLower, poi.nameNorm, poi.searchMask = d.name, nil, nil, nil end
-                if poi.keywords ~= d.keywords then poi.keywords, poi.kwLower, poi.searchMask = d.keywords, nil, nil end
-                poi.icon, poi.matchNote, poi.allInstances = d.icon, p.label, nil
-                -- A row with water or a list is listed under its map's continent and zone.
-                if p.areas or p.children then
-                    poi.mapID, poi.level, poi.note, poi.wholeZone = d.mapID, d.level, d.note, d.wholeZone
-                    poi.noteState = d.noteState
-                    if d.note then poi.matchNote = nil end
-                end
-                fresh[#fresh + 1] = poi
-            end
+    tsort(wantedOrder)
+    KeepProviderRows(wanted, data)
+    for c = 1, #wantedOrder do
+        local p = wanted[wantedOrder[c]]
+        local rows = providerRows[p.category].rows
+        for i = 1, #rows do
+            if i % 256 == 0 then Utils.SliceCheckpoint() end
+            if rows[i].name then AppendProviderRow(fresh, p, rows[i], onlyMap) end
         end
     end
 end
