@@ -37,19 +37,21 @@ local function Runner()
         end,
     }
     local MapTab = {}
-    -- A search long enough to be paused once.
-    function MapTab.Results(text)
+    -- A search long enough to be paused once, inside its map's scope.
+    function MapTab.Results(text, viewedMapID)
+        if viewedMapID then w.mapSearch.searchUnder = viewedMapID end
         coroutine.yield()
         return { text }, {}, {}
     end
+    w.mapSearch = {
+        IsGlobalSearchActive = function() return w.mode end,
+        SetGlobalSearchActive = function(on) w.mode = on end,
+    }
     local env = setmetatable({
         Utils = Utils, MapTab = MapTab, coroutine = coroutine,
         ns = {
             Search = { IsSearchRunning = function() return w.bar end },
-            MapSearch = {
-                IsGlobalSearchActive = function() return w.mode end,
-                SetGlobalSearchActive = function(on) w.mode = on end,
-            },
+            MapSearch = w.mapSearch,
         },
     }, { __index = _G })
     w.MapRun = assert(load(src:sub(s, e - 1) .. "\nreturn MapRun", "=MapTab.lua", "t", env))()
@@ -111,6 +113,21 @@ function tests.theBarsSearch_stopsARunWhichStartsOverBehindIt()
     H.assertEq(drawn[1], "oily", "then it runs and draws")
 end
 
+-- The GPS's list under the player's map: a run stopped there puts the
+-- search's scope back as it found it.
+function tests.aStoppedRun_putsTheScopeBack()
+    local w = Runner()
+    local got
+    w.mapSearch.searchUnder = 1415
+    w.MapTab.ResultsSliced("inn", 1429, function(raw) got = raw[1] end)
+    H.assertEq(w.mapSearch.searchUnder, 1429, "inside the player's map while it runs")
+    w.MapTab.YieldToBar()
+    H.assertEq(w.mapSearch.searchUnder, 1415, "put back when stopped")
+    w.Later()
+    w.Step()
+    H.assertEq(got, "inn", "and it answers once run again")
+end
+
 -- MapTab.Results called outside the run (the GPS's list) stops it first.
 function tests.anotherCallersSearch_stopsTheRunFirst()
     local src = Read("MapSearch/MapTab.lua")
@@ -118,6 +135,9 @@ function tests.anotherCallersSearch_stopsTheRunFirst()
     local body = src:sub(at, assert(src:find("\n    local function Run()", at, true)))
     H.assertTrue(body:find("if MapRun.handle and coroutine.running() ~= MapRun.co then MapTab.YieldToBar() end", 1, true)
         ~= nil, "a caller outside the run stops it")
+    local tail = src:sub(at, assert(src:find("\nend\n", at, true)))
+    H.assertTrue(tail:find("if MapRun.co and coroutine.running() == MapRun.co then", 1, true) ~= nil
+        and tail:find("MapSearch.searchUnder = viewedMapID", 1, true) ~= nil, "in the run, no pcall'd scope")
     local query = Read("Search/Query.lua")
     at = assert(query:find("function Search:OnSearchTextChanged(text, force, rowsOnly)", 1, true))
     H.assertTrue(query:find("ns.MapTab.YieldToBar()", at, true) ~= nil, "and so does the bar's search")

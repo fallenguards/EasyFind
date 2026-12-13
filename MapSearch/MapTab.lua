@@ -882,38 +882,54 @@ end
 -- own run or another caller's search, which share the scorer's tables.
 local MapRun = { SLICE_MS = 8 }
 
--- A run stopped inside a map search leaves its mode set: put back.
+-- A run stopped inside a map search leaves its mode and scope set: put back.
+function MapRun.Restore()
+    local MapSearch = ns.MapSearch
+    if not MapSearch then return end
+    if MapSearch.SetGlobalSearchActive then MapSearch.SetGlobalSearchActive(MapRun.mode) end
+    MapSearch.searchUnder = MapRun.under
+end
+
 function MapRun.Stop()
     local handle = MapRun.handle
     if not handle then return end
     MapRun.handle, MapRun.co = nil, nil
     handle:Cancel()
-    local MapSearch = ns.MapSearch
-    if MapSearch and MapSearch.SetGlobalSearchActive then MapSearch.SetGlobalSearchActive(MapRun.mode) end
+    MapRun.Restore()
 end
 
--- request: { text, aliasMatches, onDone(localRaw, localFiltered, globalFiltered) }.
+-- request: { text, viewedMapID, aliasMatches, onDone(localRaw, localFiltered,
+-- globalFiltered) }. onDone runs in the run: what the caller does with the
+-- places (the GPS's creatures along a route) pauses as the search does.
 function MapRun.Start(request)
     MapRun.Stop()
     local MapSearch = ns.MapSearch
     MapRun.mode = MapSearch.IsGlobalSearchActive and MapSearch:IsGlobalSearchActive() or false
+    MapRun.under = MapSearch.searchUnder
     MapRun.request = request
     local ended = false
     local handle = Utils.RunSliced(function()
         MapRun.co = coroutine.running()
         local Search = ns.Search
         while Search and Search.IsSearchRunning and Search:IsSearchRunning() do coroutine.yield() end
-        return MapTab.Results(request.text, nil, request.aliasMatches)
-    end, function(ok, localRaw, localFiltered, globalFiltered)
+        request.onDone(MapTab.Results(request.text, request.viewedMapID, request.aliasMatches))
+    end, function(ok, err)
         ended = true
         if MapRun.request == request then MapRun.request, MapRun.handle, MapRun.co = nil, nil, nil end
         if not ok then
-            if MapSearch.SetGlobalSearchActive then MapSearch.SetGlobalSearchActive(MapRun.mode) end
-            return Utils.ErrorHandler(localRaw)
+            MapRun.Restore()
+            return Utils.ErrorHandler(err)
         end
-        request.onDone(localRaw, localFiltered, globalFiltered)
     end, MapRun.SLICE_MS, "mapTab")
     if not ended then MapRun.handle = handle end
+end
+
+-- The map tab's places for text as MapTab.Results gives them, under
+-- viewedMapID (nil: the shown map), sliced: onDone(localRaw, localFiltered,
+-- globalFiltered) once they are in. A newer search stops this one, which
+-- then never answers.
+function MapTab.ResultsSliced(text, viewedMapID, onDone)
+    MapRun.Start({ text = text, viewedMapID = viewedMapID, onDone = onDone })
 end
 
 -- Another search is about to run (the bar's, the GPS's list): a run of
@@ -998,8 +1014,15 @@ function MapTab.Results(text, viewedMapID, aliasMatches)
         ns.ProviderLists.SplitSpots(localFiltered, globalFiltered, OnViewed)
         return localRaw, localFiltered, globalFiltered
     end
-    if viewedMapID then return MapSearch.SearchUnder(viewedMapID, Run) end
-    return Run()
+    if not viewedMapID then return Run() end
+    -- Inside our own run no pcall may stand between it and its pauses.
+    if MapRun.co and coroutine.running() == MapRun.co then
+        MapSearch.searchUnder = viewedMapID
+        local localRaw, localFiltered, globalFiltered = Run()
+        MapSearch.searchUnder = MapRun.under
+        return localRaw, localFiltered, globalFiltered
+    end
+    return MapSearch.SearchUnder(viewedMapID, Run)
 end
 
 function MapTab:RunSearch(text)
