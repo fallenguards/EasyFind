@@ -876,6 +876,57 @@ local function BuildMultiTokenResults(tokens, isGlobal, text)
     return out
 end
 
+-- The map tab's searches run sliced, as the bar's do (Search/Query.lua): a
+-- query over many places held a retail frame 150-550 ms (2026-12-13). One
+-- at a time, the newest stopping the one in flight; never beside the bar's
+-- own run or another caller's search, which share the scorer's tables.
+local MapRun = { SLICE_MS = 8 }
+
+-- A run stopped inside a map search leaves its mode set: put back.
+function MapRun.Stop()
+    local handle = MapRun.handle
+    if not handle then return end
+    MapRun.handle, MapRun.co = nil, nil
+    handle:Cancel()
+    local MapSearch = ns.MapSearch
+    if MapSearch and MapSearch.SetGlobalSearchActive then MapSearch.SetGlobalSearchActive(MapRun.mode) end
+end
+
+-- request: { text, aliasMatches, onDone(localRaw, localFiltered, globalFiltered) }.
+function MapRun.Start(request)
+    MapRun.Stop()
+    local MapSearch = ns.MapSearch
+    MapRun.mode = MapSearch.IsGlobalSearchActive and MapSearch:IsGlobalSearchActive() or false
+    MapRun.request = request
+    local ended = false
+    local handle = Utils.RunSliced(function()
+        MapRun.co = coroutine.running()
+        local Search = ns.Search
+        while Search and Search.IsSearchRunning and Search:IsSearchRunning() do coroutine.yield() end
+        return MapTab.Results(request.text, nil, request.aliasMatches)
+    end, function(ok, localRaw, localFiltered, globalFiltered)
+        ended = true
+        if MapRun.request == request then MapRun.request, MapRun.handle, MapRun.co = nil, nil, nil end
+        if not ok then
+            if MapSearch.SetGlobalSearchActive then MapSearch.SetGlobalSearchActive(MapRun.mode) end
+            return Utils.ErrorHandler(localRaw)
+        end
+        request.onDone(localRaw, localFiltered, globalFiltered)
+    end, MapRun.SLICE_MS, "mapTab")
+    if not ended then MapRun.handle = handle end
+end
+
+-- Another search is about to run (the bar's, the GPS's list): a run of
+-- ours in flight stops and starts over a frame later, behind it.
+function MapTab.YieldToBar()
+    local request = MapRun.handle and MapRun.request
+    if not request then return end
+    MapRun.Stop()
+    Utils.SafeAfter(0, function()
+        if MapRun.request == request and not MapRun.handle then MapRun.Start(request) end
+    end)
+end
+
 -- The map tab's places for text, as it lists them: the shown map's own
 -- first, then the world's, filtered and deduped (aliases in). viewedMapID
 -- searches as if that map were shown: the GPS pop-out lists the same
@@ -884,6 +935,7 @@ end
 function MapTab.Results(text, viewedMapID, aliasMatches)
     local MapSearch = ns.MapSearch
     if not (MapSearch and MapSearch.BuildResults) then return {}, {}, {} end
+    if MapRun.handle and coroutine.running() ~= MapRun.co then MapTab.YieldToBar() end
     if aliasMatches == nil and ns.Aliases and text ~= "" then aliasMatches = ns.Aliases:GetMatches(text:lower()) end
     local function Run()
         -- Multi-token queries switch to per-token matching with ancestor
@@ -960,6 +1012,7 @@ function MapTab:RunSearch(text)
     currentQuery = text
     lastQueryGen = lastQueryGen + 1
     local myGen = lastQueryGen
+    MapRun.Stop()
     local scrollChild = panel.scrollChild
     local scrollFrame = panel.scrollFrame
     local MapSearch = ns.MapSearch
@@ -1012,96 +1065,99 @@ function MapTab:RunSearch(text)
         list:Clear(); return
     end
 
-    local localRaw, localFiltered, globalFiltered = MapTab.Results(text, nil, aliasMatches)
-    if myGen ~= lastQueryGen then return end
-    local localEntries
+    -- Sliced: the list is drawn when the run ends.
+    local function Render(localRaw, localFiltered, globalFiltered)
+        if myGen ~= lastQueryGen then return end
+        local localEntries
 
-    -- When viewing a single zone, every "This Zone" result is in that zone and
-    -- the section header already names it, so a continent > zone tree just
-    -- restates the header. Group only when the viewed map is broad (continent/
-    -- world), where results genuinely span multiple zones.
-    -- With parent zones off (a setting), only the matches, flat.
-    local grouped = EasyFind.db.mapTabShowParents ~= false
-    local viewedMapID = WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
-    local viewedInfo = viewedMapID and GetMapInfo and GetMapInfo(viewedMapID)
-    if grouped and viewedInfo and EXCLUDE_FROM_LOCAL_MAPTYPES[viewedInfo.mapType] then
-        localEntries = ns.PlaceList.GroupBySharedParent(localFiltered)
-        -- A continent-type zone match (e.g. EK while viewing EK) gets
-        -- dropped from local by EXCLUDE_FROM_LOCAL_MAPTYPES, leaving its
-        -- group with synthesized navigateData so auto-expand never fires.
-        -- Promote the synthesized header back to the real result.
-        for i = 1, #localRaw do
-            local r = localRaw[i]
-            if r and r.isZone and r.zoneMapID then
-                for j = 1, #localEntries do
-                    local e = localEntries[j]
-                    if e.type == "group" and e.ancestorMapID == r.zoneMapID
-                       and e.navigateData and e.navigateData.synthesized then
-                        e.navigateData = r
+        -- When viewing a single zone, every "This Zone" result is in that zone and
+        -- the section header already names it, so a continent > zone tree just
+        -- restates the header. Group only when the viewed map is broad (continent/
+        -- world), where results genuinely span multiple zones.
+        -- With parent zones off (a setting), only the matches, flat.
+        local grouped = EasyFind.db.mapTabShowParents ~= false
+        local viewedMapID = WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
+        local viewedInfo = viewedMapID and GetMapInfo and GetMapInfo(viewedMapID)
+        if grouped and viewedInfo and EXCLUDE_FROM_LOCAL_MAPTYPES[viewedInfo.mapType] then
+            localEntries = ns.PlaceList.GroupBySharedParent(localFiltered)
+            -- A continent-type zone match (e.g. EK while viewing EK) gets
+            -- dropped from local by EXCLUDE_FROM_LOCAL_MAPTYPES, leaving its
+            -- group with synthesized navigateData so auto-expand never fires.
+            -- Promote the synthesized header back to the real result.
+            for i = 1, #localRaw do
+                local r = localRaw[i]
+                if r and r.isZone and r.zoneMapID then
+                    for j = 1, #localEntries do
+                        local e = localEntries[j]
+                        if e.type == "group" and e.ancestorMapID == r.zoneMapID
+                           and e.navigateData and e.navigateData.synthesized then
+                            e.navigateData = r
+                        end
                     end
                 end
             end
+        else
+            -- Single zone (or smaller): list the POIs flat, no redundant headers.
+            localEntries = ns.PlaceList.FlatEntries(localFiltered)
         end
-    else
-        -- Single zone (or smaller): list the POIs flat, no redundant headers.
-        localEntries = ns.PlaceList.FlatEntries(localFiltered)
-    end
 
-    local globalEntries
-    if grouped then
-        globalEntries, globalFiltered = ns.PlaceList.WorldEntries(globalFiltered)
-    else
-        globalEntries = ns.PlaceList.FlatEntries(globalFiltered)
-    end
+        local globalEntries
+        if grouped then
+            globalEntries, globalFiltered = ns.PlaceList.WorldEntries(globalFiltered)
+        else
+            globalEntries = ns.PlaceList.FlatEntries(globalFiltered)
+        end
 
-    -- 'This zone' already covers the viewed continent, so drop any
-    -- global group whose continent matches it.
-    if grouped and viewedMapID then
-        for i = #globalEntries, 1, -1 do
-            local e = globalEntries[i]
-            if e.type == "group" and e.ancestorMapID == viewedMapID then
-                tremove(globalEntries, i)
+        -- 'This zone' already covers the viewed continent, so drop any
+        -- global group whose continent matches it.
+        if grouped and viewedMapID then
+            for i = #globalEntries, 1, -1 do
+                local e = globalEntries[i]
+                if e.type == "group" and e.ancestorMapID == viewedMapID then
+                    tremove(globalEntries, i)
+                end
             end
         end
-    end
 
-    -- Ghost/Tab picks the first NAME whose lowercase prefix matches the
-    -- typed text, so a fuzzy-winning non-prefix doesn't shadow a slightly
-    -- lower-scored prefix match. Stash a window of candidates here.
-    local CANDIDATE_CAP = 12
-    local candidates = SEARCH_SCRATCH.candidateNames
-    wipe(candidates)
-    if localFiltered then
-        for i = 1, mmin(#localFiltered, CANDIDATE_CAP) do
-            if localFiltered[i] and localFiltered[i].name then
-                candidates[#candidates + 1] = localFiltered[i].name
+        -- Ghost/Tab picks the first NAME whose lowercase prefix matches the
+        -- typed text, so a fuzzy-winning non-prefix doesn't shadow a slightly
+        -- lower-scored prefix match. Stash a window of candidates here.
+        local CANDIDATE_CAP = 12
+        local candidates = SEARCH_SCRATCH.candidateNames
+        wipe(candidates)
+        if localFiltered then
+            for i = 1, mmin(#localFiltered, CANDIDATE_CAP) do
+                if localFiltered[i] and localFiltered[i].name then
+                    candidates[#candidates + 1] = localFiltered[i].name
+                end
             end
         end
-    end
-    for i = 1, mmin(#globalFiltered, CANDIDATE_CAP) do
-        if globalFiltered[i] and globalFiltered[i].name then
-            candidates[#candidates + 1] = globalFiltered[i].name
+        for i = 1, mmin(#globalFiltered, CANDIDATE_CAP) do
+            if globalFiltered[i] and globalFiltered[i].name then
+                candidates[#candidates + 1] = globalFiltered[i].name
+            end
         end
-    end
-    panel.topResultCandidates = candidates
-    panel.topResultName = candidates[1]
+        panel.topResultCandidates = candidates
+        panel.topResultName = candidates[1]
 
-    list:Render({
-        query = text, pinned = pinned,
-        localEntries = localEntries,
-        localLabel = viewedInfo and L["MAP_SECTION_THIS_ZONE_NAMED"]:format(viewedInfo.name) or L["MAP_SECTION_THIS_ZONE"],
-        globalEntries = globalEntries, globalLabel = L["MAP_SECTION_ACROSS_WORLD"],
-    })
+        list:Render({
+            query = text, pinned = pinned,
+            localEntries = localEntries,
+            localLabel = viewedInfo and L["MAP_SECTION_THIS_ZONE_NAMED"]:format(viewedInfo.name) or L["MAP_SECTION_THIS_ZONE"],
+            globalEntries = globalEntries, globalLabel = L["MAP_SECTION_ACROSS_WORLD"],
+        })
 
-    -- Behind a page (the GPS) the results are hidden, and so is their empty line.
-    -- Read from the entries drawn: same-named zones leave globalFiltered for
-    -- their one header.
-    if activePage == nil and (not pinned or #pinned == 0)
-       and #localEntries == 0 and #globalEntries == 0 then
-        panel.emptyMsg:SetText("|cff999999" .. L["MAP_NO_MATCHES"] .. "|r")
-        panel.emptyMsg:Show()
+        -- Behind a page (the GPS) the results are hidden, and so is their empty line.
+        -- Read from the entries drawn: same-named zones leave globalFiltered for
+        -- their one header.
+        if activePage == nil and (not pinned or #pinned == 0)
+           and #localEntries == 0 and #globalEntries == 0 then
+            panel.emptyMsg:SetText("|cff999999" .. L["MAP_NO_MATCHES"] .. "|r")
+            panel.emptyMsg:Show()
+        end
+        restoreScroll()
     end
-    restoreScroll()
+    MapRun.Start({ text = text, aliasMatches = aliasMatches, onDone = Render })
 end
 
 -- The open query again, once a source it searched has finished loading.

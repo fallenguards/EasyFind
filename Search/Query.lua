@@ -314,6 +314,8 @@ end
 
 function Search:OnSearchTextChanged(text, force, rowsOnly)
     CancelSearchRun()
+    -- The map tab's run in flight shares the map scorer's tables: it waits.
+    if ns.MapTab and ns.MapTab.YieldToBar then ns.MapTab.YieldToBar() end
     -- Anything but a rows-only rerun may have changed what the map pass reads.
     if not rowsOnly then MapPassStale() end
     pendingSliceText, pendingSliceForce, pendingSliceRowsOnly = text, force, rowsOnly

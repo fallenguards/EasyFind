@@ -260,6 +260,11 @@ end
 function MapSearch:IsGlobalSearchActive()
     return Search.isGlobalSearch
 end
+
+-- A sliced map tab run stopped inside a search puts the mode back.
+function MapSearch.SetGlobalSearchActive(on)
+    Search.isGlobalSearch = on
+end
 Search.rareTrackCache = Search.rareTrackCache or {}
 Search.rareDeadGUIDs = Search.rareDeadGUIDs or {}
 Search.rareTrackMapID = Search.rareTrackMapID
