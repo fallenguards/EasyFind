@@ -114,6 +114,9 @@ local dead = {}
 -- (second names, a score bonus, non-ASCII text), so it is never "rest".
 local special = {}
 local nextSerial = 0
+-- The serials "live" handed out: its restart clears only these (walking
+-- every slotEntry with a saved-range test per serial held a frame 60 ms).
+local liveSids = {}
 local deadCount = 0
 local compactScheduled = false
 
@@ -456,6 +459,7 @@ local function IndexEntry(data)
         nextSerial = nextSerial + 1
         sid = nextSerial
         e = sid
+        liveSids[#liveSids + 1] = sid
     end
     serials[data] = sid
     slotEntry[sid] = data
@@ -514,10 +518,17 @@ local function IndexEntry(data)
     entryMask[sid] = m
 end
 
+-- The last segment found first: a provider's removals come in one run.
+local lastSaved
 local function InSaved(sid)
+    local seg = lastSaved
+    if seg and sid > seg.base and sid <= seg.base + seg.cap then return seg end
     for i = 1, #savedRanges do
-        local seg = savedRanges[i]
-        if sid > seg.base and sid <= seg.base + seg.cap then return seg end
+        seg = savedRanges[i]
+        if sid > seg.base and sid <= seg.base + seg.cap then
+            lastSaved = seg
+            return seg
+        end
     end
     return nil
 end
@@ -544,21 +555,23 @@ local function Restart()
         wipe(dead)
         nextSerial = 0
     else
-        for sid, data in pairs(slotEntry) do
-            if not InSaved(sid) then
-                slotEntry[sid], dead[sid], entryMask[sid], special[sid] = nil, nil, nil, nil
-                if serials[data] == sid then serials[data] = nil end
-            end
+        -- Saved segments clear their own rows (RemoveRows).
+        for i = 1, #liveSids do
+            local sid = liveSids[i]
+            local data = slotEntry[sid]
+            if data and serials[data] == sid then serials[data] = nil end
+            slotEntry[sid], dead[sid], entryMask[sid], special[sid] = nil, nil, nil, nil
         end
         local n = 0
         for i = 1, #lootIdx do
-            if InSaved(lootIdx[i]) then
+            if slotEntry[lootIdx[i]] then
                 n = n + 1
                 lootIdx[n] = lootIdx[i]
             end
         end
         for i = #lootIdx, n + 1, -1 do lootIdx[i] = nil end
     end
+    wipe(liveSids)
     deadCount = 0
     builtCount = 0
     dirty = false
@@ -849,6 +862,7 @@ local function Unlist(list, seg)
     for i = #list, 1, -1 do
         if list[i] == seg then table.remove(list, i) end
     end
+    if lastSaved == seg then lastSaved = nil end
 end
 
 -- The segment's rows forget their serials; its strings go with it.

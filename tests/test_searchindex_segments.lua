@@ -195,6 +195,44 @@ function tests.droppedAndRebuiltSegment_findsTheSame()
     H.assertNil(Index:SegmentSnapshot("toy"), "no snapshot of a segment with a dead row")
 end
 
+-- Live rebuilt after a removal (the deferred compaction): every saved
+-- segment's rows keep their serials, and the search finds what one index
+-- over the rows left finds.
+function tests.liveRestart_keepsTheSegmentsRows()
+    local rows, mounts, toys = Corpus()
+    local Database, Index = NewEngine(rows)
+    Index:BuildSegment("mount", mounts)
+    Index:BuildSegment("toy", toys)
+    Run(Database, true)
+    for i = #rows, 1, -1 do
+        if rows[i].name == "Hearthstone" then
+            Index:NoteRemoved(rows[i])
+            table.remove(rows, i)
+        end
+    end
+    Index:NoteCompacted(#rows)
+    Index:MarkDirty()
+    local rest = {}
+    for _, r in ipairs((Corpus())) do
+        if r.name ~= "Hearthstone" then rest[#rest + 1] = r end
+    end
+    Same(Run((NewEngine(rest)), true), Run(Database, true), "after live's rebuild")
+    H.assertNotNil(Index:SegmentSnapshot("mount"), "the mount segment's rows kept their serials")
+    H.assertNotNil(Index:SegmentSnapshot("toy"), "and the toy segment's")
+end
+
+-- The rebuild clears live's own serials only: a walk over every serial with
+-- a saved-range test each held a retail frame 60 ms (2026-12-13).
+function tests.liveRestart_walksOnlyLivesSerials()
+    local f = assert(io.open(H.ADDON_ROOT .. "/Database/SearchIndex.lua", "rb"))
+    local src = f:read("*a"):gsub("\r\n", "\n")
+    f:close()
+    local at = assert(src:find("local function Restart()", 1, true))
+    local body = src:sub(at, assert(src:find("\nend\n", at, true)))
+    H.assertTrue(body:find("pairs(slotEntry)", 1, true) == nil, "no walk over every serial")
+    H.assertTrue(body:find("InSaved", 1, true) == nil, "no saved-range test per serial")
+end
+
 local function MountSnapshot()
     local rows, mounts = Corpus()
     local _, Index = NewEngine(rows)
