@@ -323,11 +323,20 @@ function Search:OnSearchTextChanged(text, force, rowsOnly)
     runEnded = false
     local handle = Utils.RunSliced(RunPendingSearch, SearchRunEnded, 6, "search")
     if not runEnded then sliceHandle = handle end
+    -- The Searching line's wait starts here, not at a draw: a slow run draws
+    -- nothing until its rows.
+    if sliceHandle then ns.ResultRender:IsSearching() end
 end
 
 -- A sliced run is paused between slices (dev probes wait for it).
 function Search:IsSearchRunning()
     return sliceHandle ~= nil
+end
+
+-- A run in flight, asked from outside it: its rows are still on the way.
+-- Its own paint is drawing them.
+function Search:IsAwaitingRun()
+    return sliceHandle ~= nil and coroutine.running() ~= sliceCo
 end
 
 local topBuf = {}   -- the top-15 selection's scratch

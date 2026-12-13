@@ -1,8 +1,9 @@
 -- The results window's Searching line (Search/Results/Render/Core.lua):
--- while a provider or the login warm-up still has rows on the way to a
--- typed search, the footer says Searching with dots that move, once that
--- has lasted past its delay; a quick load shows nothing, an empty list
--- shows the window with the line alone, and the rows' arrival repaints.
+-- while the search's run, a provider or the login warm-up still has rows on
+-- the way to a typed search, the footer says Searching with dots that move,
+-- once that has lasted past its delay; a quick load shows nothing, an empty
+-- list shows the window with the line alone, drawn without a new search (it
+-- would cancel the run in flight), and the rows' arrival repaints.
 local H = require("Harness")
 
 local function FontString()
@@ -51,11 +52,14 @@ local function World(opts)
     end
     env.EasyFind = { db = { fontSize = 1 } }
     local ns = H.newNs(env)
-    local w = { env = env, typed = "bran", pending = opts.pending, warming = false, newer = nil, refreshes = 0 }
+    local w = { env = env, typed = "bran", pending = opts.pending, running = opts.running, warming = false,
+                newer = nil, refreshes = 0, redraws = 0 }
     local frame = Panel()
     frame.scrollChild, frame.scrollFrame = Panel(), Panel()
     frame.updateFooter, frame.updateFooterHover = FontString(), FontString()
     w.frame = frame
+    local bar = Panel()
+    bar:Show()
     local Render = { MAX_BUTTON_POOL = 50, MAX_DEPTH = 5, Window = {}, HideUnusedResultRow = function() end }
     function Render.HideResults() frame:Hide() end
     w.Render = Render
@@ -64,7 +68,8 @@ local function World(opts)
         GetTypedQuery = function() return w.typed end,
         GetResultsFrame = function() return frame end,
         GetResultButtons = function() return {} end,
-        GetSearchFrame = function() return Panel() end,
+        GetSearchFrame = function() return bar end,
+        IsAwaitingRun = function() return w.running end,
         RefreshActiveSearch = function()
             w.refreshes = w.refreshes + 1
             Render:ShowHierarchicalResults({})
@@ -75,6 +80,10 @@ local function World(opts)
         GetActiveTheme = function() return { resultsPadTop = 4, resultsPadBot = 4, textFaint = { 1, 1, 1 } } end,
         ScaleFont = function() end,
         IsGridShown = function() return false end,
+        RefreshShownResults = function()
+            w.redraws = w.redraws + 1
+            Render:LayoutUpdateFooter(frame)
+        end,
         HideGrids = function() end,
     }
     ns.ResultSecureAttributes, ns.ResultShortcuts, ns.ResultTooltips = {}, {}, {}
@@ -106,7 +115,7 @@ function tests.aSlowLoad_opensTheLineAlone_dotsMove_thenRepaints()
     local w = World({ pending = true, gameWord = "Searching..." })
     w.Render:ShowHierarchicalResults({})
     w.Advance(0.35)
-    H.assertEq(w.refreshes, 1, "one repaint when the delay is up")
+    H.assertEq(w.refreshes, 0, "the delay is up: the line is drawn without a new search")
     H.assertTrue(w.frame:IsShown(), "the window opens for the line")
     H.assertEq(w.Footer(), "Searching.")
     w.Advance(0.35)
@@ -117,10 +126,42 @@ function tests.aSlowLoad_opensTheLineAlone_dotsMove_thenRepaints()
     H.assertEq(w.Footer(), "Searching.")
     w.pending = false
     w.Advance(0.35)
-    H.assertEq(w.refreshes, 2, "the rows in: the search paints again")
+    H.assertEq(w.refreshes, 1, "the rows in: the search paints again")
     H.assertFalse(w.frame:IsShown(), "still nothing found: the window closes")
     w.Advance(2)
-    H.assertEq(w.refreshes, 2, "the ticker stopped")
+    H.assertEq(w.refreshes, 1, "the ticker stopped")
+end
+
+-- After a reload the first search runs sliced for seconds and draws once,
+-- at its end: the wait starts at its dispatch (Search:OnSearchTextChanged
+-- asks IsSearching), and the line shows with nothing drawn yet.
+function tests.aSlowRun_showsTheLineBeforeItDraws()
+    local w = World({ running = true, gameWord = "Searching..." })
+    H.assertFalse(w.Render:IsSearching(), "dispatched: under the delay")
+    H.assertFalse(w.frame:IsShown())
+    w.Advance(0.35)
+    H.assertTrue(w.frame:IsShown(), "the delay is up: the window opens for the line")
+    H.assertEq(w.Footer(), "Searching.")
+    H.assertEq(w.refreshes, 0, "no new search: it would cancel the run in flight")
+    w.Advance(0.35)
+    w.Advance(0.35)
+    H.assertEq(w.Footer(), "Searching...", "the dots move while the run goes on")
+    -- The run's own paint: asked from inside it, the run is not on the way.
+    w.running = false
+    w.Render:ShowHierarchicalResults({})
+    H.assertFalse(w.frame:IsShown(), "the run found nothing: the window closes")
+    w.Advance(1)
+    H.assertEq(w.refreshes, 0, "the run painted itself: no search after it")
+end
+
+function tests.rowsUp_theLineDrawsUnderThem_withoutASearch()
+    local w = World({ running = true, gameWord = "Searching..." })
+    w.frame:Show()
+    w.Render:IsSearching()
+    w.Advance(0.35)
+    H.assertEq(w.redraws, 1, "the shown rows drawn again, with the line")
+    H.assertEq(w.refreshes, 0, "no new search")
+    H.assertEq(w.Footer(), "Searching.")
 end
 
 function tests.theWarmUp_counts_anEmptyBar_neverDoes()

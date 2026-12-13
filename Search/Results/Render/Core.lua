@@ -88,8 +88,8 @@ function Render:RestoreHoveredRow()
     end
 end
 
--- Rows still loading for a typed search: Searching with moving dots,
--- after a delay so a quick load shows nothing.
+-- Rows still loading for a typed search (its run, a provider, the warm-up):
+-- Searching with moving dots, after a delay so a quick load shows nothing.
 local SEARCHING_AFTER_S = 0.3
 local SEARCHING_TICK_S = 0.35
 local searching = { dots = 1 }
@@ -97,8 +97,19 @@ local searching = { dots = 1 }
 local function RowsOnTheWay()
     if Search:GetTypedQuery() == "" then return false end
     local engine, db = ns.SearchEngine, ns.Database
-    return (engine and engine.HasPendingProviders and engine:HasPendingProviders())
+    return Search:IsAwaitingRun()
+        or (engine and engine.HasPendingProviders and engine:HasPendingProviders())
         or (db and db.IsWarmingProviders and db:IsWarmingProviders()) or false
+end
+
+-- The line drawn without a search: a new one would cancel the run in flight.
+local function DrawSearchingLine()
+    local bar = Search:GetSearchFrame()
+    if not (bar and bar:IsShown()) then return end
+    local frame = Search:GetResultsFrame()
+    if not (frame and frame:IsShown()) then return Render:ShowSearchingOnly() end
+    if Results:IsGridShown() then return end
+    Results:RefreshShownResults(true)
 end
 
 local function SearchingText()
@@ -123,11 +134,11 @@ local function SearchingTick()
         footer:SetText(footer.efText)
     elseif searching.waiting and GetTime() - searching.since >= SEARCHING_AFTER_S then
         searching.waiting = nil
-        Search:RefreshActiveSearch(true)
+        DrawSearchingLine()
     end
 end
 
--- The ticker repaints once when the delay is up, again when rows land.
+-- The ticker draws the line when the delay is up, repaints when rows land.
 function Render:IsSearching()
     if not RowsOnTheWay() then
         searching.since, searching.waiting = nil, nil
