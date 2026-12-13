@@ -106,8 +106,12 @@ local function NewTally(gold)
     return { gold = gold or 0, bags = 0, bank = 0, warband = 0, mail = 0, gear = 0, unknown = 0, total = 0 }
 end
 
+-- Every character's every item priced once per estimator: a sliced run
+-- (the net worth rows' populate, a page drawn in the bar's search) pauses
+-- in it; at once it held a retail frame 16 ms (2026-12-13).
 local function AddCells(t, field, cells, est, de, enchanter)
-    for _, cell in ipairs(cells) do
+    for i, cell in ipairs(cells) do
+        if i % 64 == 0 then Utils.SliceCheckpoint() end
         local value = StackValue(cell, est, de, enchanter)
         if value then t[field] = t[field] + value else t.unknown = t.unknown + 1 end
     end

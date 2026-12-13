@@ -862,34 +862,36 @@ local function SetHeader(n, name)
     return e
 end
 
+-- Kept once whole: a sliced search stopped mid-build keeps nothing.
 local function PageRows(def)
     local list = Data.List()
     if page.def == def and page.list == list then return page.rows end
-    page.def, page.list = def, list
+    local rows
     if def.charView == "list" then
-        page.rows = AltsPage(list)
+        rows = AltsPage(list)
     elseif def.charView == "chars" then
-        page.rows = CharactersPage(list)
+        rows = CharactersPage(list)
     elseif def.charView == "profs" then
-        page.rows = ProfessionsPage(list)
+        rows = ProfessionsPage(list)
     elseif def.charView == "money" then
-        page.rows = MoneyPage(list)
+        rows = MoneyPage(list)
     elseif def.charView == "rested" then
-        page.rows = RestedPage(list)
+        rows = RestedPage(list)
     elseif def.charView == "worth" then
-        page.rows = WorthPage()
+        rows = WorthPage()
     elseif def.charView == "lockouts" then
-        page.rows = LockoutsPage(def.charKey and { Data.Get(def.charKey) } or list)
+        rows = LockoutsPage(def.charKey and { Data.Get(def.charKey) } or list)
     elseif def.charView == "mail" then
-        page.rows = MailPage(def.charKey and { Data.Get(def.charKey) } or list)
+        rows = MailPage(def.charKey and { Data.Get(def.charKey) } or list)
     elseif def.charView == "upgrades" then
         -- @upgrades alone: the character played now.
-        page.rows = ns.Upgrades.Rows(Data.Get(def.charKey or ns.CurrentCharacterKey()))
+        rows = ns.Upgrades.Rows(Data.Get(def.charKey or ns.CurrentCharacterKey()))
     else
         local entry = Data.Get(def.charKey)
-        page.rows = entry and CharacterPage(def, entry) or {}
+        rows = entry and CharacterPage(def, entry) or {}
     end
-    return page.rows
+    page.def, page.list, page.rows = def, list, rows
+    return rows
 end
 
 -- The pages built again when shown next (@upgrades judged anew).

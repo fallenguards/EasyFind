@@ -134,5 +134,25 @@ function tests.tooltip_byPlace_thenEachAddon()
     H.assertTrue(text:find("=34100", 1, true) ~= nil and text:find("=47400", 1, true) ~= nil, "a line per addon")
 end
 
+-- Pricing every item pauses in a sliced run (16 ms at once on retail,
+-- 2026-12-13); a character page stopped mid-build is not kept as built.
+function tests.pricing_pausesInASlicedRun_aPageKeptOnlyWhole()
+    local function Read(path)
+        local f = assert(io.open(H.ADDON_ROOT .. "/" .. path, "rb"))
+        local src = f:read("*a"):gsub("\r\n", "\n")
+        f:close()
+        return src
+    end
+    local src = Read("Search/NetWorth.lua")
+    local at = assert(src:find("local function AddCells(", 1, true))
+    local body = src:sub(at, assert(src:find("\nend\n", at, true)))
+    H.assertTrue(body:find("Utils.SliceCheckpoint()", 1, true) ~= nil, "a pause in the pricing loop")
+    src = Read("Search/Characters.lua")
+    at = assert(src:find("local function PageRows(def)", 1, true))
+    body = src:sub(at, assert(src:find("\nend\n", at, true)))
+    local keyAt = assert(body:find("page.def, page.list, page.rows = def, list, rows", 1, true))
+    H.assertTrue(keyAt > assert(body:find("rows = WorthPage()", 1, true)), "the page kept after it is built")
+end
+
 local pass, fail, failures = H.runSuite("NetWorth", tests)
 return { pass = pass, fail = fail, failures = failures }
