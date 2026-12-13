@@ -644,6 +644,8 @@ function Search:CreateSearchFrame()
         -- Clicking back into the box must drop any toolbar keyboard focus, or the
         -- focused button's locked highlight (apps grid) stays lit.
         if searchFrame.ClearToolbarFocus then searchFrame.ClearToolbarFocus() end
+        -- Extensions hear it too (MINOR 19): what they hold stale is read again now.
+        if EasyFind.API and EasyFind.API.Fire then EasyFind.API.Fire("easyfind", "searchFocused") end
         -- FOCUS is the search-intent signal (never login, never mere
         -- always-show visibility). First focus warms the provider universe
         -- (staggered, one per frame; the chain ends in WarmSearchHotPath),

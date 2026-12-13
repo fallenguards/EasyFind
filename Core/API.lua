@@ -1741,7 +1741,10 @@ function API.CallAction(id, name, ...)
     return Results(Utils.Unsliced(xpcall, own[name], Report, ...))
 end
 
--- fn(...) runs each time the extension fires the event.
+-- fn(...) runs each time the extension fires the event. EasyFind's own
+-- (id "easyfind"): trackerChanged, mapFiltersChanged, mapTextSizeChanged,
+-- searchFocused (MINOR 19: the player put the cursor in the search bar, the
+-- moment to read again what an extension let go stale).
 function API.On(id, event, fn)
     CheckName("On", "id", id)
     CheckName("On", "event", event)
