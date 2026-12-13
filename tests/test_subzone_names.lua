@@ -38,6 +38,8 @@ local function loadSubzones(areas, areaNames, maps, children, categories, own, t
     env.GetMapInfo = function(id) return maps[id] end
     env.GetMapChildrenInfo = function(id) return children[id] end
     env.PreparePOI = function(poi) return poi end
+    -- The file's own Utils: the list is built with pauses in a sliced run.
+    env.Utils = { SliceCheckpoint = function() end }
     assert(load(slice(read("MapSearch/Search/Scanners.lua"), "local subzones", "\nfunction MapSearch:GetStaticLocations"),
         "=Scanners.lua subzones", "t", env))()
     local sources = read("MapSearch/Search/Sources.lua")

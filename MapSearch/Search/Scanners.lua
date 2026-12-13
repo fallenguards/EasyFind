@@ -137,6 +137,8 @@ function MapSearch:ScanAllFlightMasters()
                             tinsert(allNodes, node)
                         end
                     end
+                    -- Kept once whole; whole at once, the first map search's frame held it 50 ms.
+                    Utils.SliceCheckpoint()
                 end
                 if mt ~= Enum.UIMapType.Dungeon and mt ~= Enum.UIMapType.Micro and mt ~= Enum.UIMapType.Orphan then
                     collectFromMaps(child.mapID, depth + 1)
@@ -260,10 +262,13 @@ function MapSearch:GetSubzones()
             packed.mask[n] = bor(LetterMask(lower), kwMask)
         end
     end
+    -- Built once a session; a sliced search (the map tab's, the bar's)
+    -- pauses here: whole, it held the map's opening frame 11 ms (2026-12-13).
     if areas and GetAreaInfo then
         for mapID, list in pairs(areas) do
             local info = GetMapInfo(mapID)
             for i = 1, #list, 3 do Add(mapID, info, list[i], i) end
+            Utils.SliceCheckpoint()
         end
     end
     -- The towns the area lists lack (Shady Rest Inn, Stormwind Harbor), as
@@ -274,8 +279,11 @@ function MapSearch:GetSubzones()
         for _, list in pairs(areas or {}) do
             for i = 1, #list, 3 do listed[list[i]] = true end
         end
+        local k = 0
         for area, p in pairs(towns) do
             if not listed[area] and p.m and p.x then Add(p.m, GetMapInfo(p.m), area, 1, { area, p.x, p.y }) end
+            k = k + 1
+            if k % 64 == 0 then Utils.SliceCheckpoint() end
         end
     end
     subzones = packed
