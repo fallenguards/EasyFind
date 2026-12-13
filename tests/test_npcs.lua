@@ -976,6 +976,31 @@ function tests.shippedCatalog_readInPlace()
     end
 end
 
+-- Their indexes made ahead for an extension that will ask (API
+-- WarmCreatureIndex): made in its first ask they held a retail frame 42 ms
+-- (2026-12-13). Each is set only once whole, so an ask during a sliced
+-- build never reads half of one.
+function tests.theAsksIndexes_madeAheadAndSetOnlyWhole()
+    local _, N = fresh()
+    N.WarmIndexes()
+    H.assertEq(N.NamedOn("hogger", { [1429] = true }), 448, "made ahead")
+    H.assertTrue(N.HasID(1076))
+    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/Npcs.lua", "rb"))
+    local src = f:read("*a"):gsub("\r\n", "\n")
+    f:close()
+    for _, fn in ipairs({ "IndexNames", "IndexIDs" }) do
+        local at = assert(src:find("local function " .. fn .. "()", 1, true), fn)
+        local body = src:sub(at, assert(src:find("\nend\n", at, true)))
+        H.assertTrue(body:find("SliceCheckpoint()", 1, true) ~= nil, fn .. " pauses in a sliced run")
+        H.assertTrue(body:find("if not by", 1, true) ~= nil and not body:find("\n    by", 1, true),
+            fn .. " sets its index only at the end")
+    end
+    local api = io.open(H.ADDON_ROOT .. "/Core/API.lua", "rb")
+    local apiSrc = api:read("*a")
+    api:close()
+    H.assertTrue(apiSrc:find("function API.WarmCreatureIndex()", 1, true) ~= nil, "the extension's way to ask")
+end
+
 -- For an extension asking what EasyFind lists (API.HasRow, HasCreature):
 -- a creature by name, any case, with a spot on one of the maps gives its
 -- id, an instance spot standing at its entrance; same-named creatures are

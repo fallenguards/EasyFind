@@ -639,21 +639,26 @@ end
 -- An extension asking what EasyFind lists (API.HasRow, HasCreature):
 -- the id of a creature so named, any case, with a spot on one of the
 -- maps (a set), and whether an id is in the catalog. Thousands of asks
--- come at one load, so both read indexes made on the first.
+-- come at one load, so both read indexes, made in the idle slices for an
+-- extension that will ask (API.WarmCreatureIndex) or by the first ask; each
+-- is set only once whole.
+-- Made at once in the first ask they held a retail frame 42 ms (2026-12-13).
 local byLow, nextSame, byID
 local function IndexNames()
-    byLow, nextSame = {}, {}
+    local names, same = {}, {}
     local low, at, tail = N.low, N.at, {}
     for i = 1, N.n do
         local name = ssub(low, At(at, i), At(at, i + 1) - 2)
-        local first = byLow[name]
+        local first = names[name]
         if first then
-            nextSame[tail[first]] = i
+            same[tail[first]] = i
             tail[first] = i
         else
-            byLow[name], tail[i] = i, i
+            names[name], tail[i] = i, i
         end
+        if i % 1024 == 0 then SliceCheckpoint() end
     end
+    if not byLow then byLow, nextSame = names, same end
 end
 
 function N.NamedOn(name, maps)
@@ -672,12 +677,24 @@ function N.NamedOn(name, maps)
 end
 
 -- The catalog index of a creature id, or nil.
-local function IndexOfID(npcID)
-    if not byID then
-        byID = {}
-        for i = 1, N.n do byID[Rec.id(i)] = i end
+local function IndexIDs()
+    local ids = {}
+    for i = 1, N.n do
+        ids[Rec.id(i)] = i
+        if i % 2048 == 0 then SliceCheckpoint() end
     end
+    if not byID then byID = ids end
+end
+
+local function IndexOfID(npcID)
+    if not byID then IndexIDs() end
     return byID[npcID]
+end
+
+function N.WarmIndexes()
+    if not Load() then return end
+    if not byLow then IndexNames() end
+    if not byID then IndexIDs() end
 end
 
 function N.HasID(npcID)

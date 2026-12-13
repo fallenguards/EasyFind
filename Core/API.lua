@@ -1652,6 +1652,17 @@ function API.HasRow(name, mapID)
     return false
 end
 
+-- An extension about to ask HasRow or HasCreature many times: their
+-- indexes are made in the idle slices from now (MINOR 19), not in its
+-- first ask's frame.
+function API.WarmCreatureIndex()
+    local npcs = ns.Npcs
+    if not (npcs and npcs.WarmIndexes) then return end
+    Utils.RunSliced(npcs.WarmIndexes, function(ok, err)
+        if not ok then Utils.ErrorHandler(err) end
+    end, 2, "npcIndex")
+end
+
 -- Whether the loaded creature catalog has the creature (MINOR 6).
 function API.HasCreature(npcID)
     local npcs = ns.Npcs
