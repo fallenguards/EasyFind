@@ -10536,13 +10536,14 @@ function Utils.PinMenuRows(isPinned, onPin, onGuide, onAddAlias, extra)
         extras[#extras + 1] = { text = _G["DELETE"] or "Delete", onClick = extra.onSnippetDelete }
     end
     if extra and extra.onClipSaveSnippet then
-        extras[#extras + 1] = { text = L["CTX_CLIP_SAVE_SNIPPET"], onClick = extra.onClipSaveSnippet }
+        extras[#extras + 1] = { text = L["CTX_CLIP_SAVE_SNIPPET"], tooltip = L["CTX_CLIP_SAVE_SNIPPET_TT"],
+                                onClick = extra.onClipSaveSnippet }
     end
     if extra and extra.onClipDelete then
-        extras[#extras + 1] = { text = _G["DELETE"] or "Delete", onClick = extra.onClipDelete }
+        extras[#extras + 1] = { text = _G["DELETE"] or "Delete", tooltip = L["CTX_CLIP_DELETE_TT"], onClick = extra.onClipDelete }
     end
     if extra and extra.onClipClear then
-        extras[#extras + 1] = { text = L["CTX_CLIP_CLEAR"], onClick = extra.onClipClear }
+        extras[#extras + 1] = { text = L["CTX_CLIP_CLEAR"], tooltip = L["CTX_CLIP_CLEAR_TT"], onClick = extra.onClipClear }
     end
     -- Alphabetical within each section (per-locale, since labels are
     -- localized); the separator keeps standard and extra actions apart.

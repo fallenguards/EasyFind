@@ -835,8 +835,10 @@ EasyFind.API.RegisterSearchProvider({
         Opt("clipboardOldestFirst", L["CLIP_OPT_OLDEST_FIRST"], L["CLIP_OPT_OLDEST_FIRST_TT"], RefreshView),
     },
     rows = function() return Clipboard:BuildSearchData() end,
-    -- The entry goes into the chat box, live link and all.
+    -- The entry goes into the chat box, live link and all; the hovered
+    -- row says so in place of its subtext, as every row does.
     select = function(row) if row.clipID then Clipboard:Activate(row.clipID) end end,
+    hint = function(row) return row.clipID and L["HINT_CLIP_ROW"] or nil end,
     -- The detail pane describes a row; without one up, a link entry shows
     -- the link's own tooltip.
     tooltip = function(row, tip)
