@@ -383,7 +383,7 @@ function Results:ShowIconGrid(query)
     -- Cell size from the user's row-height unit; columns fill the width.
     local unit = Results:GetRowUnitHeight()
     local cellSize = mmax(24, unit - CELL_GAP)
-    local width = resultsFrame:GetWidth() - SIDE_PAD * 2
+    local width = Render:ResultsWidth(resultsFrame) - SIDE_PAD * 2
     gridCols = mmax(1, mfloor((width + CELL_GAP) / (cellSize + CELL_GAP)))
     gridRows = mmax(1, EasyFind.db.uiResultsRows or 6)
     rowH = cellSize + CELL_GAP

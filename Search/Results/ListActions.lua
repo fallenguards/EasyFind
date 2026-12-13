@@ -80,7 +80,7 @@ function Strip.Layout(resultsFrame, top)
         frame = CreateFrame("Frame", nil, resultsFrame)
         Strip.frame = frame
     end
-    local room = mmax(1, resultsFrame:GetWidth() - INSET * 2)
+    local room = mmax(1, ns.ResultRender:ResultsWidth(resultsFrame) - INSET * 2)
     local x, line = 0, 0
     for i = 1, n do
         local cell = Cell(frame, i)

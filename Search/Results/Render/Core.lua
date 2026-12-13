@@ -193,7 +193,8 @@ function Render:LayoutUpdateFooter(resultsFrame)
     -- Both insets clear the window's bottom corner curves (half the bar's
     -- height, as the font size sets it); the text is left-justified from there.
     local bar = Search:GetSearchFrame()
-    local inset = (bar and bar:GetHeight() or 0) / 2 + ns.UPDATE_NOTICE_SIDE_GAP
+    local corner = bar and bar:GetHeight() * bar:GetEffectiveScale() / resultsFrame:GetEffectiveScale() / 2 or 0
+    local inset = corner + ns.UPDATE_NOTICE_SIDE_GAP
     footer:SetPoint("BOTTOMLEFT", resultsFrame, "BOTTOMLEFT", inset, ns.UPDATE_NOTICE_BOTTOM_PAD)
     footer:SetPoint("BOTTOMRIGHT", resultsFrame, "BOTTOMRIGHT", -inset, ns.UPDATE_NOTICE_BOTTOM_PAD)
     footer:Show()
@@ -216,6 +217,30 @@ function Render:LayoutUpdateFooter(resultsFrame)
     return band
 end
 
+-- The window's width: the bar's, which it hangs from edge to edge, read
+-- from the bar, whose width is set. The window's own reads 0 until the game
+-- lays it out: rows drawn right after a reload came out zero wide, icons
+-- and numbers piled at its left edge (2026-12-14).
+function Render:ResultsWidth(resultsFrame)
+    local bar = Search:GetSearchFrame()
+    if not bar then return resultsFrame:GetWidth() end
+    return bar:GetWidth() * bar:GetEffectiveScale() / resultsFrame:GetEffectiveScale()
+end
+
+-- The dropdown hangs from the bar's two edges, above or below it: its width
+-- is the bar's on every path, so nothing in it sits apart between draws.
+function Render:AnchorResultsFrame(resultsFrame)
+    local bar = Search:GetSearchFrame()
+    resultsFrame:ClearAllPoints()
+    if EasyFind.db.uiResultsAbove then
+        resultsFrame:SetPoint("BOTTOMLEFT", bar, "TOPLEFT")
+        resultsFrame:SetPoint("BOTTOMRIGHT", bar, "TOPRIGHT")
+    else
+        resultsFrame:SetPoint("TOPLEFT", bar, "BOTTOMLEFT")
+        resultsFrame:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT")
+    end
+end
+
 -- Open the dropdown to fit `totalContentHeight` of content (viewport capped
 -- at maxVisibleHeight), wire the scroll machinery, and wrap the rounded
 -- container around bar + dropdown in either orientation. ONE owner for the
@@ -236,7 +261,7 @@ function Render:ApplyResultsFrameLayout(resultsFrame, totalContentHeight,
     end
 
     resultsFrame:SetHeight(padT + padB + visibleHeight)
-    resultsFrame.scrollChild:SetWidth(resultsFrame:GetWidth() - scrollInset)
+    resultsFrame.scrollChild:SetWidth(Render:ResultsWidth(resultsFrame) - scrollInset)
     resultsFrame.scrollChild:SetHeight(totalContentHeight)
 
     resultsFrame.scrollFrame:ClearAllPoints()
@@ -258,12 +283,7 @@ function Render:ApplyResultsFrameLayout(resultsFrame, totalContentHeight,
     -- container wraps the bar and dropdown in either orientation.
     local belowMode = not EasyFind.db.uiResultsAbove
     local roundedTheme = Results:GetActiveTheme().searchBarRounded
-    resultsFrame:ClearAllPoints()
-    if belowMode then
-        resultsFrame:SetPoint("TOP", Search:GetSearchFrame(), "BOTTOM", 0, 0)
-    else
-        resultsFrame:SetPoint("BOTTOM", Search:GetSearchFrame(), "TOP", 0, 0)
-    end
+    Render:AnchorResultsFrame(resultsFrame)
 
     -- In rounded mode the resultsFrame backdrop is owned by the
     -- container; clear its own and hide any bg atlas so the unified
@@ -319,7 +339,7 @@ local function LayoutRow(owner, resultRow, i, st)
     local padL = st.theme.resultsPadLeft or 10
     local entryRowH = EstimateRowHeight(entry, st)
     local rowContentTop = st.yOffset
-    resultRow:SetSize(st.resultsFrame:GetWidth() - padL * 2 - st.scrollInset, entryRowH)
+    resultRow:SetSize(Render:ResultsWidth(st.resultsFrame) - padL * 2 - st.scrollInset, entryRowH)
     resultRow:ClearAllPoints()
     resultRow:SetPoint("TOPLEFT", st.resultsFrame.scrollChild, "TOPLEFT", padL, -st.yOffset)
     st.rowIndex = i
@@ -909,17 +929,6 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
             resultsFrame:SetClipsChildren(false)
         end
     end
-    -- Rounded search/results use one shared silhouette whether results
-    -- open above or below, so the dropdown must match the bar width.
-    -- The dropdown is the bar's width whatever the skin: it reads as one
-    -- window continuing below the bar.
-    if Search:GetSearchFrame() then
-        resultsFrame:SetWidth(Search:GetSearchFrame():GetWidth())
-    else
-        local customW = EasyFind.db.uiResultsWidth
-        resultsFrame:SetWidth((customW and customW > 1) and customW or theme.resultsWidth)
-    end
-
     wipe(SCRATCH.visible)
     wipe(SCRATCH.currencyInfoCache)
     local visible = SCRATCH.visible

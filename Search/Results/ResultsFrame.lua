@@ -48,8 +48,7 @@ end
 function Results:CreateResultsFrame()
     resultsFrame = CreateFrame("Frame", "EasyFindResultsFrame", Search:GetSearchFrame(), "BackdropTemplate")
     Search:SetResultsFrame(resultsFrame)
-    resultsFrame:SetWidth(380)  -- Wide to accommodate tree indentation
-    resultsFrame:SetPoint("TOP", Search:GetSearchFrame(), "BOTTOM", 0, 2)
+    Render:AnchorResultsFrame(resultsFrame)
     resultsFrame:SetFrameStrata("LOW")
     resultsFrame:SetFrameLevel(Search:GetSearchFrame():GetFrameLevel() + 1)
     -- NOTE: stack-strata updates live inside the SetScript("OnShow"/

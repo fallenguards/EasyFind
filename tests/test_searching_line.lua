@@ -28,10 +28,15 @@ local function Panel()
     function f.Show() shown = true end
     function f.Hide() shown = false end
     function f.IsShown() return shown end
-    function f.GetWidth() return 300 end
+    function f.GetWidth() return f.width or 300 end
     function f.GetHeight() return f.height or 0 end
     function f.SetHeight(_, h) f.height = h end
-    for _, m in ipairs({ "SetWidth", "ClearAllPoints", "SetPoint", "SetVerticalScroll", "SetBackdrop" }) do f[m] = function() end end
+    function f.GetEffectiveScale() return 1 end
+    f.points, f.widthsSet = {}, 0
+    function f.ClearAllPoints() f.points = {} end
+    function f.SetPoint(_, point, rel, relPoint) f.points[point] = { rel, relPoint } end
+    function f.SetWidth() f.widthsSet = f.widthsSet + 1 end
+    for _, m in ipairs({ "SetVerticalScroll", "SetBackdrop" }) do f[m] = function() end end
     return f
 end
 
@@ -204,6 +209,59 @@ function tests.theLine_startsPastTheCornerCurve()
     H.assertEq(left[1], 23, "half the bar's height and the gap")
     H.assertEq(left[2], 9, "clear of the bottom edge")
     H.assertEq(w.frame.updateFooter.points.BOTTOMRIGHT[1], -23)
+end
+
+-- One x for the line: the window hangs from the bar's edges on every path,
+-- the line alone included, and nothing sets its width.
+function tests.theLineAlone_hangsFromTheBarsEdges()
+    local w = World({ running = true })
+    w.Render:IsSearching()
+    w.Advance(0.35)
+    H.assertEq(w.frame.points.TOPLEFT[1], w.bar)
+    H.assertEq(w.frame.points.TOPLEFT[2], "BOTTOMLEFT")
+    H.assertEq(w.frame.points.TOPRIGHT[1], w.bar)
+    H.assertEq(w.frame.points.TOPRIGHT[2], "BOTTOMRIGHT")
+    H.assertEq(w.frame.widthsSet, 0, "no width of its own")
+end
+
+-- Right after a reload the window, anchored to the bar's edges but not yet
+-- laid out, reads 0 wide: rows sized from it piled their icons and numbers
+-- at its left edge with no room for names (2026-12-14). Its width comes
+-- from the bar, in the window's own scale.
+function tests.theWindowsWidth_isTheBarsEvenBeforeItIsLaidOut()
+    local w = World()
+    w.bar.width = 420
+    w.frame.width = 0
+    H.assertEq(w.Render:ResultsWidth(w.frame), 420)
+    function w.bar.GetEffectiveScale() return 1.2 end
+    H.assertEq(w.Render:ResultsWidth(w.frame), 504, "the bar's width in the window's scale")
+end
+
+function tests.nothingSetsTheResultsWindowsWidth()
+    local bad = {}
+    local p = io.popen('git -C "' .. H.ADDON_ROOT .. '" ls-files "*.lua"')
+    for rel in p:lines() do
+        if not rel:match("^tests/") and not rel:match("^dev/") then
+            local f = io.open(H.ADDON_ROOT .. "/" .. rel, "rb")
+            if f then
+                local n = 0
+                for line in f:lines() do
+                    n = n + 1
+                    if line:find("resultsFrame:SetWidth(", 1, true) or line:find("GetResultsFrame():SetWidth(", 1, true)
+                       or line:find("resultsFrame:SetSize(", 1, true) then
+                        bad[#bad + 1] = rel .. ":" .. n
+                    end
+                    -- Read before the game lays the window out, its own width is 0.
+                    if line:find("resultsFrame:GetWidth()", 1, true) and not line:find("if not bar then", 1, true) then
+                        bad[#bad + 1] = rel .. ":" .. n .. " (reads the window's width: Render:ResultsWidth)"
+                    end
+                end
+                f:close()
+            end
+        end
+    end
+    p:close()
+    H.assertEq(#bad, 0, "the window's width is the bar's (Render:AnchorResultsFrame): " .. table.concat(bad, ", "))
 end
 
 local pass, fail, failures = H.runSuite("SearchingLine", tests)

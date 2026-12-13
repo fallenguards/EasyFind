@@ -2523,16 +2523,6 @@ function Search:UpdateWidth()
         local w = 250 * (EasyFind.db.uiSearchWidth or 1.0)
         searchFrame:SetWidth(w)
     end
-    self:UpdateResultsWidth()
-end
-
-function Search:UpdateResultsWidth()
-    if resultsFrame then
-        local w = EasyFind.db.uiResultsWidth
-        if w and w > 1 then
-            resultsFrame:SetWidth(w)
-        end
-    end
 end
 
 function Search:RefreshResults()

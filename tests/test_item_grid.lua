@@ -71,6 +71,7 @@ local function Grid(sections, setup)
     ns.Results.GetActiveTheme = function() return { resultsPadTop = 4, resultsPadBot = 4 } end
     ns.Results.GetRowUnitHeight = function() return 36 end
     ns.ResultRender.ApplyResultsFrameLayout = function() end
+    ns.ResultRender.ResultsWidth = function(_, frame) return frame:GetWidth() end
     ns.WarbandBankLabel = function() return "Warband Bank" end
     local Data = {}
     local folded = { bank = "bank", bags = "bags", bag = "bag", voucher = "voucher", potion = "potion" }

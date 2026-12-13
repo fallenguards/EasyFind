@@ -694,7 +694,7 @@ function Results:ShowItemGrid(def, query)
     local padB = mmax(theme.resultsPadBot or 0, mfloor((theme.resultsPadBot or 0) * fontScale + 0.5))
 
     local cellSize = mmax(24, Results:GetRowUnitHeight() - CELL_GAP)
-    local width = resultsFrame:GetWidth() - SIDE_PAD * 2
+    local width = Render:ResultsWidth(resultsFrame) - SIDE_PAD * 2
     gridCols = mmax(1, mfloor((width + CELL_GAP) / (cellSize + CELL_GAP)))
     gridRows = mmax(1, EasyFind.db.uiResultsRows or 6)
     rowH = cellSize + CELL_GAP

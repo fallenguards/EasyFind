@@ -30,6 +30,8 @@ local function World()
         return button
     end
     ns.Utils.SetIconTexture = function(tex, icon) tex.icon = icon end
+    ns.ResultRender = ns.ResultRender or {}
+    ns.ResultRender.ResultsWidth = function(_, frame) return frame:GetWidth() end
     H.loadModule("Search/Results/ListActions.lua", env, ns)
     local API = env.EasyFind.API
     API.RegisterExtension({ id = "auctionator", name = "Auctionator", icon = 7 })
