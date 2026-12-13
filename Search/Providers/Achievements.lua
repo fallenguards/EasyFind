@@ -266,18 +266,11 @@ local function ClientHasAchievements()
     return false
 end
 
+-- A data refresh (Search:RefreshActiveSearch): a run of the same text in
+-- flight finishes first. An answer for an older text repaints nothing.
 local function RefreshOpenQuery(expectedQuery)
-    local eb = Search:GetSearchFrame() and Search:GetSearchFrame().editBox
-    if not eb then return end
-    -- Compare against the typed prefix (cursor-position cut), not the
-    -- full editbox text: the autocomplete suffix is selected past the
-    -- cursor and would make the full text mismatch.
-    local full = eb:GetText() or ""
-    local cursor = eb:GetCursorPosition() or #full
-    local typedPrefix = strtrim(full:sub(1, cursor))
-    if not expectedQuery or typedPrefix == expectedQuery then
-        Search:OnSearchTextChanged(typedPrefix, true)
-    end
+    if expectedQuery and strtrim(Search:GetTypedQuery()) ~= expectedQuery then return end
+    Search:RefreshActiveSearch(true)
 end
 
 local function BuildFallbackIndex()

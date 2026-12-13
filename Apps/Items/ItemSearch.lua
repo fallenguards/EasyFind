@@ -20,7 +20,6 @@ local pairs = Utils.pairs or pairs
 local tonumber = tonumber
 local CreateFrame = CreateFrame
 local C_Item = C_Item
-local strtrim = strtrim
 
 local wipe = wipe
 local SliceCheckpoint = Utils.SliceCheckpoint
@@ -128,14 +127,7 @@ local function ScheduleCatalogRefresh()
             ScheduleCatalogRefresh()
             return
         end
-        local Search = ns.Search
-        local sf = Search and Search.GetSearchFrame and Search:GetSearchFrame()
-        local eb = sf and sf.editBox
-        if not eb then return end
-        local full = eb:GetText() or ""
-        local cursor = eb:GetCursorPosition() or #full
-        local typed = strtrim(ssub(full, 1, cursor))
-        if typed ~= "" then Search:OnSearchTextChanged(typed, true) end
+        if ns.Search then ns.Search:RefreshActiveSearch(true) end
     end)
 end
 

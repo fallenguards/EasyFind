@@ -904,12 +904,18 @@ end
 
 local SafeAfter = Utils.SafeAfter
 
+-- Open results refresh: a run of the same text in flight finishes first.
 local function MarkDynamicCategoryDirty(key)
     if ns.Database and ns.Database.MarkDynamicCategoryDirty then
         ns.Database:MarkDynamicCategoryDirty(key)
     end
-    if ns.Search and ns.Search.RebuildOpenResults then
-        ns.Search:RebuildOpenResults()
+    local Search = ns.Search
+    local frame = Search and Search.GetResultsFrame and Search:GetResultsFrame()
+    if not (frame and frame:IsShown()) then return end
+    if Search:GetTypedQuery() == "" and not Search:GetQuickFilter() then
+        ns.Results:ShowEmptyQueryView()
+    else
+        Search:RefreshActiveSearch(true)
     end
 end
 
@@ -1686,11 +1692,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
             if ns.Database and ns.Database.RefreshDynamicCategory then
                 ns.Database:RefreshDynamicCategory("appearanceItems")
             end
-            local frame = ns.Search and ns.Search.GetSearchFrame and ns.Search:GetSearchFrame()
-            local editBox = frame and frame.editBox
-            if editBox and frame:IsShown() and ns.Search.OnSearchTextChanged then
-                ns.Search:OnSearchTextChanged(ns.Search:GetTypedQuery(), true)
-            end
+            if ns.Search and ns.Search.RefreshActiveSearch then ns.Search:RefreshActiveSearch(true) end
         end)
     elseif event == "UPDATE_MACROS" then
         MarkDynamicCategoryDirty("macros")

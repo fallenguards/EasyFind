@@ -122,19 +122,6 @@ function MapRow.SamePlace(learned, mapResults)
     return nil
 end
 -- end of the map row identity
--- Re-run the active search after async data changes (provider loads,
--- item-info arrivals, Database cache resets). A quick-filter browse
--- ("@outfits") has empty text but still needs the re-search once its
--- data finishes loading in the background. rowsOnly: only search rows
--- changed, nothing the map pass reads.
-function Search:RefreshActiveSearch(rowsOnly)
-    local frame = Search:GetSearchFrame()
-    if not (frame and frame:IsShown()) then return end
-    local typed = Search:GetTypedQuery()
-    if typed ~= "" or Search:GetQuickFilter() then
-        Search:OnSearchTextChanged(typed, true, rowsOnly)
-    end
-end
 
 -- The bar's last map pass, for a rerun only search rows asked for (a
 -- provider landing): the same text moments later, no pass since, the
@@ -289,6 +276,9 @@ end
 -- It yields in SearchUI, the index and the item and creature scans.
 local sliceHandle, sliceCo, runEnded
 local pendingSliceText, pendingSliceForce, pendingSliceRowsOnly
+-- A refresh queued behind the run in flight: nil, or whether every one
+-- queued was rows only.
+local refreshQueued
 local function RunPendingSearch()
     sliceCo = coroutine.running()
     runRowsOnly = pendingSliceRowsOnly
@@ -307,13 +297,20 @@ end
 local function SearchRunEnded(ok, err)
     runEnded = true
     sliceHandle = nil
-    if ok then return end
+    local queued = refreshQueued
+    refreshQueued = nil
+    if ok then
+        if queued ~= nil then Search:RefreshActiveSearch(queued) end
+        return
+    end
     if ns.SearchIndex then ns.SearchIndex:ReadCanceled() end
     Utils.ErrorHandler(err)
 end
 
 function Search:OnSearchTextChanged(text, force, rowsOnly)
     CancelSearchRun()
+    -- This run starts after the data change a queued refresh was for.
+    refreshQueued = nil
     -- The map tab's run in flight shares the map scorer's tables: it waits.
     if ns.MapTab and ns.MapTab.YieldToBar then ns.MapTab.YieldToBar() end
     -- Anything but a rows-only rerun may have changed what the map pass reads.
@@ -338,6 +335,30 @@ end
 function Search:IsAwaitingRun()
     return sliceHandle ~= nil and coroutine.running() ~= sliceCo
 end
+
+-- Re-run the active search after async data changes (provider loads,
+-- item-info arrivals, Database cache resets). A quick-filter browse
+-- ("@outfits") has empty text but still needs the re-search once its
+-- data finishes loading in the background. rowsOnly: only search rows
+-- changed, nothing the map pass reads. A run of the same text in flight
+-- goes on and this runs once after it: restarting it threw it away, six
+-- times after the last key of the first search after a reload.
+function Search:RefreshActiveSearch(rowsOnly)
+    local frame = Search:GetSearchFrame()
+    if not (frame and frame:IsShown()) then return end
+    local typed = Search:GetTypedQuery()
+    if typed == "" and not Search:GetQuickFilter() then return end
+    if sliceHandle and pendingSliceText == typed then
+        if refreshQueued == nil then
+            refreshQueued = rowsOnly and true or false
+        elseif not rowsOnly then
+            refreshQueued = false
+        end
+        return
+    end
+    Search:OnSearchTextChanged(typed, true, rowsOnly)
+end
+-- end of the dispatch
 
 local topBuf = {}   -- the top-15 selection's scratch
 

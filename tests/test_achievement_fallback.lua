@@ -58,10 +58,8 @@ local function World(broken)
     end
 
     local typed, refreshes = "", 0
-    ns.Search.GetSearchFrame = function()
-        return { editBox = { GetText = function() return typed end, GetCursorPosition = function() return #typed end } }
-    end
-    ns.Search.OnSearchTextChanged = function() refreshes = refreshes + 1 end
+    ns.Search.GetTypedQuery = function() return typed end
+    ns.Search.RefreshActiveSearch = function() refreshes = refreshes + 1 end
     env._G = env
     H.loadModule("Search/Providers/Achievements.lua", env, ns)
     local Providers = ns.SearchProviders

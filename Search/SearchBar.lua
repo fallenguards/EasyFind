@@ -2560,20 +2560,6 @@ function Search:RefreshResults()
     end
 end
 
--- Re-run the search pipeline against the current editbox text. Use this when a
--- setting flips the structure of the result list (flat vs hierarchical), since
--- RefreshResults only re-renders the cached list.
-function Search:RebuildOpenResults()
-    if not searchFrame or not searchFrame.editBox then return end
-    if not resultsFrame or not resultsFrame:IsShown() then return end
-    local text = searchFrame.editBox:GetText()
-    if text and text ~= "" then
-        self:OnSearchTextChanged(text)
-    else
-        Results:ShowEmptyQueryView()
-    end
-end
-
 function Search:UpdateOpacity()
     if not searchFrame then return end
     local alpha = ns.GetSearchWindowAlpha()
