@@ -169,6 +169,11 @@ function kit.Button(page, text, width, height) end
 ---@return Frame
 function kit.Section(page, title) end
 
+---One of the extension's game key bindings, its Bindings.xml action (MINOR 19): a click then a key sets it, a right-click clears it, never in a fight.
+---@param action string The binding's name, as in Bindings.xml ("CLICK Frame:LeftButton" for a click binding).
+---@return Frame
+function kit.GameKeybind(page, label, action, tooltip) end
+
 ---Several switches of a kind as one row: its button says which are on, its menu holds a tick each (MINOR 15).
 ---@param items { label: string, get: fun(): boolean, set: fun(on: boolean), tooltip?: string }[]
 ---@return Frame
@@ -325,7 +330,7 @@ function API.ShowQuestRewards(questID, title) end
 ---@param rows table[]
 ---@return boolean
 function API.ShowRows(key, title, rows, parentKey) end
----The search bar on an item's sources page, as an item row's click opens it (MINOR 18). False for an item the client has no name for yet.
+---The search bar on an item's sources page, as an item row's click opens it (MINOR 18). An item whose name has not arrived opens when it does (MINOR 19). False for no such item.
 ---@param itemID integer
 ---@return boolean
 function API.ShowItemSources(itemID) end
@@ -338,6 +343,8 @@ function API.HasCreature(npcID) end
 ---A creature's name in the client's language from the loaded catalog, or nil (MINOR 13).
 ---@return string|nil
 function API.CreatureName(npcID) end
+---At login, for an extension that will ask HasRow or HasCreature many times: their indexes made a little each frame from now (MINOR 19).
+function API.WarmCreatureIndex() end
 
 -- ==== actions and events ======================================================
 
