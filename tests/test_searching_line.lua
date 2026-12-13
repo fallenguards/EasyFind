@@ -17,7 +17,9 @@ local function FontString()
     function fs.GetStringHeight() return 10 end
     function fs.GetStringWidth() return 50 end
     function fs.GetWidth() return 200 end
-    for _, m in ipairs({ "SetFont", "SetTextColor", "ClearAllPoints", "SetPoint", "SetSize" }) do fs[m] = function() end end
+    for _, m in ipairs({ "SetFont", "SetTextColor", "ClearAllPoints", "SetSize" }) do fs[m] = function() end end
+    fs.points = {}
+    function fs.SetPoint(_, point, _, _, x, y) fs.points[point] = { x, y } end
     return fs
 end
 
@@ -60,6 +62,7 @@ local function World(opts)
     w.frame = frame
     local bar = Panel()
     bar:Show()
+    w.bar = bar
     local Render = { MAX_BUTTON_POOL = 50, MAX_DEPTH = 5, Window = {}, HideUnusedResultRow = function() end }
     function Render.HideResults() frame:Hide() end
     w.Render = Render
@@ -91,7 +94,8 @@ local function World(opts)
     ns.SearchEngine = { HasPendingProviders = function() return w.pending end }
     ns.Database = { IsWarmingProviders = function() return w.warming end }
     ns.VersionCheck = { GetAvailableVersion = function() return w.newer end }
-    ns.UPDATE_NOTICE_FONT_SCALE, ns.UPDATE_NOTICE_BOTTOM_PAD, ns.UPDATE_NOTICE_TOP_PAD = 0.85, 6, 1
+    ns.UPDATE_NOTICE_FONT_SCALE, ns.UPDATE_NOTICE_BOTTOM_PAD, ns.UPDATE_NOTICE_TOP_PAD = 0.85, 9, 1
+    ns.UPDATE_NOTICE_SIDE_GAP = 3
     H.loadModule("Search/Results/Render/Core.lua", env, ns)
     function w.Advance(s) clock:advance(s) end
     function w.Footer() return frame.updateFooter:IsShown() and frame.updateFooter:GetText() or nil end
@@ -188,6 +192,18 @@ function tests.theUpdateNotice_waitsWhileSearching()
     w.pending = false
     H.assertTrue(w.Render:LayoutUpdateFooter(w.frame) > 0)
     H.assertEq(w.Footer(), "UPDATE_AVAILABLE_HINT UPDATE_AVAILABLE_SOURCE")
+end
+
+-- The window's corner is half the bar's height, which the font size sets.
+function tests.theLine_startsPastTheCornerCurve()
+    local w = World({ running = true })
+    w.bar:SetHeight(40)
+    w.Render:IsSearching()
+    w.Advance(0.35)
+    local left = w.frame.updateFooter.points.BOTTOMLEFT
+    H.assertEq(left[1], 23, "half the bar's height and the gap")
+    H.assertEq(left[2], 9, "clear of the bottom edge")
+    H.assertEq(w.frame.updateFooter.points.BOTTOMRIGHT[1], -23)
 end
 
 local pass, fail, failures = H.runSuite("SearchingLine", tests)

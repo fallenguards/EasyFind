@@ -190,10 +190,12 @@ function Render:LayoutUpdateFooter(resultsFrame)
         footer:SetTextColor(theme.textFaint[1], theme.textFaint[2], theme.textFaint[3], 1)
     end
     footer:ClearAllPoints()
-    -- Both insets clear the window's bottom corner curves; the text is
-    -- left-justified from there.
-    footer:SetPoint("BOTTOMLEFT", resultsFrame, "BOTTOMLEFT", 14, ns.UPDATE_NOTICE_BOTTOM_PAD)
-    footer:SetPoint("BOTTOMRIGHT", resultsFrame, "BOTTOMRIGHT", -14, ns.UPDATE_NOTICE_BOTTOM_PAD)
+    -- Both insets clear the window's bottom corner curves (half the bar's
+    -- height, as the font size sets it); the text is left-justified from there.
+    local bar = Search:GetSearchFrame()
+    local inset = (bar and bar:GetHeight() or 0) / 2 + ns.UPDATE_NOTICE_SIDE_GAP
+    footer:SetPoint("BOTTOMLEFT", resultsFrame, "BOTTOMLEFT", inset, ns.UPDATE_NOTICE_BOTTOM_PAD)
+    footer:SetPoint("BOTTOMRIGHT", resultsFrame, "BOTTOMRIGHT", -inset, ns.UPDATE_NOTICE_BOTTOM_PAD)
     footer:Show()
     -- A truncated translation keeps its full text reachable: the hover
     -- tooltip leads with the whole message (see the OnEnter handler).
@@ -207,7 +209,7 @@ function Render:LayoutUpdateFooter(resultsFrame)
         -- Covers the rendered text only, so empty footer space to the
         -- right does not raise the tooltip.
         hover:ClearAllPoints()
-        hover:SetPoint("BOTTOMLEFT", resultsFrame, "BOTTOMLEFT", 14, 0)
+        hover:SetPoint("BOTTOMLEFT", resultsFrame, "BOTTOMLEFT", inset, 0)
         hover:SetSize(mmin(footer:GetStringWidth() or 0, footer:GetWidth() or 0), band)
         hover:Show()
     end

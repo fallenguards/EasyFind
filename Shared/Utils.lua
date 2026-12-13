@@ -2742,10 +2742,12 @@ ns.RESULT_ROWS_MIN = 1
 ns.RESULT_ROWS_MAX = 8
 ns.SEARCHBAR_FILL = 0.55
 ns.SEARCHBAR_ICON_SCALE = 0.9
--- How much smaller the corner update notice runs than the bar's own font,
--- and how far its lower line clears the bar's bottom edge.
+-- How much smaller the footer line (Searching, the update notice) runs than
+-- the bar's own font, how far it clears the window's bottom edge, and how
+-- far past the window's corner curve it starts.
 ns.UPDATE_NOTICE_FONT_SCALE = 0.85
-ns.UPDATE_NOTICE_BOTTOM_PAD = 6
+ns.UPDATE_NOTICE_BOTTOM_PAD = 9
+ns.UPDATE_NOTICE_SIDE_GAP = 3
 -- Gap between the last result row and the notice; deliberately slim.
 ns.UPDATE_NOTICE_TOP_PAD = 1
 -- The options window: its height grows by one 28px settings row each time
