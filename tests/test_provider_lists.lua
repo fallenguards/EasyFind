@@ -212,10 +212,52 @@ function tests.showItemSources_opensTheItemsPage()
     local f = assert(io.open(H.ADDON_ROOT .. "/Core/API.lua", "rb"))
     local src = f:read("*a"):gsub("\r\n", "\n")
     f:close()
-    local at = assert(src:find("function API.ShowItemSources(itemID)", 1, true))
+    local at = assert(src:find("local function OpenItemSources(itemID, name)", 1, true))
     local body = src:sub(at, assert(src:find("\nend\n", at, true)))
     H.assertTrue(body:find("ns.ItemSources:Show({ itemID = itemID, name = name })", 1, true) ~= nil)
     H.assertTrue(body:find("Utils.SafeAfter(0", 1, true) ~= nil, "a frame later, as ShowScope")
+end
+
+-- Called before the game sent the item's name (a list row asked cold): the
+-- item is asked for and its page opens when the name arrives.
+function tests.showItemSources_waitsForANameNotYetSent()
+    local env = H.newEnv()
+    local names, asked, frames = {}, {}, {}
+    env.C_Item = {
+        GetItemNameByID = function(id) return names[id] end,
+        RequestLoadItemDataByID = function(id) asked[#asked + 1] = id end,
+        DoesItemExistByID = function(id) return id ~= 999 end,
+    }
+    local make = env.CreateFrame
+    env.CreateFrame = function(...)
+        local f = make(...)
+        frames[#frames + 1] = f
+        return f
+    end
+    local ns = H.newNs(env)
+    local shown
+    ns.ItemSources = { Show = function(_, d) shown = d end }
+    ns.Search = { Show = function() end, GetSearchFrame = function() return { IsShown = function() return true end } end }
+    local API = env.EasyFind.API
+    H.assertEq(API.ShowItemSources(999), false, "no such item")
+    H.assertEq(API.ShowItemSources(6361), true, "a name on its way")
+    H.assertEq(asked[1], 6361, "the item is asked for")
+    local onEvent = frames[#frames]:GetScript("OnEvent")
+    onEvent(frames[#frames], "ITEM_DATA_LOAD_RESULT", 1234, true)
+    env._clock:advance(0)
+    H.assertEq(shown, nil, "another item's arrival opens nothing")
+    names[6361] = "Raw Rainbow Fin Albacore"
+    onEvent(frames[#frames], "ITEM_DATA_LOAD_RESULT", 6361, true)
+    env._clock:advance(0)
+    H.assertEq(shown and shown.name, "Raw Rainbow Fin Albacore", "its page opens when the name arrives")
+    shown = nil
+    names[7000] = nil
+    API.ShowItemSources(7000)
+    env._clock:advance(6)
+    names[7000] = "Late"
+    onEvent(frames[#frames], "ITEM_DATA_LOAD_RESULT", 7000, true)
+    env._clock:advance(0)
+    H.assertEq(shown, nil, "a name arriving after the wait opens nothing")
 end
 
 function tests.theWatersFill_isStrips_anIslandAHole()

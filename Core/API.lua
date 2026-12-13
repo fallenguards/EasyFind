@@ -1528,18 +1528,48 @@ function API.ShowRows(key, title, rows, parentKey)
     return true
 end
 
--- An item's sources page in the bar, as an item row's click opens it
--- (MINOR 18). A frame later, as ShowScope; false for an item the client
--- has no name for yet.
-function API.ShowItemSources(itemID)
-    local name = type(itemID) == "number" and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID)
-    if type(name) ~= "string" or not (ns.ItemSources and ns.ItemSources.Show) then return false end
+local function OpenItemSources(itemID, name)
     Utils.SafeAfter(0, function()
         local Search = ns.Search
         if Search and Search.Show then Search:Show(false) end
         local frame = Search and Search.GetSearchFrame and Search:GetSearchFrame()
         if frame and frame:IsShown() then ns.ItemSources:Show({ itemID = itemID, name = name }) end
     end)
+end
+
+-- An item whose name the game has not sent yet: asked for, its page opened
+-- when the name arrives, within ITEM_WAIT seconds.
+local ItemWait = { id = nil, by = 0, frame = nil, ITEM_WAIT = 5 }
+
+function ItemWait.OnEvent(frame, _, itemID, ok)
+    local late = GetTime() > ItemWait.by
+    if itemID ~= ItemWait.id and not late then return end
+    frame:UnregisterEvent("ITEM_DATA_LOAD_RESULT")
+    ItemWait.id = nil
+    local name = ok and not late and C_Item.GetItemNameByID(itemID)
+    if type(name) == "string" then OpenItemSources(itemID, name) end
+end
+
+-- An item's sources page in the bar, as an item row's click opens it
+-- (MINOR 18). A frame later, as ShowScope; an item whose name has not
+-- arrived opens when it does. False for no such item.
+function API.ShowItemSources(itemID)
+    if type(itemID) ~= "number" or not (C_Item.GetItemNameByID and ns.ItemSources and ns.ItemSources.Show) then
+        return false
+    end
+    local name = C_Item.GetItemNameByID(itemID)
+    if type(name) == "string" then
+        OpenItemSources(itemID, name)
+        return true
+    end
+    if not C_Item.RequestLoadItemDataByID or (C_Item.DoesItemExistByID and not C_Item.DoesItemExistByID(itemID)) then
+        return false
+    end
+    ItemWait.frame = ItemWait.frame or CreateFrame("Frame")
+    if not Utils.RegisterEventIfValid(ItemWait.frame, "ITEM_DATA_LOAD_RESULT") then return false end
+    ItemWait.frame:SetScript("OnEvent", ItemWait.OnEvent)
+    ItemWait.id, ItemWait.by = itemID, GetTime() + ItemWait.ITEM_WAIT
+    C_Item.RequestLoadItemDataByID(itemID)
     return true
 end
 
