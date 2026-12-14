@@ -47,21 +47,26 @@ function Database:AddSpellWords(category, providerKey)
         watcher:RegisterEvent("PLAYER_REGEN_ENABLED")
         return
     end
-    local rows = self.uiSearchData
-    local found, words, shared, missing = {}, {}, {}, false
+    -- The category's rows first, in one pass: a pause inside a walk of the
+    -- search data let another provider's reload shrink it under the walk
+    -- ("attempt to index local 'row'", 2026-12-14).
+    local rows, mine = self.uiSearchData, {}
     for i = 1, #rows do
-        if i % 512 == 0 then Utils.SliceCheckpoint() end
         local row = rows[i]
-        if row.category == category and row.spellID then
-            local text = GetDescription(row.spellID)
-            if type(text) == "string" and text ~= "" then
-                local list = Words(text)
-                found[#found + 1], words[#words + 1] = row, list
-                for w = 1, #list do shared[list[w]] = (shared[list[w]] or 0) + 1 end
-            else
-                missing = true
-                if RequestLoad then RequestLoad(row.spellID) end
-            end
+        if row.category == category and row.spellID then mine[#mine + 1] = row end
+    end
+    local found, words, shared, missing = {}, {}, {}, false
+    for i = 1, #mine do
+        if i % 64 == 0 then Utils.SliceCheckpoint() end
+        local row = mine[i]
+        local text = GetDescription(row.spellID)
+        if type(text) == "string" and text ~= "" then
+            local list = Words(text)
+            found[#found + 1], words[#words + 1] = row, list
+            for w = 1, #list do shared[list[w]] = (shared[list[w]] or 0) + 1 end
+        else
+            missing = true
+            if RequestLoad then RequestLoad(row.spellID) end
         end
     end
     local limit = math.max(SHARED_FLOOR, math.floor(#found * SHARED_SHARE))

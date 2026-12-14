@@ -49,7 +49,7 @@ local function World(opts)
     H.loadModule("Database/SpellWords.lua", env, ns)
     return ns.Database, {
         frames = frames, asked = asked, dirty = dirty, shared = shared,
-        fight = function(on) combat = on end, clock = env.__clock,
+        fight = function(on) combat = on end, clock = env.__clock, ns = ns,
     }
 end
 
@@ -115,6 +115,36 @@ function tests.aDescriptionNotInYet_isAskedFor_andReadOnceMore()
     Database:AddSpellWords("Talent", "talents")
     H.assertEq(#t.asked, 2)
     H.assertEq(#t.dirty, later, "no loop: one retry is scheduled a session")
+end
+
+-- A pause while the descriptions are read lets another provider's reload
+-- shrink the search data under it: nothing reads past its end, and a row
+-- still in it gets its words ("attempt to index local 'row'", 2026-12-14).
+function tests.searchDataShrinkingInAPause_breaksNothing()
+    local function Word(i)
+        local s = ""
+        repeat
+            s = s .. string.char(97 + i % 26)
+            i = math.floor(i / 26)
+        until i == 0
+        return "zap" .. s
+    end
+    local descriptions, rows = {}, {}
+    for i = 1, 700 do
+        descriptions[1000 + i] = "Casts " .. Word(i) .. " on the target."
+        rows[i] = { name = "Spell " .. i, category = "Ability", spellID = 1000 + i, keywords = { "ability" } }
+    end
+    local Database, t = World({ descriptions = descriptions })
+    Database.uiSearchData = rows
+    local shrunk = false
+    t.ns.Utils.SliceCheckpoint = function()
+        if shrunk then return end
+        shrunk = true
+        for i = #rows, 101, -1 do rows[i] = nil end
+    end
+    Database:AddSpellWords("Ability", "abilities")
+    H.assertTrue(shrunk, "the data shrank during a pause")
+    H.assertTrue(Has(rows[1], Word(1)), "a row still in it has its word")
 end
 
 local pass, fail, failures = H.runSuite("SpellWords", tests)
