@@ -275,7 +275,13 @@ local function RefreshSearchAfterProviderLoad(anyChanged)
     Utils.SafeAfter(delay, function()
         searchRefreshQueued = false
         lastProviderRefreshAt = GetTime()
-        Search:RefreshActiveSearch(true)
+        -- A paint held for the query's loads waits for the last of them (or
+        -- the hold's cap): a rerun at each landing scored everything again
+        -- only to hold again (the first search of a session, 2026-12-14).
+        local typed = strtrim(Search:GetTypedQuery())
+        local held = paintHoldText ~= nil and paintHoldText == typed and paintHoldForcedFor ~= typed
+            and SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders()
+        if not held then Search:RefreshActiveSearch(true) end
         -- A provider finishing may have added the row a shortkey points at;
         -- rebind any shortkeys skipped because their provider had not loaded
         -- yet. No-op once every shortkey resolves.
