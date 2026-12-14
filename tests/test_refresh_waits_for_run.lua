@@ -45,6 +45,7 @@ local function World()
     local env = setmetatable({
         ns = ns, Search = Search, Utils = Utils,
         MapPassStale = function() w.stale = w.stale + 1 end,
+        HeldForLoads = function() return w.held or false end,
     }, { __index = _G })
     local chunk = "local ns, Search, Utils, MapPassStale = ns, Search, Utils, MapPassStale\n"
         .. "local runRowsOnly = false\n" .. src:sub(s, e - 1)
@@ -156,6 +157,32 @@ function tests.aRunEndingWhileAProviderLoads_settlesAtItsRerun()
     H.assertFalse(w.Search:IsSearchSettled(), "the rerun bringing them")
     w.Frames(3)
     H.assertTrue(w.Search:IsSearchSettled())
+end
+
+-- A text whose paint is held for loads still out reruns once, at the last
+-- landing or the hold's cap: the refresh queued behind its run and each
+-- landing's refresh are dropped (/efd searchwait, 2026-12-14: two runs of
+-- three after the last key, both queued behind the run in flight).
+function tests.aHeldText_dropsTheRefreshQueuedBehindItsRun()
+    local w = World()
+    w.Search:OnSearchTextChanged("stutter")
+    w.Search:RefreshActiveSearch(true)
+    w.held = true
+    w.Frames(4)
+    H.assertEq(#w.started, 1, "the run ended held: its queued refresh waits")
+    w.Search:RefreshActiveSearch(true)
+    H.assertEq(#w.started, 1, "a landing with loads still out: no run")
+    w.held = false
+    w.Search:RefreshActiveSearch(true)
+    H.assertEq(#w.started, 2, "the last landing, or the cap: one run")
+end
+
+function tests.aHeldText_skippingARefreshNotRowsOnly_marksTheMapPassStale()
+    local w = World()
+    w.held = true
+    w.Search:RefreshActiveSearch()
+    H.assertEq(#w.started, 0)
+    H.assertEq(w.stale, 1, "its later run passes the map again")
 end
 
 local pass, fail, failures = H.runSuite("RefreshWaitsForRun", tests)

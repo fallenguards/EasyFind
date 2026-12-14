@@ -254,6 +254,13 @@ local PAINT_HOLD_MAX = 0.25
 -- cap only matters when the client is late.
 local ACH_HOLD_MAX = 0.035
 local paintHoldText, paintHoldForcedFor, paintHoldTimerFor
+-- The typed text's paint is held for loads it asked for, still out: a data
+-- refresh of it waits for the last landing or the hold's cap.
+local function HeldForLoads()
+    local typed = strtrim(Search:GetTypedQuery())
+    return paintHoldText ~= nil and paintHoldText == typed and paintHoldForcedFor ~= typed
+        and SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders() or false
+end
 -- Repaint only. Providers that changed the dataset already invalidated
 -- through Database:ResetSearchCache, whose coalesced deferred re-run is
 -- the single ordered repaint path. Routing THIS callback through the
@@ -275,13 +282,7 @@ local function RefreshSearchAfterProviderLoad(anyChanged)
     Utils.SafeAfter(delay, function()
         searchRefreshQueued = false
         lastProviderRefreshAt = GetTime()
-        -- A paint held for the query's loads waits for the last of them (or
-        -- the hold's cap): a rerun at each landing scored everything again
-        -- only to hold again (the first search of a session, 2026-12-14).
-        local typed = strtrim(Search:GetTypedQuery())
-        local held = paintHoldText ~= nil and paintHoldText == typed and paintHoldForcedFor ~= typed
-            and SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders()
-        if not held then Search:RefreshActiveSearch(true) end
+        Search:RefreshActiveSearch(true)
         -- A provider finishing may have added the row a shortkey points at;
         -- rebind any shortkeys skipped because their provider had not loaded
         -- yet. No-op once every shortkey resolves.
@@ -459,12 +460,19 @@ end
 -- data finishes loading in the background. rowsOnly: only search rows
 -- changed, nothing the map pass reads. A run of the same text in flight
 -- goes on and this runs once after it: restarting it threw it away, six
--- times after the last key of the first search after a reload.
+-- times after the last key of the first search after a reload. A text held
+-- for its loads reruns once, at the last landing or the hold's cap: each
+-- landing's rerun scored it again only to hold again (/efd searchwait,
+-- 2026-12-14: two of three runs, all queued behind the run in flight).
 function Search:RefreshActiveSearch(rowsOnly)
     local frame = Search:GetSearchFrame()
     if not (frame and frame:IsShown()) then return end
     local typed = Search:GetTypedQuery()
     if typed == "" and not Search:GetQuickFilter() then return end
+    if HeldForLoads() then
+        if not rowsOnly then MapPassStale() end
+        return
+    end
     if sliceHandle and pendingSliceText == typed then
         if refreshQueued == nil then
             refreshQueued = rowsOnly and true or false
