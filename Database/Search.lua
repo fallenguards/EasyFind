@@ -953,10 +953,92 @@ local function StrongMultiWordNameScore(nameLower, queryWords)
     return total / numQueryWords
 end
 
+-- One keyword against a one-word query; 0 when no tier reaches it.
 -- plain: the keywords are a body's own words (a macro's), never an
 -- abbreviation, so a short one typed exactly earns no more than a long one.
-local function ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, plain)
+local function KeywordAsScore(kw, query, queryLen, plain)
+    if not (Database._disableSearchGate or KeywordCouldMatch(kw, query, queryLen)) then return 0 end
+    local kwScore = 0
+    if kw == query then
+        -- A long exact keyword sits above any typo-tolerant name
+        -- match (85): a word the row literally answers to beats a
+        -- name one letter off ("brackenhide" over the "black" rows).
+        kwScore = (queryLen <= 3 and not plain) and SHORT_KEYWORD_SCORE or 100
+    elseif sfind(kw, query, 1, true) == 1 then
+        -- A prefix of five or more letters is the same evidence the
+        -- typo path needs before it fires at all, so it outranks a
+        -- typo too; shorter prefixes stay below.
+        kwScore = queryLen >= FUZZY_EDIT1_LEN and 90 or 70
+    elseif Database:FindAtWordBoundary(kw, query) then
+        kwScore = 55
+    end
+    -- A tag thousands of rows carry ("option", "setting") matches
+    -- only as typed: one typo away ("potion") it listed every
+    -- setting in the game.
+    local tag = tagWords and tagWords[kw]
+    if kwScore < 60 and queryLen >= 3 and not tag then
+        local initScore = Database:ScoreInitials(kw, query)
+        if initScore > 0 then
+            local penalty = queryLen == 3 and 70 or 20
+            kwScore = mmax(kwScore, initScore - penalty)
+        end
+    end
+    if kwScore < 40 and queryLen >= FUZZY_EDIT1_LEN and not tag then
+        local kf = Database:ScoreFuzzy(kw, query, queryLen)
+        if kf > 0 then kwScore = mmax(kwScore, kf) end
+    end
+    if kwScore < 50 and queryLen >= 3 and not tag then
+        local kwWords = GetWords(kw)
+        for kwi = 1, #kwWords do
+            local kwWord = kwWords[kwi]
+            local kwWordLen = #kwWord
+            if queryLen <= 4 and kwWordLen >= queryLen * 2 then
+                if Database:IsSubsequence(kwWord, query, queryLen) then
+                    kwScore = mmax(kwScore, 60)
+                    break
+                end
+            elseif queryLen <= ABBREV_MAX_LEN and kwWordLen > queryLen and queryLen / kwWordLen >= 0.6 then
+                if Database:IsSubsequence(kwWord, query, queryLen) then
+                    kwScore = mmax(kwScore, 55)
+                    break
+                end
+            end
+        end
+    end
+    return kwScore
+end
+
+-- One keyword against one word of a longer query; 0 when no tier reaches it.
+local function KeywordWordScore(kw, queryWord, queryWordLen)
+    if not (Database._disableSearchGate or KeywordCouldMatch(kw, queryWord, queryWordLen)) then return 0 end
+    local kwScore = 0
+    if kw == queryWord then
+        kwScore = 80
+    elseif sfind(kw, queryWord, 1, true) == 1 then
+        kwScore = 70
+    elseif Database:FindAtWordBoundary(kw, queryWord) then
+        kwScore = 55
+    end
+    local tag = tagWords and tagWords[kw]
+    if kwScore < 60 and queryWordLen >= 3 and not tag then
+        local initScore = Database:ScoreInitials(kw, queryWord)
+        if initScore > 0 then
+            local penalty = queryWordLen == 3 and 70 or 20
+            kwScore = mmax(kwScore, initScore - penalty)
+        end
+    end
+    if kwScore < 40 and queryWordLen >= FUZZY_EDIT1_LEN and not tag then
+        local kf = Database:ScoreFuzzy(kw, queryWord, queryWordLen)
+        if kf > 0 then kwScore = mmax(kwScore, kf) end
+    end
+    return kwScore
+end
+
+-- memo: the search's keyword scores by text (kwTextScores), read only while
+-- it is for this query; a keyword's score is the same in every row.
+local function ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, plain, memo)
     if not keywordsLower then return 0 end
+    local memoQuery = query
 
     if ssub(query, queryLen, queryLen) == " " then
         query = query:match("^(.-)%s+$") or query
@@ -972,6 +1054,7 @@ local function ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, pl
     -- redundant keywords ("reputation" + "reputation achievements") beat
     -- items with a better name match.
     local numKeywords = #keywordsLower
+    if memo and memo.query ~= memoQuery then memo = nil end
     if #queryWords == 1 then
         if STOPWORDS[query] then
             local best = 0
@@ -986,59 +1069,17 @@ local function ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, pl
             end
             return best
         end
+        -- The exact keyword alone reads plain: it is scored outside the memo.
+        local seen = memo and memo.single
         local best = 0
         for ki = 1, numKeywords do
             local kw = keywordsLower[ki]
-            if Database._disableSearchGate or KeywordCouldMatch(kw, query, queryLen) then
-            local kwScore = 0
-            if kw == query then
-                -- A long exact keyword sits above any typo-tolerant name
-                -- match (85): a word the row literally answers to beats a
-                -- name one letter off ("brackenhide" over the "black" rows).
-                kwScore = (queryLen <= 3 and not plain) and SHORT_KEYWORD_SCORE or 100
-            elseif sfind(kw, query, 1, true) == 1 then
-                -- A prefix of five or more letters is the same evidence the
-                -- typo path needs before it fires at all, so it outranks a
-                -- typo too; shorter prefixes stay below.
-                kwScore = queryLen >= FUZZY_EDIT1_LEN and 90 or 70
-            elseif Database:FindAtWordBoundary(kw, query) then
-                kwScore = 55
-            end
-            -- A tag thousands of rows carry ("option", "setting") matches
-            -- only as typed: one typo away ("potion") it listed every
-            -- setting in the game.
-            local tag = tagWords and tagWords[kw]
-            if kwScore < 60 and queryLen >= 3 and not tag then
-                local initScore = Database:ScoreInitials(kw, query)
-                if initScore > 0 then
-                    local penalty = queryLen == 3 and 70 or 20
-                    kwScore = mmax(kwScore, initScore - penalty)
-                end
-            end
-            if kwScore < 40 and queryLen >= FUZZY_EDIT1_LEN and not tag then
-                local kf = Database:ScoreFuzzy(kw, query, queryLen)
-                if kf > 0 then kwScore = mmax(kwScore, kf) end
-            end
-            if kwScore < 50 and queryLen >= 3 and not tag then
-                local kwWords = GetWords(kw)
-                for kwi = 1, #kwWords do
-                    local kwWord = kwWords[kwi]
-                    local kwWordLen = #kwWord
-                    if queryLen <= 4 and kwWordLen >= queryLen * 2 then
-                        if Database:IsSubsequence(kwWord, query, queryLen) then
-                            kwScore = mmax(kwScore, 60)
-                            break
-                        end
-                    elseif queryLen <= ABBREV_MAX_LEN and kwWordLen > queryLen and queryLen / kwWordLen >= 0.6 then
-                        if Database:IsSubsequence(kwWord, query, queryLen) then
-                            kwScore = mmax(kwScore, 55)
-                            break
-                        end
-                    end
-                end
+            local kwScore = kw ~= query and seen and seen[kw]
+            if not kwScore then
+                kwScore = KeywordAsScore(kw, query, queryLen, plain)
+                if seen and kw ~= query then seen[kw] = kwScore end
             end
             if kwScore > best then best = kwScore end
-            end
         end
         return best
     end
@@ -1046,6 +1087,7 @@ local function ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, pl
     -- Multi-word: all words >= 2 chars must match. Single-char words are
     -- SKIPPED (not failed) so mid-type queries like "feral a" don't empty
     -- prevCandidates and silently kill the next "feral abil" extension.
+    local words = memo and memo.words
     local total = 0
     for qwi = 1, #queryWords do
         local queryWord = queryWords[qwi]
@@ -1053,33 +1095,20 @@ local function ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, pl
         local bestScore = 0
 
         if queryWordLen >= 2 then
+            local seen = words and words[qwi]
+            if words and not seen then
+                seen = {}
+                words[qwi] = seen
+            end
             for ki = 1, numKeywords do
                 local kw = keywordsLower[ki]
-                if Database._disableSearchGate or KeywordCouldMatch(kw, queryWord, queryWordLen) then
-                local kwScore = 0
-                if kw == queryWord then
-                    kwScore = 80
-                elseif sfind(kw, queryWord, 1, true) == 1 then
-                    kwScore = 70
-                elseif Database:FindAtWordBoundary(kw, queryWord) then
-                    kwScore = 55
+                local kwScore = seen and seen[kw]
+                if not kwScore then
+                    kwScore = KeywordWordScore(kw, queryWord, queryWordLen)
+                    if seen then seen[kw] = kwScore end
                 end
-                local tag = tagWords and tagWords[kw]
-                if kwScore < 60 and queryWordLen >= 3 and not tag then
-                    local initScore = Database:ScoreInitials(kw, queryWord)
-                    if initScore > 0 then
-                        local penalty = queryWordLen == 3 and 70 or 20
-                        kwScore = mmax(kwScore, initScore - penalty)
-                    end
-                end
-                if kwScore < 40 and queryWordLen >= FUZZY_EDIT1_LEN and not tag then
-                    local kf = Database:ScoreFuzzy(kw, queryWord, queryWordLen)
-                    if kf > 0 then kwScore = mmax(kwScore, kf) end
-                end
-
                 if kwScore > bestScore then
                     bestScore = kwScore
-                end
                 end
             end
             if bestScore == 0 then
@@ -1094,8 +1123,8 @@ end
 
 -- Keywords with apostrophes also score without them ("zulfarrak").
 local unquotedKeywords = {}
-function Database:ScoreKeywords(keywordsLower, query, queryLen, optQueryWords, plain)
-    local score = ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, plain)
+function Database:ScoreKeywords(keywordsLower, query, queryLen, optQueryWords, plain, memo)
+    local score = ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, plain, memo)
     if score >= 100 or not keywordsLower then return score end
     local quoted = false
     for ki = 1, #keywordsLower do
@@ -1105,7 +1134,7 @@ function Database:ScoreKeywords(keywordsLower, query, queryLen, optQueryWords, p
     end
     for ki = #keywordsLower + 1, #unquotedKeywords do unquotedKeywords[ki] = nil end
     if not quoted then return score end
-    local bare = ScoreKeywordsAs(unquotedKeywords, query, queryLen, optQueryWords, plain)
+    local bare = ScoreKeywordsAs(unquotedKeywords, query, queryLen, optQueryWords, plain, memo)
     return bare > score and bare or score
 end
 
@@ -1390,6 +1419,11 @@ local resultsBuf = {}
 -- so scoring it once per query replaces 1768 identical scorings. Entries
 -- with unique tables just pay one hash lookup. Wiped per query.
 local sharedKwScores = {}
+-- The search's keyword scores by keyword text, for its query: rows repeat
+-- keywords (300 HandyNotes pins hold 102 distinct of 1,184), and a text
+-- scores the same in every row. single: a one-word query's; words[i]: the
+-- i-th word's of a longer one. Wiped per search; read only for its query.
+local kwTextScores = { single = {}, words = {} }
 local resultsQueryWords = {}
 -- The query cut per steered category (Steer.Scope), reused per query.
 local steerHolder = {}
@@ -1447,13 +1481,13 @@ end
 -- Keyword tables inherited from an __index prototype (rawget nil:
 -- housing's 1768 entries share ONE table) score once per query through
 -- the memo. Entries owning their table score directly.
-local function KeywordScore(data, kws, q, qLen, words, memo)
+local function KeywordScore(data, kws, q, qLen, words, memo, textMemo)
     if rawget(data, "keywordsLower") ~= nil or rawget(data, "keywords") ~= nil then
-        return Database:ScoreKeywords(kws, q, qLen, words, data.plainKeywords)
+        return Database:ScoreKeywords(kws, q, qLen, words, data.plainKeywords, textMemo)
     end
     local s = memo[kws]
     if s == nil then
-        s = Database:ScoreKeywords(kws, q, qLen, words)
+        s = Database:ScoreKeywords(kws, q, qLen, words, nil, textMemo)
         memo[kws] = s
     end
     return s
@@ -1638,6 +1672,10 @@ function Database:SearchUI(query, skipCategories, nameScope)
     end
 
     wipe(sharedKwScores)
+    wipe(kwTextScores.single)
+    for i = 1, #kwTextScores.words do wipe(kwTextScores.words[i]) end
+    kwTextScores.query = query
+    local textMemo = not Database._noKwTextMemo and kwTextScores or nil
     wipe(resultsQueryWords)
     local queryWords = resultsQueryWords
     -- Query words are cut the way name words are (GetWords: punctuation
@@ -1939,7 +1977,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
                     -- MAX, not SUM. Many entries duplicate their name into
                     -- keywordsLower; a sum double-counts the same fuzzy hit.
                     local kws = data.keywordsLower or data.keywords
-                    local kwScore = kws and KeywordScore(data, kws, query, queryLen, queryWords, sharedKwScores) or 0
+                    local kwScore = kws and KeywordScore(data, kws, query, queryLen, queryWords, sharedKwScores, textMemo) or 0
                     -- A boss answers to its instance: the abbreviations as
                     -- keywords, the name through the name scorer's typo
                     -- average at a keyword's height (100: the name typed
