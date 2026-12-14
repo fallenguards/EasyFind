@@ -71,6 +71,36 @@ function tests.aWaitedRunGetsTheRestOfTheFrame()
     H.assertEq(spent[1].search, 5.5, "the search took the rest of the 8 ms frame")
 end
 
+-- While the bar's search runs (urgent), every other run gets 2 ms of a
+-- frame at most, a run of the index's 4 ms pace included; the search keeps
+-- its 6, and the others take their pace back once it ends.
+function tests.aSearchInFlight_leavesOthersTwoMsAFrame()
+    local Utils, Work, NextFrame, spent = Scheduler()
+    Utils.RunSliced(Work(400), nil, 4, "indexGrow")
+    Utils.RunSliced(Work(40), nil, 1.5, "provider")
+    local ended = false
+    Utils.RunSliced(Work(48), function() ended = true end, 6, "search", true)
+    NextFrame()
+    -- The others pump first each frame: 2 ms for them, the search its 6
+    -- (first come, the index build took 4 and left the search 4).
+    H.assertEq(FrameTotal(spent[2], { "indexGrow", "provider" }), 2, "the others' share")
+    H.assertEq(spent[2].search, 6, "the search keeps its slice")
+    NextFrame()
+    H.assertTrue(ended, "the search ended")
+    NextFrame()
+    H.assertEq(spent[4].indexGrow, 4, "the index build back at its pace")
+end
+
+function tests.aCanceledSearch_givesThePoolBack()
+    local Utils, Work, NextFrame, spent = Scheduler()
+    local search = Utils.RunSliced(Work(400), nil, 6, "search", true)
+    Utils.RunSliced(Work(200), nil, 4, "indexGrow")
+    H.assertEq(spent[1].indexGrow, 2, "2 ms beside the search")
+    search:Cancel()
+    NextFrame()
+    H.assertEq(spent[2].indexGrow, 4, "a canceled search holds nothing")
+end
+
 function tests.aBudgetFunctionIsReadEachSlice()
     local Utils, Work, NextFrame, spent = Scheduler()
     local pace = 1.5

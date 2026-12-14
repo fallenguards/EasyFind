@@ -430,7 +430,7 @@ function Search:OnSearchTextChanged(text, force, rowsOnly)
     pendingSliceText, pendingSliceForce, pendingSliceRowsOnly = text, force, rowsOnly
     -- A run that fits its first slice ends before the handle comes back.
     runEnded = false
-    local handle = Utils.RunSliced(RunPendingSearch, SearchRunEnded, 6, "search")
+    local handle = Utils.RunSliced(RunPendingSearch, SearchRunEnded, 6, "search", true)
     if not runEnded then sliceHandle = handle end
     -- The Searching line's wait starts here, not at a draw: a slow run draws
     -- nothing until its rows.

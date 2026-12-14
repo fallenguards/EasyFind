@@ -788,6 +788,12 @@ local GetTime = GetTime
 local FRAME_CAP_MS = 8
 local frameSpent = 0
 local frameStamp
+-- While a run someone waits on lives (the bar's search, urgent), every
+-- other run gets this much of a frame at most: the first search after a
+-- reload got 1.3 ms a frame beside the index build and five loads
+-- (/efd searchwait fresh, 2026-12-14: 157 ms of work over 124 frames).
+local URGENT_LEFT_MS = 2
+local urgentRuns, frameUrgent = 0, 0
 
 -- Ms each sliced run spent paused, so a timer inside it counts its own work.
 Utils.slicePaused = setmetatable({}, { __mode = "k" })
@@ -847,7 +853,7 @@ end
 
 -- budgetMs: ms a slice, or a function read at each slice. label: names
 -- the run for a dev observer (Utils.sliceObserver, nil in play).
-function Utils.RunSliced(fn, onDone, budgetMs, label)
+function Utils.RunSliced(fn, onDone, budgetMs, label, urgent)
     if not dpstop then
         -- No profiler clock (offline harness): run synchronously.
         local function relay(ok, ...) slicedDone(onDone, ok, ...) end
@@ -857,21 +863,38 @@ function Utils.RunSliced(fn, onDone, budgetMs, label)
     budgetMs = budgetMs or 4
     local co = coroutine.create(fn)
     local handle = {}
-    function handle:Cancel() handle.cancelled = true end
+    local holding = urgent and true or false
+    if holding then urgentRuns = urgentRuns + 1 end
+    local function Release()
+        if holding then
+            holding = false
+            urgentRuns = urgentRuns - 1
+        end
+    end
+    function handle:Cancel()
+        handle.cancelled = true
+        Release()
+    end
     local pump
     local pumpStart
     -- outer: the deadline of a sliced run this one started inside, which
     -- keeps slicing after this returns and counts this one's time itself.
     local function step(outer, ok, ...)
-        if not outer then frameSpent = frameSpent + (dpstop() - pumpStart) end
+        if not outer then
+            local sliceMs = dpstop() - pumpStart
+            frameSpent = frameSpent + sliceMs
+            if urgent then frameUrgent = frameUrgent + sliceMs end
+        end
         local observe = Utils.sliceObserver
         if observe then observe(label, dpstop() - pumpStart) end
         sliceDeadline = outer
         if not ok then
+            Release()
             slicedDone(onDone, false, ...)
             return
         end
         if coroutine.status(co) == "dead" then
+            Release()
             slicedDone(onDone, true, ...)
             return
         end
@@ -886,13 +909,21 @@ function Utils.RunSliced(fn, onDone, budgetMs, label)
         local now = GetTime()
         if now ~= frameStamp then
             frameStamp = now
-            frameSpent = 0
-        elseif frameSpent >= cap then
+            frameSpent, frameUrgent = 0, 0
+        end
+        local spent = frameSpent
+        -- Beside a run someone waits on, the others' own share of the frame.
+        if urgentRuns > 0 and not urgent then
+            if cap > URGENT_LEFT_MS then cap = URGENT_LEFT_MS end
+            spent = frameSpent - frameUrgent
+            if FRAME_CAP_MS - frameSpent < cap - spent then spent = cap - (FRAME_CAP_MS - frameSpent) end
+        end
+        if spent >= cap then
             -- The frame's shared pool is spent; wait for the next one.
             Utils.SafeAfter(0, pump)
             return
         end
-        local remaining = cap - frameSpent
+        local remaining = cap - spent
         if remaining < allowance then allowance = remaining end
         local outer = sliceDeadline
         pumpStart = dpstop()
