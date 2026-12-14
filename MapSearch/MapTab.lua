@@ -1867,17 +1867,53 @@ local function ShowDefs(onChanged)
     return defs
 end
 
--- The extensions whose rows this tab lists (quests), a check each after
--- NPCs, keyed by category as GetFilterBucket buckets them.
-local function PlacedDefs(defs, onChanged)
-    local filters, placed = Filters(), {}
-    for _, p in pairs(ns.Extensions.Providers.byKey) do
-        if p.place then placed[#placed + 1] = p end
+-- An extension's kinds of row (Fishing's fish and its zones), ticked while
+-- on and dim while the extension is off.
+local function KindRows(kinds, key, onChanged)
+    return function()
+        local filters = Filters()
+        local off = filters[key] == false
+        local rows = {}
+        for _, p in ipairs(kinds) do
+            local cat = p.category
+            rows[#rows + 1] = { text = p.label, keepOpen = true, disabled = off,
+                icon = filters[cat] ~= false and MENU_CHECK or nil,
+                get = function() return Filters()[cat] ~= false end,
+                onClick = function()
+                    filters[cat] = filters[cat] == false
+                    onChanged(cat, filters[cat])
+                end }
+        end
+        return rows
     end
-    table.sort(placed, function(a, b) return a.label < b.label end)
-    for _, p in ipairs(placed) do
-        local key = p.category
-        defs[#defs + 1] = { kind = "check", label = p.label,
+end
+
+-- The extensions whose rows this tab lists, a check each after NPCs,
+-- named as the bar's filter names them. One kind keys its category as
+-- GetFilterBucket buckets it; several key "ext.<id>" (PassesFilter).
+local function PlacedDefs(defs, onChanged)
+    local filters, Extensions = Filters(), ns.Extensions
+    local byOwner, owners = {}, {}
+    for _, p in pairs(Extensions.Providers.byKey) do
+        if p.place then
+            local owner = Extensions.byID and Extensions.byID[p.extension]
+            local id = owner and p.extension or p.category
+            local o = byOwner[id]
+            if not o then
+                o = { id = id, label = owner and owner.name or p.label, kinds = {} }
+                byOwner[id], owners[#owners + 1] = o, o
+            end
+            o.kinds[#o.kinds + 1] = p
+        end
+    end
+    local function ByLabel(a, b) return a.label < b.label end
+    table.sort(owners, ByLabel)
+    for _, o in ipairs(owners) do
+        local kinds = o.kinds
+        table.sort(kinds, ByLabel)
+        local key = #kinds == 1 and kinds[1].category or "ext." .. o.id
+        defs[#defs + 1] = { kind = "check", label = o.label,
+            rows = #kinds > 1 and KindRows(kinds, key, onChanged) or nil,
             get = function() return filters[key] ~= false end,
             set = function(v)
                 filters[key] = v and true or false

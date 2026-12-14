@@ -150,6 +150,10 @@ local function PassesFilter(data, filters)
     if not filters then return true end
     local bucket = GetFilterBucket(data)
     if filters[bucket] == false then return false end
+    -- An extension with several kinds of row: its one check over them all.
+    local ext = ns.Extensions
+    local p = ext and ext.Providers and ext.Providers.byCategory[bucket]
+    if p and p.extension and filters["ext." .. p.extension] == false then return false end
     local sub = GetSubBucket(data, bucket)
     if sub and filters[sub] == false then return false end
     return true
