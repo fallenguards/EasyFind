@@ -381,6 +381,7 @@ local function AppendWorldStaticLocations(self, out, existingNames, playerMapID)
     local ownOnly = MapSearch.OwnFactionOnly()
     local list = self:GetWorldStaticLocations()
     for i = 1, #list do
+        if i % 256 == 0 then Utils.SliceCheckpoint() end
         local loc = list[i]
         if loc.mapID ~= playerMapID
            and not (only and (only[loc.scopeBucket] == true or (loc.scopeSub and only[loc.scopeSub] == true)))
@@ -873,6 +874,7 @@ local function AppendSubzones(self, out, nameSet, excludeMapID, query)
     local band = bit.band
     local map, lower, mask = sz.map, sz.lower, sz.mask
     for i = 1, sz.n do
+        if i % 512 == 0 then Utils.SliceCheckpoint() end
         if map[i] ~= excludeMapID then
             local nameLower = lower[i]
             if not (nameSet and nameSet[nameLower]) then

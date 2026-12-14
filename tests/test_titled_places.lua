@@ -40,6 +40,8 @@ local function loadStatics(npcs)
     env.emptyStaticLocations = {}
     env.PreparePOI = function(poi) poi.nameLower = string.lower(poi.name) return poi end
     env.GetMapInfo = function(id) return { name = "Map " .. id } end
+    -- The file's own Utils: the world's places are built with pauses.
+    env.Utils = { SliceCheckpoint = function() end }
     local MapSearch = {
         GetSubzones = function() return { n = 0, map = {} } end,
         GetFilterBucket = function() return "services" end,
