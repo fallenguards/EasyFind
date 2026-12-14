@@ -40,7 +40,8 @@ local function World()
             return handle
         end,
     }
-    local ns = { ResultRender = { IsSearching = function() end } }
+    local ns = { ResultRender = { IsSearching = function() end },
+                 SearchEngine = { HasPendingProviders = function() return w.pending end } }
     local env = setmetatable({
         ns = ns, Search = Search, Utils = Utils,
         MapPassStale = function() w.stale = w.stale + 1 end,
@@ -122,6 +123,39 @@ function tests.aRunThatFitsItsFirstSlice_leavesNothingBehind()
     H.assertFalse(w.Search:IsSearchRunning())
     w.Search:RefreshActiveSearch(true)
     H.assertEq(#w.started, 2, "nothing in flight: the refresh runs at once")
+end
+
+-- A finished search is settled: data changing behind it reruns it with no
+-- Searching line (it came back seconds after the rows at each of
+-- HandyNotes' name refreshes, 2026-12-14). A key, a filter or another
+-- text unsettles it; a run ending while a provider still loads is not.
+function tests.aFinishedSearch_staysSettledThroughARefresh()
+    local w = World()
+    w.Search:OnSearchTextChanged("stutter")
+    H.assertFalse(w.Search:IsSearchSettled(), "in flight")
+    w.Frames(3)
+    H.assertTrue(w.Search:IsSearchSettled(), "ended, nothing loading")
+    w.Search:RefreshActiveSearch(true)
+    H.assertTrue(w.Search:IsSearchRunning(), "the refresh's rerun is in flight")
+    H.assertTrue(w.Search:IsSearchSettled(), "and still settled")
+    w.Search:OnSearchTextChanged("stutter", true)
+    H.assertFalse(w.Search:IsSearchSettled(), "a filter or a key: a search again")
+    w.Frames(3)
+    w.typed = "stutters"
+    H.assertFalse(w.Search:IsSearchSettled(), "another text in the bar")
+end
+
+function tests.aRunEndingWhileAProviderLoads_settlesAtItsRerun()
+    local w = World()
+    w.pending = true
+    w.Search:OnSearchTextChanged("stutter")
+    w.Frames(3)
+    H.assertFalse(w.Search:IsSearchSettled(), "rows still on the way")
+    w.pending = false
+    w.Search:RefreshActiveSearch(true)
+    H.assertFalse(w.Search:IsSearchSettled(), "the rerun bringing them")
+    w.Frames(3)
+    H.assertTrue(w.Search:IsSearchSettled())
 end
 
 local pass, fail, failures = H.runSuite("RefreshWaitsForRun", tests)

@@ -373,6 +373,11 @@ local pendingSliceText, pendingSliceForce, pendingSliceRowsOnly
 -- A refresh queued behind the run in flight: nil, or whether every one
 -- queued was rows only.
 local refreshQueued
+-- The text whose run ended with nothing it waits on still loading: a
+-- refresh's rerun of it is no search the player waits for (the Searching
+-- line came back seconds after the rows, at each of HandyNotes' name
+-- refreshes, 2026-12-14). refreshing: the dispatch is a refresh's.
+local settledText, refreshing
 local function RunPendingSearch()
     sliceCo = coroutine.running()
     runRowsOnly = pendingSliceRowsOnly
@@ -394,6 +399,11 @@ local function SearchRunEnded(ok, err)
     local queued = refreshQueued
     refreshQueued = nil
     if ok then
+        local engine, db = ns.SearchEngine, ns.Database
+        if not ((engine and engine.HasPendingProviders and engine:HasPendingProviders())
+                or (db and db.IsWarmingProviders and db:IsWarmingProviders())) then
+            settledText = pendingSliceText
+        end
         if queued ~= nil then Search:RefreshActiveSearch(queued) end
         return
     end
@@ -403,6 +413,7 @@ end
 
 function Search:OnSearchTextChanged(text, force, rowsOnly)
     CancelSearchRun()
+    if not refreshing then settledText = nil end
     -- This run starts after the data change a queued refresh was for.
     refreshQueued = nil
     -- The map tab's run in flight shares the map scorer's tables: it waits.
@@ -430,6 +441,12 @@ function Search:IsAwaitingRun()
     return sliceHandle ~= nil and coroutine.running() ~= sliceCo
 end
 
+-- The typed search finished with nothing left to load; data changing
+-- behind it reruns it unseen until the next key or filter.
+function Search:IsSearchSettled()
+    return settledText ~= nil and settledText == Search:GetTypedQuery()
+end
+
 -- Re-run the active search after async data changes (provider loads,
 -- item-info arrivals, Database cache resets). A quick-filter browse
 -- ("@outfits") has empty text but still needs the re-search once its
@@ -450,7 +467,9 @@ function Search:RefreshActiveSearch(rowsOnly)
         end
         return
     end
+    refreshing = true
     Search:OnSearchTextChanged(typed, true, rowsOnly)
+    refreshing = false
 end
 -- end of the dispatch
 

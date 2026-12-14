@@ -78,6 +78,7 @@ local function World(opts)
         GetResultButtons = function() return {} end,
         GetSearchFrame = function() return bar end,
         IsAwaitingRun = function() return w.running end,
+        IsSearchSettled = function() return w.settled end,
         RefreshActiveSearch = function()
             w.refreshes = w.refreshes + 1
             Render:ShowHierarchicalResults({})
@@ -171,6 +172,18 @@ function tests.rowsUp_theLineDrawsUnderThem_withoutASearch()
     H.assertEq(w.redraws, 1, "the shown rows drawn again, with the line")
     H.assertEq(w.refreshes, 0, "no new search")
     H.assertEq(w.Footer(), "Searching.")
+end
+
+-- Rows long drawn and data changing behind them: the rerun and the
+-- provider it waits on bring no line back (2026-12-14).
+function tests.aSettledSearch_rerunForData_bringsNoLine()
+    local w = World({ running = true, pending = true, gameWord = "Searching..." })
+    w.settled = true
+    w.frame:Show()
+    H.assertFalse(w.Render:IsSearching())
+    w.Advance(1)
+    H.assertEq(w.redraws, 0, "nothing drawn again")
+    H.assertNil(w.Footer())
 end
 
 function tests.theWarmUp_counts_anEmptyBar_neverDoes()

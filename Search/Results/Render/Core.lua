@@ -95,7 +95,7 @@ local SEARCHING_TICK_S = 0.35
 local searching = { dots = 1 }
 
 local function RowsOnTheWay()
-    if Search:GetTypedQuery() == "" then return false end
+    if Search:GetTypedQuery() == "" or Search:IsSearchSettled() then return false end
     local engine, db = ns.SearchEngine, ns.Database
     return Search:IsAwaitingRun()
         or (engine and engine.HasPendingProviders and engine:HasPendingProviders())
