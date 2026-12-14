@@ -1422,8 +1422,21 @@ local sharedKwScores = {}
 -- The search's keyword scores by keyword text, for its query: rows repeat
 -- keywords (300 HandyNotes pins hold 102 distinct of 1,184), and a text
 -- scores the same in every row. single: a one-word query's; words[i]: the
--- i-th word's of a longer one. Wiped per search; read only for its query.
-local kwTextScores = { single = {}, words = {} }
+-- i-th word's of a longer one; names: row names'. Wiped per search; read
+-- only for its query.
+local kwTextScores = { single = {}, words = {}, names = {} }
+
+-- A row's name scored once a search per name text (pins repeat theirs).
+-- On the memo's table: the search function is at Lua's 60 upvalues.
+function kwTextScores.NameScore(memo, nameLower, query, queryLen, queryWords)
+    local names = memo and memo.query == query and memo.names
+    local score = names and names[nameLower]
+    if not score then
+        score = Database:ScoreName(nameLower, query, queryLen, queryWords)
+        if names then names[nameLower] = score end
+    end
+    return score
+end
 local resultsQueryWords = {}
 -- The query cut per steered category (Steer.Scope), reused per query.
 local steerHolder = {}
@@ -1673,6 +1686,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
 
     wipe(sharedKwScores)
     wipe(kwTextScores.single)
+    wipe(kwTextScores.names)
     for i = 1, #kwTextScores.words do wipe(kwTextScores.words[i]) end
     kwTextScores.query = query
     local textMemo = not Database._noKwTextMemo and kwTextScores or nil
@@ -1952,7 +1966,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
                         LootScore(data, nameLower, sq.words, lootStatActive) - 1)
                 end
             elseif cat == "Boss" and not bossQueryWord and not instanceQueryWord then
-                score = Database:ScoreName(nameLower, query, queryLen, queryWords)
+                score = kwTextScores.NameScore(textMemo, nameLower, query, queryLen, queryWords)
             else
                 wordsRow = shorthandOn
                 local isAchEntry = cat == "Achievement Category" or cat == "Statistic"
@@ -1993,7 +2007,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
                             kwScore = mmax(kwScore, mmin(Database:ScoreName(inst, query, queryLen, queryWords), 100) - 1)
                         end
                     end
-                    score = mmax(Database:ScoreName(nameLower, query, queryLen, queryWords), kwScore)
+                    score = mmax(kwTextScores.NameScore(textMemo, nameLower, query, queryLen, queryWords), kwScore)
                     if queryNorm and score < 100 then
                         -- Mapped onto 30..99, under every raw tier: a row named
                         -- exactly "guild" must not jump over "Guild & Communities"
