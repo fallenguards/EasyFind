@@ -139,6 +139,14 @@ end
 local providerRows = {}   -- category -> { gen, rows }
 local wantedOrder = {}
 
+-- Every category's rows generation summed: changes when any category's
+-- rows do (Database.rowsGen).
+local function GensTotal(gens)
+    local total = 0
+    for _, g in pairs(gens) do total = total + g end
+    return total
+end
+
 local function KeepProviderRows(wanted, data)
     local gens = ns.Database.rowsGen or {}
     local stale
@@ -150,13 +158,32 @@ local function KeepProviderRows(wanted, data)
         end
     end
     if not stale then return end
-    for i = 1, #data do
-        if i % 512 == 0 then Utils.SliceCheckpoint() end
-        local d = data[i]
-        local s = d.category and stale[d.category]
-        if s and d.name then s.rows[#s.rows + 1] = d end
+    -- A provider reloading during a pause shrinks the data under the walk
+    -- (a row read past its end, rows shifted behind it skipped): walked
+    -- again while any category's rows changed during it.
+    local settled = false
+    for _ = 1, 3 do
+        local before = GensTotal(gens)
+        for category, s in pairs(stale) do
+            s.gen = gens[category]
+            wipe(s.rows)
+        end
+        for i = 1, #data do
+            if i % 512 == 0 then Utils.SliceCheckpoint() end
+            local d = data[i]
+            local s = d and d.category and stale[d.category]
+            if s and d.name then s.rows[#s.rows + 1] = d end
+        end
+        if GensTotal(gens) == before then
+            settled = true
+            break
+        end
     end
-    for category, s in pairs(stale) do providerRows[category] = s end
+    -- Still changing: these rows serve this query, walked again at the next.
+    for category, s in pairs(stale) do
+        if not settled then s.gen = false end
+        providerRows[category] = s
+    end
 end
 
 -- One provider row's map row, made once and kept; into fresh where onlyMap

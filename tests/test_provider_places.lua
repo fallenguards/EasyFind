@@ -73,6 +73,29 @@ end
 -- Each provider's rows are kept between queries until they change
 -- (Database.rowsGen): a walk of the whole search data on every one, two to
 -- six per map tab search, was part of its 150-550 ms frames (2026-12-13).
+-- Another provider reloading during the walk's pause compacts the search
+-- data under it: a row past the new end was read as nil and its fields
+-- indexed (the talents' twin, 2026-12-14), and rows shifted down behind
+-- the walk were skipped. The walk goes again; every fish is found.
+function tests.theDataShrinkingDuringTheWalk_losesNoRow()
+    local rows = {}
+    for i = 1, 600 do rows[i] = { name = "Old Toy " .. i, category = "toys" } end
+    for i = 1, 50 do rows[#rows + 1] = { name = "Mud Fish " .. i, category = "fishing", spots = {} } end
+    local gens = { fishing = 1, toys = 1 }
+    local env = Env({ Utils = { SliceCheckpoint = function()
+        if gens.toys ~= 1 then return end
+        -- The toys reload: 600 rows out, the fish shift down past the walk.
+        for i = 1, 600 do table.remove(rows, 1) end
+        gens.toys = 2
+    end } })
+    env.ns.Database = { uiSearchData = rows, rowsGen = gens }
+    local fns = Chunk("MapSearch/Search/Results.lua", "-- Every spot a provider's row stands for",
+        "-- The spot a provider's row stands for", "{ append = AppendProviderRows }", env)
+    local fresh = {}
+    fns.append(fresh, "mud", nil)
+    H.assertEq(#fresh, 50, "every fish, none skipped")
+end
+
 function tests.aProvidersRows_areKeptUntilTheyChange()
     local rows = { { name = "Mud Snapper", category = "fishing", spots = SPOTS } }
     local env = Env()
