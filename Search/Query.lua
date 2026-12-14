@@ -52,6 +52,91 @@ local function Relevance(r)
     return s
 end
 
+-- A row at a spot (its own mapID, x and y, else its provider's place):
+-- its world spot, made once, false for none. Spots off the player's
+-- continent compare by where they lie on the Azeroth map, after every
+-- spot on it.
+-- Squared yards on one continent stay under 1e10; the Azeroth map's 0-1
+-- distances, scaled, past it.
+local FAR, OTHER_CONTINENT, AZEROTH_SCALE = math.huge, 1e10, 1e9
+local AZEROTH = 947
+local spotOf = setmetatable({}, { __mode = "k" })
+local nearOf, nearGen = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+local azRect = {}
+-- The player's spot, read once a search (SCRATCH.nearGen), at its first need.
+local player = {}
+
+-- The point on the Azeroth map, through the nearest map over it there
+-- (its middle when that is not the point's own map); nil for Outland,
+-- Draenor and the other worlds.
+local function AzerothPoint(m, x, y)
+    local own = true
+    for _ = 1, 8 do
+        local r = azRect[m]
+        if r == nil then
+            local ok, left, right, top, bottom = pcall(C_Map.GetMapRectOnMap, m, AZEROTH)
+            r = ok and left and right and right > left and { left, right, top, bottom } or false
+            azRect[m] = r
+        end
+        if r then
+            if not own then x, y = 0.5, 0.5 end
+            return r[1] + x * (r[2] - r[1]), r[3] + y * (r[4] - r[3])
+        end
+        local info = C_Map.GetMapInfo(m)
+        m, own = info and info.parentMapID, false
+        if not m or m == 0 or m == AZEROTH then return nil end
+    end
+end
+
+local function WorldSpot(d)
+    local s = spotOf[d]
+    if s ~= nil then return s end
+    local m, x, y = d.mapID, d.x, d.y
+    if not x then
+        local ext = ns.Extensions
+        local p = ext and ext.ProviderOf and ext.ProviderOf(d)
+        if p and p.place then
+            local ok, where = pcall(p.place, d)
+            if ok and type(where) == "table" then m, x, y = where.mapID, where.x, where.y end
+        end
+    end
+    s = false
+    if type(m) == "number" and type(x) == "number" and type(y) == "number" then
+        local ok, ci, pos = pcall(C_Map.GetWorldPosFromMapPos, m, CreateVector2D(x, y))
+        s = { ci = ok and pos and ci or nil }
+        if s.ci then s.wx, s.wy = pos:GetXY() end
+        s.ax, s.ay = AzerothPoint(m, x, y)
+    end
+    spotOf[d] = s
+    return s
+end
+
+-- Squared yards from the player on the player's continent; past those,
+-- OTHER_CONTINENT plus the Azeroth map's squared distance; FAR when the
+-- two cannot be compared. s: the row's spot.
+local function Nearness(d, s)
+    local gen = SCRATCH and SCRATCH.nearGen or 0
+    if player.at ~= gen then
+        player.at, player.ci, player.ax = gen, nil, nil
+        local m = C_Map.GetBestMapForUnit("player")
+        local pos = m and C_Map.GetPlayerMapPosition(m, "player")
+        if pos then
+            local ok, ci, wp = pcall(C_Map.GetWorldPosFromMapPos, m, pos)
+            if ok and ci and wp then player.ci, player.x, player.y = ci, wp:GetXY() end
+            player.ax, player.ay = AzerothPoint(m, pos:GetXY())
+        end
+    end
+    if nearGen[d] == gen then return nearOf[d] end
+    local dist = FAR
+    if s.ci and s.ci == player.ci then
+        dist = (s.wx - player.x) ^ 2 + (s.wy - player.y) ^ 2
+    elseif s.ax and player.ax then
+        dist = OTHER_CONTINENT + ((s.ax - player.ax) ^ 2 + (s.ay - player.ay) ^ 2) * AZEROTH_SCALE
+    end
+    nearOf[d], nearGen[d] = dist, gen
+    return dist
+end
+
 local function FlatNameLess(ra, rb)
     local sa, sb = Relevance(ra), Relevance(rb)
     if sa ~= sb then return sa > sb end
@@ -63,6 +148,15 @@ local function FlatNameLess(ra, rb)
     -- Map rows keep the map search's order among equal scores: nearest first.
     local ma, mb = ra.data.mapRank, rb.data.mapRank
     if ma and mb and ma ~= mb then return ma < mb end
+    -- Two equal matches at spots: the nearer is the likelier pick
+    -- (HandyNotes' 226 Treasure Chests came in its walk's order, 2026-12-14).
+    local pa, pb = spotOf[ra.data], spotOf[rb.data]
+    if pa == nil then pa = WorldSpot(ra.data) end
+    if pb == nil then pb = WorldSpot(rb.data) end
+    if pa and pb then
+        local da, db = Nearness(ra.data, pa), Nearness(rb.data, pb)
+        if da ~= db then return da < db end
+    end
     -- Then by kind: what the player owns or can do, places, loot, the
     -- catalog ("scar": the Scarlet Monastery before its drops).
     local ka, kb = KindRank(ra.data), KindRank(rb.data)
@@ -1459,6 +1553,7 @@ function Search:OnSearchTextChangedNow(text, force)
     local repaint = text == lastPaintText and quickFilter == lastPaintFilter
         and resultsFrame ~= nil and resultsFrame:IsShown()
     local TOP_N = mapSplit and #combined or 15
+    SCRATCH.nearGen = (SCRATCH.nearGen or 0) + 1
     local kept = 0
     local blacklist = ns.Blacklist and ns.Blacklist:HasAny() and ns.Blacklist
     -- The rows the head leaves out wait in the tail, sorted a frame later.
