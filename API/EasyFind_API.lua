@@ -102,6 +102,7 @@
 ---@field mapID? number The map it is on, for the map search's list of that map; it answers to that place's words too (MINOR 7).
 ---@field createRow? boolean The row makes a new thing: it wears the green plus badge (MINOR 4).
 ---@field scopedName? boolean Its name is searched only under the provider's @scope; elsewhere only its keywords find it (MINOR 7).
+---@field kind? string What the row is in a word or two ("Rare", "Skyriding Glyphs"): typed, it finds the row as a name starting with it would (MINOR 20).
 ---@field control? EasyFindSettingsControl Drawn on the row and changed where it stands; Alt-click calls select (MINOR 16).
 ---@field cvar? string The game's console variable the row is: it drops beside EasyFind's own row for that setting (MINOR 16).
 ---@field level? number The level it is for (MINOR 17): in the map search a number typed with its words keeps the rows at the highest level not above it ("fishing 150"), a range those inside it, lowest first ("fishing 50-100").

@@ -1468,6 +1468,14 @@ local function OtherNameScores(data, score, q, qLen, words, nameLower)
     if #words >= 2 then
         score = mmax(score, Database:ScoreEntryFields(data, words, nameLower))
     end
+    -- What an extension's row is (MINOR 20: "rare" for a pin named Razortalon)
+    -- finds it as a name starting with it would, never above. Scored only
+    -- when typed in it: a typo still finds the row through its keywords.
+    local kind = data.kindLower
+    if kind and (sfind(kind, q, 1, true) or sfind(data.kindOne, q, 1, true)) then
+        local s = mmax(Database:ScoreName(kind, q, qLen, words), Database:ScoreName(data.kindOne, q, qLen, words))
+        score = mmax(score, mmin(s, NAME_PREFIX_SCORE))
+    end
     local snippetKw = data.snippetKeywordLower
     if snippetKw then
         score = mmax(score, Database:ScoreName(snippetKw, q, qLen, words))

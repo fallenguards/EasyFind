@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 19 }
+local API = { VERSION = 1, MINOR = 20 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -730,6 +730,11 @@ local function Populate(key, database)
         local row = rows[i]
         row.category = p.category
         if not row.nameLower and type(row.name) == "string" then row.nameLower = slower(row.name) end
+        -- What it is (MINOR 20), and the same with each word's plural s off.
+        if not row.kindLower and type(row.kind) == "string" then
+            row.kindLower = slower(row.kind)
+            row.kindOne = row.kindLower:gsub("(%w%w%w)s%f[%W]", "%1")
+        end
         if row.keywords and not row.keywordsLower then
             local low = {}
             for k = 1, #row.keywords do low[k] = slower(tostring(row.keywords[k])) end

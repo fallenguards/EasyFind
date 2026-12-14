@@ -135,7 +135,8 @@ function tests.thePage_isWired()
     end
     H.assertTrue(Read("Search/Query.lua"):find("if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text, pageAgain) end", 1, true) ~= nil)
     local api = Read("Core/API.lua")
-    H.assertTrue(api:find("local API = { VERSION = 1, MINOR = 1", 1, true) ~= nil)
+    local minor = tonumber(api:match("local API = { VERSION = 1, MINOR = (%d+)"))
+    H.assertTrue(minor ~= nil and minor >= 14, "ShowRows came with MINOR 14")
     H.assertTrue(api:find("ns.RowsPage:Show(p.category, title, rows, parent)", 1, true) ~= nil)
     H.assertTrue(api:find("local parent = parentKey and Providers.byKey[parentKey]\n    parent = parent and parent.scope", 1, true) ~= nil,
         "the parent's own page")
