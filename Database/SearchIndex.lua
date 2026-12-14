@@ -24,12 +24,10 @@ local _, ns = ...
 --      first letters of a text's leading words in order, i.e. a PREFIX of
 --      the text's initials string -> posting keyed by the first two
 --      initials of every multi-word text.
---   C  fuzzy (Damerau <= k) and in-word subsequences: any such match needs
---      all but k of w's a-z chars present in the entry's combined text ->
---      per-entry char-mask sweep with a popcount allowance (k = 0 under
---      4 chars, 1 under 8, 2 at 8+). Runs at 3+ chars; 2-char words have
---      no fuzzy/subsequence/initials classes, so A alone is complete and
---      the sweep is skipped entirely.
+--   D  typos (Damerau <= k: 0 under 5 chars, 1 under 8, 2 at 8+) and
+--      abbreviations: word against word in the word dictionary, first
+--      letter fixed (or the first pair swapped), never a sweep of the
+--      entries. Runs at 3+ chars; 2-char words have neither.
 --
 -- Loot entries match through fields outside this index (lootSlotKw /
 -- lootStatKw / lootSourceKw, some enriched lazily), so they are always
@@ -1268,8 +1266,10 @@ local function AddContiguous(w)
     wipe(counts)
     for pi = 1, pn do counts[postScratch[pi]] = true end
     pn = DecodePostings(K_GRAM, rare2)
-    -- Holding both bigrams apart is not holding the run.
+    -- Holding both bigrams apart is not holding the run. The frame may go
+    -- between checks: nothing reads or grows the index while a read is open.
     for pi = 1, pn do
+        if band(pi, 127) == 0 then SliceCheckpoint() end
         local e = postScratch[pi]
         if counts[e] and not wordSet[e] and HoldsText(e, w) then wordSet[e] = true end
     end
@@ -1294,6 +1294,7 @@ local function CollectWord(qw, multi, split)
         if pn > 0 then
             local qm = maskOf(qw, 0)
             for pi = 1, pn do
+                if band(pi, 1023) == 0 then SliceCheckpoint() end
                 local e = postScratch[pi]
                 if band(qm, maskScratch[pi]) == qm then
                     wordSet[e] = true
@@ -1317,6 +1318,7 @@ local function CollectWord(qw, multi, split)
             wipe(counts)
             local leads = 0
             for pi = 1, pn do
+                if band(pi, 1023) == 0 then SliceCheckpoint() end
                 local e = postScratch[pi]
                 if not wordSet[e] and band(qm, maskScratch[pi]) == qm then
                     counts[e] = true
@@ -1334,6 +1336,7 @@ local function CollectWord(qw, multi, split)
                 if not seenKey then
                     local sn = DecodePostings(K_WORD, key)
                     for pi = 1, sn do
+                        if band(pi, 1023) == 0 then SliceCheckpoint() end
                         local e = postScratch[pi]
                         if counts[e] then
                             wordSet[e] = true
@@ -1358,6 +1361,7 @@ local function CollectWord(qw, multi, split)
                 if split then strongSet[one] = true end
                 local pn = DecodeSeg(seg, K_DICT, id, 0)
                 for pi = 1, pn do
+                    if band(pi, 1023) == 0 then SliceCheckpoint() end
                     local e = postScratch[pi]
                     wordSet[e] = true
                     if split then strongSet[e] = true end
@@ -1392,13 +1396,18 @@ local function Holding(words, multi, split, into)
         if #qw >= 2 then
             usable = usable + 1
             CollectWord(qw, multi, split)
+            local n = 0
             if first then
                 first = false
                 for e in pairs(wordSet) do
+                    n = n + 1
+                    if band(n, 1023) == 0 then SliceCheckpoint() end
                     into[e] = true
                 end
             else
                 for e in pairs(into) do
+                    n = n + 1
+                    if band(n, 1023) == 0 then SliceCheckpoint() end
                     if not wordSet[e] then
                         into[e] = nil
                     end
