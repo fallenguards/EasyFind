@@ -47,6 +47,20 @@ function tests.apostrophesAreOptional()
     H.assertTrue(Database:ScoreTransientName("kel'thuzad's phylactery", "kelthuzads", 10) >= 500, "an item catalog name")
 end
 
+-- A keyword list found to hold no apostrophe is remembered; one that grows
+-- an apostrophe word is walked again, and its bare form still scores.
+function tests.aKeywordListThatGrowsAnApostrophe_isWalkedAgain()
+    local list = { "dungeon", "tanaris" }
+    local before = Database:ScoreKeywords(list, "zulfarrak", 9, { "zulfarrak" })
+    H.assertTrue(before < 100, "nothing to find yet")
+    list[#list + 1] = "zul'farrak"
+    H.assertEq(Database:ScoreKeywords(list, "zulfarrak", 9, { "zulfarrak" }),
+        Database:ScoreKeywords({ "dungeon", "tanaris", "zulfarrak" }, "zulfarrak", 9, { "zulfarrak" }),
+        "the new word scores bare")
+    H.assertEq(Database:ScoreKeywords({ "zul'farrak" }, "zul'farrak", 10, { "zul'farrak" }),
+        Database:ScoreKeywords({ "zul'farrak" }, "zul'farrak", 10, { "zul'farrak" }), "a query with its own apostrophe")
+end
+
 -- A tag thousands of rows carry matches only as typed: "potion" is one
 -- swapped pair from "option" and listed every setting in the game once the
 -- list had no cap (2026-11-01).

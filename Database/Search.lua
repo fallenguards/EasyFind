@@ -1127,9 +1127,23 @@ end
 
 -- Keywords with apostrophes also score without them ("zulfarrak").
 local unquotedKeywords = {}
+-- A keyword list's length when it was found to hold no apostrophe: most hold
+-- none, and the walk for one ran over every list each query (a first
+-- search's 5%). A list that grew is walked again.
+local quoteFreeAt = setmetatable({}, { __mode = "k" })
 function Database:ScoreKeywords(keywordsLower, query, queryLen, optQueryWords, plain, memo)
     local score = ScoreKeywordsAs(keywordsLower, query, queryLen, optQueryWords, plain, memo)
     if score >= 100 or not keywordsLower then return score end
+    local n = #keywordsLower
+    if quoteFreeAt[keywordsLower] == n or sfind(query, "'", 1, true) then return score end
+    local any = false
+    for ki = 1, n do
+        if sfind(keywordsLower[ki], "'", 1, true) then any = true break end
+    end
+    if not any then
+        quoteFreeAt[keywordsLower] = n
+        return score
+    end
     local quoted = false
     for ki = 1, #keywordsLower do
         local kw = keywordsLower[ki]
