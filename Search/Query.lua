@@ -254,6 +254,15 @@ local PAINT_HOLD_MAX = 0.25
 -- cap only matters when the client is late.
 local ACH_HOLD_MAX = 0.035
 local paintHoldText, paintHoldForcedFor, paintHoldTimerFor
+-- What is left of the hold's quarter second, counted from the latest load
+-- still out: one asked for keystrokes ago used its share ("innkeeper":
+-- mounts had been out 0.3 s when the hold began, and it waited 0.26 s more,
+-- Forever 2026-12-14). Zero or less: no hold.
+local function HoldLeft()
+    local askedAt = SearchEngine.LastPendingRequestAt and SearchEngine:LastPendingRequestAt()
+    if not askedAt then return PAINT_HOLD_MAX end
+    return askedAt + PAINT_HOLD_MAX - GetTime()
+end
 -- The typed text's paint is held for loads it asked for, still out: a data
 -- refresh of it waits for the last landing or the hold's cap.
 local function HeldForLoads()
@@ -989,19 +998,26 @@ function Search:OnSearchTextChangedNow(text, force)
         -- quarter second at most; a pending achievement answer for the
         -- two-frame cap (its event repaints well inside one).
         local pendingLoad = SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders()
-        if (pendingLoad or achPending) and paintHoldForcedFor ~= text then
-            paintHoldText = text
-            if paintHoldTimerFor ~= text then
-                paintHoldTimerFor = text
-                local held = text
-                Utils.SafeAfter(pendingLoad and PAINT_HOLD_MAX or ACH_HOLD_MAX, function()
-                    if paintHoldText == held then
-                        paintHoldForcedFor = held
-                        Search:RefreshActiveSearch()
-                    end
-                end)
+        local wait = pendingLoad and HoldLeft() or nil
+        if achPending and not (wait and wait > ACH_HOLD_MAX) then wait = ACH_HOLD_MAX end
+        if wait and paintHoldForcedFor ~= text then
+            if wait <= 0 then
+                -- Its loads used their share already: painted now, never held again.
+                paintHoldForcedFor = text
+            else
+                paintHoldText = text
+                if paintHoldTimerFor ~= text then
+                    paintHoldTimerFor = text
+                    local held = text
+                    Utils.SafeAfter(wait, function()
+                        if paintHoldText == held then
+                            paintHoldForcedFor = held
+                            Search:RefreshActiveSearch()
+                        end
+                    end)
+                end
+                return
             end
-            return
         end
         paintHoldText = nil
     end

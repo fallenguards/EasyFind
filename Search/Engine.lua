@@ -9,6 +9,7 @@ local Database = ns.Database
 
 local slower = SearchText.Normalize
 local sfind = Utils.sfind
+local GetTime = GetTime
 
 local OPTION_WORDS = {
     accessibility = true, audio = true, camera = true, chat = true, combat = true,
@@ -235,7 +236,8 @@ function Engine:RequestDynamicProvider(key, onChanged)
     if not (Database and Database.RequestDynamicProviderLoaded) then return false end
     if Database.IsDynamicProviderLoaded and Database:IsDynamicProviderLoaded(key) then return false end
 
-    pendingDynamic[key] = true
+    -- When it was asked for: the paint hold's quarter second counts from it.
+    pendingDynamic[key] = GetTime()
     local started = Database:RequestDynamicProviderLoaded(key, function(changed)
         pendingDynamic[key] = nil
         -- Always report, changed or not: the query pipeline counts on one
@@ -251,6 +253,15 @@ end
 -- true so results never reshuffle after the user has stopped typing.
 function Engine:HasPendingProviders()
     return next(pendingDynamic) ~= nil
+end
+
+-- The latest request among the loads still out, or nil.
+function Engine:LastPendingRequestAt()
+    local latest
+    for _, at in pairs(pendingDynamic) do
+        if not latest or at > latest then latest = at end
+    end
+    return latest
 end
 
 function Engine:RequestOptions(ctx, onChanged, resultCount)

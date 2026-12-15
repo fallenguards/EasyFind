@@ -20,16 +20,21 @@ local function World()
             GetTypedQuery = function() return w.typed end,
             RefreshActiveSearch = function() w.refreshes = w.refreshes + 1 end,
         },
-        SearchEngine = { HasPendingProviders = function() return w.pending > 0 end },
+        SearchEngine = { HasPendingProviders = function() return w.pending > 0 end,
+                         LastPendingRequestAt = function() return w.askedAt end },
         Utils = { SafeAfter = function(_, fn) fn() end },
-        GetTime = function() w.clock = w.clock + 1 return w.clock end,
+        GetTime = function()
+            if w.now then return w.now end
+            w.clock = w.clock + 1
+            return w.clock
+        end,
         strtrim = function(t) return (t:gsub("^%s+", ""):gsub("%s+$", "")) end,
     }, { __index = _G })
     local chunk = src:sub(s, e - 1) .. [[
 return HeldForLoads, RefreshSearchAfterProviderLoad,
-    function(held, forced) paintHoldText, paintHoldForcedFor = held, forced end
+    function(held, forced) paintHoldText, paintHoldForcedFor = held, forced end, HoldLeft
 ]]
-    w.Held, w.Landed, w.Hold = assert(load(chunk, "=Query.lua", "t", env))()
+    w.Held, w.Landed, w.Hold, w.HoldLeft = assert(load(chunk, "=Query.lua", "t", env))()
     return w
 end
 
@@ -70,6 +75,21 @@ function tests.aLanding_asksForARefresh_whichDecides()
     H.assertEq(w.refreshes, 1, "the landing's refresh goes to RefreshActiveSearch")
     w.Landed(false)
     H.assertEq(w.refreshes, 1, "nothing changed: no refresh")
+end
+
+-- The hold's quarter second counts from the latest load still out: one
+-- asked for keystrokes ago has used its share ("innkeeper", Forever,
+-- 2026-12-14: mounts out 0.3 s when the hold began, then 0.26 s more).
+function tests.theHoldsQuarterSecond_countsFromTheLatestRequest()
+    local w = World()
+    w.now, w.askedAt = 10, 10
+    H.assertEq(w.HoldLeft(), 0.25, "asked just now: the whole quarter second")
+    w.askedAt = 9.9
+    H.assertTrue(math.abs(w.HoldLeft() - 0.15) < 1e-9, "asked 0.1 s ago: what is left")
+    w.askedAt = 9.7
+    H.assertTrue(w.HoldLeft() <= 0, "asked 0.3 s ago: no hold")
+    w.askedAt = nil
+    H.assertEq(w.HoldLeft(), 0.25, "no request time known: the quarter second")
 end
 
 local pass, fail, failures = H.runSuite("HeldPaintWaits", tests)
