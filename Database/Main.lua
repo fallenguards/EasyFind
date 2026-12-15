@@ -5510,6 +5510,16 @@ local function HydratePersistedBossCache()
     return true
 end
 
+-- A saved boss list waiting to be restored this session (the checks
+-- HydratePersistedBossCache makes first; it restores once a session).
+function Database:HasSavedBossCache()
+    if bossCacheHydrated then return false end
+    local db = EasyFind and EasyFind.db
+    local saved = db and db.bossCache
+    return type(saved) == "table" and db.bossCacheVer == ns.BOSS_CACHE_VER
+        and type(saved.packed) == "string" and saved.packed ~= ""
+end
+
 function Database:HydrateCachedBosses()
     local changed = HydratePersistedBossCache()
     if changed and self.MarkDynamicProviderLoaded then

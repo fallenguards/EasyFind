@@ -93,7 +93,11 @@ local PROVIDERS = {
     -- instanceTriggers: an instance's or a boss's name, or the shorthand
     -- players use ("sm", "smgy"), loads its loot and its bosses.
     { key = "loot", words = { "gear", "item", "items", "loot" }, heavyQuery = true, instanceTriggers = true },
-    { key = "bosses", lookup = BOSS_WORDS, loadWhenEnabled = true, instanceTriggers = true },
+    -- early only while a saved list waits to be restored (quick; the journal
+    -- walk waits for the pass after the scan): its landing resets the search
+    -- (new instance words), so it lands while the keys are still coming.
+    { key = "bosses", lookup = BOSS_WORDS, loadWhenEnabled = true, instanceTriggers = true,
+      early = function() return Database.HasSavedBossCache and Database:HasSavedBossCache() or false end },
     -- Loaded on demand like the rest: only the first-focus warm chains
     -- loaded it before, and on a fresh profile those run for a long
     -- time, so turning the filter on showed nothing (3.1.2 zip test).
@@ -359,7 +363,9 @@ function Engine:RequestProviders(ctx, onChanged, resultCount, earlyOnly)
     for i = 1, #PROVIDERS do
         local spec = PROVIDERS[i]
         local key = spec.key
-        if (earlyOnly and not spec.early) or (not earlyOnly and askedEarly and askedEarly[key]) then spec = nil end
+        local early = spec.early
+        if earlyOnly and type(early) == "function" then early = early() end
+        if (earlyOnly and not early) or (not earlyOnly and askedEarly and askedEarly[key]) then spec = nil end
         if spec then
             -- A quick-filter pill for this key overrides the filter menu
             -- entirely, even if a caller passes ctx.filters by mistake.

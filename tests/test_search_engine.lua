@@ -39,6 +39,19 @@ function tests.earlyPass_asksHousingAlone()
     H.assertEq(table.concat(requested, ","), "housing", "housing, before the count")
 end
 
+-- Bosses come early only from a saved list (a quick restore): with none,
+-- the journal walk waits for the pass after the scan.
+function tests.earlyPass_asksBossesOnlyFromASavedList()
+    local requested = withProviderCapture()
+    ns.Database.HasSavedBossCache = function() return false end
+    Engine:RequestProviders(Engine:BuildContext("flight", nil, { bosses = true }), function() end, nil, true)
+    H.assertEq(#requested, 0, "no saved list: not early")
+    ns.Database.HasSavedBossCache = function() return true end
+    Engine:RequestProviders(Engine:BuildContext("flight", nil, { bosses = true }), function() end, nil, true)
+    H.assertEq(table.concat(requested, ","), "bosses", "a saved list: early")
+    ns.Database.HasSavedBossCache = nil
+end
+
 -- The pass after the scan leaves what the early pass asked this run (a
 -- failed early ask is not asked twice), and asks the rest by the count.
 function tests.latePass_leavesTheEarlyAsks_asksByTheCount()
