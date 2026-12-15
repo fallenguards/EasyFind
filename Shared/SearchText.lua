@@ -354,6 +354,16 @@ if ns then
         return tconcat(tokens, " ", 1, n)
     end
 
+    -- A word of two letters or more: a rest of single letters ("raid f")
+    -- steers nothing, as the bar ignores a one-letter query and the index
+    -- reads no one-letter word.
+    local function HoldsWord(text)
+        for token in text:gmatch("%S+") do
+            if #token:match("^%p*(.-)%p*$") >= 2 then return true end
+        end
+        return false
+    end
+
     -- The query without the words steering `category`; nil when none do.
     function Steer.Strip(query, category)
         local set = byCategory[category]
@@ -390,7 +400,7 @@ if ns then
                     local cat = cats[c]
                     if not out[cat] then
                         local scoped = Without(query, byCategory[cat])
-                        if scoped then
+                        if scoped and HoldsWord(scoped) then
                             used = used + 1
                             local rec = pool[used]
                             if not rec then

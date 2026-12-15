@@ -180,5 +180,45 @@ function tests.searchUI_aSteeredMatchSitsOneUnderTheWholeQuerys()
     end)
 end
 
+-- A rest of single letters steers nothing ("raid f" on the way to Raid
+-- Finder): the full scan gave every boss with a word starting F 499 or 119
+-- and the index none, so a session whose index was not built yet listed 17
+-- bosses another did not (his Forever rows, 2026-12-15).
+function tests.aOneLetterRest_steersNothing_indexedOrNot()
+    local env, ns = Fresh()
+    local Steer = ns.SearchSteer
+    H.assertTrue(not Steer.Scope({}, "raid f"), "one letter left")
+    H.assertTrue(not Steer.Scope({}, "raid f g"), "only single letters left")
+    H.assertTrue(Steer.Scope({}, "raid fi"), "two letters steer")
+    Steer.Add("Zone", "zone")
+    H.assertEq(Steer.Strip("zone s", "Zone"), "s", "the cut itself is unchanged")
+
+    ns.Database.uiSearchData = {}
+    ns.Database.IsLootStatSearchWord = function() return false end
+    ns.Database.IsLootSlotSearchWord = function() return false end
+    local Database = H.loadModule("Database/Search.lua", env, ns)
+    H.loadModule("Database/SearchIndex.lua", env, ns)
+    local firemaw = { name = "Firemaw", nameLower = "firemaw", category = "Boss", keywordsLower = { "boss", "bwl" } }
+    local mordresh = { name = "Mordresh Fire Eye", nameLower = "mordresh fire eye", category = "Boss",
+                       keywordsLower = { "boss", "rfk" } }
+    local finder = { name = "Raid Finder", nameLower = "raid finder", category = "Group Finder", keywordsLower = { "lfr" } }
+    WithRows(Database, { firemaw, mordresh, finder }, function()
+        for _, q in ipairs({ "raid f", "dungeon f", "raid f g" }) do
+            for _, full in ipairs({ false, true }) do
+                Database._disableSearchGate = full or nil
+                Database:ResetSearchCache()
+                local r = Database:SearchUI(q)
+                local how = ("'%s' (%s)"):format(q, full and "full scan" or "index")
+                H.assertNil(RankOf(r, firemaw), how .. ": no boss by one letter")
+                H.assertNil(RankOf(r, mordresh), how .. ": nor by a later word's letter")
+            end
+        end
+        Database._disableSearchGate = nil
+        Database:ResetSearchCache()
+        H.assertEq(RankOf(Database:SearchUI("raid f"), finder), 1, "Raid Finder")
+        H.assertTrue(RankOf(Database:SearchUI("raid fi"), firemaw) ~= nil, "two letters still steer to the bosses")
+    end)
+end
+
 local pass, fail, failures = H.runSuite("SearchSteering", tests)
 return { pass = pass, fail = fail, failures = failures }
