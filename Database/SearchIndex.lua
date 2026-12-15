@@ -508,6 +508,20 @@ local function IndexEntry(data)
         IndexTexts(e, inst, true)
         if sfind(inst, "[\128-\255]") then special[sid] = true end
     end
+    -- What an extension's row is (MINOR 20: "rare" for a pin named
+    -- Razortalon) finds it as a name does: indexed, and never a rest row,
+    -- whose shortcut reads the name alone.
+    local kind = not pc and rawget(data, "kindLower")
+    if kind then
+        m = maskOf(kind, m)
+        IndexTexts(e, kind, true)
+        local one = data.kindOne
+        if one and one ~= kind then
+            m = maskOf(one, m)
+            IndexTexts(e, one, true)
+        end
+        special[sid] = true
+    end
     -- Corpus stubs never carry these (PackedCorpus specs hold none).
     if not pc and (rawget(data, "snippetKeywordLower") or rawget(data, "teleportNameLower")
                    or rawget(data, "scoreBonus")) then
@@ -1235,7 +1249,9 @@ local function HoldsText(sid, w)
         if kw and Holds(kw, w) then return true end
     end
     local inst = data.instanceNameLower
-    return inst ~= nil and Holds(inst, w)
+    if inst ~= nil and Holds(inst, w) then return true end
+    local kind = not pc and rawget(data, "kindLower")
+    return kind and (Holds(kind, w) or Holds(data.kindOne or kind, w)) or false
 end
 
 -- Class A: entries holding w's two rarest bigrams, kept only when they hold

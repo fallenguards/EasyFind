@@ -48,6 +48,11 @@ local function RowText(data)
         n = n + 1
         textBuf[n] = "\2S"
     end
+    local kind = not pc and rawget(data, "kindLower")
+    if kind then
+        n = n + 1
+        textBuf[n] = "\2K" .. kind
+    end
     local s = tconcat(textBuf, "\3", 1, n)
     for i = 1, n do textBuf[i] = nil end
     return s

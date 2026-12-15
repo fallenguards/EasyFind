@@ -626,6 +626,7 @@ local function FillEntryGateMask(e)
     if e.teleportNameLower then cm, im = AccumulateGateMasks(e.teleportNameLower, cm, im) end
     if e.teleportNameEnLower then cm, im = AccumulateGateMasks(e.teleportNameEnLower, cm, im) end
     if e.snippetKeywordLower then cm, im = AccumulateGateMasks(e.snippetKeywordLower, cm, im) end
+    if e.kindLower then cm, im = AccumulateGateMasks(e.kindLower, cm, im) end
     local kws = e.keywordsLower or e.keywords
     if kws then
         for k = 1, #kws do

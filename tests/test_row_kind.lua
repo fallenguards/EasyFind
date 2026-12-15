@@ -107,5 +107,67 @@ function tests.aKindNeverBeatsTheName()
     H.assertEq(Top(D, rows, "rare", 2), "Rare, Gruk", "named the word whole: first")
 end
 
+-- The kind is among what the index and the letter gate read: a pin found
+-- by its kind alone ("rare" for Razortalon) was a row the full scan listed
+-- and the index never offered, and "the" scored a Spirit Healer pin by its
+-- kind ("spirithealers") in the scan, never through the index's shortcut
+-- for rows holding a word only mid-word (his Forever rows, 2026-12-15).
+function tests.theIndexAndTheGate_readTheKind()
+    local env = H.newEnv()
+    local ns = H.newNs(env)
+    ns.Database.uiSearchData = {}
+    ns.Database.IsLootStatSearchWord = function() return false end
+    ns.Database.IsLootSlotSearchWord = function() return false end
+    H.loadModule("Shared/SearchText.lua", env, ns)
+    local D = H.loadModule("Database/Search.lua", env, ns)
+    H.loadModule("Database/SearchIndex.lua", env, ns)
+    local function Kinded(name, kind, ...)
+        local row = Row(name, "handynotes", ...)
+        row.kind, row.kindLower = kind, kind:lower()
+        row.kindOne = (row.kindLower:gsub("(%w%w%w)s%f[%W]", "%1"))
+        return row
+    end
+    local razortalon = Kinded("Razortalon", "Rare", "azsuna")
+    local healer = Kinded("Spirit Healer", "Spirithealers", "kalimdor")
+    -- A packed corpus row: the index reads it through the corpus, and its
+    -- kind check must not take the stub's missing kind for text.
+    local corpus = { NameLowerOf = function() return "rare spirit tome" end, KeywordsOf = function() return { "book" } end }
+    local stub = setmetatable({ _ri = 1 }, { __pcCorpus = corpus,
+        __index = { name = "Rare Spirit Tome", nameLower = "rare spirit tome", category = "Item", keywordsLower = { "book" } } })
+    local rows = { razortalon, healer, stub, Row("Rare Earth", "Item", "ore"), Row("Breathe", "Ability", "air"),
+        Row("The Thunderer", "Item", "mace"), Row("Tea Leaf", "Item"), Row("Tent", "Item"), Row("Teapot", "Item") }
+    for i = 1, 40 do rows[#rows + 1] = Row("Thing " .. i, "Item", "other") end
+    local data = D.uiSearchData
+    for i = 1, #rows do data[i] = rows[i] end
+    D:PrimeSearchGate()
+    local function Found(q, full)
+        D._disableSearchGate = full or nil
+        D:ResetSearchCache()
+        local out = {}
+        for _, r in ipairs(D:SearchUI(q)) do out[r.data] = r.score end
+        D._disableSearchGate = nil
+        return out
+    end
+    for _, q in ipairs({ "rare", "rares", "the", "spirithealer", "healers" }) do
+        local indexed, full = Found(q), Found(q, true)
+        for row, score in pairs(full) do
+            H.assertEq(indexed[row], score, ("'%s': %s with the index"):format(q, row.name))
+        end
+        for row in pairs(indexed) do H.assertNotNil(full[row], ("'%s': %s only indexed"):format(q, row.name)) end
+    end
+    H.assertNotNil(Found("rare")[razortalon], "the rare pin by its kind")
+    H.assertNotNil(Found("the")[healer], "the kind holding the word")
+    H.assertNotNil(Found("spirit")[stub], "the packed row by its name")
+    -- "rite": the packed row holds its two rarest pairs (ri, it), not the
+    -- word, so the index checks its texts, the kind among them.
+    H.assertNil(Found("rite")[stub], "checked, and no kind read off a packed row")
+    for i = #data, 1, -1 do data[i] = nil end
+
+    H.loadModule("Database/Segments.lua", env, ns)
+    local RowText = ns.SearchSegments.RowText
+    H.assertTrue(RowText(razortalon) ~= RowText(Row("Razortalon", "handynotes", "azsuna")),
+        "a saved copy built without the kind is refused")
+end
+
 local pass, fail, failures = H.runSuite("RowKind", tests)
 return { pass = pass, fail = fail, failures = failures }
