@@ -1595,7 +1595,7 @@ end
 -- are SKIPPED (no credit, no elimination): "maw of the greatworm" must not
 -- die on "of"/"the", and a bare "the" must not sum a word-match on every
 -- "The X" loot name.
-local function LootScore(data, nameLower, queryWords, lootStatActive)
+local function LootScore(data, nameLower, queryWords, lootStatActive, classOpen)
     local totalScore = 0
     local nameWords = GetWords(nameLower)
     for qi = 1, #queryWords do
@@ -1606,8 +1606,11 @@ local function LootScore(data, nameLower, queryWords, lootStatActive)
             local qwStem = qwLen > 3 and ssub(qw, qwLen, qwLen) == "s" and ssub(qw, 1, qwLen - 1) or nil
             local qwPlural = qw .. "s"
             local bestWord = 0
-            -- An armor type or a class: the item's own kind answers.
-            local gearScore = Database.LootWordScore and Database.LootWordScore(data, qw)
+            -- An armor type or a class: the item's own kind answers; a class
+            -- only beside an instance, an armor type or a slot ("sm rogue"),
+            -- alone it is no gear ("hunter trainer").
+            local classShut = not classOpen and Database.IsClassSearchWord and Database.IsClassSearchWord(qw)
+            local gearScore = not classShut and Database.LootWordScore and Database.LootWordScore(data, qw) or nil
             if gearScore then bestWord = gearScore end
 
             -- Name match must outrank lootSourceKw (boss name) below,
@@ -1778,6 +1781,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
     local statQueryWord = false
     local lootStatWordCount = 0
     local lootGearContext = false
+    local armorQueryWord = false
     Shorthand.n = 0
     for qi = 1, #queryWords do
         local qw = queryWords[qi]
@@ -1802,6 +1806,9 @@ function Database:SearchUI(query, skipCategories, nameScope)
         if IsLootSlotSearchWord(qw) then
             lootGearContext = true
         end
+        if Database.IsArmorSearchWord and Database.IsArmorSearchWord(qw) then
+            armorQueryWord = true
+        end
         if ssub(qw, 1, 3) == "ach" or isStatQueryWord then
             achQueryWord = true
         end
@@ -1820,6 +1827,10 @@ function Database:SearchUI(query, skipCategories, nameScope)
     -- A word naming a kind of row ("zone stormwind", "stat gold") scopes
     -- the others to that category: its rows score the cut query too.
     local scopedByCat = Steer.Scope(steerHolder, query, queryWords) and steerHolder.byCategory or nil
+    -- A class word names gear only beside an instance, an armor type, a slot,
+    -- or a word steering to loot ("priest loot") (LootScore).
+    local classOpen = instanceQueryWord or lootGearContext or armorQueryWord
+        or (scopedByCat ~= nil and scopedByCat.Loot ~= nil)
     if scopedByCat then
         for _, rec in pairs(scopedByCat) do
             if rec.kwMemo then wipe(rec.kwMemo) else rec.kwMemo = {} end
@@ -2013,10 +2024,10 @@ function Database:SearchUI(query, skipCategories, nameScope)
                 -- and stat knowledge on top (a loot band of 115 sat every
                 -- prefix under other rows' word starts).
                 score = mmax(Database:ScoreName(nameLower, query, queryLen, queryWords, true),
-                    LootScore(data, nameLower, queryWords, lootStatActive))
+                    LootScore(data, nameLower, queryWords, lootStatActive, classOpen))
                 if sq then
                     score = mmax(score, Database:ScoreName(nameLower, sq.query, sq.len, sq.words, true) - 1,
-                        LootScore(data, nameLower, sq.words, lootStatActive) - 1)
+                        LootScore(data, nameLower, sq.words, lootStatActive, classOpen) - 1)
                 end
             elseif cat == "Boss" and not bossQueryWord and not instanceQueryWord then
                 score = kwTextScores.NameScore(textMemo, nameLower, query, queryLen, queryWords)

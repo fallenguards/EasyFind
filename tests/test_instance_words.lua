@@ -93,6 +93,18 @@ function tests.bossNames_notByTheirEverydayWords()
     H.assertFalse(D:IsInstanceSearchWord("master"), "the journal's boss names too")
 end
 
+-- A class alone asks for no loot ("hunter trainer"); its armor and slot
+-- words and the instances still do.
+function tests.lootWords_noClassAlone()
+    local D = Load()
+    local words = {}
+    D.AddGearAndInstanceSearchWords(function(w) words[w] = true end)
+    H.assertNil(words.rogue, "a class")
+    H.assertTrue(words.cloth and words.stockade, "an armor type, an instance")
+    H.assertTrue(D.IsClassSearchWord("rogue") and not D.IsClassSearchWord("cloth"))
+    H.assertTrue(D.IsArmorSearchWord("cloth") and not D.IsArmorSearchWord("rogue"))
+end
+
 function tests.gearWords_armorTypeAndClass_onTheOldRules()
     local D, items = Load({ era = true })
     items[1], items[2], items[3], items[4] = { 4, 1 }, { 4, 2 }, { 2, 1 }, { 4, 0 }

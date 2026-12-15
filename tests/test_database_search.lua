@@ -633,6 +633,27 @@ function tests.searchUI_aBossesInstance_sitsOneUnderTheInstance()
     Database.IsInstanceSearchWord = was
 end
 
+-- A class word asks for gear only beside an instance, an armor type, a slot
+-- or a word steering to loot: "hunter trainer" loaded the loot list and
+-- listed every hunter's item (2026-12-15); "priest loot" keeps priest gear.
+function tests.searchUI_aClassWord_isGear_besideALootWordOrAnInstance()
+    local robe = { name = "Devout Robe", nameLower = "devout robe", category = "Loot", lootEntry = true, itemID = 1,
+        lootSourceKw = { "stratholme", "strat" } }
+    local was = { Database.LootWordScore, Database.IsClassSearchWord, Database.IsInstanceSearchWord }
+    Database.LootWordScore = function(_, w) return w == "priest" and 110 or nil end
+    Database.IsClassSearchWord = function(w) return w == "priest" end
+    Database.IsInstanceSearchWord = function(_, w) return w == "strat" end
+    ns.SearchSteer.Add("Loot", "loot")
+    withEntries({ robe }, function()
+        H.assertNil(scoreOf(Database:SearchUI("priest"), robe), "a class alone is no gear")
+        Database:ResetSearchCache()
+        H.assertNotNil(scoreOf(Database:SearchUI("priest loot"), robe), "beside a word steering to loot")
+        Database:ResetSearchCache()
+        H.assertNotNil(scoreOf(Database:SearchUI("strat priest"), robe), "beside an instance")
+    end)
+    Database.LootWordScore, Database.IsClassSearchWord, Database.IsInstanceSearchWord = was[1], was[2], was[3]
+end
+
 -- A provider row with scopedName answers by name only under its
 -- provider's @scope, by keywords everywhere (API MINOR 7: a TSM group's
 -- item row doubled EasyFind's own Linen Cloth row, 2026-11-02).

@@ -317,9 +317,23 @@ end
 
 -- Every word that asks for loot by gear: an armor type, a class, an
 -- instance or a boss. add(word) takes each.
+-- A class alone is no ask for loot ("hunter trainer"): beside an instance,
+-- an armor type or a slot those words load it ("sm rogue", "rogue mail").
 function Database.AddGearAndInstanceSearchWords(add)
-    for word in pairs(GearWords()) do add(word) end
+    for word, kind in pairs(GearWords()) do
+        if not kind.class then add(word) end
+    end
     for word in pairs(GetInstanceWordLookup()) do add(word) end
+end
+
+function Database.IsClassSearchWord(word)
+    local kind = GearWords()[word]
+    return kind ~= nil and kind.class ~= nil
+end
+
+function Database.IsArmorSearchWord(word)
+    local kind = GearWords()[word]
+    return kind ~= nil and kind.armor ~= nil
 end
 
 local function Has(list, token)
