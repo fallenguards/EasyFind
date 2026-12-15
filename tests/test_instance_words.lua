@@ -4,13 +4,14 @@
 -- ("sm cloth", "sm rogue"; Era, 2026-10-28).
 local H = require("Harness")
 
-local function Load(caps, classMasks)
+local function Load(caps, classMasks, more)
     local ns = {
         Database = {}, SearchText = { Normalize = string.lower }, Caps = caps or { era = true },
         STATIC_LOOT_CLASSES = classMasks,
         FOREVER_INSTANCES = { { id = 34, n = "Stormwind Stockade" } },
         STATIC_LOOT = { { inst = 189, enc = 1, boss = "Houndmaster Loksey", items = {} } },
     }
+    for k, v in pairs(more or {}) do ns[k] = v end
     local items = {}   -- itemID -> { classID, subclassID, equipLoc }
     local env = setmetatable({
         C_Item = { GetItemInfoInstant = function(id)
@@ -67,6 +68,29 @@ function tests.queryWords_shorthandsWingsNamesAndBosses()
     H.assertTrue(D:IsInstanceSearchWord("stockade"))
     D.AddInstanceSearchWords("Karazhan", "Moroes")
     H.assertTrue(D:IsInstanceSearchWord("moroes"))
+end
+
+-- A boss's name names it by its own words, not by those it shares with
+-- places and classes: "flight master" is no Cannon Master Willey (it loaded
+-- the loot list and held the bar, Forever, 2026-12-15). Creatures' titles
+-- hold bosses' own names ("Servant of Gruul"), so they do not count.
+function tests.bossNames_notByTheirEverydayWords()
+    local D = Load(nil, nil, {
+        STATIC_LOOT = { { inst = 1, enc = 1, boss = "Cannon Master Willey", items = {} },
+                        { inst = 2, enc = 2, boss = "High Priest Thekal", items = {} },
+                        { inst = 3, enc = 3, boss = "Gruul", items = {} } },
+        STATIC_LOCATIONS = { [1453] = { { name = "Flight Master" }, { name = "Stormwind Bank" } } },
+        NPC_DATA = { titleName = { "Servant of Gruul" }, titleLow = { "servant of gruul" } },
+    })
+    H.assertFalse(D:QueryNamesAnInstance("flight master"), "a place's word")
+    H.assertFalse(D:IsInstanceSearchWord("priest"), "a class")
+    H.assertTrue(D:QueryNamesAnInstance("gruul"), "a creature's title leaves the boss its name")
+    H.assertTrue(D:QueryNamesAnInstance("willey"), "the boss's own word")
+    H.assertTrue(D:QueryNamesAnInstance("thekal"))
+    H.assertTrue(D:QueryNamesAnInstance("stormwind"), "an instance's name keeps every word")
+    D.AddInstanceSearchWords("Karazhan", "Master Moroes")
+    H.assertTrue(D:IsInstanceSearchWord("moroes") and D:IsInstanceSearchWord("karazhan"))
+    H.assertFalse(D:IsInstanceSearchWord("master"), "the journal's boss names too")
 end
 
 function tests.gearWords_armorTypeAndClass_onTheOldRules()

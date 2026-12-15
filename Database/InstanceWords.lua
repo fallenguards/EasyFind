@@ -170,10 +170,16 @@ Database.WING_WORDS = WING_WORDS
 -- the instance names and boss names the client ships or the journal gave.
 local SMALL_WORDS = { ["the"] = true, ["of"] = true, ["and"] = true, ["for"] = true }
 local instanceWordLookup
-local function AddInstanceWords(phrase)
+-- Words a boss's name shares with places, classes and armor ("master",
+-- "priest") are not the boss: "flight master" loaded the loot list (Cannon
+-- Master Willey) and held the bar for it. Creatures' titles stay out: they
+-- hold bosses' own names ("gruul", "illidan").
+local EverydayWords
+local function AddInstanceWords(phrase, isBoss)
     if type(phrase) ~= "string" then return end
+    local everyday = isBoss and EverydayWords()
     for w in slower(phrase):gmatch("[%a']+") do
-        if #w >= 2 and not SMALL_WORDS[w] then instanceWordLookup[w] = true end
+        if #w >= 2 and not SMALL_WORDS[w] and not (everyday and everyday[w]) then instanceWordLookup[w] = true end
     end
 end
 local function GetInstanceWordLookup()
@@ -187,7 +193,7 @@ local function GetInstanceWordLookup()
         for i = 1, #words do instanceWordLookup[words[i]] = true end
     end
     for _, e in ipairs(ns.FOREVER_INSTANCES or {}) do AddInstanceWords(e.n) end
-    for _, boss in ipairs(ns.STATIC_LOOT or {}) do AddInstanceWords(boss.boss) end
+    for _, boss in ipairs(ns.STATIC_LOOT or {}) do AddInstanceWords(boss.boss, true) end
     return instanceWordLookup
 end
 
@@ -195,7 +201,7 @@ end
 function Database.AddInstanceSearchWords(instName, bossName)
     GetInstanceWordLookup()
     AddInstanceWords(instName)
-    AddInstanceWords(bossName)
+    AddInstanceWords(bossName, true)
 end
 
 function Database:IsInstanceSearchWord(word)
@@ -292,6 +298,21 @@ local function GearWords()
         end
     end
     return gearWords
+end
+
+local everydayWords
+EverydayWords = function()
+    if everydayWords then return everydayWords end
+    everydayWords = {}
+    local function Add(phrase)
+        if type(phrase) ~= "string" then return end
+        for w in slower(phrase):gmatch("[%a']+") do everydayWords[w] = true end
+    end
+    for _, places in pairs(ns.STATIC_LOCATIONS or {}) do
+        for i = 1, #places do Add(places[i].name) end
+    end
+    for word in pairs(GearWords()) do everydayWords[word] = true end
+    return everydayWords
 end
 
 -- Every word that asks for loot by gear: an armor type, a class, an
