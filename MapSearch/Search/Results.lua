@@ -6,7 +6,7 @@ local Search = ns.MapSearchSearch
 local L = ns.L
 
 local pairs, ipairs = Utils.pairs, Utils.ipairs
-local tinsert, tsort, tremove = Utils.tinsert, Utils.tsort, Utils.tremove
+local tinsert, tsort, tremove, tconcat = Utils.tinsert, Utils.tsort, Utils.tremove, Utils.tconcat
 local slower = Utils.slower
 local mmin, mmax = Utils.mmin, Utils.mmax
 local wipe = wipe
@@ -439,6 +439,11 @@ local searchPoisCache = {
     global_ = { entries = {}, order = {}, lastQuery = "", lastCategory = nil },
     ui_     = { entries = {}, order = {}, lastQuery = "", lastCategory = nil },
 }
+-- Names' and keywords' scores by text for one SearchPOIs, per query (the
+-- steered and placed cuts are queries too): places repeat both (Retail's
+-- 2,066 world places hold 15 names and 66 keywords).
+local poiTextScores, poiTextFree = {}, {}
+
 local function ResetSearchPoisCache()
     for _, c in pairs(searchPoisCache) do
         wipe(c.entries); wipe(c.order); c.lastQuery = ""; c.lastCategory = nil
@@ -453,6 +458,7 @@ end
 function MapSearch:TrimSearchMemory()
     if self.ResetSearchZonesCache then self.ResetSearchZonesCache() end
     ResetSearchPoisCache()
+    poiTextScores, poiTextFree = {}, {}
     ReleaseGlobalMapCaches()
     Search.ClearLocalCaches()
     ClearMapSearchScratch()
@@ -631,13 +637,49 @@ local function ClearCachedCandidateScores(candidates)
     end
 end
 
+local function ResetPOITextScores()
+    for query, memo in pairs(poiTextScores) do
+        wipe(memo.names)
+        wipe(memo.lists)
+        wipe(memo.single)
+        for i = 1, #memo.words do wipe(memo.words[i]) end
+        poiTextScores[query] = nil
+        poiTextFree[#poiTextFree + 1] = memo
+    end
+end
+
+-- A keyword list's words joined: a list is replaced, never changed in place.
+local kwListKeys = setmetatable({}, { __mode = "k" })
+
 local function ScorePOIForQuery(poi, query)
     if poi.isZone and poi.score then return poi.score end
 
-    local score = ns.Database:ScoreName(GetNameLower(poi), query, #query)
+    local memo = poiTextScores[query]
+    if not memo then
+        memo = tremove(poiTextFree) or { names = {}, lists = {}, single = {}, words = {} }
+        memo.query = query
+        poiTextScores[query] = memo
+    end
+    local nameLower = GetNameLower(poi)
+    local score = memo.names[nameLower]
+    if not score then
+        score = ns.Database:ScoreName(nameLower, query, #query)
+        memo.names[nameLower] = score
+    end
     if poi.keywords or poi.decoratorWords then
         if not poi.kwLower then PreparePOI(poi) end
-        score = mmax(score, ns.Database:ScoreKeywords(poi.kwLower, query, #query))
+        local kws = poi.kwLower
+        local key = kwListKeys[kws]
+        if not key then
+            key = tconcat(kws, "\1")
+            kwListKeys[kws] = key
+        end
+        local kwScore = memo.lists[key]
+        if not kwScore then
+            kwScore = ns.Database:ScoreKeywords(kws, query, #query, nil, nil, memo)
+            memo.lists[key] = kwScore
+        end
+        score = mmax(score, kwScore)
     end
     return score
 end
@@ -837,6 +879,7 @@ function MapSearch:SearchPOIs(pois, query, fresh, cacheKey)
     wipe(reuseSearchResults)
     wipe(reuseSearchSeen)
     wipe(reuseSearchDuplicates)
+    ResetPOITextScores()
     local results = reuseSearchResults
     local seen = reuseSearchSeen
     local duplicates = reuseSearchDuplicates
