@@ -644,6 +644,40 @@ local function Grow(budgetMs)
     return builtCount >= n
 end
 
+-- A key that cut a search short: the next search builds the index this
+-- much work time (paused frames left out) before it reads, inside its own
+-- sliced run. Scoring done by a run the next key cuts is lost; indexing is
+-- kept, so a long typed query ends with fewer rows scored whole (retail,
+-- 2026-12-15: index growth got 5.9 ms over a 3 s first search). Bounded: a
+-- whole build cost more than the scans it saves (a replay of those rows).
+local CUT_BUILD_MS = 12
+local cutPending = false
+
+-- Indexes appended entries for workMs of this run's own work, up to the
+-- rows there when it began, yielding at the slice deadline; the watermark
+-- is committed per entry, and dirty, reading and held rows are checked
+-- again after every pause.
+local function GrowForCut(workMs)
+    local dps = debugprofilestop
+    if not dps then return end
+    local Utils = ns.Utils
+    local start, pausedAt = dps(), Utils.SlicePausedMs()
+    local stopAt = #Database.uiSearchData
+    while not reading and builtCount < stopAt do
+        if dirty then Restart() end
+        local data = Database.uiSearchData[builtCount + 1]
+        if not data then return end
+        if heldAny and Held(data, GetTime()) then return end
+        IndexEntry(data)
+        builtCount = builtCount + 1
+        if band(builtCount, 3) == 0 then
+            local paused = Utils.SlicePausedMs() - pausedAt
+            if dps() - start - paused >= workMs then return end
+            SliceCheckpoint()
+        end
+    end
+end
+
 -- The watermark is read afresh per entry, so a query's own Grow or a
 -- compaction between slices never makes this index an entry twice.
 local function GrowSliced()
@@ -705,6 +739,18 @@ end
 -- A search run dropped between its reads: the build may go on.
 function SearchIndex:ReadCanceled()
     reading = false
+end
+
+-- Each dispatch of the bar's search: did a typed key cut the one before?
+function SearchIndex:NoteSearchCut(cut)
+    cutPending = cut and true or false
+end
+
+local function HasIndexedWord(queryWords)
+    for i = 1, #queryWords do
+        if #queryWords[i] >= 2 then return true end
+    end
+    return false
 end
 
 -- A removed entry stops being a candidate IMMEDIATELY (liveness check in
@@ -1440,6 +1486,12 @@ function SearchIndex:Candidates(queryWords, split, cutWords, steered)
     lastQueryAt = GetTime()
     local dataArr = Database.uiSearchData
     if not Grow(QUERY_BUILD_MS) then ScheduleGrow() end
+    -- Inside the search's own sliced run only, once a run, and only for a
+    -- query the index reads (a word of two bytes or more).
+    if cutPending and ns.Utils.InSlicedRun() then
+        cutPending = false
+        if builtCount < #dataArr and HasIndexedWord(queryWords) then GrowForCut(CUT_BUILD_MS) end
+    end
     if builtCount == 0 then return nil end
     local tailFrom, readSerial = builtCount, nextSerial
     reading = true

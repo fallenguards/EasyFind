@@ -353,6 +353,8 @@ local function buildUtilsStub(clock, env)
     -- no frame pump, so sliced work runs synchronously and checkpoints
     -- are no-ops.
     Utils.SliceCheckpoint = function() end
+    Utils.InSlicedRun = function() return false end
+    Utils.SlicePausedMs = function() return 0 end
     Utils.Unsliced = function(fn, ...) return fn(...) end
     Utils.RunSliced = function(fn, onDone)
         local function relay(ok, ...) onDone(ok, ...) end

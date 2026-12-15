@@ -428,7 +428,12 @@ local function SearchRunEnded(ok, err)
 end
 
 function Search:OnSearchTextChanged(text, force, rowsOnly)
+    -- A typed key cutting a search short: the next one builds the index a
+    -- little first (SearchIndex NoteSearchCut). A refresh, or a filter or
+    -- focus change over the same text, does not count.
+    local cut = sliceHandle ~= nil and not refreshing and text ~= pendingSliceText
     CancelSearchRun()
+    if ns.SearchIndex then ns.SearchIndex:NoteSearchCut(cut) end
     if not refreshing then settledText = nil end
     -- This run starts after the data change a queued refresh was for.
     refreshQueued = nil

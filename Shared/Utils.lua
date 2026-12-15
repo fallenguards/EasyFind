@@ -820,6 +820,11 @@ function Utils.SliceYield()
     return true
 end
 
+-- True inside a sliced run with a deadline: a checkpoint there can yield.
+function Utils.InSlicedRun()
+    return sliceDeadline ~= nil and coroutine.running() ~= nil
+end
+
 function Utils.SlicePausedMs()
     local co = coroutine.running()
     return co and Utils.slicePaused[co] or 0
