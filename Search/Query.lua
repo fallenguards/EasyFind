@@ -301,6 +301,60 @@ local function RefreshSearchAfterProviderLoad(anyChanged)
     end)
 end
 
+-- Only the achievement answer left to wait for: waited for inside the
+-- search's own run until one deadline, and merged there, instead of a hold
+-- and the whole search again (retail 2026-12-15: a 99 ms second scan).
+-- Returns the hits and whether the answer is still out; outside a sliced
+-- run it waits for nothing.
+function Search:AwaitAchievementsInRun(text)
+    if not Utils.InSlicedRun() then return nil, true end
+    self:AwaitAchievementAnswer(text)
+    local untilAt = GetTime() + ACH_HOLD_MAX
+    while self:IsAchievementSearchPending(text) and GetTime() < untilAt and Utils.SliceYield() do end
+    self:EndAchievementWait()
+    if self:IsAchievementSearchPending(text) then return nil, true end
+    return self:CachedAchievementAnswer(text), false
+end
+
+-- The paint decision for text: held (a timer forces the paint) while loads
+-- it asked for have hold left, else painted now. A pending achievement
+-- answer is waited for in the run; outside one, for the old two frames.
+-- Returns held and the achievement hits.
+function Search:HoldThisPaint(text, achPending, achHits)
+    local pendingLoad = SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders()
+    local waited = false
+    if achPending and paintHoldForcedFor ~= text and not (pendingLoad and HoldLeft() > 0)
+       and Utils.InSlicedRun() then
+        achHits, achPending = self:AwaitAchievementsInRun(text)
+        waited = true
+        -- Loads may have landed during the wait.
+        pendingLoad = SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders()
+    end
+    local wait = pendingLoad and HoldLeft() or nil
+    if achPending and not waited and not (wait and wait > ACH_HOLD_MAX) then wait = ACH_HOLD_MAX end
+    if wait and paintHoldForcedFor ~= text then
+        if wait <= 0 then
+            -- Its loads used their share already: painted now, never held again.
+            paintHoldForcedFor = text
+        else
+            paintHoldText = text
+            if paintHoldTimerFor ~= text then
+                paintHoldTimerFor = text
+                local held = text
+                Utils.SafeAfter(wait, function()
+                    if paintHoldText == held then
+                        paintHoldForcedFor = held
+                        Search:RefreshActiveSearch()
+                    end
+                end)
+            end
+            return true, achHits
+        end
+    end
+    paintHoldText = nil
+    return false, achHits
+end
+
 -- GET_ITEM_INFO_RECEIVED arrives async after the client requests item
 -- data from the server. Loot stat enrichment ("haste ring") queues the
 -- item when GetItemStats returns nil for an uncached item; this handler
@@ -402,6 +456,7 @@ end
 
 local function CancelSearchRun()
     if not sliceHandle then return end
+    if Search.EndAchievementWait then Search:EndAchievementWait() end
     sliceHandle:Cancel()
     sliceHandle = nil
     if ns.SearchIndex then ns.SearchIndex:ReadCanceled() end
@@ -1011,29 +1066,9 @@ function Search:OnSearchTextChangedNow(text, force)
         -- 2026-09-05). A load the query itself triggered is held for a
         -- quarter second at most; a pending achievement answer for the
         -- two-frame cap (its event repaints well inside one).
-        local pendingLoad = SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders()
-        local wait = pendingLoad and HoldLeft() or nil
-        if achPending and not (wait and wait > ACH_HOLD_MAX) then wait = ACH_HOLD_MAX end
-        if wait and paintHoldForcedFor ~= text then
-            if wait <= 0 then
-                -- Its loads used their share already: painted now, never held again.
-                paintHoldForcedFor = text
-            else
-                paintHoldText = text
-                if paintHoldTimerFor ~= text then
-                    paintHoldTimerFor = text
-                    local held = text
-                    Utils.SafeAfter(wait, function()
-                        if paintHoldText == held then
-                            paintHoldForcedFor = held
-                            Search:RefreshActiveSearch()
-                        end
-                    end)
-                end
-                return
-            end
-        end
-        paintHoldText = nil
+        local held
+        held, achHits = self:HoldThisPaint(text, achPending, achHits)
+        if held then return end
     end
 
     -- Inject user-defined alias hits at the front. Aliases bypass

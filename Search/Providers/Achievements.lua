@@ -436,6 +436,7 @@ local function CollectAchievementSearchResults(query, mode)
     return results
 end
 
+local achAwaited
 local function EnsureAchievementSearchListener()
     if achSearchListener then return end
     achSearchListener = CreateFrame("Frame")
@@ -490,9 +491,25 @@ local function EnsureAchievementSearchListener()
         -- completion callback does the one refresh that matters.
         if results then
             achSearchCache[pending.key] = results
-            RefreshOpenQuery(pending.query)
+            -- A run waiting for this answer merges it itself.
+            if achAwaited ~= pending.query then RefreshOpenQuery(pending.query) end
         end
     end)
+end
+
+-- A search run waits inside itself for its answer (Query.lua): the answer's
+-- refresh is left out while it does; a late one refreshes as before.
+function Providers:AwaitAchievementAnswer(query)
+    achAwaited = query
+end
+function Providers:EndAchievementWait()
+    achAwaited = nil
+end
+
+-- The answer cached for exactly this query and filter mode (nil: none yet).
+-- Never asks again: a pending or distrusted answer stays the listener's.
+function Providers:CachedAchievementAnswer(query)
+    return achSearchCache[AchievementSearchCacheKey(query, GetAchievementFilterMode())]
 end
 
 function Providers:RequestAchievementSearch(query)

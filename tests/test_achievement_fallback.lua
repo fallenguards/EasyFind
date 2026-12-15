@@ -77,6 +77,17 @@ local function World(broken)
         env._clock:advance(1)
         return Providers:RequestAchievementSearch(q)
     end
+    -- Asks without answering; Answer fires the client's event.
+    function w.Ask(q)
+        typed = q
+        return Providers:RequestAchievementSearch(q)
+    end
+    function w.Answer()
+        for _, f in ipairs(frames) do
+            local onEvent = f._handlers.OnEvent
+            if onEvent then onEvent(f, "ACHIEVEMENT_SEARCH_UPDATED") end
+        end
+    end
     function w.Armed() return Utils._DebugPeekCorpora().achievementsFallback ~= nil end
     function w.Refreshes() return refreshes end
     return w
@@ -100,6 +111,23 @@ function tests.aBrokenSessionServesTheSavedList()
     H.assertTrue(w.Armed(), "read when the client answers nothing")
     H.assertTrue(w.Refreshes() >= 1, "the open search is run again once it is ready")
     H.assertEq(#rows, 2, "the rows come from the saved list")
+end
+
+-- A search run waiting inside itself for its answer merges it: the answer
+-- refreshes nothing then. An answer nobody waits for refreshes as before.
+function tests.anAnswerARunWaitsFor_refreshesNothing_aLateOneRefreshes()
+    local w = World(false)
+    H.assertNil(w.Ask("ve"), "asked, not answered yet")
+    w.Providers:AwaitAchievementAnswer("ve")
+    w.Answer()
+    w.Providers:EndAchievementWait()
+    H.assertEq(w.Refreshes(), 0, "the waiting run merges it")
+    H.assertEq(#w.Providers:CachedAchievementAnswer("ve"), 2, "its rows, read back")
+    H.assertNil(w.Ask("lo"), "another query asked")
+    w.Answer()
+    H.assertEq(w.Refreshes(), 1, "nobody waits: the open query reruns")
+    H.assertEq(#w.Providers:CachedAchievementAnswer("lo"), 1)
+    H.assertNil(w.Providers:CachedAchievementAnswer("zz"), "never asked: nothing, and not asked now")
 end
 
 local pass, fail, failures = H.runSuite("AchievementFallback", tests)
