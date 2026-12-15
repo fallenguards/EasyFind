@@ -70,7 +70,8 @@ local PROVIDERS = {
     -- chair"), which trip neither trigger words nor the low-result fallback
     -- when other categories match. While the Housing filter is on, any query
     -- loads the provider once; after that IsDynamicProviderLoaded short-circuits.
-    { key = "housing", words = { "housing", "house", "decor", "decoration", "decorations", "furniture" }, loadOnLowResults = true, loadWhenEnabled = true },
+    -- early: asked before the scan (RequestProviders' earlyOnly pass).
+    { key = "housing", words = { "housing", "house", "decor", "decoration", "decorations", "furniture" }, loadOnLowResults = true, loadWhenEnabled = true, early = true },
     { key = "pets", words = { "pet", "pets", "battlepet", "battlepets" }, loadOnLowResults = true },
     { key = "outfits", words = { "outfit", "outfits" }, loadOnLowResults = true },
     { key = "heirlooms", words = { "heirloom", "heirlooms" }, loadOnLowResults = true },
@@ -323,8 +324,18 @@ function Engine:ShouldLoadForLowResults(ctx, spec, resultCount)
     return true
 end
 
-function Engine:RequestProviders(ctx, onChanged, resultCount)
+-- earlyOnly: the run's pass before its scan, for the early providers (a
+-- run the next key cuts never reached the pass after it, so a first search
+-- asked for housing only once the typing stopped, retail 2026-12-15). The
+-- pass after the scan, with the count, leaves what it asked: kept on the
+-- run's own context, so a run cut between its passes leaves nothing behind.
+function Engine:RequestProviders(ctx, onChanged, resultCount, earlyOnly)
     if not ctx then return false end
+    local askedEarly = ctx.askedEarly
+    if earlyOnly and not askedEarly then
+        askedEarly = {}
+        ctx.askedEarly = askedEarly
+    end
     -- A quick filter (e.g. "@outfits") is an explicit request for a whole
     -- category, so load its provider even with no extra query text -- the
     -- point of "@" is to see that category regardless of the filter menu.
@@ -341,47 +352,50 @@ function Engine:RequestProviders(ctx, onChanged, resultCount)
     local requested = false
     local optionsGate = gateMap
         and (gateMap["Game Settings"] or gateMap["AddOn Settings"])
-    if not (optionsGate and not ctx.quickFilter and gateQueryLen < optionsGate) then
+    if not earlyOnly and not (optionsGate and not ctx.quickFilter and gateQueryLen < optionsGate) then
         requested = self:RequestOptions(ctx, onChanged, resultCount)
     end
 
     for i = 1, #PROVIDERS do
         local spec = PROVIDERS[i]
         local key = spec.key
-        -- A quick-filter pill for this key overrides the filter menu
-        -- entirely, even if a caller passes ctx.filters by mistake.
-        local viaPill = self:QuickFilterIncludes(ctx, key)
-        local explicit = viaPill or self:HasAnyWord(ctx, spec.lookup)
-            or (spec.teleportTriggers and ns.DUNGEON_TELEPORT_TRIGGERS
-                and self:HasAnyWord(ctx, ns.DUNGEON_TELEPORT_TRIGGERS))
-        if viaPill or self:FilterAllows(ctx, key, explicit) then
-            -- Wanted: the query itself asks for this provider.
-            local wanted = explicit or self:ShouldLoadForLowResults(ctx, spec, resultCount)
-            if spec.heavyQuery and Database and Database.QueryNeedsHeavySearchData then
-                wanted = wanted or Database:QueryNeedsHeavySearchData(ctx.text)
-            end
-            if spec.instanceTriggers and Database and Database.QueryNamesAnInstance then
-                wanted = wanted or Database:QueryNamesAnInstance(ctx.text)
-            end
-            local stale = Database and Database.IsDynamicProviderStale and Database:IsDynamicProviderStale(key)
-            local shouldRequest = wanted or stale
-                or (spec.loadWhenEnabled and ctx.filters and ctx.filters[key] == true)
-            if shouldRequest and gateCategories and not viaPill then
-                local minLen = gateMap[gateCategories[key]]
-                if minLen and gateQueryLen < minLen then
-                    shouldRequest = false
+        if (earlyOnly and not spec.early) or (not earlyOnly and askedEarly and askedEarly[key]) then spec = nil end
+        if spec then
+            -- A quick-filter pill for this key overrides the filter menu
+            -- entirely, even if a caller passes ctx.filters by mistake.
+            local viaPill = self:QuickFilterIncludes(ctx, key)
+            local explicit = viaPill or self:HasAnyWord(ctx, spec.lookup)
+                or (spec.teleportTriggers and ns.DUNGEON_TELEPORT_TRIGGERS
+                    and self:HasAnyWord(ctx, ns.DUNGEON_TELEPORT_TRIGGERS))
+            if viaPill or self:FilterAllows(ctx, key, explicit) then
+                -- Wanted: the query itself asks for this provider.
+                local wanted = explicit or self:ShouldLoadForLowResults(ctx, spec, resultCount)
+                if spec.heavyQuery and Database and Database.QueryNeedsHeavySearchData then
+                    wanted = wanted or Database:QueryNeedsHeavySearchData(ctx.text)
                 end
-            end
-            if shouldRequest and stale and not wanted and Database.RefreshStaleProvider then
-                -- Rows resident, only out of date: read again behind the
-                -- paint. Held for, every query after a gold change was late.
-                Database:RefreshStaleProvider(key)
-            elseif shouldRequest then
-                requested = self:RequestDynamicProvider(key, onChanged) or requested
+                if spec.instanceTriggers and Database and Database.QueryNamesAnInstance then
+                    wanted = wanted or Database:QueryNamesAnInstance(ctx.text)
+                end
+                local stale = Database and Database.IsDynamicProviderStale and Database:IsDynamicProviderStale(key)
+                local shouldRequest = wanted or stale
+                    or (spec.loadWhenEnabled and ctx.filters and ctx.filters[key] == true)
+                if shouldRequest and gateCategories and not viaPill then
+                    local minLen = gateMap[gateCategories[key]]
+                    if minLen and gateQueryLen < minLen then
+                        shouldRequest = false
+                    end
+                end
+                if shouldRequest and stale and not wanted and Database.RefreshStaleProvider then
+                    -- Rows resident, only out of date: read again behind the
+                    -- paint. Held for, every query after a gold change was late.
+                    Database:RefreshStaleProvider(key)
+                elseif shouldRequest then
+                    if earlyOnly then askedEarly[key] = true end
+                    requested = self:RequestDynamicProvider(key, onChanged) or requested
+                end
             end
         end
     end
-
     return requested
 end
 

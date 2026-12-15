@@ -30,6 +30,44 @@ local function withProviderCapture(loaded, stale)
     return requested, refreshed
 end
 
+-- The pass before the scan asks housing alone (no options, no low-result
+-- fallback: those wait for the count).
+function tests.earlyPass_asksHousingAlone()
+    local requested = withProviderCapture()
+    local ctx = Engine:BuildContext("flight master", nil, { housing = true, abilities = true, mounts = true })
+    Engine:RequestProviders(ctx, function() end, nil, true)
+    H.assertEq(table.concat(requested, ","), "housing", "housing, before the count")
+end
+
+-- The pass after the scan leaves what the early pass asked this run (a
+-- failed early ask is not asked twice), and asks the rest by the count.
+function tests.latePass_leavesTheEarlyAsks_asksByTheCount()
+    local requested = withProviderCapture()
+    local ctx = Engine:BuildContext("dash", nil, { housing = true, abilities = true })
+    Engine:RequestProviders(ctx, function() end, nil, true)
+    Engine:RequestProviders(ctx, function() end, 1)
+    local housing, abilities = 0, false
+    for _, key in ipairs(requested) do
+        if key == "housing" then housing = housing + 1 end
+        if key == "abilities" then abilities = true end
+    end
+    H.assertEq(requested[1], "housing", "housing first, before the count")
+    H.assertEq(housing, 1, "asked once")
+    H.assertTrue(abilities, "the low-result ones by the count")
+    -- Another run (its own context) with no early pass, such as a quick
+    -- filter's browse, still asks it late, even after a run cut between
+    -- its passes.
+    local cut = Engine:BuildContext("fl", nil, { housing = true })
+    Engine:RequestProviders(cut, function() end, nil, true)
+    local again = withProviderCapture()
+    local browse = Engine:BuildContext("", { key = "housing", categories = { Housing = true } }, nil)
+    Engine:RequestProviders(browse, function() end, 0)
+    Engine:RequestProviders(Engine:BuildContext("dash", nil, { housing = true }), function() end, 1)
+    local n = 0
+    for _, key in ipairs(again) do if key == "housing" then n = n + 1 end end
+    H.assertEq(n, 2, "asked late by each run without its own early pass")
+end
+
 function tests.lowNonzeroResultsStillRequestAbilities()
     local requested = withProviderCapture()
     local ctx = Engine:BuildContext("dash", nil, { abilities = true })

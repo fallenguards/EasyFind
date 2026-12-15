@@ -957,6 +957,15 @@ function Search:OnSearchTextChangedNow(text, force)
             end
         end
     else
+        -- The early providers (housing) are asked before the scan: landed at
+        -- once, the scan has their rows; later, their arrival reruns it.
+        if providerContext then
+            local early = true
+            SearchEngine:RequestProviders(providerContext, function(changed)
+                if not early then RefreshSearchAfterProviderLoad(changed) end
+            end, nil, true)
+            early = false
+        end
         results = ns.Database:SearchUI(text, skipCategories, quickFilter and quickFilter.categories)
         -- Achievement rows come from Blizzard's search string API, which
         -- answers through ACHIEVEMENT_SEARCH_UPDATED about a frame later
