@@ -241,7 +241,12 @@ local function setupWoWGlobals(env, clock)
     -- handful of ops Database/Main.lua uses.
     env.bit = {
         band   = function(a, b) return a & b end,
-        bor    = function(a, b) return a | b end,
+        -- WoW's bit.bor takes any number of arguments (SearchText.LetterMask).
+        bor    = function(a, b, ...)
+            local r = a | b
+            for i = 1, select("#", ...) do r = r | select(i, ...) end
+            return r
+        end,
         bxor   = function(a, b) return a ~ b end,
         bnot   = function(a)    return ~a end,
         lshift = function(a, n) return a << n end,

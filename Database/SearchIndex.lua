@@ -46,7 +46,7 @@ local SearchIndex = {}
 ns.SearchIndex = SearchIndex
 
 local sbyte, ssub, sfind = string.byte, string.sub, string.find
-local band, bor, bnot, lshift, rshift = bit.band, bit.bor, bit.bnot, bit.lshift, bit.rshift
+local band, bnot, lshift, rshift = bit.band, bit.bnot, bit.lshift, bit.rshift
 local wipe = wipe
 local pairs = pairs
 local tsort = table.sort
@@ -319,13 +319,7 @@ local strongSet = {}
 local resultSet = {}
 local candBuf = {}
 
-local function maskOf(s, m)
-    for i = 1, #s do
-        local b = sbyte(s, i)
-        if b >= 97 and b <= 122 then m = bor(m, lshift(1, b - 97)) end
-    end
-    return m
-end
+local maskOf = ns.SearchText.LetterMask
 
 -- The word dictionary (class D): every word of 3+ bytes the scorers cut
 -- from names and keywords, and each whole keyword, with the serials that

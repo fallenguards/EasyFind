@@ -145,6 +145,28 @@ function SearchText.Unquoted(s)
     return v
 end
 
+-- The a-z letters of s as a 26-bit mask, or'd into m: eight bytes a
+-- string.byte call and one bit.bor, two calls where the byte walk took 24
+-- (a first search builds one for each of ~17,000 names and keywords).
+local bor, lshift = bit.bor, bit.lshift
+local LETTER_BIT = {}
+for b = 0, 255 do LETTER_BIT[b] = (b >= 97 and b <= 122) and lshift(1, b - 97) or 0 end
+function SearchText.LetterMask(s, m)
+    local bits = LETTER_BIT
+    local n, i = #s, 1
+    m = m or 0
+    while i + 7 <= n do
+        local a, b, c, d, e, f, g, h = sbyte(s, i, i + 7)
+        m = bor(m, bits[a], bits[b], bits[c], bits[d], bits[e], bits[f], bits[g], bits[h])
+        i = i + 8
+    end
+    while i <= n do
+        m = bor(m, bits[sbyte(s, i)])
+        i = i + 1
+    end
+    return m
+end
+
 -- Whether a row's text could match a query only with its apostrophes out:
 -- it has them, the query none, and it does not hold the query as typed.
 function SearchText.QuotedOnly(text, query)

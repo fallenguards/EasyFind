@@ -482,13 +482,9 @@ local lastCMQuery, lastCMMask, lastCMExtra
 -- longer query's rows ask for the whole query and each word in turn.
 local queryMasks, queryExtras, queryMaskN = {}, {}, 0
 
+local LetterMask = SearchText.LetterMask
 local function ComputeCharMask(s)
-    local m = 0
-    for i = 1, #s do
-        local b = sbyte(s, i)
-        if b >= 97 and b <= 122 then m = bor(m, lshift(1, b - 97)) end
-    end
-    return m
+    return LetterMask(s, 0)
 end
 
 local function SetQueryMask(query)
