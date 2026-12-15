@@ -96,5 +96,24 @@ function tests.aKeywordAThousandRowsShare_isScoredOnce()
     H.assertTrue(calls < 40, "with it each keyword text once: " .. calls)
 end
 
+-- Two words: ScoreEntryFields scores each name word and keyword once per
+-- query word (its fieldMemo), not once a row.
+function tests.aWordAThousandRowsShare_isScoredOncePerQueryWord()
+    local Database = World()
+    local calls = 0
+    local subsequence = Database.IsSubsequence
+    Database.IsSubsequence = function(self, ...)
+        calls = calls + 1
+        return subsequence(self, ...)
+    end
+    Run(Database, false, false, "tre chst")
+    local without = calls
+    calls = 0
+    Run(Database, true, false, "tre chst")
+    Database.IsSubsequence = subsequence
+    H.assertTrue(without > 400, "without the memo each row scores its words: " .. without)
+    H.assertTrue(calls < 40, "with it each word once: " .. calls)
+end
+
 local pass, fail, failures = H.runSuite("KeywordTextMemo", tests)
 return { pass = pass, fail = fail, failures = failures }

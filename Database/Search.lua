@@ -477,8 +477,10 @@ end
 -- entry); query bytes outside a-z (digits, punctuation, non-Latin locales)
 -- cannot live in the mask and are verified with one sfind per distinct byte.
 local nameMaskCache = {}
-local lastCMQuery, lastCMMask
-local lastCMExtra, lastCMExtraN = {}, 0
+local lastCMQuery, lastCMMask, lastCMExtra
+-- Each query string's letters and other characters (false: none), kept: a
+-- longer query's rows ask for the whole query and each word in turn.
+local queryMasks, queryExtras, queryMaskN = {}, {}, 0
 
 local function ComputeCharMask(s)
     local m = 0
@@ -489,41 +491,49 @@ local function ComputeCharMask(s)
     return m
 end
 
-local function ComputeQueryMask(query)
-    lastCMExtraN = 0
-    local m = 0
-    for i = 1, #query do
-        local b = sbyte(query, i)
-        if b >= 97 and b <= 122 then
-            m = bor(m, lshift(1, b - 97))
-        elseif b ~= 32 then
-            local c = ssub(query, i, i)
-            local dup = false
-            for e = 1, lastCMExtraN do
-                if lastCMExtra[e] == c then dup = true; break end
-            end
-            if not dup then
-                lastCMExtraN = lastCMExtraN + 1
-                lastCMExtra[lastCMExtraN] = c
+local function SetQueryMask(query)
+    local m = queryMasks[query]
+    if not m then
+        m = 0
+        local extra = false
+        for i = 1, #query do
+            local b = sbyte(query, i)
+            if b >= 97 and b <= 122 then
+                m = bor(m, lshift(1, b - 97))
+            elseif b ~= 32 then
+                local c = ssub(query, i, i)
+                if not extra then extra = {} end
+                local dup = false
+                for e = 1, #extra do
+                    if extra[e] == c then dup = true; break end
+                end
+                if not dup then extra[#extra + 1] = c end
             end
         end
+        if queryMaskN >= 32 then
+            wipe(queryMasks)
+            wipe(queryExtras)
+            queryMaskN = 0
+        end
+        queryMaskN = queryMaskN + 1
+        queryMasks[query], queryExtras[query] = m, extra
     end
-    return m
+    lastCMQuery, lastCMMask, lastCMExtra = query, m, queryExtras[query]
 end
 
 function Database:CouldMatch(text, query)
-    if query ~= lastCMQuery then
-        lastCMQuery = query
-        lastCMMask = ComputeQueryMask(query)
-    end
+    if query ~= lastCMQuery then SetQueryMask(query) end
     local tm = nameMaskCache[text]
     if not tm then
         tm = ComputeCharMask(text)
         if text ~= transientName then nameMaskCache[text] = tm end
     end
     if band(lastCMMask, tm) ~= lastCMMask then return false end
-    for i = 1, lastCMExtraN do
-        if not sfind(text, lastCMExtra[i], 1, true) then return false end
+    local extra = lastCMExtra
+    if extra then
+        for i = 1, #extra do
+            if not sfind(text, extra[i], 1, true) then return false end
+        end
     end
     return true
 end
@@ -555,10 +565,7 @@ end
 -- needs all chars present). Masks come from the same per-string cache the
 -- name gate uses, so the check is one AND plus a popcount of the misses.
 local function KeywordCouldMatch(kw, queryWord, queryWordLen)
-    if queryWord ~= lastCMQuery then
-        lastCMQuery = queryWord
-        lastCMMask = ComputeQueryMask(queryWord)
-    end
+    if queryWord ~= lastCMQuery then SetQueryMask(queryWord) end
     local tm = nameMaskCache[kw]
     if not tm then tm = ComputeCharMask(kw); nameMaskCache[kw] = tm end
     local present = band(lastCMMask, tm)
@@ -1179,16 +1186,57 @@ local function ScoreSingleFieldWord(fieldWord, queryWord, queryWordLen)
     return score
 end
 
-local function ScoreFieldWords(words, queryWord, queryWordLen)
+-- memo: the query word's scores by field word, or nil.
+local function ScoreFieldWords(words, queryWord, queryWordLen, memo)
     local best = 0
     for i = 1, #words do
-        local score = ScoreSingleFieldWord(words[i], queryWord, queryWordLen)
+        local word = words[i]
+        local score = memo and memo[word]
+        if not score then
+            score = ScoreSingleFieldWord(word, queryWord, queryWordLen)
+            if memo then memo[word] = score end
+        end
         if score > best then best = score end
     end
     return best
 end
 
-local keywordWordListsScratch = {}
+-- A field word's and a keyword's score against a query word, kept for the
+-- search: rows repeat words and keywords, and a score depends on the two
+-- texts alone. words[qw][word], kws[qw][keyword]; Reset per search.
+local fieldMemo = { words = {}, kws = {}, free = {}, on = false }
+
+function fieldMemo.Reset(on)
+    local free = fieldMemo.free
+    for qw, memo in pairs(fieldMemo.words) do
+        wipe(memo)
+        free[#free + 1] = memo
+        fieldMemo.words[qw] = nil
+    end
+    for qw, memo in pairs(fieldMemo.kws) do
+        wipe(memo)
+        free[#free + 1] = memo
+        fieldMemo.kws[qw] = nil
+    end
+    fieldMemo.on = on
+end
+
+local function FieldMemoFor(byWord, queryWord)
+    local memo = byWord[queryWord]
+    if not memo then
+        local free = fieldMemo.free
+        local n = #free
+        if n > 0 then
+            memo = free[n]
+            free[n] = nil
+        else
+            memo = {}
+        end
+        byWord[queryWord] = memo
+    end
+    return memo
+end
+
 function Database:ScoreEntryFields(data, queryWords, nameLower)
     if not queryWords or #queryWords < 2 then return 0 end
     local total = 0
@@ -1198,24 +1246,26 @@ function Database:ScoreEntryFields(data, queryWords, nameLower)
     -- Fall back to keywords when keywordsLower is omitted (most providers
     -- skip the duplicate field when the keyword list is already lowercase).
     local keywordsLower = data.keywordsLower or data.keywords
-
-    local keywordWordLists = keywordWordListsScratch
     local kwCount = keywordsLower and #keywordsLower or 0
-    for ki = 1, kwCount do
-        keywordWordLists[ki] = GetWords(keywordsLower[ki])
-    end
+    local memoOn = fieldMemo.on
 
     for qi = 1, #queryWords do
         local qw = queryWords[qi]
         local qwLen = #qw
         if qwLen >= 2 or (qwLen == 1 and qi == #queryWords and matched > 0) then
-            local nameBest = ScoreFieldWords(nameWords, qw, qwLen)
+            local wordMemo = memoOn and FieldMemoFor(fieldMemo.words, qw)
+            local nameBest = ScoreFieldWords(nameWords, qw, qwLen, wordMemo)
+            local kwMemo = memoOn and FieldMemoFor(fieldMemo.kws, qw)
             local kwBest = 0
             for ki = 1, kwCount do
                 local kw = keywordsLower[ki]
-                local kwScore = ScoreSingleFieldWord(kw, qw, qwLen)
-                if kwScore < 90 then
-                    kwScore = mmax(kwScore, ScoreFieldWords(keywordWordLists[ki], qw, qwLen))
+                local kwScore = kwMemo and kwMemo[kw]
+                if not kwScore then
+                    kwScore = ScoreSingleFieldWord(kw, qw, qwLen)
+                    if kwScore < 90 then
+                        kwScore = mmax(kwScore, ScoreFieldWords(GetWords(kw), qw, qwLen, wordMemo))
+                    end
+                    if kwMemo then kwMemo[kw] = kwScore end
                 end
                 if kwScore > kwBest then kwBest = kwScore end
             end
@@ -1422,9 +1472,9 @@ local sharedKwScores = {}
 -- The search's keyword scores by keyword text, for its query: rows repeat
 -- keywords (300 HandyNotes pins hold 102 distinct of 1,184), and a text
 -- scores the same in every row. single: a one-word query's; words[i]: the
--- i-th word's of a longer one; names: row names'. Wiped per search; read
--- only for its query.
-local kwTextScores = { single = {}, words = {}, names = {} }
+-- i-th word's of a longer one; names: row names'; fields: ScoreEntryFields'
+-- word scores. Wiped per search; read only for its query.
+local kwTextScores = { single = {}, words = {}, names = {}, fields = fieldMemo }
 
 -- A row's name scored once a search per name text (pins repeat theirs).
 -- On the memo's table: the search function is at Lua's 60 upvalues.
@@ -1448,6 +1498,7 @@ function Database:TrimSearchMemory()
     -- Fresh tables, not wiped ones: a wiped table keeps the room its
     -- largest query took.
     resultsBuf, sharedKwScores, resultEntryPool = {}, {}, {}
+    fieldMemo.words, fieldMemo.kws, fieldMemo.free = {}, {}, {}
     Database._resultEntryPool = resultEntryPool
     wipe(resultsQueryWords)
     steerHolder = {}
@@ -1690,6 +1741,7 @@ function Database:SearchUI(query, skipCategories, nameScope)
     for i = 1, #kwTextScores.words do wipe(kwTextScores.words[i]) end
     kwTextScores.query = query
     local textMemo = not Database._noKwTextMemo and kwTextScores or nil
+    kwTextScores.fields.Reset(textMemo ~= nil)
     wipe(resultsQueryWords)
     local queryWords = resultsQueryWords
     -- Query words are cut the way name words are (GetWords: punctuation
