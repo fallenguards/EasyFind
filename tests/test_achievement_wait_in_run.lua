@@ -12,7 +12,7 @@ local function World(answerAt, sliced)
     f:close()
     local s = assert(src:find("local searchRefreshQueued = false", 1, true))
     local e = assert(src:find("-- GET_ITEM_INFO_RECEIVED arrives async", s, true))
-    local w = { frame = 0, waits = {}, timers = {}, pending = 0, refreshes = 0 }
+    local w = { frame = 0, waits = {}, timers = {}, timerFns = {}, pending = 0, refreshes = 0 }
     local Search = {
         GetTypedQuery = function() return "lore" end,
         RefreshActiveSearch = function() w.refreshes = w.refreshes + 1 end,
@@ -27,7 +27,10 @@ local function World(answerAt, sliced)
                          LastPendingRequestAt = function() return w.askedAt end },
         GetTime = function() return w.frame * 0.016 end,
         Utils = {
-            SafeAfter = function(delay) w.timers[#w.timers + 1] = delay end,
+            SafeAfter = function(delay, fn)
+                w.timers[#w.timers + 1] = delay
+                w.timerFns[#w.timers] = fn
+            end,
             InSlicedRun = function() return sliced end,
             SliceYield = function()
                 w.frame = w.frame + 1
@@ -40,6 +43,8 @@ local function World(answerAt, sliced)
     local chunk = src:sub(s, e - 1) .. "\nreturn function(forced) paintHoldForcedFor = forced end"
     w.Force = assert(load(chunk, "=Query.lua", "t", env))()
     function w.Paint() return Search:HoldThisPaint("lore", true, nil) end
+    function w.PaintText(text) return Search:HoldThisPaint(text, false, nil) end
+    w.Search = Search
     return w
 end
 
@@ -100,6 +105,56 @@ function tests.loadsWithHoldLeft_holdAsBefore()
     H.assertTrue(held, "held for the loads")
     H.assertEq(w.frame, 0, "no in-run wait")
     H.assertTrue(w.timers[1] and w.timers[1] > 0.2, "the loads' quarter second")
+end
+
+-- A hold released early, its old timer firing late, a key, then the same
+-- text held again for a new load: the new hold arms its own timer (the old
+-- identity stayed set and the second hold waited with no timer at all).
+function tests.aSecondHoldOfTheSameText_armsItsOwnTimer()
+    local w = World(nil, true)
+    w.pending, w.askedAt = 1, 0
+    H.assertTrue((w.PaintText("flight")), "held for its load")
+    H.assertEq(#w.timers, 1)
+    w.pending, w.askedAt = 0, nil
+    H.assertFalse((w.PaintText("flight")), "the load landed early: painted")
+    H.assertFalse((w.PaintText("fligh")), "a key back: painted")
+    w.frame = 5
+    w.pending, w.askedAt = 1, w.frame * 0.016
+    H.assertTrue((w.PaintText("flight")), "held again for a new load")
+    H.assertEq(#w.timers, 2, "with a timer of its own")
+    w.timerFns[1]()
+    H.assertEq(w.refreshes, 0, "the old timer, firing late, forces nothing")
+    w.timerFns[2]()
+    H.assertEq(w.refreshes, 1, "which forces the paint")
+end
+
+-- The load lands and its rerun starts: the hold retires there, so the old
+-- timer firing during that rerun queues nothing. Still waiting, it stays.
+function tests.aRerunWithNothingPending_retiresTheHold()
+    local w = World(nil, true)
+    w.pending, w.askedAt = 1, 0
+    H.assertTrue((w.PaintText("flight")), "held for its load")
+    w.pending, w.askedAt = 0, nil
+    w.Search:RetirePaintHold("flight")
+    w.timerFns[1]()
+    H.assertEq(w.refreshes, 0, "the old timer, firing during the rerun, queues nothing")
+    w.frame = 5
+    w.pending, w.askedAt = 1, w.frame * 0.016
+    H.assertTrue((w.PaintText("flight")), "held again")
+    w.Search:RetirePaintHold("flight")
+    w.timerFns[2]()
+    H.assertEq(w.refreshes, 1, "still waiting: the hold and its timer stay")
+end
+
+-- A key changes the text while the load is still out: the old text's timer
+-- forces nothing.
+function tests.aChangedText_retiresTheOldHold()
+    local w = World(nil, true)
+    w.pending, w.askedAt = 1, 0
+    H.assertTrue((w.PaintText("flight")), "held for its load")
+    w.Search:RetirePaintHold("flights")
+    w.timerFns[1]()
+    H.assertEq(w.refreshes, 0, "the old text's timer forces nothing")
 end
 
 local pass, fail, failures = H.runSuite("AchievementWaitInRun", tests)

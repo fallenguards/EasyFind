@@ -17,6 +17,8 @@ local function World()
     function Search:GetSearchFrame() return bar end
     function Search:GetTypedQuery() return w.typed end
     function Search:GetQuickFilter() return nil end
+    -- The paint hold's own (test_achievement_wait_in_run.lua drives it).
+    function Search:RetirePaintHold() end
     function Search:OnSearchTextChangedNow(text)
         w.started[#w.started + 1] = text
         for _ = 1, w.slices do coroutine.yield() end

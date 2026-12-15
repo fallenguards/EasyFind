@@ -253,7 +253,8 @@ local PAINT_HOLD_MAX = 0.25
 -- ACHIEVEMENT_SEARCH_UPDATED event lands in 12-15 ms (measured), so the
 -- cap only matters when the client is late.
 local ACH_HOLD_MAX = 0.035
-local paintHoldText, paintHoldForcedFor, paintHoldTimerFor
+-- paintHoldGen: the armed timer's; an older one forces nothing.
+local paintHoldText, paintHoldForcedFor, paintHoldTimerFor, paintHoldGen = nil, nil, nil, 0
 -- What is left of the hold's quarter second, counted from the latest load
 -- still out: one asked for keystrokes ago used its share ("innkeeper":
 -- mounts had been out 0.3 s when the hold began, and it waited 0.26 s more,
@@ -340,8 +341,11 @@ function Search:HoldThisPaint(text, achPending, achHits)
             paintHoldText = text
             if paintHoldTimerFor ~= text then
                 paintHoldTimerFor = text
-                local held = text
+                paintHoldGen = paintHoldGen + 1
+                local held, gen = text, paintHoldGen
                 Utils.SafeAfter(wait, function()
+                    if gen ~= paintHoldGen then return end
+                    paintHoldTimerFor = nil
                     if paintHoldText == held then
                         paintHoldForcedFor = held
                         Search:RefreshActiveSearch()
@@ -351,8 +355,19 @@ function Search:HoldThisPaint(text, achPending, achHits)
             return true, achHits
         end
     end
-    paintHoldText = nil
+    -- Released: a later hold of the same text arms its own timer.
+    paintHoldText, paintHoldTimerFor = nil, nil
     return false, achHits
+end
+
+-- A new run of text: the last hold retires when the text changed or no load
+-- is left to wait for, so its timer queues no whole search behind this one
+-- (retail 2026-12-15: a third search after the paint). A forced paint stays.
+function Search:RetirePaintHold(text)
+    if not paintHoldText then return end
+    if paintHoldText ~= text or not (SearchEngine.HasPendingProviders and SearchEngine:HasPendingProviders()) then
+        paintHoldText, paintHoldTimerFor = nil, nil
+    end
 end
 
 -- GET_ITEM_INFO_RECEIVED arrives async after the client requests item
@@ -488,6 +503,7 @@ function Search:OnSearchTextChanged(text, force, rowsOnly)
     -- focus change over the same text, does not count.
     local cut = sliceHandle ~= nil and not refreshing and text ~= pendingSliceText
     CancelSearchRun()
+    Search:RetirePaintHold(text)
     if ns.SearchIndex then ns.SearchIndex:NoteSearchCut(cut) end
     if not refreshing then settledText = nil end
     -- This run starts after the data change a queued refresh was for.
