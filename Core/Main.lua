@@ -1697,7 +1697,11 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
     elseif event == "UPDATE_MACROS" then
         MarkDynamicCategoryDirty("macros")
     elseif event == "HOUSING_STORAGE_UPDATED" then
-        MarkDynamicCategoryDirty("housing")
+        -- Debounced with the self-echo guard: the catalog search a housing
+        -- load runs fires it, and marked at once it cleared the search's
+        -- caches and asked for housing again, the whole search rerun with it
+        -- (retail, 2026-12-15).
+        MarkDirtyDebounced("housing")
     elseif event == "SPELLS_CHANGED" then
         if spellRefreshTimer then spellRefreshTimer:Cancel() end
         spellRefreshTimer = C_Timer.NewTimer(1.0, function()
