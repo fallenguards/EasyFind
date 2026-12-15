@@ -1999,6 +1999,9 @@ function Database:SearchUI(query, skipCategories, nameScope)
             break
         end
         local data = searchSet[i]
+        -- Rows replaced by fewer while the scan waited (a changed catalog):
+        -- the reset already voids this set and queues the rerun.
+        if not data then break end
         -- Read once: on a packed row every field read is a call.
         local cat = data.category
         if not (skipCategories and skipCategories[cat])

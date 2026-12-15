@@ -83,6 +83,32 @@ function tests.trimMidScan_rerunIsFresh()
     AssertRerunFresh("storm", "storm after the close trim mid-scan")
 end
 
+-- Rows replaced by fewer while a full scan waited (a changed catalog): the
+-- scan reads no missing row, and the rerun is fresh.
+function tests.shrinkMidFullScan_noMissingRow_rerunIsFresh()
+    local gone = {}
+    Database:ResetSearchCache()
+    Database._disableSearchGate = true
+    during = function()
+        for _ = 1, 5 do
+            local row = table.remove(corpus)
+            gone[#gone + 1] = row
+            if ns.SearchIndex then ns.SearchIndex:NoteRemoved(row) end
+        end
+        if ns.SearchIndex then ns.SearchIndex:NoteCompacted(#corpus) end
+        Database:ResetSearchCache()
+    end
+    local ok, err = pcall(Database.SearchUI, Database, "shadow")
+    local fired = during == nil
+    during = nil
+    Database._disableSearchGate = nil
+    H.assertTrue(fired, "the rows changed at a checkpoint of the scan")
+    H.assertTrue(ok, "the scan read no missing row: " .. tostring(err))
+    AssertRerunFresh("shadow", "shadow after the shrink")
+    for i = #gone, 1, -1 do corpus[#corpus + 1] = gone[i] end
+    Database:ResetSearchCache()
+end
+
 -- Rows appended while the scan waited are past its set: the rerun has them.
 function tests.appendMidScan_rerunFindsTheNewRow()
     ScanWith("storm", function()
