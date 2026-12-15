@@ -2454,6 +2454,7 @@ function Database:PopulateDynamicHousingAsync(done)
         done(false)
         return
     end
+    self:NoteOwnLoad("housing")
 
     -- Instant display: rebuild the last catalog from the persisted cache so
     -- housing is not blank while the server search round-trips. When a cache is
@@ -2467,6 +2468,8 @@ function Database:PopulateDynamicHousingAsync(done)
     end
 
     local completion = function(changed, err)
+        -- Its landing fires HOUSING_STORAGE_UPDATED: the echo guard counts from here.
+        if not err then Database:NoteOwnLoad("housing") end
         if not hydrated then
             done(changed, err)
             return

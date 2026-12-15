@@ -440,6 +440,15 @@ end
 -- populate forever and pins the frame rate. Known cost: a GENUINE stream
 -- completion landing inside the window after a partial populate is also
 -- swallowed and only heals on that category's next event.
+-- A provider whose own load fires the event it listens to stamps its real
+-- start and its landing itself: a queued job's first slice can wait a
+-- second, and the echo follows the landing (housing, retail 2026-12-15:
+-- its own event marked it 1.7 s after its start, loaded a second time).
+function Database:NoteOwnLoad(key)
+    local provider = dynamicProviderByKey[key]
+    if provider then provider.lastRunAt = GetTime() end
+end
+
 function Database:WasProviderRecentlyRun(key, windowSec)
     local provider = dynamicProviderByKey[key]
     if not (provider and provider.lastRunAt) then return false end

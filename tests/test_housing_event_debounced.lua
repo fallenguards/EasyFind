@@ -59,6 +59,21 @@ function tests.theHousingEvent_takesTheDebouncedPath()
     H.assertNil(branch:find("MarkDynamicCategoryDirty(", 1, true), "never marked at once")
 end
 
+-- Housing stamps its real start and its landing (not a failed or cancelled
+-- one): the guard knows the echo of a load whose first slice came late.
+function tests.theHousingLoad_stampsItsStartAndItsLanding()
+    local f = assert(io.open(H.ADDON_ROOT .. "/Database/Main.lua", "rb"))
+    local src = f:read("*a"):gsub("\r\n", "\n")
+    f:close()
+    local at = assert(src:find("function Database:PopulateDynamicHousingAsync(done)", 1, true))
+    local body = src:sub(at, assert(src:find("\nend\n", at, true)))
+    local first = assert(body:find('self:NoteOwnLoad("housing")', 1, true), "its start")
+    H.assertTrue(first < assert(body:find("HydratePersistedHousingCache()", 1, true)), "before the cache")
+    local done = assert(body:find("local completion = function(changed, err)", 1, true))
+    local stamp = assert(body:find('if not err then Database:NoteOwnLoad("housing") end', done, true), "its landing")
+    H.assertTrue(stamp - done < 160, "first in the completion")
+end
+
 function tests.aBurst_marksOnce_aSecondAfterItsLastEvent()
     local w = Debouncer()
     w.Mark("housing")

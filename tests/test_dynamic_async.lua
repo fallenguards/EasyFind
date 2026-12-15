@@ -154,6 +154,25 @@ function tests.asyncProvider_callsAllWaitersOnCompletion()
     H.assertTrue(Database:IsDynamicProviderLoaded("statistics"))
 end
 
+-- A provider stamping its own load (housing) is its own echo a second after
+-- its landing; any other keeps the stamp of its start, so a slow mount
+-- load's NEW_MOUNT_ADDED a second after its landing still marks.
+function tests.echoGuard_ownLoadStamp_onlyWhereNoted()
+    local env, _, Database = setupDatabase()
+    local completion
+    Database.PopulateDynamicStatisticsAsync = function(_, onDone) completion = onDone end
+    Database:EnsureDynamicProviderLoaded("statistics", function() end)
+    env._clock:advance(3)
+    completion(true, nil)
+    env._clock:advance(1.02)
+    H.assertFalse(Database:WasProviderRecentlyRun("statistics", 2.5), "unnoted: counted from its start")
+    Database:NoteOwnLoad("statistics")
+    env._clock:advance(1.02)
+    H.assertTrue(Database:WasProviderRecentlyRun("statistics", 2.5), "noted: its own echo")
+    env._clock:advance(3)
+    H.assertFalse(Database:WasProviderRecentlyRun("statistics", 2.5), "a change later marks")
+end
+
 -- Rows a provider gets another way (the loot cache whole) mark it loaded
 -- mid-load: its waiters are told, so a query's load is not pending for
 -- good (the Searching line up, every keystroke held).
