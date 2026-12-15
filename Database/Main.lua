@@ -2217,19 +2217,20 @@ local function HydratePersistedHousingCache()
     -- are not).
     local corpus = Utils.NewPackedCorpus(saved.packed, HOUSING_ROW_SPEC, HOUSING_PROTO, { sliced = true })
     if corpus.count == 0 then return false end
-    Utils.RegisterCorpus("housing", corpus)
 
-    RemoveEntriesByCategory("Housing")
-    local inserted = 0
+    -- Built aside over the slices, then added in one slice with the
+    -- completion: a search between slices never sees part of them, so the
+    -- open search adds them to its last matches instead of a full search
+    -- again (Database/Dynamic.lua NoteAppendedEntries).
+    local stubs = {}
     corpus:EachRow(function(ri, row)
-        if row.name and row.housingEntryID then
-            uiSearchData[#uiSearchData + 1] = corpus:StubAt(ri)
-            inserted = inserted + 1
-        end
+        if row.name and row.housingEntryID then stubs[#stubs + 1] = corpus:StubAt(ri) end
     end, { name = true, housingEntryID = true }, true)
-    if inserted == 0 then return false end
+    if #stubs == 0 then return false end
+    Utils.RegisterCorpus("housing", corpus)
+    RemoveEntriesByCategory("Housing")
+    for i = 1, #stubs do uiSearchData[#uiSearchData + 1] = stubs[i] end
     Corpora.packedLive.Housing = saved.packed
-    if Database.ResetSearchCache then Database:ResetSearchCache() end
     return true
 end
 
@@ -2479,9 +2480,9 @@ function Database:PopulateDynamicHousingAsync(done)
         local _, rows = Database:TakePopulatedRows("Housing")
         local function Settled() Database:UnholdPopulated("Housing") end
         if rows and ns.SearchSegments then ns.SearchSegments.Attach("housing", rows, Settled) else Settled() end
-        if changed and ns.Search and ns.Search.RefreshActiveSearch then
-            ns.Search:RefreshActiveSearch(true)
-        end
+        -- Rows replaced: the last matches hold the old ones (the reset
+        -- queues the rerun).
+        if changed then Database:ResetSearchCache() end
     end
 
     if housingSearchDone then

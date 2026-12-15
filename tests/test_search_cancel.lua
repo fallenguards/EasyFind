@@ -43,6 +43,32 @@ end
 
 local tests = {}
 
+-- Rows added under an open query (housing landing): the same query again
+-- scores its last matches plus the new rows only, and finds what a fresh
+-- search finds, in the same order.
+function tests.rowsAdded_sameQuery_scoresOnlyTheNew_findsTheFreshSet()
+    Database:ResetSearchCache()
+    Database:SearchUI("shadow lantern")
+    local added = {}
+    for i = 1, 60 do
+        Add((i % 2 == 0 and "Shadow Lantern Decor %d" or "Oak Chair %d"):format(i))
+        added[#added + 1] = corpus[#corpus]
+    end
+    Database:NoteAppendedEntries(added)
+    local stats = { cache = 0, narrow = 0, full = 0, whys = {} }
+    Database._efSearchStats = stats
+    local list = Database:SearchUI("shadow lantern")
+    Database._efSearchStats = nil
+    H.assertEq(stats.lastPath, "narrow", "the last matches plus the new rows")
+    H.assertTrue(stats.setSize < #corpus - 100, "scored " .. stats.setSize .. " of " .. #corpus)
+    local again = {}
+    for i, r in ipairs(list) do again[i] = tostring(r.data) .. "=" .. r.score end
+    Database:ResetSearchCache()
+    local fresh = {}
+    for i, r in ipairs(Database:SearchUI("shadow lantern")) do fresh[i] = tostring(r.data) .. "=" .. r.score end
+    H.assertEq(table.concat(again, "|"), table.concat(fresh, "|"), "the same rows in the same order")
+end
+
 -- An append keeps the last query's set (the cache is cleared); a scan
 -- canceled after it must not leave its half-written set under that query.
 function tests.canceledScan_isNotReusedByTheLastQuery()

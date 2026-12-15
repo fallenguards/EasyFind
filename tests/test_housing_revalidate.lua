@@ -51,7 +51,14 @@ local IDS = { 101, 102, 103 }
 
 -- One session: a fresh load of the housing code over the saved db.
 -- asTables: the client's entry ids, new tables each search (12.x).
-local function Session(db, asTables)
+-- source: a catalog in place of CATALOG (its ids in order).
+local function Session(db, asTables, source)
+    local ids = IDS
+    if source then
+        ids = {}
+        for id in pairs(source) do ids[#ids + 1] = id end
+        table.sort(ids)
+    end
     local src = read("Database/Main.lua")
     local chunk = cut(src, "local Corpora = { packedLive = {} }", "\nend\r?\n")
         .. cut(src, "local HOUSING_PROTO = {", "\n}\r?\n")
@@ -59,7 +66,7 @@ local function Session(db, asTables)
         .. "\nreturn Corpora, HydratePersistedHousingCache, RemoveEntriesByCategory"
     local data, budgets = {}, {}
     local catalog = {}
-    for id, info in pairs(CATALOG) do
+    for id, info in pairs(source or CATALOG) do
         catalog[id] = {}
         for k, v in pairs(info) do catalog[id][k] = v end
     end
@@ -77,10 +84,10 @@ local function Session(db, asTables)
         HOUSING_ROOM_TYPE = 2,
         C_HousingCatalog = { GetCatalogEntryInfo = function(id) return catalog[asTables and id.recordID or id] end },
         housingSearcher = { GetCatalogSearchResults = function()
-            if not asTables then return IDS end
-            local ids = {}
-            for i, id in ipairs(IDS) do ids[i] = { recordID = id, entryType = 1 } end
-            return ids
+            if not asTables then return ids end
+            local asIds = {}
+            for i, id in ipairs(ids) do asIds[i] = { recordID = id, entryType = 1 } end
+            return asIds
         end },
     }, { __index = _G })
     local Corpora, Hydrate, RemoveCategory = assert(load(chunk, "=Main.lua housing", "t", env))()
@@ -173,6 +180,45 @@ function tests.removedRowsAreBuiltAgain()
     H.assertEq(#housingRows(s.data), 0)
     H.assertEq(s.Revalidate(), true, "rows gone from search are rebuilt")
     H.assertEq(#housingRows(s.data), 3)
+end
+
+local function BigCatalog(n)
+    local c = {}
+    for i = 1, n do
+        c[1000 + i] = { name = "Decor " .. i, iconTexture = i, recordID = i, totalNumStored = 1, totalNumPlaced = 0,
+                        quality = 1 }
+    end
+    return c
+end
+
+-- The saved rows come back built aside and added in one go, with no reset:
+-- a search between the restore's slices sees none of them, and the open
+-- search adds them to its last matches instead of searching everything.
+function tests.restoredRows_addedInOneGo_noReset()
+    local db, big = {}, BigCatalog(300)
+    Session(db, false, big).Revalidate()
+    local s = Session(db, false, big)
+    local resets, seen = 0, {}
+    s.env.Database.ResetSearchCache = function() resets = resets + 1 end
+    local check = RealUtils.SliceCheckpoint
+    RealUtils.SliceCheckpoint = function() seen[#seen + 1] = #housingRows(s.data) end
+    local ok = s.Hydrate()
+    RealUtils.SliceCheckpoint = check
+    H.assertTrue(ok, "restored")
+    H.assertTrue(#seen >= 2, "the restore paused: " .. #seen)
+    for i = 1, #seen do H.assertEq(seen[i], 0, "a search between slices sees none of them") end
+    H.assertEq(#housingRows(s.data), 300, "then all of them")
+    H.assertEq(resets, 0, "no reset")
+end
+
+-- A changed catalog replaces the rows: the last matches hold the old ones,
+-- and the reset's own queued rerun is the only one.
+function tests.aChangedRevalidation_resetsTheSearch()
+    local src = read("Database/Main.lua"):gsub("\r\n", "\n")
+    local at = assert(src:find("local completion = function(changed, err)", 1, true))
+    local body = src:sub(at, assert(src:find("\n    end\n", at, true)))
+    H.assertTrue(body:find("if changed then Database:ResetSearchCache() end", 1, true) ~= nil, "reset on a change")
+    H.assertNil(body:find("RefreshActiveSearch", 1, true), "one rerun: the reset queues it")
 end
 
 local pass, fail, failures = H.runSuite("HousingRevalidate", tests)
