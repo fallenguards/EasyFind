@@ -196,6 +196,7 @@ end
 function UIPins.Pin(data)
     local list = GetPinList(data)
     if not list then return end
+    if ns.Aliases and ns.Aliases.WarmKeys then ns.Aliases:WarmKeys() end
     local clean = CleanForStorage(data)
     clean.isPinned = true
     local key = UIPins.GetKey(data)

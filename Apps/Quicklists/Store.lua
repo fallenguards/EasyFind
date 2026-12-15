@@ -162,6 +162,7 @@ function Store.Add(id, data)
     list.items[#list.items + 1] = {
         k = rowKey, n = data.name, d = snap, v = snap and Store.SNAPSHOT_VER or nil,
     }
+    if ns.Aliases and ns.Aliases.WarmKeys then ns.Aliases:WarmKeys() end
     return true
 end
 

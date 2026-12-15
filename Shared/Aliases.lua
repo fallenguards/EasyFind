@@ -208,14 +208,34 @@ local function MemoKey(entry)
     return k
 end
 
--- Keys for new rows are worked out in slices once search is in use, so
--- the lookup after a category load never does it in one frame. One pass at
--- a time: a change during it only sends it round once more, and rows
--- already keyed are skipped, so each row is keyed once.
+-- Something saved that is looked up by its row's key: an alias, a learned
+-- pick, a shortkey or macro button, a pin, a quicklist. A new install has
+-- none, and keying every row for no lookup was 90 ms of its first search.
+local function NonEmpty(t) return type(t) == "table" and next(t) ~= nil end
+local function AnyKeyedSaves()
+    local db = EasyFind and EasyFind.db
+    if not db then return false end
+    if NonEmpty(db.aliases) or NonEmpty(db.shortkeys) or NonEmpty(db.pinnedUIItems) or NonEmpty(db.quicklists)
+       or NonEmpty(db.macroButtons and db.macroButtons.byID) then return true end
+    if db.learnFromPicks ~= false and NonEmpty(db.queryLearn) then return true end
+    for _, store in pairs(db.shortkeysPerChar or {}) do
+        if NonEmpty(store) then return true end
+    end
+    for _, store in pairs(db.pinnedUIItemsPerChar or {}) do
+        if NonEmpty(store) then return true end
+    end
+    return false
+end
+
+-- Keys for new rows are worked out in slices once search is in use and
+-- something saved will be looked up, so the lookup after a category load
+-- never does it in one frame. One pass at a time: a change during it only
+-- sends it round once more, and rows already keyed are skipped, so each
+-- row is keyed once.
 local warming, warmAgain = false, false
 local function WarmKeys()
     local sf = ns.Search and ns.Search.GetSearchFrame and ns.Search:GetSearchFrame()
-    if not (sf and sf._efProvidersWarmed) then return end
+    if not (sf and sf._efProvidersWarmed) or not AnyKeyedSaves() then return end
     if warming then
         warmAgain = true
         return
@@ -242,6 +262,12 @@ function Aliases._DebugPeek() return { keyMemo = keyMemo, keyIndex = keyIndex } 
 function Aliases:InvalidateKeyIndex()
     keyIndex = nil
     WarmKeys()
+end
+
+-- A first thing saved by key: its lookups come soon, keyed ahead in slices
+-- (next frame: a caller may store it after this call).
+function Aliases:WarmKeys()
+    Utils.SafeAfter(0, WarmKeys)
 end
 
 local function EntryKeyIndex(data)
@@ -406,6 +432,7 @@ function Aliases:Add(aliasText, data)
         name = data.name or aliasText,
         snapshot = snapshot,
     }
+    WarmKeys()
     return true
 end
 
@@ -441,6 +468,7 @@ function Aliases:AddByKey(aliasText, key, name)
     if aliasText == "" then return false end
     EasyFind.db.aliases = EasyFind.db.aliases or {}
     EasyFind.db.aliases[normalize(aliasText)] = { text = aliasText, key = key, name = name or aliasText }
+    WarmKeys()
     return true
 end
 
@@ -742,6 +770,7 @@ function Learned:RecordPick(data, typedQuery)
     store[query] = { key = lead.key, n = lead.n, at = lead.at, w = lead.w, snapshot = lead.snapshot,
         prev = prev, last = now }
     TrimLearned(store)
+    WarmKeys()
 end
 
 ---Returns the entry learned for this (already-normalized) query, or nil.

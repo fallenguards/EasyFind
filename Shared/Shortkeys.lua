@@ -162,6 +162,7 @@ function Shortkeys:SetByKey(rowKey, name, charSpecific, bindKey, data)
         data = snap or (prev and prev.data) or nil,
         dataVer = snap and SNAPSHOT_VER or (prev and prev.dataVer) or nil,
     }
+    if ns.Aliases and ns.Aliases.WarmKeys then ns.Aliases:WarmKeys() end
     self:ApplyAll()
     return true
 end
@@ -610,6 +611,7 @@ function Shortkeys:CreateMacro(rowKey, name, data, quicklistID)
     info.name, info.quicklist = name, quicklistID
     local snap = data and SnapshotData(data)
     if snap then info.data, info.dataVer = snap, SNAPSHOT_VER end
+    if ns.Aliases and ns.Aliases.WarmKeys then ns.Aliases:WarmKeys() end
     self:ApplyMacros()
     local index = MacroIndexFor(id)
     if not index then
