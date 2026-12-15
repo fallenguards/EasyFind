@@ -123,6 +123,28 @@ function tests.markDynamicCategoryDirty_clearsCleanFlag()
         "MarkDynamicCategoryDirty must make the provider report not-loaded")
 end
 
+-- A dirty mark resets the search once per clean-to-dirty edge: repeats
+-- while dirty change no rows; after a read, the next mark resets again.
+function tests.dirtyMarks_resetTheSearchOncePerEdge()
+    local _, _, Database = setupDatabase()
+    local resets = 0
+    Database.ResetSearchCache = function() resets = resets + 1 end
+    Database.PopulateDynamicMounts = function() return true end
+    Database:EnsureDynamicProviderLoaded("mounts", function() end)
+    local afterLoad = resets
+    Database:MarkDynamicCategoryDirty("mounts")
+    H.assertEq(resets, afterLoad + 1, "the edge resets")
+    Database:MarkDynamicCategoryDirty("mounts")
+    Database:MarkDynamicCategoryDirty("mounts")
+    H.assertEq(resets, afterLoad + 1, "repeats while dirty reset nothing")
+    H.assertFalse(Database:IsDynamicProviderLoaded("mounts"), "still dirty: a query reads it again")
+    Database:EnsureDynamicProviderLoaded("mounts", function() end)
+    H.assertTrue(Database:IsDynamicProviderLoaded("mounts"), "read again")
+    local afterRead = resets
+    Database:MarkDynamicCategoryDirty("mounts")
+    H.assertEq(resets, afterRead + 1, "the next edge resets again")
+end
+
 function tests.markDynamicProviderLoaded_forcesLoadedState()
     local _, _, Database = setupDatabase()
     Database:MarkDynamicProviderLoaded("mounts")

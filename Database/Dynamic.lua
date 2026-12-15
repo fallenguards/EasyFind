@@ -418,9 +418,13 @@ end
 function Database:MarkDynamicCategoryDirty(key)
     local provider = dynamicProviderByKey[key]
     if not provider then return end
+    local wasDirty = provider.dirty
     provider.dirty = true
     provider.notReadyAt = nil
-    if provider.loaded and self.ResetSearchCache then self:ResetSearchCache() end
+    -- Once per clean-to-dirty edge: its rows stay as they were until it reads
+    -- again, so a repeat (friend status, 2026-12-15) dropped a search's cache
+    -- for nothing.
+    if provider.loaded and not wasDirty and self.ResetSearchCache then self:ResetSearchCache() end
 end
 
 function Database:IsDynamicProviderLoaded(key)
