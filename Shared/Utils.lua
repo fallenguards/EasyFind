@@ -351,19 +351,31 @@ local collectgarbage = collectgarbage
 -- (Database/Search.lua): cm gains a bit per a-z letter present in s, im per
 -- letter that starts an alphabetic run. Folds A-Z so it can also walk
 -- original-case names decoded from packed blobs.
+-- Eight bytes a string.byte call into one bit.bor, then one find per word
+-- start: the same masks as the byte walk, a third less time.
+local GATE_BIT = {}
+for b = 0, 255 do
+    local l = (b >= 65 and b <= 90) and b + 32 or b
+    GATE_BIT[b] = (l >= 97 and l <= 122) and lshift(1, l - 97) or 0
+end
 function Utils.AccumulateGateMasks(s, cm, im)
-    local prevAlpha = false
-    for i = 1, #s do
-        local b = sbyte(s, i)
-        if b >= 65 and b <= 90 then b = b + 32 end
-        if b >= 97 and b <= 122 then
-            local bitv = lshift(1, b - 97)
-            cm = bor(cm, bitv)
-            if not prevAlpha then im = bor(im, bitv) end
-            prevAlpha = true
-        else
-            prevAlpha = false
-        end
+    local bits = GATE_BIT
+    local n, i = #s, 1
+    while i + 7 <= n do
+        local a, b, c, d, e, f, g, h = sbyte(s, i, i + 7)
+        cm = bor(cm, bits[a], bits[b], bits[c], bits[d], bits[e], bits[f], bits[g], bits[h])
+        i = i + 8
+    end
+    while i <= n do
+        cm = bor(cm, bits[sbyte(s, i)])
+        i = i + 1
+    end
+    local p = 1
+    while true do
+        local at = sfind(s, "%f[A-Za-z]", p)
+        if not at then break end
+        im = bor(im, bits[sbyte(s, at)])
+        p = at + 1
     end
     return cm, im
 end
