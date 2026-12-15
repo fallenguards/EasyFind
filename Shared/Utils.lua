@@ -794,6 +794,12 @@ local frameStamp
 -- (/efd searchwait fresh, 2026-12-14: 157 ms of work over 124 frames).
 local URGENT_LEFT_MS = 2
 local urgentRuns, frameUrgent = 0, 0
+-- Background runs a waiting query needs (first(), read each slice) take
+-- the background share before the others: housing asked by the first key
+-- got 24 ms of work in 2.5 s behind the index segment builds (retail,
+-- 2026-12-15). The others wait until one of them has had its slice.
+local firstRuns = setmetatable({}, { __mode = "k" })
+local firstSliceAt
 
 -- Ms each sliced run spent paused, so a timer inside it counts its own work.
 Utils.slicePaused = setmetatable({}, { __mode = "k" })
@@ -857,8 +863,9 @@ local function slicedDone(onDone, ok, ...)
 end
 
 -- budgetMs: ms a slice, or a function read at each slice. label: names
--- the run for a dev observer (Utils.sliceObserver, nil in play).
-function Utils.RunSliced(fn, onDone, budgetMs, label, urgent)
+-- the run for a dev observer (Utils.sliceObserver, nil in play). first: a
+-- function, true while a query waits on this background run.
+function Utils.RunSliced(fn, onDone, budgetMs, label, urgent, first)
     if not dpstop then
         -- No profiler clock (offline harness): run synchronously.
         local function relay(ok, ...) slicedDone(onDone, ok, ...) end
@@ -875,6 +882,7 @@ function Utils.RunSliced(fn, onDone, budgetMs, label, urgent)
             holding = false
             urgentRuns = urgentRuns - 1
         end
+        firstRuns[handle] = nil
     end
     function handle:Cancel()
         handle.cancelled = true
@@ -916,6 +924,12 @@ function Utils.RunSliced(fn, onDone, budgetMs, label, urgent)
             frameStamp = now
             frameSpent, frameUrgent = 0, 0
         end
+        local isFirst = not urgent and first ~= nil and first() and true or nil
+        firstRuns[handle] = isFirst
+        if not urgent and not isFirst and next(firstRuns) and firstSliceAt ~= now then
+            Utils.SafeAfter(0, pump)
+            return
+        end
         local spent = frameSpent
         -- Beside a run someone waits on, the others' own share of the frame.
         if urgentRuns > 0 and not urgent then
@@ -930,6 +944,7 @@ function Utils.RunSliced(fn, onDone, budgetMs, label, urgent)
         end
         local remaining = cap - spent
         if remaining < allowance then allowance = remaining end
+        if isFirst then firstSliceAt = now end
         local outer = sliceDeadline
         pumpStart = dpstop()
         sliceDeadline = pumpStart + allowance

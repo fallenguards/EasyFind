@@ -61,7 +61,9 @@ local dynamicProviders = {
     { key = "charWorth", category = providerCategory["charWorth"],   fn = "PopulateDynamicCharWorth" },
     { key = "mounts", category = providerCategory["mounts"],          fn = "PopulateDynamicMounts", asyncFn = "PopulateDynamicMountsAsync", keepOnTrim = true },
     { key = "toys", category = providerCategory["toys"],            fn = "PopulateDynamicToys" },
-    { key = "housing", category = providerCategory["housing"],      asyncFn = "PopulateDynamicHousingAsync" },
+    -- first: while a query waits on it, its slices come before the other
+    -- background work's (Utils.RunSliced).
+    { key = "housing", category = providerCategory["housing"],      asyncFn = "PopulateDynamicHousingAsync", first = true },
     { key = "pets", category = providerCategory["pets"],            fn = "PopulateDynamicPets" },
     { key = "outfits", category = providerCategory["outfits"],         fn = "PopulateDynamicOutfits" },
     { key = "heirlooms", category = providerCategory["heirlooms"],       fn = "PopulateDynamicHeirlooms" },
@@ -254,7 +256,7 @@ local function runProviderJob(database, provider, schedDone)
             if not ok then
                 FinishDynamicProvider(database, provider, false, err, false, finishWaiters)
             end
-        end, Pace, "provider " .. provider.key)
+        end, Pace, "provider " .. provider.key, nil, provider.first and function() return provider.urgent end or nil)
         return
     end
 
@@ -447,6 +449,12 @@ end
 function Database:NoteOwnLoad(key)
     local provider = dynamicProviderByKey[key]
     if provider then provider.lastRunAt = GetTime() end
+end
+
+-- True while a query waits on this provider's load.
+function Database:IsProviderWaited(key)
+    local provider = dynamicProviderByKey[key]
+    return provider and provider.urgent or false
 end
 
 function Database:WasProviderRecentlyRun(key, windowSec)

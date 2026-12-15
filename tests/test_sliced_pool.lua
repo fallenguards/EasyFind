@@ -91,6 +91,54 @@ function tests.aSearchInFlight_leavesOthersTwoMsAFrame()
     H.assertEq(spent[4].indexGrow, 4, "the index build back at its pace")
 end
 
+-- A background run a waiting query needs (first) takes the 2 ms beside
+-- the search before the other background runs, whichever started first;
+-- the search keeps its 6, and the others go on once it is done.
+local function WaitedRunFirst(order)
+    local Utils, Work, NextFrame, spent = Scheduler()
+    local housingDone = false
+    local function Housing()
+        Utils.RunSliced(Work(24), function() housingDone = true end, 4, "housing", nil, function() return true end)
+    end
+    local function Segment() Utils.RunSliced(Work(400), nil, 1.5, "segment") end
+    if order == "housing first" then Housing() Segment() else Segment() Housing() end
+    Utils.RunSliced(Work(400), nil, 6, "search", true)
+    NextFrame()
+    H.assertEq(spent[2].housing, 2, order .. ": housing has the share")
+    H.assertEq(spent[2].segment or 0, 0, order .. ": the segment build waits")
+    H.assertEq(spent[2].search, 6, order .. ": the search keeps its slice")
+    for _ = 1, 4 do NextFrame() end
+    H.assertTrue(housingDone, order .. ": housing landed")
+    NextFrame()
+    H.assertTrue((spent[7].segment or 0) > 0, order .. ": the segment build goes on")
+    H.assertEq(spent[7].search, 6, order .. ": the search still keeps its slice")
+end
+
+function tests.aWaitedRun_takesTheShareFirst_eitherOrder()
+    WaitedRunFirst("housing first")
+    WaitedRunFirst("segment first")
+end
+
+-- A warm run a query starts waiting on mid-run takes the share from then.
+function tests.aWarmRunWaitedMidRun_takesTheShareFromThen()
+    local Utils, Work, NextFrame, spent = Scheduler()
+    local waited = false
+    Utils.RunSliced(Work(400), nil, 1.5, "segment")
+    Utils.RunSliced(Work(200), nil, 1.5, "housing", nil, function() return waited end)
+    Utils.RunSliced(Work(400), nil, 6, "search", true)
+    NextFrame()
+    H.assertTrue((spent[2].segment or 0) > 0, "not waited yet: shared as before")
+    waited = true
+    NextFrame()
+    NextFrame()
+    H.assertEq(spent[4].housing, 1.5, "waited: its pace, first")
+    H.assertTrue((spent[4].segment or 0) <= 0.5, "the segment build has what is left")
+    waited = false
+    NextFrame()
+    NextFrame()
+    H.assertTrue((spent[6].segment or 0) > 0, "no longer waited: shared again")
+end
+
 function tests.aCanceledSearch_givesThePoolBack()
     local Utils, Work, NextFrame, spent = Scheduler()
     local search = Utils.RunSliced(Work(400), nil, 6, "search", true)

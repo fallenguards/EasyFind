@@ -2323,7 +2323,8 @@ function Database:FinishHousingResults(done)
         else
             done(result ~= "unchanged")
         end
-    end, Corpora.packedLive.Housing and 1.5 or nil, "housingRows")
+    end, Corpora.packedLive.Housing and 1.5 or nil, "housingRows", nil,
+        function() return Database:IsProviderWaited("housing") end)
 end
 
 -- Blizzard's live catalog searcher exists only while the housing catalog UI is
