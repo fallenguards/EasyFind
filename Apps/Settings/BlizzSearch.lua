@@ -3302,10 +3302,15 @@ end
 
 -- The rows a light populate puts in the search data, in order: their index
 -- is saved as segment "settings" and restored while their text is the same.
-local pushSink
+-- AceConfig rows go to a segment of their own: they come with the populate
+-- or 20 s later, and "settings" keeps the same rows either way.
+local Sinks = { aceKey = "settingsAce" }   -- .settings, .ace: each segment's rows in a pass
 local RememberCategories   -- the categories a populate saw (below)
 local function Sink(e)
-    if pushSink then pushSink[#pushSink + 1] = e end
+    local step = e.steps and e.steps[1]
+    local sink
+    if step and step.aceApp then sink = Sinks.ace else sink = Sinks.settings end
+    if sink then sink[#sink + 1] = e end
 end
 
 local function PushOptionEntries(data, entries, kb, addonEntries, gameEntries)
@@ -4384,7 +4389,16 @@ do
             RunBudgetedOptionsWork(function()
                 CollectAceFeeds(true)
                 local data = ns.Database and ns.Database.uiSearchData
-                return data and PushFeedEntries(data) or false
+                if not data then return false end
+                local index, Segments = ns.SearchIndex, ns.SearchSegments
+                local rows = {}
+                Sinks.ace = rows
+                if index then index:Hold("AddOn Settings") end
+                local changed = PushFeedEntries(data)
+                if Sinks.ace == rows then Sinks.ace = nil end
+                local function Settled() if index then index:Unhold("AddOn Settings") end end
+                if Segments and Segments.Attach then Segments.Attach(Sinks.aceKey, rows, Settled) else Settled() end
+                return changed
             end, function(changed)
                 if changed and ns.Database.ResetSearchCache then ns.Database:ResetSearchCache() end
             end)
@@ -4451,8 +4465,9 @@ function BlizzOptionsSearch:Populate(includeLiveGameSettings)
     local rec = { live = includeLiveGameSettings or nil, startedAt = GetTime and GetTime() or 0 }
     BlizzOptionsSearch.lastPopulate = rec
     local t = StepClock()
-    pushSink = not includeLiveGameSettings and {} or nil
-    -- The live index waits for the light rows: the "settings" segment takes them.
+    Sinks.settings = not includeLiveGameSettings and {} or nil
+    Sinks.ace = Sinks.settings and {}
+    -- The live index waits for the light rows: the two segments take them.
     local index = ns.SearchIndex
     local function Settled()
         if index then
@@ -4460,17 +4475,24 @@ function BlizzOptionsSearch:Populate(includeLiveGameSettings)
             index:Unhold("AddOn Settings")
         end
     end
-    if pushSink and index then
+    if Sinks.settings and index then
         index:Hold("Game Settings")
         index:Hold("AddOn Settings")
     end
     if not includeLiveGameSettings then RememberCategories() end
     t = Step(rec, "rememberMs", t)
     local function AttachRows()
-        local rows = pushSink
-        pushSink = nil
-        if rows and #rows > 0 and ns.SearchSegments and ns.SearchSegments.Attach then
-            ns.SearchSegments.Attach("settings", rows, Settled)
+        local rows, aceRows = Sinks.settings, Sinks.ace
+        Sinks.settings, Sinks.ace = nil, nil
+        local Segments = ns.SearchSegments
+        if rows and Segments and Segments.Attach then
+            local left = 2
+            local function OneSettled()
+                left = left - 1
+                if left == 0 then Settled() end
+            end
+            Segments.Attach("settings", rows, OneSettled)
+            Segments.Attach(Sinks.aceKey, aceRows or {}, OneSettled)
         else
             Settled()
         end

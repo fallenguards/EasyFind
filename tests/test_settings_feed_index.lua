@@ -3,10 +3,11 @@
 -- the real Search.lua and SearchIndex.lua behind the settings search.
 local H = require("Harness")
 
-local function Load(db)
+local function Load(db, setup)
     local env = H.newEnv()
     env._G = env
     env.Settings = { GetSetting = function() return nil end }
+    if setup then setup(env) end
     local ns = H.newNs(env)
     ns.Database.uiSearchData = {}
     ns.Database.IsLootStatSearchWord = function() return false end
@@ -20,7 +21,7 @@ local function Load(db)
         H.loadModule("Database/Segments.lua", env, ns)
     end
     H.loadModule("Apps/Settings/BlizzSearch.lua", env, ns)
-    return ns, Database
+    return ns, Database, env
 end
 
 local function Feed(names)
@@ -81,6 +82,86 @@ function tests.settingsRows_restoreTheirSavedIndex()
         H.assertEq(Found(Database2, n:lower())[n], before[n], n .. " after the restore")
         H.assertTrue(before[n], n .. " found")
     end
+end
+
+-- One addon at a version, its AceConfig options twenty switches; renamed:
+-- the first one's name changed.
+local SWITCHES = { "Amber", "Basil", "Cobalt", "Dune", "Ember", "Fable", "Garnet", "Hazel", "Indigo", "Jasper",
+    "Kestrel", "Lumen", "Maple", "Nectar", "Onyx", "Pebble", "Quartz", "Russet", "Saffron", "Thistle" }
+local function Ace(version, renamed)
+    return function(env)
+        env.C_AddOns.GetNumAddOns = function() return 1 end
+        env.C_AddOns.GetAddOnInfo = function() return "Hello" end
+        env.C_AddOns.GetAddOnEnableState = function() return 2 end
+        env.C_AddOns.GetAddOnMetadata = function(_, field) return field == "Version" and version or nil end
+        local args = {}
+        for i, word in ipairs(SWITCHES) do
+            local name = (renamed and i == 1) and "Ivory Switch" or (word .. " Switch")
+            args["opt" .. i] = { type = "toggle", name = name, get = function() return true end, set = function() end }
+        end
+        local options = { type = "group", name = "Hello", args = args }
+        local registry = {
+            IterateOptionsTables = function() return pairs({ Hello = true }) end,
+            GetOptionsTable = function() return options end,
+        }
+        env.LibStub = { libs = { ["AceConfigRegistry-3.0"] = registry, ["AceConfigDialog-3.0"] = { BlizOptions = {} } } }
+    end
+end
+
+-- A login: the populate, then the first read of the options past its wait.
+local FEED_NAMES = { "Alpha Toggle", "Beta Toggle", "Gamma Toggle", "Delta Toggle" }
+local function Login(db, setup)
+    local ns, Database, env = Load(db, setup)
+    local restored = {}
+    local real = ns.SearchIndex.RestoreSegment
+    ns.SearchIndex.RestoreSegment = function(self, key, ...)
+        local ok = real(self, key, ...)
+        restored[key] = ok
+        return ok
+    end
+    ns.settingsFeeds = { Feedy = Feed(FEED_NAMES) }
+    ns.BlizzOptionsSearch:Populate(false)
+    env._clock:advance(25)
+    return Database, restored
+end
+
+local function AssertFinds(Database, names, label)
+    for _, n in ipairs(names) do H.assertTrue(Found(Database, n:lower())[n], label .. ": " .. n) end
+end
+
+-- The options' rows come with the populate (saved copy) or after it (none,
+-- or an addon updated): the settings rows restore every login, the options'
+-- rows from a segment of their own, and the search finds what it would with
+-- nothing saved; a renamed option is found by its new name only.
+function tests.aceRows_ownSegment_settingsRestoreEveryLogin()
+    local switches = {}
+    for i, word in ipairs(SWITCHES) do switches[i] = word .. " Switch" end
+    local db = {}
+    local Database, restored = Login(db, Ace("1.0"))
+    H.assertNil(restored.settings, "first login: nothing saved")
+    AssertFinds(Database, FEED_NAMES, "first login")
+    AssertFinds(Database, switches, "first login")
+    H.assertNotNil(db.searchIndexCache.settingsAce, "the options' segment saved after the read")
+
+    Database, restored = Login(db, Ace("1.0"))
+    H.assertTrue(restored.settings, "same addons: settings restored")
+    H.assertTrue(restored.settingsAce, "same addons: options restored")
+    AssertFinds(Database, FEED_NAMES, "same addons")
+    AssertFinds(Database, switches, "same addons")
+
+    Database, restored = Login(db, Ace("1.1"))
+    H.assertTrue(restored.settings, "an addon updated: settings restored")
+    H.assertTrue(restored.settingsAce, "an addon updated: the same options restored")
+    AssertFinds(Database, FEED_NAMES, "an addon updated")
+    AssertFinds(Database, switches, "an addon updated")
+
+    Database, restored = Login(db, Ace("1.2", true))
+    H.assertTrue(restored.settings, "an option renamed: settings restored")
+    AssertFinds(Database, { "Ivory Switch" }, "an option renamed")
+    local rest = {}
+    for i = 2, #switches do rest[#rest + 1] = switches[i] end
+    AssertFinds(Database, rest, "an option renamed")
+    H.assertNil(Found(Database, "amber switch")["Amber Switch"], "the old name no longer matches")
 end
 
 local pass, fail, failures = H.runSuite("SettingsFeedIndex", tests)
