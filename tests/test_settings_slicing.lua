@@ -33,6 +33,28 @@ local function Scheduler()
     return Utils, NextFrame, spent, clock
 end
 
+-- The real row packer (Shared/Utils.lua), its checkpoints on the test's slicer.
+local function fakeWidget()
+    local w = {}
+    setmetatable(w, { __index = function() return function() return w end end })
+    return w
+end
+local function RealPackRows(sched)
+    local env = H.newEnv()
+    local ns = H.newNs(env)
+    env.CreateFont, env.CreateFrame = fakeWidget, fakeWidget
+    env.CreateColor = function(r, g, b, a) return { GetRGBA = function() return r, g, b, a end } end
+    env.UIParent, env.WorldFrame, env.GameTooltip = fakeWidget(), fakeWidget(), fakeWidget()
+    env.hooksecurefunc = function() end
+    env.GameFontNormal = setmetatable({}, { __index = function(_, k)
+        if k == "GetFont" then return function() return "font", 12, "" end end
+        return function() end
+    end })
+    H.loadModule("Shared/Utils.lua", env, ns)
+    ns.Utils.SliceCheckpoint = sched.SliceCheckpoint
+    return ns.Utils.PackRows
+end
+
 -- BlizzSearch over 40 categories, each layout read costing 1 ms of the fake
 -- clock (the crawl is the walk's real cost; a name read is not).
 local layoutReads = 0
@@ -62,6 +84,7 @@ local function Load(sched, clock, setup)
     ns.Utils.RunSliced = sched.RunSliced
     ns.Utils.SliceCheckpoint = sched.SliceCheckpoint
     ns.Utils.SliceYield = sched.SliceYield
+    ns.Utils.PackRows = RealPackRows(sched)
     ns.ResultRows.RegisterCustomSetting = function() end
     if setup then setup(env, ns) end
     env.EasyFind._ns = ns
@@ -112,27 +135,41 @@ function tests.idleWaiter_keepsTheBackgroundPool()
     end
 end
 
--- Three AceConfig apps of 100 options, each name read costing 0.2 ms.
-local function AceApps(clock, onName)
+-- Three AceConfig apps of 100 options, each name read costing 0.2 ms;
+-- descMs: each tooltip read costs that much (read while a row is built).
+local function AceApps(clock, onName, descMs)
     return function(env, ns)
         local tables = {}
-        for i = 1, 3 do
+        local function Add(appName, count)
             local args = {}
-            for j = 1, 100 do
+            for j = 1, count do
                 args["opt" .. j] = { type = "toggle", get = function() return true end, set = function() end,
                     name = function()
                         clock.ms = clock.ms + 0.2
-                        if onName then onName(ns, i, j) end
-                        return "App " .. i .. " option " .. j
+                        if onName then onName(ns, appName, j) end
+                        return appName .. " option " .. j
+                    end,
+                    desc = function()
+                        clock.ms = clock.ms + (descMs or 0)
+                        return "Tip " .. j
                     end }
             end
-            local options = { type = "group", name = "App " .. i, args = args }
-            tables["app" .. i] = function() return options end
+            local options = { type = "group", name = appName, args = args }
+            tables[appName] = function() return options end
         end
+        for i = 1, 3 do Add("App " .. i, 100) end
         local registry = {
             IterateOptionsTables = function() return pairs(tables) end,
             GetOptionsTable = function(_, appName) return tables[appName]() end,
+            RegisterOptionsTable = function(_, appName, count) Add(appName, count) end,
         }
+        env.hooksecurefunc = function(t, name, fn)
+            local orig = t[name]
+            t[name] = function(...)
+                orig(...)
+                fn(...)
+            end
+        end
         env.LibStub = { NewLibrary = function() end, libs = {
             ["AceConfigRegistry-3.0"] = registry, ["AceConfigDialog-3.0"] = { BlizOptions = {} } } }
     end
@@ -185,6 +222,53 @@ function tests.aceFeeds_spanFramesInsideThePool()
     for i = 1, #names do H.assertEq(names[i], direct[i], "row " .. i) end
 end
 
+local function AssertInsideThePool(spent)
+    for frame, row in pairs(spent) do
+        H.assertTrue((row.settingsPopulate or 0) <= 2.5 + 1, "frame " .. frame .. " inside the background pool: "
+            .. tostring(row.settingsPopulate))
+    end
+end
+
+-- The rows an app's options make pause as well as the walk over them.
+function tests.aceRowsBuilt_pauseInsideThePool()
+    local sched, NextFrame, spent, clock = Scheduler()
+    local ns, env = Load(sched, clock, AceApps(clock, nil, 0.2))
+    RunToEnd(ns, env, NextFrame)
+    H.assertEq(#FeedNames(ns), 300, "every option is a row")
+    AssertInsideThePool(spent)
+end
+
+-- An app registered after the first read is read in a run that pauses.
+function tests.appRegisteredLater_readInsideThePool()
+    local sched, NextFrame, spent, clock = Scheduler()
+    local ns, env = Load(sched, clock, AceApps(clock, nil, 0.2))
+    RunToEnd(ns, env, NextFrame)
+    for frame in pairs(spent) do spent[frame] = nil end
+    env.LibStub.libs["AceConfigRegistry-3.0"]:RegisterOptionsTable("App 4", 100)
+    env._clock:advance(0)
+    for _ = 1, 2000 do NextFrame() end
+    H.assertEq(#FeedNames(ns), 400, "the new app's options are rows")
+    H.assertTrue(next(spent) ~= nil, "read in a sliced run")
+    AssertInsideThePool(spent)
+end
+
+-- The saved copy's signature reads every addon: 200 addons at 0.05 ms each,
+-- read while the populate saves its rows, pause too.
+function tests.populateSave_pausesInsideThePool()
+    local sched, NextFrame, spent, clock = Scheduler()
+    local ns, env = Load(sched, clock, function(env)
+        env.C_AddOns.GetNumAddOns = function() return 200 end
+        env.C_AddOns.GetAddOnEnableState = function() return 2 end
+        env.C_AddOns.GetAddOnInfo = function(i)
+            clock.ms = clock.ms + 0.05
+            return "Addon" .. i
+        end
+    end)
+    RunToEnd(ns, env, NextFrame)
+    H.assertTrue(type(env.EasyFind.db.optionsSearchCache) == "table", "the copy was saved")
+    AssertInsideThePool(spent)
+end
+
 -- A feed that fails after a pause ends alone; the rest still come in.
 function tests.feedError_endsThatFeedAlone()
     local sched, NextFrame, _, clock = Scheduler()
@@ -208,8 +292,8 @@ end
 -- A feed registered while the populate pauses is read in the same pass.
 function tests.feedRegisteredDuringAPause_isRead()
     local sched, NextFrame, _, clock = Scheduler()
-    local ns, env = Load(sched, clock, AceApps(clock, function(ns, i, j)
-        if i == 2 and j == 50 then
+    local ns, env = Load(sched, clock, AceApps(clock, function(ns, appName, j)
+        if appName == "App 2" and j == 50 then
             ns.settingsFeeds.Late = function() return { { name = "Late row", open = function() end } } end
         end
     end))

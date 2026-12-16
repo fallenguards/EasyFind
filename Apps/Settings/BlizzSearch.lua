@@ -43,6 +43,21 @@ local function MaybeYieldLiveSettings()
     local co = coroutine.running()
     if co and ownRuns[co] then Utils.SliceCheckpoint() end
 end
+-- In the populate's own run fn gets a coroutine of its own: resume catches
+-- an error as xpcall would, and its checkpoints may pause. ok, result.
+local function Pausable(fn)
+    local outer = coroutine.running()
+    if not (outer and ownRuns[outer]) then return xpcall(fn, Utils.ErrorHandler) end
+    local co = coroutine.create(fn)
+    ownRuns[co] = true
+    local ok, result = coroutine.resume(co)
+    while ok and coroutine.status(co) == "suspended" do
+        Utils.SliceYield()
+        ok, result = coroutine.resume(co)
+    end
+    if not ok then Utils.ErrorHandler(result) end
+    return ok, result
+end
 
 local SecureCall = Utils.SecureCall
 
@@ -3433,6 +3448,7 @@ local function AddonSetFingerprint()
     local getState = C.GetAddOnEnableState
     local names, enabledCount = {}, 0
     for i = 1, count do
+        if i % 16 == 0 then MaybeYieldLiveSettings() end
         local enabled = true
         if getState then
             local ok, state = pcall(getState, i)
@@ -3496,8 +3512,10 @@ local OPTIONS_ROW_SPEC = {
     { "addon" },
 }
 
+-- Pauses only in a populate's own run (Pausable keeps pcall off it there).
 local function SerializeList(src)
-    return Utils.PackRows(src, OPTIONS_ROW_SPEC)
+    local co = coroutine.running()
+    return Utils.PackRows(src, OPTIONS_ROW_SPEC, co and ownRuns[co])
 end
 
 -- Restored lists are PackedCorpus stubs: the blob stays the store and a
@@ -3564,14 +3582,14 @@ end
 local function SaveOptionsCache(entries, kb, addonEntries)
     local db = EasyFind and EasyFind.db
     if not db then return end
-    local ok, blob = xpcall(function()
+    local ok, blob = Pausable(function()
         return {
             sig = BuildOptionsCacheSignature(),
             entries = SerializeList(entries),
             kb = SerializeList(kb),
             addon = SerializeList(addonEntries),
         }
-    end, Utils.ErrorHandler)
+    end)
     if ok and type(blob) == "table" then
         db.optionsSearchCache = blob
     end
@@ -3817,22 +3835,7 @@ local function FeedControl(e, control, addon)
 end
 
 local function PullFeed(data, addon, rows)
-    -- In the populate's own run the rows get a coroutine of their own:
-    -- resume catches an error as xpcall would, and their walk may pause.
-    local ok, list
-    local outer = coroutine.running()
-    if outer and ownRuns[outer] then
-        local co = coroutine.create(rows)
-        ownRuns[co] = true
-        ok, list = coroutine.resume(co)
-        while ok and coroutine.status(co) == "suspended" do
-            Utils.SliceYield()
-            ok, list = coroutine.resume(co)
-        end
-        if not ok then Utils.ErrorHandler(list) end
-    else
-        ok, list = xpcall(rows, Utils.ErrorHandler)
-    end
+    local ok, list = Pausable(rows)
     -- A feed that failed is read again only when asked for by name.
     if not ok then BlizzOptionsSearch.failedFeeds[addon] = true end
     if not ok or type(list) ~= "table" then return false end
@@ -4038,6 +4041,7 @@ do
         local C = C_AddOns
         if C and C.GetNumAddOns and C.GetAddOnMetadata then
             for i = 1, C.GetNumAddOns() do
+                if i % 16 == 0 then MaybeYieldLiveSettings() end
                 local ok, v = pcall(C.GetAddOnMetadata, i, "Version")
                 versions[i] = ok and type(v) == "string" and v or ""
             end
@@ -4300,6 +4304,7 @@ do
                         Save.Clean(control and control.tooltip), Save.Clean(control and control.min), Save.Clean(control and control.max),
                         Save.Clean(control and control.step), o.isPercent and "1" or "",
                         Save.EncodeChoices(control and control.choices) }, "\30")
+                    MaybeYieldLiveSettings()
                 end
             end
         end
@@ -4325,6 +4330,10 @@ do
         BlizzOptionsSearch:PullSettingsFeed(display)
         Save.liveNow[display] = nil
     end
+    -- A hook's read, in a run of its own: the options walk may pause.
+    function Save.Sliced(work)
+        RunBudgetedOptionsWork(work, function() end)
+    end
     function Save.DisplayOf(appName)
         for display, feed in pairs(aceFeeds) do
             if feed.apps[appName] ~= nil then return display end
@@ -4334,7 +4343,7 @@ do
         if hooked[registry] or type(registry.RegisterOptionsTable) ~= "function" or not hooksecurefunc then return end
         hooked[registry] = true
         hooksecurefunc(registry, "RegisterOptionsTable", function(_, appName)
-            SafeAfter(0, function()
+            SafeAfter(0, function() Save.Sliced(function()
                 if Save.restored then
                     local display = Save.DisplayOf(appName)
                     -- Not in the save: every app is read again, and saved anew.
@@ -4347,7 +4356,7 @@ do
                         if not aceFeeds[display] or aceFeeds[display].apps[app.appName] == nil then Refresh(display) return end
                     end
                 end
-            end)
+            end) end)
         end)
     end
 
@@ -4361,7 +4370,7 @@ do
         hooksecurefunc(dialog, "Open", function(_, appName)
             if not Save.restored then return end
             local display = Save.DisplayOf(appName)
-            if display then SafeAfter(1, function() Refresh(display) end) end
+            if display then SafeAfter(1, function() Save.Sliced(function() Refresh(display) end) end) end
         end)
     end
 
