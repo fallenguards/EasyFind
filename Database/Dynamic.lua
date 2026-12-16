@@ -85,7 +85,9 @@ local dynamicProviders = {
     { key = "transmogSets", category = providerCategory["transmogSets"], fn = "PopulateDynamicTransmogSets", asyncFn = "PopulateDynamicTransmogSetsAsync", pre = "SyncTransmogSetFiltersFromUI", keepOnTrim = true },
     { key = "appearanceItems", category = providerCategory["appearanceItems"], fn = "PopulateDynamicAppearanceItems", asyncFn = "PopulateDynamicAppearanceItemsAsync", pre = "SyncAppearanceItemFiltersFromUI" },
     { key = "loot", category = providerCategory["loot"],           fn = "PopulateDynamicLoot", asyncFn = "PopulateDynamicLootAsync" },
-    { key = "bosses", category = providerCategory["bosses"],           fn = "PopulateDynamicBosses", asyncFn = "PopulateDynamicBossesAsync" },
+    -- first while restoring its saved list only, never the journal walk.
+    { key = "bosses", category = providerCategory["bosses"],           fn = "PopulateDynamicBosses", asyncFn = "PopulateDynamicBossesAsync",
+      first = "IsRestoringBosses" },
     { key = "commands", category = providerCategory["commands"],        fn = "PopulateDynamicCommands", eager = true },
     { key = "professions", category = providerCategory["professions"],  fn = "PopulateDynamicProfessions", eager = true },
 }
@@ -256,7 +258,10 @@ local function runProviderJob(database, provider, schedDone)
             if not ok then
                 FinishDynamicProvider(database, provider, false, err, false, finishWaiters)
             end
-        end, Pace, "provider " .. provider.key, nil, provider.first and function() return provider.urgent end or nil)
+        end, Pace, "provider " .. provider.key, nil, provider.first and function()
+            local first = provider.first
+            return provider.urgent and (first == true or database[first](database))
+        end or nil)
         return
     end
 

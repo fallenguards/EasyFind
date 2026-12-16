@@ -5484,12 +5484,18 @@ local function HydratePersistedBossCache()
     end
     if type(saved.packed) ~= "string" or saved.packed == "" then return false end
 
+    -- While restoring, a search waiting on bosses gives it first use of the
+    -- background share (Database:IsRestoringBosses).
+    Corpora.bossRestoring = true
     -- The blob stays the store: stubs hydrate on demand, instance-dependent
     -- fields resolve through the computed table.
     local corpus = Utils.NewPackedCorpus(saved.packed, BOSS_ROW_SPEC, Corpora.BOSS_CORPUS_PROTO,
         { computed = Corpora.BOSS_COMPUTED, keywordsFor = Corpora.BossRowKeywords,
           keywordFields = { instanceName = true }, sliced = true })
-    if corpus.count == 0 then return false end
+    if corpus.count == 0 then
+        Corpora.bossRestoring = nil
+        return false
+    end
     Utils.RegisterCorpus("bosses", corpus)
 
     RemoveEntriesByCategory("Boss")
@@ -5504,10 +5510,15 @@ local function HydratePersistedBossCache()
             inserted = inserted + 1
         end
     end, { name = true, encounterID = true, instanceID = true, instanceName = true }, true)
+    Corpora.bossRestoring = nil
     if inserted == 0 then return false end
 
     if Database.ResetSearchCache then Database:ResetSearchCache() end
     return true
+end
+
+function Database:IsRestoringBosses()
+    return Corpora.bossRestoring == true
 end
 
 -- A saved boss list waiting to be restored this session (the checks
@@ -5604,6 +5615,8 @@ function Database:PopulateDynamicBossesAsync(done)
         done(true)
         return
     end
+    -- The journal walk is never first, even after a restore that failed.
+    Corpora.bossRestoring = nil
 
     RemoveEntriesByCategory("Boss")
     ClearBossInstanceCache()

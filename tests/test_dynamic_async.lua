@@ -123,6 +123,30 @@ function tests.markDynamicCategoryDirty_clearsCleanFlag()
         "MarkDynamicCategoryDirty must make the provider report not-loaded")
 end
 
+-- Bosses take first use of the background share only while a search waits
+-- and their saved list is being restored, never during the journal walk.
+function tests.bosses_firstOnlyWhileRestoringAndWaited()
+    local _, ns, Database = setupDatabase()
+    local first
+    local realRun = ns.Utils.RunSliced
+    ns.Utils.RunSliced = function(fn, onDone, budget, label, urgent, firstFn)
+        if label == "provider bosses" then first = firstFn end
+        return realRun(fn, onDone, budget, label, urgent, firstFn)
+    end
+    local restoring, completion = true, nil
+    Database.IsRestoringBosses = function() return restoring end
+    Database.PopulateDynamicBossesAsync = function(_, onDone) completion = onDone end
+    Database:EnsureDynamicProviderLoaded("bosses", function() end)
+    H.assertNotNil(first, "the bosses job has a first-use check")
+    H.assertTrue(first() and true or false, "waited, restoring: first")
+    restoring = false
+    H.assertFalse(first() and true or false, "waited, the journal walk: not first")
+    restoring = true
+    completion(true)
+    H.assertFalse(first() and true or false, "landed: nobody waits")
+    ns.Utils.RunSliced = realRun
+end
+
 -- A dirty mark resets the search once per clean-to-dirty edge: repeats
 -- while dirty change no rows; after a read, the next mark resets again.
 function tests.dirtyMarks_resetTheSearchOncePerEdge()
