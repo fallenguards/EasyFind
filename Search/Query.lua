@@ -137,7 +137,13 @@ local function Nearness(d, s)
     return dist
 end
 
+-- Other addons' settings that repeat an earlier one's name (each plugin's
+-- "Rares"): after every other row, the first kept in its place.
+local listedLast = {}
+
 local function FlatNameLess(ra, rb)
+    local la, lb = listedLast[ra] or false, listedLast[rb] or false
+    if la ~= lb then return lb end
     local sa, sb = Relevance(ra), Relevance(rb)
     if sa ~= sb then return sa > sb end
     -- Rows a provider ordered itself (the clipboard list, newest or
@@ -168,6 +174,30 @@ local function FlatNameLess(ra, rb)
     -- the pair never flips with load order.
     local tie = ns.Database and ns.Database.TieCategoryLess
     return tie and tie(ra.data, rb.data) or false
+end
+
+-- Marks the AddOn Settings rows of combined whose name one ordered before
+-- them holds.
+local firstSetting = {}
+local function MarkSettingsRepeats(combined)
+    wipe(listedLast)
+    wipe(firstSetting)
+    for ri = 1, #combined do
+        local entry = combined[ri]
+        local d = entry.data
+        local name = d and d.category == "AddOn Settings" and d.name
+        if name then
+            local first = firstSetting[name]
+            if not first then
+                firstSetting[name] = entry
+            elseif FlatNameLess(entry, first) then
+                listedLast[first] = true
+                firstSetting[name] = entry
+            else
+                listedLast[entry] = true
+            end
+        end
+    end
 end
 
 -- Alias boost band: far above any natural score so alias rows always sort
@@ -1668,6 +1698,7 @@ function Search:OnSearchTextChangedNow(text, force)
         and resultsFrame ~= nil and resultsFrame:IsShown()
     local TOP_N = mapSplit and #combined or 15
     SCRATCH.nearGen = (SCRATCH.nearGen or 0) + 1
+    MarkSettingsRepeats(combined)
     local kept = 0
     local blacklist = ns.Blacklist and ns.Blacklist:HasAny() and ns.Blacklist
     -- The rows the head leaves out wait in the tail, sorted a frame later.
