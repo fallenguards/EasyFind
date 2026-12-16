@@ -454,10 +454,9 @@ local function ShowWindow(list, intro)
     end
 end
 
--- The [Extensions] link: every extension for this game, the ones for the
--- player's addons first.
-function ns.ShowExtensionPages()
-    EasyFind.db.extWindowAt = time()
+-- Every extension for this game on CurseForge, the ones for the player's
+-- addons first: the extensions window's cards and the options' Browse more.
+function ns.ExtensionCatalog()
     local yours, rest = {}, {}
     for _, e in ipairs(FIRST_PARTY) do
         if e.slug and ns.ExtensionRunsHere(e) then
@@ -466,7 +465,13 @@ function ns.ShowExtensionPages()
         end
     end
     for _, e in ipairs(rest) do yours[#yours + 1] = e end
-    ShowWindow(yours, L["TUT_EXT_INTRO"])
+    return yours
+end
+
+-- The [Extensions] link: the catalog in the extensions window.
+function ns.ShowExtensionPages()
+    EasyFind.db.extWindowAt = time()
+    ShowWindow(ns.ExtensionCatalog(), L["TUT_EXT_INTRO"])
 end
 
 -- A player upgrading past a split is told once, in chat: which of the

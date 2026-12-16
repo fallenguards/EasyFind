@@ -911,6 +911,12 @@ local function ExtensionCard(parent)
         if self.slug then ns.ShowExtensionPage(self.slug) end
     end)
 
+    -- A row of two in the options' Browse more: wider than the tutorial's.
+    function holder:SetCardWidth(width)
+        self:SetWidth(width)
+        card:SetWidth(width)
+    end
+
     -- e: an extension of ours on CurseForge (slug) or a built-in card.
     function holder:Set(e)
         card:SetScale(1.00)

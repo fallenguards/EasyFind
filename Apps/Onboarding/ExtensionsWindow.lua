@@ -46,6 +46,8 @@ local function Matches(e, words)
     end
     return true
 end
+-- The options' Browse more narrows the same cards by the same words.
+Onboarding.ExtensionMatches = Matches
 
 local function Build()
     -- starts shown: hidden at once, before its first draw.

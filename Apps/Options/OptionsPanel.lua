@@ -5252,10 +5252,96 @@ local function EnsureExtensionPage(entry)
     return holder
 end
 
+-- Browse more, the picker's last row: every extension for this game as the
+-- tutorial's cards, two to a row (one where the page is narrower), in a
+-- scrolling page; the page search narrows them by name and description.
+local Browse = { id = "efBrowseMore", GAP = 10, INSET = 4, cards = {}, shown = {} }
+
+function Browse.Lay()
+    local page, Wizard = Browse.page, Browse.Wizard
+    local width = page:GetWidth() or 0
+    if width <= 1 then return end
+    Browse.laidWidth = width
+    local GAP, INSET = Browse.GAP, Browse.INSET
+    local room = width - INSET * 2
+    local cols = room >= Wizard.CARD_W * 2 + GAP and 2 or 1
+    local cardW = math.floor((room - GAP * (cols - 1)) / cols)
+    local top = 2 + (Browse.intro:GetStringHeight() or 12) + 10
+    local shown, cards = Browse.shown, Browse.cards
+    for i, e in ipairs(shown) do
+        local card = cards[i]
+        if not card then
+            card = Wizard.ExtensionCard(page)
+            cards[i] = card
+        end
+        card:SetCardWidth(cardW)
+        local row, col = math.floor((i - 1) / cols), (i - 1) % cols
+        card:ClearAllPoints()
+        card:SetPoint("TOPLEFT", page, "TOPLEFT", INSET + col * (cardW + GAP), -(top + INSET + row * (Wizard.CARD_H + GAP)))
+        card:Set(e)
+    end
+    for i = #shown + 1, #cards do cards[i]:Hide() end
+    Browse.empty:SetShown(#shown == 0)
+    Browse.Fit()
+end
+
+-- words: the page search's, lower case; none lists every card.
+function Browse.Narrow(words)
+    local matches = ns.Onboarding and ns.Onboarding.ExtensionMatches
+    local shown = Browse.shown
+    for i = #shown, 1, -1 do shown[i] = nil end
+    for _, e in ipairs(Browse.list) do
+        if not matches or matches(e, words) then shown[#shown + 1] = e end
+    end
+    Browse.page:GetParent():SetVerticalScroll(0)
+    Browse.Lay()
+end
+
+-- The cards are the tutorial's (EasyFind_Onboarding): nil when it cannot load.
+function Browse.Ensure()
+    if Browse.holder then return Browse.holder end
+    local Wizard = ns.RequestOnboarding and ns.RequestOnboarding() and ns.Wizard
+    if not (Wizard and Wizard.ExtensionCard and ns.ExtensionCatalog) then return nil end
+    local holder = CreateFrame("Frame", nil, extensionsTab)
+    holder:SetPoint("TOPLEFT", extensionStrip, "BOTTOMLEFT", 0, -8)
+    holder:SetPoint("BOTTOMRIGHT", extensionsTab, "BOTTOMRIGHT", 0, 0)
+    -- Cards, not settings: the sidebar's settings search leaves them out.
+    holder._efNoIndex = true
+    local page, Fit = ScrollingPage(holder)
+    local intro = page:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontHighlightSmall)
+    intro:SetPoint("TOPLEFT", page, "TOPLEFT", Browse.INSET, -2)
+    intro:SetPoint("RIGHT", page, "RIGHT", -Browse.INSET, 0)
+    intro:SetJustifyH("LEFT")
+    intro:SetText(L["TUT_EXT_INTRO"])
+    local empty = page:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontDisableSmall)
+    empty:SetPoint("TOPLEFT", intro, "BOTTOMLEFT", 0, -14)
+    empty:SetPoint("RIGHT", page, "RIGHT", -Browse.INSET, 0)
+    empty:SetJustifyH("LEFT")
+    empty:SetText(L["EXT_WINDOW_NONE"])
+    empty:Hide()
+    Browse.holder, Browse.page, Browse.Fit, Browse.intro, Browse.empty, Browse.Wizard = holder, page, Fit, intro, empty, Wizard
+    extensionsTab.browse = Browse
+    page:HookScript("OnSizeChanged", function(self, width)
+        if width ~= Browse.laidWidth then Browse.Lay() end
+    end)
+    -- Shown again: installed state and the theme's look as they are now.
+    holder:HookScript("OnShow", function()
+        Browse.list = ns.ExtensionCatalog()
+        Browse.Narrow({})
+    end)
+    Browse.list = ns.ExtensionCatalog()
+    Browse.Narrow({})
+    if ns.RetintPanelText then ns.RetintPanelText(holder) end
+    return holder
+end
+
 local function SelectExtensionPage(id)
     if optionsFrame and optionsFrame.ClearPageSearch and id ~= extensionCurrent then optionsFrame.ClearPageSearch() end
+    if id == Browse.id and not Browse.Ensure() then return end
     extensionCurrent = id
     if ns.SettingsRows then ns.SettingsRows.extensionPage = id end
+    extensionsTab.currentEntry = nil
+    if Browse.holder then Browse.holder:SetShown(id == Browse.id) end
     for _, entry in ipairs(extensionPages) do
         local on = entry.def.id == id
         if on then
@@ -5265,12 +5351,14 @@ local function SelectExtensionPage(id)
         if entry.frame then entry.frame:SetShown(on) end
     end
     if extensionsTab and extensionsTab.picker then extensionsTab.picker.Refresh() end
-    -- A page of settings resets; a page of the player's own things has nothing to.
+    -- A page of settings resets; a page of the player's own things has nothing
+    -- to; Browse more is no settings page.
     local reset = extensionsTab and extensionsTab.resetBtn
     if reset then
         local can = extensionsTab.currentEntry ~= nil and extensionsTab.currentEntry.def.reset ~= nil
         reset:SetEnabled(can)
         reset:SetAlpha(can and 1 or 0.5)
+        reset:SetShown(id ~= Browse.id)
     end
 end
 
@@ -5318,7 +5406,6 @@ end
 -- one" row here uses: visibility, size, result rows), sitting right of
 -- the tab title. Its width is measured from the widest page name.
 -- Rebuilt when a page registers after the panel was built.
-local EXTENSIONS_SEARCH_URL = "https://www.curseforge.com/members/fallenguard/projects?page=1&search=easyfind"
 local pickerSerial = 0
 local function LayoutExtensionPicker()
     if optionsFrame and optionsFrame.InvalidateSettingsIndex then optionsFrame.InvalidateSettingsIndex() end
@@ -5349,19 +5436,21 @@ local function LayoutExtensionPicker()
     end
     extensionHint:SetShown(#ordered == 0)
     if #ordered == 0 then return end
-    local values, names = {}, {}
+    local values, names = {}, { [Browse.id] = L["EXT_BROWSE_MORE"] }
     for _, entry in ipairs(ordered) do
         values[#values + 1] = entry.def.id
         names[entry.def.id] = entry.def.name or entry.def.id
     end
-    local found = false
+    local found = extensionCurrent == Browse.id
     for _, entry in ipairs(ordered) do
         if entry.def.id == extensionCurrent then found = true end
     end
     if not found then extensionCurrent = ordered[1].def.id end
     local function LabelFor(id) return names[id] or tostring(id) end
     local measure = extensionStrip.measure
-    local widest = 0
+    -- The button wears "Browse more" while that page shows.
+    measure:SetText(names[Browse.id])
+    local widest = measure:GetStringWidth() or 0
     for _, id in ipairs(values) do
         measure:SetText(LabelFor(id))
         widest = mmax(widest, measure:GetStringWidth() or 0)
@@ -5378,12 +5467,7 @@ local function LayoutExtensionPicker()
     AddFlyoutOptions(flyout, values, width - 6, function(id)
         SelectExtensionPage(id)
     end, LabelFor)
-    -- Every EasyFind extension on CurseForge, as a link to copy.
-    AddFlyoutFooter(flyout, L["EXT_FIND_MORE"], function()
-        ns.ShowThemedDialog({ text = L["EXT_FIND_MORE"] .. "\n" .. L["EXT_PAGE_COPY"], hasEditBox = true,
-            readOnly = true, editBoxDefault = EXTENSIONS_SEARCH_URL, single = true,
-            acceptText = _G["OKAY"] or "Okay" })
-    end)
+    AddFlyoutFooter(flyout, L["EXT_BROWSE_MORE"], function() SelectExtensionPage(Browse.id) end)
     extensionsTab.picker = {
         button = btnFrame, flyout = flyout,
         Refresh = function() btnText:SetText(LabelFor(extensionCurrent)) end,
@@ -5467,6 +5551,9 @@ end
 function Options:SelectExtensionPage(id)
     if extensionsTab then SelectExtensionPage(id) end
 end
+
+-- Dev probe: Browse more's page (id, cards, the extensions it lists).
+function Options._DebugBrowse() return Browse end
 
 function Options:ShowResultKind(key)
     if optionsFrame and optionsFrame.ShowResultKind then optionsFrame.ShowResultKind(key) end
@@ -6949,6 +7036,9 @@ function Options:Initialize()
             RestorePage()
             local words = {}
             for w in string.lower(text or ""):gmatch("%S+") do words[#words + 1] = w end
+            -- Browse more's cards narrow by their names and descriptions.
+            local browse = extensionsTab and extensionsTab.browse
+            if browse and browse.holder:IsVisible() then return browse.Narrow(words) end
             if #words == 0 then return end
             local tab, tf = CurrentTab()
             if not tab then return end
@@ -7141,7 +7231,7 @@ function Options:Initialize()
                 or fontName ~= nil and string.find(fontName, "^EasyFindOptionsGameFontNormal") ~= nil
         end
         local function IndexFrame(frame, tabIndex, pageName, pageID, pageByFrame, seen)
-            if not frame or frame == shell then return end
+            if not frame or frame == shell or frame._efNoIndex then return end
             local regions = { frame:GetRegions() }
             for i = 1, #regions do
                 local r = regions[i]
