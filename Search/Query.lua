@@ -245,6 +245,25 @@ function MapRow.SamePlace(learned, mapResults)
     end
     return nil
 end
+-- A map row put on top (an alias, a category word, a learned pick): one
+-- copy a place. The same place again lifts the copy already there to the
+-- higher score instead of adding a second. Returns that result.
+function MapRow.OnTop(results, seen, wrapped, score)
+    local key = MapRow.Key(wrapped)
+    if seen[key] then
+        for i = 1, #results do
+            local r = results[i]
+            if r.isAlias and r.data and MapRow.Key(r.data) == key then
+                if score > (r.score or 0) then r.score = score end
+                return r
+            end
+        end
+    end
+    seen[key] = true
+    local r = { data = wrapped, score = score, isAlias = true }
+    tinsert(results, 1, r)
+    return r
+end
 -- end of the map row identity
 
 -- The bar's last map pass, for a rerun only search rows asked for (a
@@ -1182,16 +1201,14 @@ function Search:OnSearchTextChangedNow(text, force)
                             local wrapped = {}
                             for k, v in pairs(catRows[j]) do wrapped[k] = v end
                             wrapped.query = (hit.alias and hit.alias.text) or text
-                            seenMapRows[MapRow.Key(wrapped)] = true
-                            tinsert(results, 1, { data = wrapped, score = aliasScore - j, isAlias = true })
+                            MapRow.OnTop(results, seenMapRows, wrapped, aliasScore - j)
                         end
                     end
                 elseif data and data.mapSearchResult then
                     local wrapped = {}
                     for k, v in pairs(data) do wrapped[k] = v end
                     wrapped.query = (hit.alias and hit.alias.text) or text
-                    seenMapRows[MapRow.Key(wrapped)] = true
-                    tinsert(results, 1, { data = wrapped, score = aliasScore, isAlias = true })
+                    MapRow.OnTop(results, seenMapRows, wrapped, aliasScore)
                 elseif data and not IsPromoted(promoted, data) then
                     MarkPromoted(promoted, data)
                     if data.catalogItem and data.itemID then
@@ -1308,11 +1325,12 @@ function Search:OnSearchTextChangedNow(text, force)
                 if src then
                     local wrapped = {}
                     for k, v in pairs(src) do wrapped[k] = v end
-                    wrapped.query = text
+                    -- The nearest of a kind is the category word's row too:
+                    -- that row is lifted and stands for the pick.
+                    local r = MapRow.OnTop(results, seenMapRows, wrapped, LEARNED_SCORE)
+                    r.data.query = text
                     -- The pick it stands for, for Forget this pick.
-                    wrapped.learnedFrom = learned
-                    seenMapRows[MapRow.Key(wrapped)] = true
-                    tinsert(results, 1, { data = wrapped, score = LEARNED_SCORE, isAlias = true })
+                    r.data.learnedFrom = learned
                 end
             elseif LearnedAllowed(learned) and not IsPromoted(promoted, learned) then
                 MarkPromoted(promoted, learned)
