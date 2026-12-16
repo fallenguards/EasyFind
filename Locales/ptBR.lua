@@ -300,14 +300,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo par
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Digite a palavra de uma extensão antes da busca para encontrar as linhas dela, como tsm linen com EasyFind: TradeSkillMaster Extension\n" ..
+    "    |cff999999-|r Entre resultados igualmente bons, os mais próximos de você vêm primeiro\n" ..
     "|cffFFD100\226\128\162|r |cffffffffExtensões|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0 pode seguir a missão que você rastreia, passo a passo até a entrega\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.6.0 dá direções até uma missão quando você usa Alt+clique no ícone dela no mapa-múndi\n" ..
-    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0 busca cada item dos seus resultados na casa de leilões ou os salva como lista de compras\n" ..
+    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0 encontra os marcadores pelo que são, como raros ou glifos\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r Os brinquedos que você tem são encontrados logo após entrar, e a caixa Não coletado do filtro de brinquedos decide se os que você não tem aparecem\n" ..
-    "    |cff999999-|r As páginas de resultados ficam onde você rolou quando a lista delas se atualiza\n"
+    "    |cff999999-|r O aviso de busca não volta mais depois que os resultados aparecem\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

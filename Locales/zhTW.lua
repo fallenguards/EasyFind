@@ -300,14 +300,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "點擊開啟，再點關閉"
 L["SHOWME_SAY_REMOVE"]                  = "拖到這裡即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r 在搜尋詞前輸入擴充功能的關鍵詞即可找到它的條目，例如在 EasyFind: TradeSkillMaster Extension 中輸入 tsm linen\n" ..
+    "    |cff999999-|r 同樣符合的結果中，離你最近的排在前面\n" ..
     "|cffFFD100\226\128\162|r |cffffffff擴充功能|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0 可以跟隨你追蹤的任務，一步步帶你到交任務\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.6.0 在你按住 Alt 點擊世界地圖上的任務圖示時提供前往該任務的導航\n" ..
-    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0 可在拍賣場搜尋結果中的每件物品，或將它們儲存為購物清單\n" ..
+    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0 可以依類型尋找標記，例如稀有怪物或雕紋\n" ..
     "|cffFFD100\226\128\162|r |cffffffff修正|r\n" ..
-    "    |cff999999-|r 你擁有的玩具在登入後立即可以搜到，玩具過濾器中的未收集選項決定是否顯示你沒有的玩具\n" ..
-    "    |cff999999-|r 列表更新時，結果頁面會停留在你捲動到的位置\n"
+    "    |cff999999-|r 結果顯示後，搜尋提示不再重新出現\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "新增別名"

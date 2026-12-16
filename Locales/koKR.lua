@@ -300,14 +300,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "클릭하면 열리고 다시 클릭�
 L["SHOWME_SAY_REMOVE"]                  = "여기로 드래그하면 제거됩니다"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff새 기능|r\n" ..
-    "    |cff999999-|r EasyFind: TradeSkillMaster Extension의 tsm linen처럼 검색어 앞에 확장 기능의 단어를 입력하면 그 줄을 찾습니다\n" ..
+    "    |cff999999-|r 똑같이 잘 맞는 결과 중에서는 가까운 것이 먼저 나옵니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff확장 기능|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0은 추적하는 퀘스트를 완료 보고까지 단계별로 따라갈 수 있습니다\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.6.0은 세계 지도의 퀘스트 아이콘을 Alt+클릭하면 그 퀘스트로 길 안내를 합니다\n" ..
-    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0은 검색 결과의 모든 아이템을 경매장에서 검색하거나 쇼핑 목록으로 저장합니다\n" ..
+    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0은 희귀 몬스터나 문양처럼 핀을 종류로 찾습니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff수정|r\n" ..
-    "    |cff999999-|r 보유한 장난감은 접속 직후 바로 검색되며, 장난감 필터의 미수집 상자로 보유하지 않은 장난감을 표시할지 정합니다\n" ..
-    "    |cff999999-|r 목록이 갱신되어도 결과 페이지가 스크롤한 위치에 그대로 있습니다\n"
+    "    |cff999999-|r 결과가 표시된 뒤에 검색 중 표시가 다시 나타나지 않습니다\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "별칭 추가"

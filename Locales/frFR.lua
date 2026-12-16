@@ -300,14 +300,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic pour ouvrir, re-clic pour fermer
 L["SHOWME_SAY_REMOVE"]                  = "Glisser ici pour retirer"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNouveautés|r\n" ..
-    "    |cff999999-|r Tapez le mot d'une extension avant votre recherche pour trouver ses lignes, comme tsm linen avec EasyFind: TradeSkillMaster Extension\n" ..
+    "    |cff999999-|r Parmi des résultats aussi pertinents, les plus proches de vous passent en premier\n" ..
     "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0 peut guider vers la quête suivie, étape par étape jusqu'au rendu\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.6.0 donne des directions vers une quête quand vous faites Alt+clic sur son icône de la carte du monde\n" ..
-    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0 recherche chaque objet de vos résultats à l'hôtel des ventes, ou les enregistre comme liste de courses\n" ..
+    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0 trouve les repères selon ce qu'ils sont, comme les rares ou les glyphes\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigé|r\n" ..
-    "    |cff999999-|r Vos jouets sont trouvés dès la connexion, et la case Non collectionné du filtre des jouets décide si les jouets que vous n'avez pas s'affichent\n" ..
-    "    |cff999999-|r Les pages de résultats restent là où vous avez défilé quand leur liste se met à jour\n"
+    "    |cff999999-|r La ligne de recherche ne revient plus une fois les résultats affichés\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Ajouter un alias"

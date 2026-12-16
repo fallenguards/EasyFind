@@ -302,14 +302,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließ
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Tippe vor deiner Suche das Wort einer Erweiterung, um ihre Zeilen zu finden, etwa tsm linen mit EasyFind: TradeSkillMaster Extension\n" ..
+    "    |cff999999-|r Unter gleich guten Treffern stehen die dir nächsten zuerst\n" ..
     "|cffFFD100\226\128\162|r |cffffffffErweiterungen|r\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension 1.16.0 kann der verfolgten Quest folgen, Schritt für Schritt bis zur Abgabe\n" ..
-    "    |cff999999-|r EasyFind: Questie Extension 1.6.0 gibt eine Route zu einer Quest, wenn du ihr Symbol auf der Weltkarte mit Alt anklickst\n" ..
-    "    |cff999999-|r EasyFind: Auctionator Extension 1.3.0 sucht jeden Gegenstand deiner Ergebnisse im Auktionshaus oder speichert sie als Einkaufsliste\n" ..
+    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0 findet Pins nach ihrer Art, etwa seltene Gegner oder Glyphen\n" ..
     "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Deine Spielzeuge werden direkt nach dem Einloggen gefunden, und das Kästchen Nicht gesammelt im Spielzeugfilter entscheidet, ob Spielzeuge erscheinen, die du nicht hast\n" ..
-    "    |cff999999-|r Ergebnisseiten bleiben dort, wo du hingescrollt hast, wenn sich ihre Liste aktualisiert\n"
+    "    |cff999999-|r Die Suchanzeige kommt nicht mehr zurück, wenn die Ergebnisse schon da sind\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

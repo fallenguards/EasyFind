@@ -383,8 +383,7 @@ function MapSearch:GetWorldStaticLocations()
             entry.scopeSub = MapSearch.GetSubBucket(entry, entry.scopeBucket)
             tinsert(results, entry)
         end
-        -- Built once a session, by the first search: whole, it held one
-        -- frame 11 ms (/efd searchwait, 2026-12-14).
+        -- Built once a session, by the first search; whole, it held a frame 11 ms.
         Utils.SliceCheckpoint()
     end
     worldStaticLocations = results

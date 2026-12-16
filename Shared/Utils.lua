@@ -802,8 +802,7 @@ local frameSpent = 0
 local frameStamp
 -- While a run someone waits on lives (the bar's search, urgent), every
 -- other run gets this much of a frame at most: the first search after a
--- reload got 1.3 ms a frame beside the index build and five loads
--- (/efd searchwait fresh, 2026-12-14: 157 ms of work over 124 frames).
+-- reload got 1.3 ms a frame beside the index build and five loads.
 local URGENT_LEFT_MS = 2
 local urgentRuns, frameUrgent = 0, 0
 -- Background runs a waiting query needs (first(), read each slice) take

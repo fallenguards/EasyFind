@@ -4,6 +4,27 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.14.0] - 2026-12-16
+
+### Changed
+- **Search speed**: results show up sooner, most of all on the first search after you log in, and searching causes fewer brief freezes
+- **Nearest first**: among equally good matches, the ones nearest you come first
+- **Searching line**: a slow search shows Searching... while it works, even before any rows are drawn, and the line no longer comes back after the results are up
+- **Map tab**: the Show menu has a row for each extension, and an extension with several kinds of rows opens a flyout to pick them
+- **Clipboard History**: hovering an entry says what a click and Ctrl+C do, and its right-click menu entries have tips
+
+### Fixed
+- **Abilities**: fixed an error ("attempt to index local 'row'") that could show while searching
+- **Alignment**: the results window's footer line clears its corner and bottom edge
+
+### Technical Notes
+- **Extension API minor 19**: a settings row for an extension's game key binding, a searchFocused event when the search bar takes focus, creature catalog indexes made ahead for extensions
+- **Extension API minor 20**: a row's kind finds it as a name starting with it
+- **Item sources API**: ShowItemSources opens once the item's name arrives
+- **Search work**: name, keyword and place scores kept for the length of a search, letter masks built eight bytes at a time, the map tab's search and the map pass give the frame back, a data refresh waits for the search of its text and then runs once
+
+---
+
 ## [5.13.0] - 2026-12-12
 
 ### Added

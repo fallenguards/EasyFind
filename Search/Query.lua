@@ -577,8 +577,7 @@ end
 -- goes on and this runs once after it: restarting it threw it away, six
 -- times after the last key of the first search after a reload. A text held
 -- for its loads reruns once, at the last landing or the hold's cap: each
--- landing's rerun scored it again only to hold again (/efd searchwait,
--- 2026-12-14: two of three runs, all queued behind the run in flight).
+-- landing's rerun scored it again only to hold again.
 function Search:RefreshActiveSearch(rowsOnly)
     local frame = Search:GetSearchFrame()
     if not (frame and frame:IsShown()) then return end
