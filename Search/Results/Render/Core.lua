@@ -684,10 +684,11 @@ function Render:ExtendResults(hierarchical, from)
     if sig and sig.n == from - 1 then
         for hi = from, #hierarchical do
             local e = hierarchical[hi]
-            local stride = (hi - 1) * 3
+            local stride = (hi - 1) * 4
             sig[stride + 1] = e.data
             sig[stride + 2] = e.depth or 0
             sig[stride + 3] = e.isPinned and 1 or 0
+            sig[stride + 4] = e.name or false
         end
         sig.n = #hierarchical
     end
@@ -787,7 +788,8 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
     Results._cachedHierarchical = hierarchical
 
     -- Render-skip: if the input list is identical (same length, same
-    -- data refs and same depth at every index) AND the relevant view
+    -- data refs, depth and name at every index: a row renamed in place,
+    -- an item's name come in, draws again) AND the relevant view
     -- state (theme, collapse state, results-above) hasn't
     -- changed since the last render, the visible output would be byte-
     -- for-byte identical. Skip the entire per-row layout pass: this is
@@ -832,10 +834,11 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
         if same then
             for hi = 1, n do
                 local e = hierarchical[hi]
-                local stride = (hi - 1) * 3
+                local stride = (hi - 1) * 4
                 if last[stride + 1] ~= e.data
                    or last[stride + 2] ~= (e.depth or 0)
-                   or last[stride + 3] ~= (e.isPinned and 1 or 0) then
+                   or last[stride + 3] ~= (e.isPinned and 1 or 0)
+                   or last[stride + 4] ~= (e.name or false) then
                     same = false
                     break
                 end
@@ -861,12 +864,13 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
         last.searching = Render:IsSearching()
         for hi = 1, n do
             local e = hierarchical[hi]
-            local stride = (hi - 1) * 3
+            local stride = (hi - 1) * 4
             last[stride + 1] = e.data
             last[stride + 2] = e.depth or 0
             last[stride + 3] = e.isPinned and 1 or 0
+            last[stride + 4] = e.name or false
         end
-        for i = n * 3 + 1, #last do last[i] = nil end
+        for i = n * 4 + 1, #last do last[i] = nil end
     end
 
     Tooltips:ClearResultTooltips()
