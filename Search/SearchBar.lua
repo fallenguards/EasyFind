@@ -906,6 +906,7 @@ function Search:CreateSearchFrame()
     end)
 
     editBox:SetScript("OnEnterPressed", function(self)
+        if Search._enterTakenAt == GetTime() then return end
         -- Strip any visible autocomplete suffix first. WoW's EditBox
         -- swallows the Enter when there's a text selection (treating
         -- it like a "deselect" rather than confirm), so without this
@@ -1321,6 +1322,8 @@ function Search:CreateSearchFrame()
             return
         end
         if Filters:HandleQuickFilterKeyDown(self, key) then
+            -- The Enter that took a scope: not also the first row's focus.
+            if key == "ENTER" then Search._enterTakenAt = GetTime() end
             Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", false)
             return
         end
