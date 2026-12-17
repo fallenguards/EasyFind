@@ -300,11 +300,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo par
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Entre resultados igualmente bons, os mais próximos de você vêm primeiro\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffExtensões|r\n" ..
-    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0 encontra os marcadores pelo que são, como raros ou glifos\n" ..
+    "    |cff999999-|r Explorar mais, no fim do menu da página Extensões da janela de opções, mostra todas as extensões do seu jogo, e Buscar nesta página as filtra\n" ..
+    "    |cff999999-|r No retail, buscar reparo, estalagem, estábulo, banco ou leilão mostra as pessoas pelo nome, as mais próximas primeiro\n" ..
+    "    |cff999999-|r No retail, a página Fontes de um item mostra as receitas em que ele é usado\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r O aviso de busca não volta mais depois que os resultados aparecem\n"
+    "    |cff999999-|r Um lugar que você escolheu antes não aparece mais duas vezes quando você busca o tipo dele de novo\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

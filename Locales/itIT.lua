@@ -300,11 +300,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic per aprire, di nuovo per chiuder
 L["SHOWME_SAY_REMOVE"]                  = "Trascina qui per rimuovere"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovità|r\n" ..
-    "    |cff999999-|r Tra risultati ugualmente validi, i più vicini a te vengono prima\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffEstensioni|r\n" ..
-    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0 trova i segnalini per ciò che sono, come rari o glifi\n" ..
+    "    |cff999999-|r Sfoglia altre, in fondo al menu della pagina Estensioni nella finestra delle opzioni, mostra tutte le estensioni per il tuo gioco, e Cerca in questa pagina le filtra\n" ..
+    "    |cff999999-|r Su retail, cercare riparazione, locanda, stalla, banca o asta mostra le persone per nome, le più vicine prima\n" ..
+    "    |cff999999-|r Su retail, la pagina Fonti di un oggetto elenca le ricette in cui si usa\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorretto|r\n" ..
-    "    |cff999999-|r La riga di ricerca non ricompare più quando i risultati sono già visibili\n"
+    "    |cff999999-|r Un luogo scelto in precedenza non compare più due volte quando cerchi di nuovo il suo tipo\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Aggiungi alias"

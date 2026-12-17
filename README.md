@@ -20,6 +20,7 @@ Search across:
 - Achievements, statistics, titles, reputations, currencies, talents, abilities, and spellbook entries.
 - Mounts, pets, toys, transmogs, outfits, heirlooms, gear sets, macros, bosses, loot, bag items, and housing decor.
 - Zones, dungeons, raids, delves, services, travel points, rares, and other map destinations.
+- On retail, search for repair, inn, stable, bank, or auction to find nearby people by name, nearest first.
 
 Supported results can do more than just open a panel:
 
@@ -28,6 +29,7 @@ Supported results can do more than just open a panel:
 - Shift-click supported abilities from results to drag them to action bars.
 - Use consumables, equip gear, or Ctrl-click supported bag items to open and highlight the item in your bags.
 - Open boss and loot entries in the Encounter Journal.
+- On retail, open an item's sources to see which recipes use it.
 - Guide to collection entries, favorite pets, rename pets, and open supported collection tools.
 - Open map destinations in the Map Search tab and track or preview them from the world map.
 
@@ -66,6 +68,7 @@ Search from the world map with nested results built for location-first browsing:
 - **Quick filters**: Type `@` to search within a category such as pets, mounts, bags, macros, abilities, achievements, statistics, bosses, gear, currencies, reputations, talents, titles, collections, or map results.
 - **Slash-command results**: Type `/` in the search bar to search slash commands: EasyFind commands such as `/reset` and `/options`, WoW commands such as `/reload`, and emotes such as `/hug`.
 - **Extensions button**: A dot-grid button on the search bar opens the extensions menu; Calculator, Icon Search, and Snippets live there, and the extensions that ship as addons of their own on CurseForge (GPS, Chat, Questie, Auctionator) join it once installed, with more on the way.
+- **Browse more**: Open Options > Extensions > Browse more to see extensions for your game. Use Search this page to narrow the list.
 - **Extension buttons**: Drag any extension out of the extensions menu to make it a round button on screen, park it on the minimap ring, or drop it on the micro menu to make it a micro button. Click to open, click again to close; right-click for lock, border, shortkey, and size.
 - **Calculator**: Type math directly into search, including arithmetic, trig functions, and factorials, or open the full calculator from the extensions menu or with `Alt+C`. Ships as its own "EasyFind [Calculator]" addon so it can be disabled entirely.
 - **Icon Search**: Browse and filter every game icon in a grid via `@icons`, the extensions menu, or searching "Icon Search". Icons are found by file name or by the name of an ability that uses them. Ctrl+C over an icon copies its ID, and a click offers its name, its path, or a new macro with that icon. The same search engine also appears inside the game's own macro icon picker. Ships as its own "EasyFind [Icons]" addon so it can be disabled entirely.

@@ -4,6 +4,26 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.15.0] - 2026-12-17
+
+### Added
+- **Browse more**: at the bottom of the menu on the options window's Extensions page, it shows every extension for your game as cards, and Search this page narrows them. It takes the place of Find more's link
+- **Recipes on retail**: an item's sources page lists the recipes it goes into, like the dishes for a fish
+
+### Changed
+- **Shops and services by name (retail)**: searching repair, inn, stable, bank or auction lists the people by name, nearest first, where it showed places named only Repair, Innkeeper or Bank. A place where no one is known yet still shows
+
+### Fixed
+- **Brief freeze**: reading your other addons' options for search no longer freezes the game for a moment, after you log in or at your first search
+- **Picked places**: a place you picked before no longer shows twice when you search its kind again, like repair
+- **Item names**: a row showing Item # and a number shows the item's name once the game has it
+
+### Technical Notes
+- **Settings search**: other addons' option rows are saved separately for the next login, so the game's settings rows load from the saved copy every time
+- **Item sources**: retail's recipe data loads only when an item's sources page opens
+
+---
+
 ## [5.14.0] - 2026-12-16
 
 ### Changed

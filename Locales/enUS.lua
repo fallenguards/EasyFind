@@ -331,11 +331,11 @@ L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Among equally good matches, the ones nearest you come first\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
-    "    |cff999999-|r EasyFind: HandyNotes Extension 1.1.0 lists pins by what they are, like rare for rare creatures or skyriding glyph for the glyphs\n" ..
+    "    |cff999999-|r Browse more, at the bottom of the menu on the options window's Extensions page, shows every extension for your game, and Search this page narrows them\n" ..
+    "    |cff999999-|r On retail, searching repair, inn, stable, bank or auction lists the people by name, nearest first\n" ..
+    "    |cff999999-|r On retail, an item's sources page lists the recipes it goes into\n" ..
     "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r Searching... no longer comes back after the results are up\n"
+    "    |cff999999-|r A place you picked before no longer shows twice when you search its kind again\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels
