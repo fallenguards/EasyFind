@@ -1741,7 +1741,9 @@ end
 -- name as the query, read as goods alone.
 function N.Sellers(out, name)
     N.sellersOnly = slower(name)
-    local ok, err = pcall(N.Append, out, nil, name)
+    -- Append's checkpoints never pause under this pcall: no yield crosses it,
+    -- and a page asking in a sliced run past its slice died there, empty.
+    local ok, err = ns.Utils.Unsliced(pcall, N.Append, out, nil, name)
     N.sellersOnly = nil
     if not ok then error(err, 0) end
     return out

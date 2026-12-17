@@ -601,6 +601,24 @@ function tests.sellersListTheItemsVendorsAlone()
     H.assertEq(find(append, "hogger")[1].name, "Hogger", "a search finds by name again")
 end
 
+-- The sources page asks from inside a sliced search run. Append pauses at
+-- its checkpoints, and no pause crosses the pcall Sellers makes: past its
+-- slice the run died there and the page came up empty. The walk is made
+-- with every checkpoint under it off.
+function tests.sellersWalkNeverPausesUnderItsPcall()
+    local _, N, env = fresh(nil, nil, nil, goodsNamed("Hogger Tonic"))
+    local ns = env.EasyFind._ns
+    local real, under = ns.Utils.Unsliced, nil
+    ns.Utils.Unsliced = function(fn, walk, ...)
+        under = fn == pcall and walk == N.Append
+        return real(fn, walk, ...)
+    end
+    local rows = N.Sellers({}, "Hogger Tonic")
+    ns.Utils.Unsliced = real
+    H.assertTrue(under, "the walk runs under Utils.Unsliced(pcall, ...)")
+    H.assertEq(#rows, 1, "and still answers")
+end
+
 -- "sharp arrow vendor", "buy arrow": the word for who sells names no item,
 -- so the item still matches and its vendors answer; the typed word rides
 -- along for the map search, which scores every word (2026-11-07: "salt
