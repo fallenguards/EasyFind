@@ -27,7 +27,8 @@ local function GateRule(line)
     line = line:gsub("^if not %(ns and ns%.Caps", "if not (ns.Caps")
     if line:find("^if not %(ns%.Caps and ns%.Caps%.forever%) then return end") then
         return "[AllowLoadGameType camelot]"
-    elseif line:find("^if ns%.Caps and ns%.Caps%.forever then return end") then
+    elseif line:find("^if ns%.Caps and ns%.Caps%.forever then return end")
+        or line:find("^if not %(ns%.Caps and ns%.Caps%.retail%) then return end") then
         return "[AllowLoadGameType standard]"
     elseif line:find("^if not %(ns%.Caps and ns%.Caps%.era%) then return end") then
         -- "classic" is the whole family (tbc, mists too); "vanilla" is Era.

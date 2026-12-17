@@ -9,6 +9,8 @@ local TOC = "Apps/Sources/EasyFind_Sources.toc"
 local SILVER_ROD, SILVER_BAR, WEAK_FLUX = 6338, 2842, 3470
 local LINEN, HEAVY_LINEN_BANDAGE = 2589, 2581
 local COPPER_ORE, HEARTHSTONE = 2770, 6948
+local RAW_ALBACORE, ALBACORE, ALBACORE_RECIPE = 6361, 5095, 6368
+local ARATHOR_HAMMERFISH, DEEPFIN_PATTY = 220145, 222718
 local SPELLS = { [2018] = "Blacksmithing", [3273] = "First Aid", [2550] = "Cooking", [2575] = "Mining",
                  [2366] = "Herb Gathering", [7818] = "Silver Rod", [3276] = "Heavy Linen Bandage" }
 local FILE = { era = "Data_Era.lua", tbc = "Data_TBC.lua", forever = "Data_Forever.lua" }
@@ -53,7 +55,7 @@ local function Load(opts)
         return id, nil, nil, nil, nil, (opts.questItems or {})[id] and 12 or 7, 0
     end }, { __index = env.C_Item })
     local own = {}
-    for _, f in ipairs({ "Sources.lua", "Data_Era.lua", "Data_TBC.lua", "Data_Forever.lua" }) do
+    for _, f in ipairs({ "Sources.lua", "Data_Era.lua", "Data_TBC.lua", "Data_Forever.lua", "Data_Retail.lua" }) do
         local chunk = assert(loadfile(H.ADDON_ROOT .. "/Apps/Sources/" .. f, "t", env))
         chunk("EasyFind_Sources", own)
     end
@@ -91,6 +93,7 @@ function tests.theCompanionLoadsOnDemand_eachClientItsOwnData()
     H.assertTrue(toc:find("\nData_Era.lua [AllowLoadGameType vanilla]\n", 1, true) ~= nil, "Era's")
     H.assertTrue(toc:find("\nData_TBC.lua [AllowLoadGameType tbc]\n", 1, true) ~= nil, "TBC's")
     H.assertTrue(toc:find("\nData_Forever.lua [AllowLoadGameType camelot]\n", 1, true) ~= nil, "Forever's")
+    H.assertTrue(toc:find("\nData_Retail.lua [AllowLoadGameType standard]\n", 1, true) ~= nil, "retail's")
     local listed = false
     for _, t in ipairs(H.TOCS) do listed = listed or t == TOC end
     H.assertTrue(listed, "among the shipped tocs every toc test walks")
@@ -232,6 +235,25 @@ function tests.everyClientsData_loadsOnItsClientOnly()
     H.assertNil(ns.SourceData.Sections(LINEN), "and answers nothing")
 end
 
+-- Retail's file holds the recipes alone: a fish's page lists the dish it
+-- cooks into, and the dish's page how it is made.
+function tests.retail_aFishsPageListsTheDishItCooksInto()
+    local ns, Page = Load({ client = "retail" })
+    H.assertNotNil(ns.SOURCE_DATA, "retail's own data")
+    local dish = Find(Page(RAW_ALBACORE)["Reagent for"], "item", ALBACORE)
+    H.assertEq(dish and dish.note, "Cooking, 1 needed")
+    local made
+    for label, rows in pairs(Page(ALBACORE)) do
+        if label:find("^Crafted: Cooking") then made = rows end
+    end
+    H.assertTrue(made ~= nil and Find(made, "item", ALBACORE_RECIPE) ~= nil, "made by Cooking, its recipe item named")
+    -- A craft from Dragonflight on names its dish through its crafting data.
+    H.assertNotNil(Find(Page(ARATHOR_HAMMERFISH)["Reagent for"], "item", DEEPFIN_PATTY), "Deepfin Patty")
+    H.assertNil(Page(LINEN)["Dropped by"], "no drops: retail's file is the recipes alone")
+    H.assertTrue(Read("Apps/Sources/Data_Retail.lua"):find("\nif not (ns and ns.Caps and ns.Caps.retail) then return end\n", 1, true) ~= nil,
+        "it stops on another client")
+end
+
 -- ==== the page ================================================================
 
 local function Sources(data)
@@ -311,16 +333,16 @@ local function Funnel(caps, loads)
 end
 
 function tests.theFunnelReadsTheCompanionInOnce_onlyWhereThereIsData()
-    local ns, loaded, warned = Funnel({ sourceData = true }, true)
+    local ns, loaded, warned = Funnel({ sourceFile = true }, true)
     H.assertTrue(ns.RequestSourceData())
     H.assertTrue(ns.RequestSourceData())
     H.assertEq(#loaded, 1, "loaded on the first ask only")
     H.assertEq(loaded[1], "EasyFind_Sources")
     H.assertEq(#warned, 0)
-    local none, never = Funnel({ sourceData = false }, true)
-    H.assertFalse(none.RequestSourceData(), "retail and Mists have no data file")
+    local none, never = Funnel({ sourceFile = false }, true)
+    H.assertFalse(none.RequestSourceData(), "Mists has no data file")
     H.assertEq(#never, 0, "and load nothing")
-    local off, _, said = Funnel({ sourceData = true }, false)
+    local off, _, said = Funnel({ sourceFile = true }, false)
     H.assertFalse(off.RequestSourceData(), "switched off in the AddOns list")
     H.assertEq(said[1], "EasyFind_Sources SOURCES_MODULE_DISABLED", "it says so")
     H.assertNotNil(English().SOURCES_MODULE_DISABLED, "in words of its own")
