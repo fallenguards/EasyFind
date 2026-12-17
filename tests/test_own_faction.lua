@@ -64,7 +64,7 @@ end
 local function World(side, db, list)
     local M = Faction(side, db)
     M.GetWorldStaticLocations = function() return list end
-    local env = setmetatable({ MapSearch = M, EasyFind = { db = db },
+    local env = setmetatable({ MapSearch = M, EasyFind = { db = db }, ns = {},
         GetNameLower = function(r) return r.name:lower() end }, { __index = _G })
     local src = Read("MapSearch/Search/Sources.lua")
     local chunk = "local MapSearch, EasyFind, GetNameLower = MapSearch, EasyFind, GetNameLower\n"
@@ -95,7 +95,7 @@ end
 function tests.theZonesOwnPlaces_passTheSameGate()
     local src = Read("MapSearch/Search/Sources.lua")
     local here = Cut(src, "local function AppendLocalSearchSources", "-- Every other zone's places for the bar")
-    H.assertTrue(here:find("if not (ownOnly and MapSearch.OtherFaction(loc)) then", 1, true) ~= nil,
+    H.assertTrue(here:find("if not (ownOnly and MapSearch.OtherFaction(loc))", 1, true) ~= nil,
         "the viewed zone's places (the bar's and the map tab's)")
 end
 

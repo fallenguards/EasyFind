@@ -356,14 +356,23 @@ local function AppendLocalSearchSources(self, out, existingNames, zoneNames, map
             AppendSearchCandidate(out, existingNames, zoneNames, rare, true)
         end
     end
+    -- A place a creature of the catalog stands at (retail's nameless Repair
+    -- icons, the map's own Innkeeper and Bank icons): the creature's own row
+    -- lists it, by name.
+    local npcs = ns.Npcs
+    local standIn = npcs and npcs.STAND_IN
+    local scanned = mapID or MapSearch.ViewedMapID()
     for _, poi in ipairs(dynamicPOIs) do
-        AppendSearchCandidate(out, existingNames, zoneNames, poi, true)
+        if not (standIn and standIn[poi.category] and npcs.StandsIn(poi, scanned)) then
+            AppendSearchCandidate(out, existingNames, zoneNames, poi, true)
+        end
     end
     local ownOnly = MapSearch.OwnFactionOnly()
     for _, loc in ipairs(staticLocations) do
         -- MapTab keeps duplicate static names so SearchPOIs can group/pin them;
         -- UI search wants one row per name, so callers choose whether to mark.
-        if not (ownOnly and MapSearch.OtherFaction(loc)) then
+        if not (ownOnly and MapSearch.OtherFaction(loc))
+           and not (standIn and standIn[loc.category] and npcs.StandsIn(loc)) then
             AppendSearchCandidate(out, existingNames, zoneNames, loc, markStaticNames)
         end
     end
@@ -379,13 +388,16 @@ local function AppendWorldStaticLocations(self, out, existingNames, playerMapID)
     local only = db and db.mapZoneOnly
     if only and only.all == true then return end
     local ownOnly = MapSearch.OwnFactionOnly()
+    local npcs = ns.Npcs
+    local standIn = npcs and npcs.STAND_IN
     local list = self:GetWorldStaticLocations()
     for i = 1, #list do
         if i % 256 == 0 then Utils.SliceCheckpoint() end
         local loc = list[i]
         if loc.mapID ~= playerMapID
            and not (only and (only[loc.scopeBucket] == true or (loc.scopeSub and only[loc.scopeSub] == true)))
-           and not (ownOnly and MapSearch.OtherFaction(loc)) then
+           and not (ownOnly and MapSearch.OtherFaction(loc))
+           and not (standIn and standIn[loc.category] and npcs.StandsIn(loc)) then
             AppendSearchCandidate(out, existingNames, nil, loc, false)
         end
     end

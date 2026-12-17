@@ -45,7 +45,10 @@ local function Relevance(r)
     local s = r.score or 0
     if s >= 1000 then return s end
     local d = r.data
-    if d.catalogItem or BULK_CATEGORY[d.category] then return s * BULK_WEIGHT end
+    -- A creature standing in for the icons of the kind the query names
+    -- ("inn") ranks as those icons, never as one of the bulk creatures.
+    local stands = d.standsFor and SCRATCH.standKind and d.standsFor[SCRATCH.standKind]
+    if d.catalogItem or (BULK_CATEGORY[d.category] and not stands) then return s * BULK_WEIGHT end
     local ext = ns.Extensions
     local p = ext and ext.ProviderOf and ext.ProviderOf(d)
     if p and p.catalog then return s * BULK_WEIGHT end
@@ -1231,11 +1234,13 @@ function Search:OnSearchTextChangedNow(text, force)
     -- Skipped under a quick filter, when the map bucket is off, or for
     -- calculator queries; rows an alias already injected are not repeated.
     local suppressMapCategory
+    SCRATCH.standKind = nil
     if not quickFilter
        and (not filters or filters.map ~= false)
        and not calculatorData and not calculatorLauncher then
         local boostCat = ns.MapSearchData and ns.MapSearchData.KEYWORD_TO_CATEGORY
             and ns.MapSearchData.KEYWORD_TO_CATEGORY[slower(text)]
+        SCRATCH.standKind = boostCat or nil
         local localScope = boostCat and ns.MapSearch and ns.MapSearch.ZoneOnlyForCategory(boostCat) or false
         local catRows = boostCat and ns.MapSearch and ns.MapSearch.GetCategoryResultsForUI
             and ns.MapSearch:GetCategoryResultsForUI(boostCat, localScope and 8 or 3, true, localScope, text)
@@ -1314,7 +1319,7 @@ function Search:OnSearchTextChangedNow(text, force)
                     local best = math.huge
                     for ri = 1, mapResults and #mapResults or 0 do
                         local d = mapResults[ri].data
-                        if d and d.category == learned.category then
+                        if d and (d.category == learned.category or (d.standsFor and d.standsFor[learned.category])) then
                             local near = d.mapNear or math.huge
                             if not src or near < best then src, best = d, near end
                         end

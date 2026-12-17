@@ -681,6 +681,16 @@ local function ScorePOIForQuery(poi, query)
         end
         score = mmax(score, kwScore)
     end
+    -- A creature standing in for a kind's nameless icons ("Repair") scores
+    -- as the icon it replaced would.
+    local stands = poi.standsFor
+    if stands then
+        local icons = ns.Npcs and ns.Npcs.iconOf
+        for category in pairs(stands) do
+            local icon = icons and icons[category]
+            if icon then score = mmax(score, ScorePOIForQuery(icon, query)) end
+        end
+    end
     return score
 end
 
@@ -1008,6 +1018,7 @@ local function FillUIRow(d, r, searchMapID, query, showNear)
     d.matchNote = r.matchNote
     d.npcTitle = r.npcTitle
     d.soldName = r.soldName
+    d.standsFor = r.standsFor
     d.teachesText = r.teachesText
     d.pathPrefix = r.pathPrefix
     d.x = r.x or r.entranceX
@@ -1263,6 +1274,8 @@ local function CategoryRow(n, spot, near, mapID, text)
     end
     FillUIRow(d, spot, mapID, text, false)
     d.nearYards = near < FAR and near ^ 0.5 or nil
+    -- Its place among them, nearest first: the bar keeps it on equal scores.
+    d.mapRank, d.mapNear = n, near
     return d
 end
 
@@ -1285,7 +1298,8 @@ function MapSearch:GetCategoryResultsForUI(category, maxN, respectFilters, local
         -- folded place by its nearest spot, as the pass's own rows show it.
         for i = 1, #stash do
             local r = stash[i]
-            if r.category == category and (not filters or MapSearch.PassesFilter(r, filters)) then
+            if (r.category == category or (r.standsFor and r.standsFor[category]))
+               and (not filters or MapSearch.PassesFilter(r, filters)) then
                 local spot, near = NearestInstance(r), nearOf[r] or FAR
                 if playerMapID ~= nil and (spot.mapID or spot.zoneMapID or spot.entranceMapID or mapID) == playerMapID then
                     if n < maxN then
@@ -1327,7 +1341,8 @@ function MapSearch:GetCategoryResultsForUI(category, maxN, respectFilters, local
     local out, n = reuseUICategoryRows, 0
     for i = 1, #rows do
         local d = rows[i].data
-        if d and d.category == category then
+        -- A creature standing in for the kind's places (Npcs.lua STAND_IN) is one.
+        if d and (d.category == category or (d.standsFor and d.standsFor[category])) then
             if playerMapID and d.mapID == playerMapID then
                 n = n + 1
                 out[n] = d

@@ -89,6 +89,9 @@ local N = {
     hits = {}, top = {}, score = {}, words = {}, wordBits = {}, wordBeside = {}, wordCraft = {}, spot = {}, near = {}, retailEntrance = {},
     mark = {}, cand = {}, titleHit = {}, gen = 0, hitLow = {}, hitEn = {}, scan = {}, len = {},
     titleAt = "", titleCreatures = "", roleIds = {},
+    -- Per role its creatures' spots by map (RoleSpots), made at the first ask;
+    -- per kind one place they stand in for (iconOf), whose score they take.
+    roleSpots = {}, iconOf = {},
     -- Per query word whether it names a service or title (wordRole) or a
     -- place (wordPlace); the places named and the maps of the chosen ones.
     wordRole = {}, wordPlace = {}, hadPlace = {}, placeHit = {}, placeWordsOf = {}, placeList = {}, placeWords = {}, askWords = {}, mapSet = {},
@@ -636,6 +639,75 @@ local function SpotRange(i)
     return first, first + sbyte(rec, 10 * n + i) + sbyte(rec, 11 * n + i) * 256 - 1
 end
 
+-- Static places a creature of a role stands in for: retail's map icons of
+-- a service carry no name ("Repair", "Innkeeper"), so the creature at the
+-- icon is listed in its place, by name. 50 yd: the farthest an icon sat
+-- from its creature over retail's icons of these kinds.
+local STAND_IN = { repairvendor = 256, innkeeper = 16, stablemaster = 128, bank = 32, auctionhouse = 64 }
+N.STAND_IN, N.STAND_IN_YARDS = STAND_IN, 50
+
+-- A role's creatures' spots by map, made at the first ask.
+local function RoleSpots(role)
+    local byMap = N.roleSpots[role]
+    if byMap then return byMap end
+    byMap = {}
+    local ids = N.roleIds[role] or ""
+    for o = 1, #ids / 3 do
+        local first, last = SpotRange(At(ids, o))
+        for k = first, last do
+            local m = Spot.map(k)
+            if m ~= 0 then
+                local list = byMap[m]
+                if not list then
+                    list = {}
+                    byMap[m] = list
+                end
+                list[#list + 1] = k
+            end
+        end
+    end
+    N.roleSpots[role] = byMap
+    return byMap
+end
+
+-- The nearest creature of a role to a place on map m, in yards squared;
+-- nil where the catalog places none on m or has no plane for it.
+local function NearestOfRole(role, m, px, py)
+    local plane = m and px and py and Load() and N.planes[m]
+    if not plane then return nil end
+    local best
+    local spots = RoleSpots(role)[m] or {}
+    for s = 1, #spots do
+        local _, x, y = SpotPoint(spots[s])
+        local dx, dy = (y - py) * plane[3], (x - px) * plane[5]
+        local d2 = dx * dx + dy * dy
+        if not best or d2 < best then best = d2 end
+    end
+    return best
+end
+
+-- Whether a creature of the catalog stands at static place loc, of a kind
+-- in STAND_IN: its own row then stands in for the place, and takes its
+-- score (N.iconOf: one such place a kind). Kept on loc.
+-- mapID: the map loc was read on, for a map's area icon that names none.
+function N.StandsIn(loc, mapID)
+    local stood = loc.stoodIn
+    if stood ~= nil then return stood end
+    local role = STAND_IN[loc.category]
+    local d2 = role and NearestOfRole(role, loc.mapID or mapID, loc.x, loc.y)
+    stood = d2 ~= nil and d2 <= N.STAND_IN_YARDS ^ 2
+    if stood and not N.iconOf[loc.category] then N.iconOf[loc.category] = loc end
+    loc.stoodIn = stood
+    return stood
+end
+
+-- Dev probe: yards from loc to the nearest creature of its kind's role.
+function N.StandInYards(loc, mapID)
+    local role = STAND_IN[loc.category]
+    local d2 = role and NearestOfRole(role, loc.mapID or mapID, loc.x, loc.y)
+    return d2 and d2 ^ 0.5 or nil
+end
+
 -- An extension asking what EasyFind lists (API.HasRow, HasCreature):
 -- the id of a creature so named, any case, with a spot on one of the
 -- maps (a set), and whether an id is in the catalog. Thousands of asks
@@ -1054,6 +1126,14 @@ local function Row(i, k)
                 npcTitle = title and title ~= "" and title or nil,
                 keywords = #keywords > 0 and keywords or nil }
         poi.baseKeywords = poi.keywords
+        -- The kinds of place it stands in for (a set): "repair" lifts it as
+        -- it lifted the icons.
+        for category, role in pairs(STAND_IN) do
+            if band(roles, role) ~= 0 then
+                poi.standsFor = poi.standsFor or {}
+                poi.standsFor[category] = true
+            end
+        end
         PreparePOI(poi)
         N.pois[i] = poi
     end

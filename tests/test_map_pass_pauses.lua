@@ -86,7 +86,7 @@ end
 
 local function Appender()
     local env = setmetatable({
-        Utils = Utils, EasyFind = { db = {} },
+        Utils = Utils, EasyFind = { db = {} }, ns = {},
         GetNameLower = function(r) return r.name:lower() end,
     }, { __index = _G })
     local src = Read("MapSearch/Search/Sources.lua")
