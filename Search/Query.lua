@@ -99,7 +99,8 @@ local function WorldSpot(d)
         local ext = ns.Extensions
         local p = ext and ext.ProviderOf and ext.ProviderOf(d)
         if p and p.place then
-            local ok, where = pcall(p.place, d)
+            -- A provider's call never pauses under its pcall in a sliced run.
+            local ok, where = Utils.Unsliced(pcall, p.place, d)
             if ok and type(where) == "table" then m, x, y = where.mapID, where.x, where.y end
         end
     end

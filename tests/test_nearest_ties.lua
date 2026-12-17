@@ -44,7 +44,8 @@ local function BarLess(providers, here)
         GetMapInfo = function(m) return MAPS[m] and { mapID = m, parentMapID = MAPS[m].parent } or nil end,
     }
     local ns = { Extensions = { ProviderOf = function(d) return providers[d.category] end } }
-    local env = setmetatable({ ns = ns, C_Map = C_Map, CreateVector2D = Vector, GetTime = function() return 1 end },
+    local env = setmetatable({ ns = ns, C_Map = C_Map, CreateVector2D = Vector, GetTime = function() return 1 end,
+                               Utils = { Unsliced = function(fn, ...) return fn(...) end } },
         { __index = _G })
     return assert(load(src:sub(s, e) .. "\nreturn FlatNameLess", "=Query.lua", "t", env))()
 end

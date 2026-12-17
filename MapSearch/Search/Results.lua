@@ -75,7 +75,7 @@ end
 -- Every spot a provider's row stands for (places(row)), as map places of
 -- the row's name and category, read once per row.
 local function ProviderSpots(p, d)
-    local ok, list = pcall(p.places, d)
+    local ok, list = Utils.Unsliced(pcall, p.places, d)
     if not (ok and type(list) == "table") then return nil end
     local spots
     for i = 1, #list do
@@ -249,7 +249,7 @@ function MapSearch.ResolvePlace(data)
     local now = GetTime()
     if data.placedAt and now - data.placedAt < 5 then return data end
     data.placedAt = now
-    local ok, place = pcall(data.placeOf, data.providerRow)
+    local ok, place = Utils.Unsliced(pcall, data.placeOf, data.providerRow)
     if ok and type(place) == "table" and place.mapID and place.x and place.y then
         data.mapID, data.coordMapID, data.x, data.y = place.mapID, place.mapID, place.x, place.y
         data.step, data.destName = place.step, place.name

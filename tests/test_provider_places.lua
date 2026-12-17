@@ -29,6 +29,8 @@ local ROWS = { { name = "Mud Snapper", category = "fishing", spots = SPOTS },
 
 local function Vec(x, y) return { x = x, y = y, GetXY = function(self) return self.x, self.y end } end
 
+local function Unsliced(fn, ...) return fn(...) end
+
 local function Env(extra)
     local env = { ns = { Extensions = EXT, Database = { uiSearchData = ROWS } }, MapSearch = {},
                   C_Map = { GetMapInfo = function(id) return { name = "Zone" .. id } end },
@@ -36,6 +38,7 @@ local function Env(extra)
                   wipe = function(t) for k in pairs(t) do t[k] = nil end return t end, tsort = table.sort,
                   Utils = { SliceCheckpoint = function() end } }
     for k, v in pairs(extra or {}) do env[k] = v end
+    env.Utils.Unsliced = env.Utils.Unsliced or Unsliced
     return env
 end
 
