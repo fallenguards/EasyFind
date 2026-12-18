@@ -317,12 +317,11 @@ L["SHOWME_SAY_MICRO"]                   = "S'accroche au micro-menu"
 L["SHOWME_SAY_TOGGLE"]                  = "Clic pour ouvrir, re-clic pour fermer"
 L["SHOWME_SAY_REMOVE"]                  = "Glisser ici pour retirer"
 L["WHATSNEW_BODY"]                      =
-    "|cffFFD100\226\128\162|r |cffffffffNouveautés|r\n" ..
-    "    |cff999999-|r Découvrir d'autres, en bas du menu de la page Extensions de la fenêtre des options, montre toutes les extensions de votre jeu, et Chercher sur cette page les filtre\n" ..
-    "    |cff999999-|r Sur retail, chercher réparation, auberge, écurie, banque ou enchères affiche les personnes par leur nom, les plus proches en premier\n" ..
-    "    |cff999999-|r Sur retail, la page Sources d'un objet liste les recettes qui l'utilisent\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffModifié|r\n" ..
+    "    |cff999999-|r L'onglet de recherche à côté de la carte du monde est désormais une extension à part, EasyFind: Map Search Tab and Utilities Extension. Installez-la pour continuer à y chercher\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension garde sa page sur la carte du monde, avec ou sans elle\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigé|r\n" ..
-    "    |cff999999-|r Un lieu choisi auparavant n'apparaît plus deux fois quand vous cherchez à nouveau son type\n"
+    "    |cff999999-|r Entrée sur une suggestion @ ne sélectionne plus en plus la première ligne de sa liste\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Ajouter un alias"

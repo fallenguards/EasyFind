@@ -317,12 +317,11 @@ L["SHOWME_SAY_MICRO"]                   = "마이크로 메뉴에 달라붙습�
 L["SHOWME_SAY_TOGGLE"]                  = "클릭하면 열리고 다시 클릭하면 닫힙니다"
 L["SHOWME_SAY_REMOVE"]                  = "여기로 드래그하면 제거됩니다"
 L["WHATSNEW_BODY"]                      =
-    "|cffFFD100\226\128\162|r |cffffffff새 기능|r\n" ..
-    "    |cff999999-|r 옵션 창 확장 기능 페이지 메뉴 맨 아래의 더 둘러보기가 게임에 맞는 모든 확장 기능을 보여 주고, 이 페이지에서 검색으로 좁혀 볼 수 있습니다\n" ..
-    "    |cff999999-|r 리테일에서 수리, 여관, 마구간, 은행, 경매를 검색하면 가까운 순서로 사람 이름이 나옵니다\n" ..
-    "    |cff999999-|r 리테일에서 아이템의 출처 페이지에 그 아이템이 들어가는 제조법이 나옵니다\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff변경|r\n" ..
+    "    |cff999999-|r 세계 지도 옆의 검색 탭이 이제 별도의 확장 기능 EasyFind: Map Search Tab and Utilities Extension이 되었습니다. 거기서 계속 검색하려면 설치하세요\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension은 그 확장 기능이 있든 없든 세계 지도에 자기 페이지를 유지합니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff수정|r\n" ..
-    "    |cff999999-|r 전에 고른 장소가 같은 종류를 다시 검색할 때 두 번 나오지 않습니다\n"
+    "    |cff999999-|r @ 추천에서 Enter를 눌러도 그 목록의 첫 줄이 함께 선택되지 않습니다\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "별칭 추가"

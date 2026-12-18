@@ -317,12 +317,11 @@ L["SHOWME_SAY_MICRO"]                   = "Encaixa no micromenu"
 L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo para fechar"
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
-    "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Explorar mais, no fim do menu da página Extensões da janela de opções, mostra todas as extensões do seu jogo, e Buscar nesta página as filtra\n" ..
-    "    |cff999999-|r No retail, buscar reparo, estalagem, estábulo, banco ou leilão mostra as pessoas pelo nome, as mais próximas primeiro\n" ..
-    "    |cff999999-|r No retail, a página Fontes de um item mostra as receitas em que ele é usado\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffAlterado|r\n" ..
+    "    |cff999999-|r A aba de busca ao lado do mapa-múndi agora é uma extensão própria, EasyFind: Map Search Tab and Utilities Extension. Instale-a para continuar buscando ali\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension mantém sua página no mapa-múndi, com ou sem ela\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r Um lugar que você escolheu antes não aparece mais duas vezes quando você busca o tipo dele de novo\n"
+    "    |cff999999-|r Enter em uma sugestão de @ não seleciona mais também a primeira linha da lista\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

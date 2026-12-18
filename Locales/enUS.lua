@@ -348,12 +348,11 @@ L["SHOWME_SAY_MICRO"]                   = "Snaps to the micro menu"
 L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
-    "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Browse more, at the bottom of the menu on the options window's Extensions page, shows every extension for your game, and Search this page narrows them\n" ..
-    "    |cff999999-|r On retail, searching repair, inn, stable, bank or auction lists the people by name, nearest first\n" ..
-    "    |cff999999-|r On retail, an item's sources page lists the recipes it goes into\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffChanged|r\n" ..
+    "    |cff999999-|r The search tab beside the world map is now a separate addon, EasyFind: Map Search Tab and Utilities Extension. Install it to keep searching there\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension keeps its page on the world map with or without it\n" ..
     "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r A place you picked before no longer shows twice when you search its kind again\n"
+    "    |cff999999-|r Enter on an @ suggestion no longer selects the first row of its list as well\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

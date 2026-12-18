@@ -4,6 +4,26 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.16.0] - 2026-12-18
+
+### Changed
+- **Map Search Tab**: the search tab beside the world map is now a separate addon, EasyFind: Map Search Tab and Utilities Extension. Install it to keep searching there; your shortcut, tab position, recent searches and settings carry over. Places still come up in the search bar without it
+- **Map options**: the options window's Map tab keeps EasyFind's map marker settings (highlight, icon size, blinking, rares, auto-track, auto-clear), and the search tab's own settings are on the extension's page
+- **GPS page on the map**: with EasyFind: GPS Navigation Extension and no Map Search Tab, the GPS page has a tab of its own on the world map
+
+### Added
+- **Fishing in Browse more**: EasyFind: Fishing Extension has its card among the extensions
+
+### Fixed
+- **@ suggestions**: Enter on an @ suggestion no longer selects the first row of its list as well
+- **Item sources**: an item's sources page no longer comes up empty the first time after a login or a reload
+- **Places from extensions**: a row an extension adds no longer loses its place on the map during a long search
+
+### Technical Notes
+- **For extensions**: the world map's side tab and its pages are EasyFind's own, and an extension adds a page to it
+
+---
+
 ## [5.15.0] - 2026-12-17
 
 ### Added

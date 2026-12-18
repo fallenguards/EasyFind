@@ -319,12 +319,11 @@ L["SHOWME_SAY_MICRO"]                   = "Rastet im Mikromenü ein"
 L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließt"
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
-    "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Mehr entdecken, unten im Menü der Seite Erweiterungen im Optionsfenster, zeigt jede Erweiterung für dein Spiel, und Diese Seite durchsuchen grenzt sie ein\n" ..
-    "    |cff999999-|r Auf Retail listet die Suche nach Reparatur, Gasthaus, Stall, Bank oder Auktion die Personen mit Namen auf, die nächsten zuerst\n" ..
-    "    |cff999999-|r Auf Retail listet die Quellen-Seite eines Gegenstands die Rezepte auf, in die er eingeht\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffGeändert|r\n" ..
+    "    |cff999999-|r Der Kartensuche-Tab neben der Weltkarte ist jetzt eine eigene Erweiterung, EasyFind: Map Search Tab and Utilities Extension. Installiere sie, um dort weiter zu suchen\n" ..
+    "    |cff999999-|r EasyFind: GPS Navigation Extension behält seine Seite auf der Weltkarte, mit oder ohne sie\n" ..
     "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Ein früher gewählter Ort erscheint nicht mehr doppelt, wenn du erneut nach seiner Art suchst\n"
+    "    |cff999999-|r Enter auf einem @-Vorschlag wählt nicht mehr zusätzlich die erste Zeile seiner Liste aus\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

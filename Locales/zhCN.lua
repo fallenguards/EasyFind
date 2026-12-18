@@ -317,12 +317,11 @@ L["SHOWME_SAY_MICRO"]                   = "吸附到微型菜单"
 L["SHOWME_SAY_TOGGLE"]                  = "点击打开，再点关闭"
 L["SHOWME_SAY_REMOVE"]                  = "拖到这里即可移除"
 L["WHATSNEW_BODY"]                      =
-    "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r 选项窗口扩展页面菜单底部的浏览更多会显示适用于你的游戏的所有扩展，并可用搜索本页筛选\n" ..
-    "    |cff999999-|r 在正式服中，搜索修理、旅店、兽栏、银行或拍卖会按名字列出相关人员，最近的排在前面\n" ..
-    "    |cff999999-|r 在正式服中，物品的来源页面会列出用到它的配方\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff变更|r\n" ..
+    "    |cff999999-|r 世界地图旁的搜索标签现在是独立的扩展 EasyFind: Map Search Tab and Utilities Extension。安装它即可继续在那里搜索\n" ..
+    "    |cff999999-|r 无论是否安装它，EasyFind: GPS Navigation Extension 都会在世界地图上保留自己的页面\n" ..
     "|cffFFD100\226\128\162|r |cffffffff修复|r\n" ..
-    "    |cff999999-|r 之前选过的地点再次搜索其类型时不再出现两次\n"
+    "    |cff999999-|r 在 @ 建议上按 Enter 不再同时选中其列表的第一行\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "添加别名"

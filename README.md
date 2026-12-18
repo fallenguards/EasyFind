@@ -80,7 +80,7 @@ Configure:
 
 - Themes, window opacity, icon visibility (all, general only, or specific only), and the blacklist.
 - Search behavior, visibility mode (auto-hide, hover show, or always show with combat options), result placement, visible row count, window border, fonts and font size, and Alt+number hints.
-- With the Map Search Tab extension, adjust pins, icon sizes, tracking and recent searches.
+- Map pins, icon sizes and tracking on the Map tab; the Map Search Tab extension adds its own page for the tab's shortcut and recent searches.
 - Aliases, keybindings, indicator style/color, search window sizing, and reset tools.
 - Profiles: each character remembers its own, spec profiles switch with your specialization, and any profile exports as a code with a preview on import.
 
