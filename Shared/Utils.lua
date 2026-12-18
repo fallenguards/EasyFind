@@ -6678,8 +6678,11 @@ end
 -- maxLetters, onAccept(value), single (one button), readOnly (a text to
 -- copy: the box keeps it, Ctrl+C flashes Copied), extraButton (a labeled
 -- button under the box: { label, text, onClick(button) or setup(button) }), checkText,
--- checkDefault, checkTooltip (said on hovering the check) }.
+-- checkDefault, checkTooltip (said on hovering the check), thirdText with
+-- onThird(all), or thirdKey(combo): the third button takes a key in place }.
+do
 local themedDialog
+local THREE_MIN, THREE_GAP, THREE_SIDE = 108, 8, 20
 
 function ns.ShowThemedDialog(opts)
     opts = opts or {}
@@ -6753,7 +6756,37 @@ function ns.ShowThemedDialog(opts)
             f:Hide()
             if f._onAccept then f._onAccept(val, all) end
         end
+        local function stopThirdKey()
+            if not f._thirdListening then return end
+            f._thirdListening = nil
+            Utils.DisarmBindingCapture(f.third)
+            f.accept:Show()
+            f.cancel:Show()
+            f.third:ClearAllPoints()
+            f.third:SetWidth(f._thirdW)
+            f.third:SetPoint("TOPLEFT", f.accept, "TOPRIGHT", THREE_GAP, 0)
+            f.third:SetText(f._opts.thirdText)
+        end
+        f.StopThirdKey = stopThirdKey
+        -- The row gives way to the listening button until a key or Escape.
+        local function listenThird(onKey)
+            if f._thirdListening then return stopThirdKey() end
+            if InCombatLockdown() then return end
+            f._thirdListening = true
+            f.accept:Hide()
+            f.cancel:Hide()
+            f.third:ClearAllPoints()
+            f.third:SetPoint("TOPLEFT", f, "TOPLEFT", THREE_SIDE, -f._buttonY)
+            f.third:SetPoint("TOPRIGHT", f, "TOPRIGHT", -THREE_SIDE, -f._buttonY)
+            f.third:SetText(L["OPT_KB_PRESS_KEY"])
+            Utils.ArmBindingCapture(f.third, function(_, combo)
+                stopThirdKey()
+                if combo ~= "stop" then onKey(combo) end
+            end)
+        end
         local function third()
+            local o = f._opts
+            if o and o.thirdKey then return listenThird(o.thirdKey) end
             local all = checkedState()
             f:Hide()
             if f._onThird then f._onThird(all) end
@@ -6794,10 +6827,12 @@ function ns.ShowThemedDialog(opts)
         -- UISpecialFrames); cancel is a bare hide, so this is the
         -- complete cancel path.
         Utils.AttachEscClose(f, cancel)
+        f:HookScript("OnHide", stopThirdKey)
 
         themedDialog = f
     end
 
+    f.StopThirdKey()
     f._onAccept = opts.onAccept
     f._onThird = opts.onThird
     f._hasEditBox = opts.hasEditBox and true or false
@@ -6818,7 +6853,17 @@ function ns.ShowThemedDialog(opts)
     end
     f.message:SetTextColor(msgColor[1], msgColor[2], msgColor[3], 1)
 
+    f.accept:SetText(opts.acceptText or _G["OKAY"] or _G["ACCEPT"] or "OK")
+    f.cancel:SetText(opts.cancelText or _G["CANCEL"] or "Cancel")
+    local three = opts.thirdText and not opts.single
     local width = 380
+    if three then
+        -- Three across, each as wide as its label: a long one widens the window.
+        f.third:SetText(opts.thirdText)
+        ns.FitButtonRow({ f.accept, f.third, f.cancel }, math.huge, THREE_GAP, THREE_MIN)
+        width = mmax(width, f.accept:GetWidth() + f.third:GetWidth() + f.cancel:GetWidth()
+            + 2 * THREE_GAP + 2 * THREE_SIDE)
+    end
     f:SetWidth(width)
     f.message:SetWidth(width - 32)
 
@@ -6884,26 +6929,22 @@ function ns.ShowThemedDialog(opts)
         f.check:Hide()
     end
 
-    f.accept:SetText(opts.acceptText or _G["OKAY"] or _G["ACCEPT"] or "OK")
-    f.cancel:SetText(opts.cancelText or _G["CANCEL"] or "Cancel")
     f.accept:ClearAllPoints()
     f.third:ClearAllPoints()
     f.cancel:ClearAllPoints()
+    f.accept:Show()
     f.cancel:SetShown(not opts.single)
     if opts.single then
         f.third:Hide()
         f.accept:SetWidth(120)
         f.accept:SetPoint("TOP", f, "TOP", 0, -used)
-    elseif opts.thirdText then
-        -- Three across (e.g. Replace / Skip / Cancel), narrower to fit.
-        f.third:SetText(opts.thirdText)
+    elseif three then
+        -- Replace / Skip / Cancel, say.
         f.third:Show()
-        f.accept:SetWidth(108)
-        f.third:SetWidth(108)
-        f.cancel:SetWidth(108)
-        f.accept:SetPoint("TOPLEFT", f, "TOPLEFT", 20, -used)
-        f.third:SetPoint("TOP", f, "TOP", 0, -used)
-        f.cancel:SetPoint("TOPRIGHT", f, "TOPRIGHT", -20, -used)
+        f.accept:SetPoint("TOPLEFT", f, "TOPLEFT", THREE_SIDE, -used)
+        f.third:SetPoint("TOPLEFT", f.accept, "TOPRIGHT", THREE_GAP, 0)
+        f.cancel:SetPoint("TOPRIGHT", f, "TOPRIGHT", -THREE_SIDE, -used)
+        f._thirdW, f._buttonY = f.third:GetWidth(), used
     else
         -- Accept on the left, Cancel on the right (standard button order).
         f.third:Hide()
@@ -6922,6 +6963,7 @@ function ns.ShowThemedDialog(opts)
         f.editBox:HighlightText()
     end
     return f
+end
 end
 
 local WOWHEAD_LOCALE_SUB = {
