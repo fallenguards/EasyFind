@@ -53,9 +53,7 @@ function tests.noGuideForExtensionSpotsOrCreatures()
     H.assertTrue(fns.guide({ category = "inn" }), "an inn keeps Show me how")
     H.assertTrue(Read("Search/Results/Rows/ResultContextMenu.lua"):find("ns.MapSearch.GuideAllowed(pinData)", 1, true) ~= nil,
         "the main bar's menu asks")
-    local tab = Read("MapSearch/MapTab.lua")
-    H.assertTrue(tab:find("MapSearch.GuideAllowed(data) and function()", 1, true) ~= nil, "the map tab's row menu asks")
-    H.assertTrue(tab:find("MapSearch.GuideAllowed(navigateData) and function()", 1, true) ~= nil, "and its header menu")
+
 end
 
 local pass, fail, failures = H.runSuite("MapGuideRows", tests)

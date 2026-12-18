@@ -18,13 +18,15 @@ local function Slice(src, from, to)
     return src:sub(s, e)
 end
 
-local function Load(keys, named)
+local function Load(keys, named, tab)
     local src = Read("Core/Main.lua")
     local chunk = Slice(src, "local EASYFIND_BINDINGS = {", "}\n") .. "\n"
+        .. Slice(src, "local function BindingActive(action)", "\nend\n")
         .. Slice(src, "function EasyFind:IsOwnKey(combo)", "\nend\n")
     local env = H.newEnv()
     env._G = env
-    env.EasyFind = {}
+    env.ns = { MapTab = tab or {} }
+    env.EasyFind = { db = {} }
     env.EasyFindDB = { accountKeybinds = keys }
     env.GetBindingAction = function(combo) return named and named[combo] or "" end
     assert(load(chunk, "Main.lua slice", "t", env))()
@@ -40,10 +42,14 @@ function tests.theToggleKey_isOurs_thoughTheClientNamesNoBinding()
     H.assertFalse(EasyFind:IsOwnKey("SPACE"), "the bare key is not the combo")
 end
 
-function tests.everyAccountKey_isOurs()
+function tests.onlyAnActiveTabOwnsItsAccountKey()
     local EasyFind = Load({ EASYFIND_CLEAR = "ALT-C", EASYFIND_MAP_FOCUS = "CTRL-SHIFT-M" })
     H.assertTrue(EasyFind:IsOwnKey("ALT-C"))
-    H.assertTrue(EasyFind:IsOwnKey("CTRL-SHIFT-M"))
+    H.assertFalse(EasyFind:IsOwnKey("CTRL-SHIFT-M"))
+    local withTab = Load({ EASYFIND_MAP_FOCUS = "CTRL-SHIFT-M" }, nil, { Focus = function() end })
+    H.assertTrue(withTab:IsOwnKey("CTRL-SHIFT-M"))
+    withTab.db.enableMapSearch = false
+    H.assertFalse(withTab:IsOwnKey("CTRL-SHIFT-M"))
 end
 
 function tests.aNamedEasyFindBinding_isOurs()

@@ -2,6 +2,23 @@ local _, ns = ...
 local L = ns.L
 if not L then return end
 
+L["TUT_FILTERS"]                        = "Filters"
+L["TUT_FILTERS_DESC"]                   = "Choose what the bar searches, or type @ to narrow one search."
+L["TUT_ONE_KEY"]                        = "Pick a search bar shortcut for all characters"
+L["TUT_ONE_HINT"]                       = "Click the button and press your keys. Right-click to clear. Esc cancels."
+L["MAP_EXT_ENABLE"]                     = "Enable Map Search Tab"
+L["MAP_EXT_ENABLE_TT"]                  = "Reload to apply this change. You can still find places in the main search bar with the tab off."
+L["EXT_CARD_MAP_SEARCH"]                = "Search beside the map. Hover to preview a spot and click to go there."
+L["MAP_EXT_MOVED"]                      = "EasyFind's Map Search Tab has moved to %s. You can still find places in the search bar."
+L["OPT_MAP_EXT_NOTE"]                   = "For Map Search Tab and Utilities settings, see its {L:mapext}extensions page{/L}."
+L["OPT_MAP_EXT_GET"]                    = "Want more map functionality? See the {L:mapext}Map Search Tab and Utilities Extension{/L}."
+L["MAP_EXT_KEY_ASK"]                    = "Open the Map Search Tab from anywhere with %s?"
+L["MAP_EXT_KEY_NOW"]                    = "That key is %s now."
+L["MAP_EXT_KEY_BUSY"]                   = "That key is in use now."
+L["MAP_EXT_KEY_USE"]                    = "Use %s"
+L["MAP_EXT_KEY_CHOOSE"]                 = "Choose a key"
+L["MAP_EXT_KEY_NONE"]                   = "No key"
+
 -- English source of truth. Keys are stable identifiers; values are the
 -- canonical English strings. Other locale files override individual
 -- entries; anything they omit falls back to the value set here.

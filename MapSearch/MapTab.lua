@@ -1,3 +1,6 @@
+-- The world map's side tab, its panel and the pages extensions put in it.
+-- Asleep until a page or a search list is registered: no frame, hook or
+-- event before that.
 local _, ns = ...
 
 local MapTab = {}
@@ -5,20 +8,11 @@ ns.MapTab = MapTab
 
 local Utils = ns.Utils
 local L = ns.L
-local MapUtils = ns.MapUtils
-local ResultHandlers = ns.ResultHandlers
 local SafeAfter = Utils.SafeAfter
-local tinsert = Utils.tinsert
-local tremove = Utils.tremove
-local mmin, mmax = Utils.mmin, Utils.mmax
-
-local GOLD_COLOR = ns.GOLD_COLOR
 
 local CreateFrame = CreateFrame
 local GameTooltip = GameTooltip
 local GameTooltip_Hide = GameTooltip_Hide
-local IsAltKeyDown = IsAltKeyDown
-local GetMapInfo = C_Map and C_Map.GetMapInfo
 
 local TAB_W, TAB_H       = 43, 55
 -- Side-tab art: retail's quest log draws the shared side tabs, whose
@@ -34,51 +28,17 @@ local TAB_ICON_GOLD      = {1.00, 0.82, 0.00}
 local TAB_ICON_DIM       = {0.55, 0.45, 0.10}
 local TAB_STACK_GAP      = -3
 
-local GetAncestorNames = MapUtils.GetAncestorNames
-local ExpandZoneAbbrev = MapUtils.ExpandZoneAbbrev
 
--- The list's text size, picked in its settings menu; rows grow with it.
-local FONT_SIZES = { { "OPT_FONT_SMALL", 0.85 }, { "OPT_FONT_MED", 1 }, { "OPT_FONT_LARGE", 1.15 }, { "OPT_FONT_XL", 1.3 } }
+-- The list's text size, picked in its settings menu; the bar grows with it.
 local function FontScale() return EasyFind.db and EasyFind.db.mapTabFontSize or 1 end
 local function Scaled(h) return math.floor(h * FontScale() + 0.5) end
-local function ScaleFont(fs, template, scale)
-    local file, size, flags = _G[template]:GetFont()
-    if file then fs:SetFont(file, size * scale, flags) end
-end
-local ROW_POOL_RETAIN  = 80
 -- Levels above the quest panel that our search panel covering it sits at.
 local COVER_LEVEL = 110
 local function SwallowWheel() end
-local HEADER_POOL_RETAIN = 40
-local SECTION_POOL_RETAIN = 12
-
-
-local SEARCH_SCRATCH = {
-    tokens = {},
-    seen = {},
-    seenKeys = {},
-    candidates = {},
-    multiTokenCandidates = {},
-    versionByName = {},
-    candidateNames = {},
-}
 
 local initialized = false
 local tabFrame
 local backTab            -- our Quests tab, only where Blizzard draws none
--- Forward declared: closures below capture this before RunSearch defines it.
-local RefreshCurrentSearch
-local ReleaseMapTabMemory
-
-local function MapShownForSweep()
-    return WorldMapFrame and WorldMapFrame:IsShown() or false
-end
-
-local function TrimAfterMapSearch()
-    if ns.MapSearch and ns.MapSearch.TrimSearchMemory then
-        ns.MapSearch:TrimSearchMemory()
-    end
-end
 local panel
 -- Era, Anniversary and MoP Classic: a map with no quest panel beside it
 -- gets a side panel of its own (SidePanel.Build, by the panel's builder).
@@ -94,23 +54,37 @@ local pages = {}
 local pageOrder = {}
 local extraTabs = {}
 local PlaceTab   -- defined with the tab layout below, used by RegisterPage above it
--- Another addon's tab column (ForeverCore.QuestLogTabs: Shortest Path
--- Forever's): its tabs, each hooked once; asking while we call into it.
+-- Another addon's tab column can own the quest tab. Track each hook once.
 local column = { tabs = {}, hooked = {}, asking = false }
 local function ColumnAPI()
     local core = _G["ForeverCore"]
     local api = type(core) == "table" and core.QuestLogTabs or nil
     return type(api) == "table" and api or nil
 end
-local function IsMapSearchEnabled()
-    return not (EasyFind and EasyFind.db and EasyFind.db.enableMapSearch == false)
+-- The search list its extension brings: { Build(panel, outer), Run(),
+-- Cog(anchor), Release(trim), Pending(), MapShown(), MapHidden(),
+-- MapChanged(), Ready() }; nil without that extension.
+local search
+local Wake
+-- The list is the tab's first view while its switch is on.
+local function SearchOn()
+    return search ~= nil and not (EasyFind.db and EasyFind.db.enableMapSearch == false)
+end
+-- A tab with something in it: the search list or a page.
+local function TabEnabled()
+    return SearchOn() or #pageOrder > 0
 end
 function MapTab:IsEnabled()
-    return IsMapSearchEnabled()
+    return TabEnabled()
+end
+-- What the tab opens on: the search list, or without one the first page.
+local function Home()
+    if SearchOn() then return nil end
+    return pageOrder[1]
 end
 -- The quest log's content goes see-through under our panel and its tabs
 -- unchecked; its mode is never written: one set by addon code taints the
--- map key's next open, refused in a fight (pinshare, 2026-11-15).
+-- map key's next open in a fight.
 local function CoverClientPanel(qmf, covered)
     for _, content in ipairs(qmf.ContentFrames) do content:SetAlpha(covered and 0 or 1) end
     for _, tab in ipairs(qmf.TabButtons or {}) do
@@ -124,75 +98,11 @@ local function CoverClientPanel(qmf, covered)
         if api and quests and api.Selected and not api.Selected() then quests:SetChecked(true) end
     end
 end
-local lastQueryGen = 0
-local pendingSearchTimer
-local pendingSearchFrame
-local pendingSearchText
-local pendingSearchGrew
-local pendingSearchEditBox
-local CancelPendingSearch
-local function RunPendingSearchNow()
-    if not pendingSearchTimer then return false end
-    local box = pendingSearchEditBox
-    local text = pendingSearchText or ""
-    local shouldAutocomplete = pendingSearchGrew
-    CancelPendingSearch()
-    MapTab:RunSearch(text)
-    if shouldAutocomplete and box and box.UpdateAutocomplete then
-        box:UpdateAutocomplete()
-    end
-    return true
-end
-CancelPendingSearch = function()
-    if pendingSearchFrame then pendingSearchFrame:Hide() end
-    pendingSearchTimer = nil
-    pendingSearchText = nil
-    pendingSearchGrew = nil
-    pendingSearchEditBox = nil
-end
-local function SchedulePendingSearch(editBox, typed, grew)
-    if not pendingSearchFrame then
-        pendingSearchFrame = CreateFrame("Frame")
-        pendingSearchFrame:Hide()
-        Utils.SafeOnUpdate(pendingSearchFrame, function(self)
-            self:Hide()
-            local box = pendingSearchEditBox
-            local text = pendingSearchText or ""
-            local shouldAutocomplete = pendingSearchGrew
-            pendingSearchTimer = nil
-            pendingSearchText = nil
-            pendingSearchGrew = nil
-            pendingSearchEditBox = nil
-            MapTab:RunSearch(text)
-            if shouldAutocomplete and box and box.UpdateAutocomplete then
-                box:UpdateAutocomplete()
-            end
-        end)
-    end
-    pendingSearchTimer = true
-    pendingSearchText = typed
-    pendingSearchGrew = grew
-    pendingSearchEditBox = editBox
-    pendingSearchFrame:Show()
-end
--- Search box text can diverge from the active query (clicking a recent
--- row runs a search without populating the box). Result-click and Enter
--- paths read this instead of the editbox.
-local currentQuery = ""
-local lastRenderedQuery
-local navRowIndex = 0
-local visibleNavRows = {}
-local navFrame
--- SearchBoxTemplate eats OS-level auto-repeat OnKeyDown, so unlike a
--- plain EditBox we can't rely on the OS to walk the list while a key is
--- held. The ticker fires the action at an accelerating cadence.
-local navKeyRepeat
 
 local function FindAtlasTexture(frame, atlas)
     if not frame or not frame.GetRegions then return nil end
-    for i = 1, frame:GetNumRegions() do
-        local region = select(i, frame:GetRegions())
-        if region and region.GetAtlas and region.GetObjectType and region:GetObjectType() == "Texture"
+    for _, region in ipairs({ frame:GetRegions() }) do
+        if region.GetAtlas and region.GetObjectType and region:GetObjectType() == "Texture"
            and region:GetAtlas() == atlas then
             return region
         end
@@ -211,8 +121,9 @@ local function RefreshSelectGlows()
             glow:SetShown(shown)
         end
     end
-    -- A page with no tab of its own (the GPS's) is the search tab's.
-    local searchSelected = selectedIsOurs and (activePage == nil or (pages[activePage] and pages[activePage].noTab) == true)
+    -- A page with no tab of its own (the GPS's) is the first tab's.
+    local home = activePage == nil or activePage == Home() or (pages[activePage] and pages[activePage].noTab) == true
+    local searchSelected = selectedIsOurs and home
     if selectedIsOurs then
         setGlow(qmf.QuestsTab, false)
         setGlow(qmf.MapLegendTab, false)
@@ -221,7 +132,8 @@ local function RefreshSelectGlows()
     setGlow(tabFrame, searchSelected)
     if backTab then
         setGlow(backTab, not selectedIsOurs)
-        if backTab._efIcon then backTab._efIcon:SetVertexColor(Utils.RGB(selectedIsOurs and TAB_ICON_DIM or TAB_ICON_GOLD)) end
+        local c = selectedIsOurs and TAB_ICON_DIM or TAB_ICON_GOLD
+        if backTab._efIcon then backTab._efIcon:SetVertexColor(Utils.RGB(c)) end
     end
     if tabFrame and tabFrame._efIcon then
         local c = searchSelected and TAB_ICON_GOLD or TAB_ICON_DIM
@@ -235,7 +147,7 @@ local function RefreshSelectGlows()
 end
 
 -- Show one registered page in the panel: an id selects that page, false
--- selects the search page, nil keeps whichever was showing last.
+-- selects the tab's first view (Home), nil keeps whichever was showing last.
 local SEARCH_WIDGETS = { "searchBox", "cog", "scrollFrame", "scrollBar", "emptyMsg", "recentCheck", "expandCheck" }
 -- The search bar's strip over the panel; a page takes it. A page with a
 -- cog of its own starts its scroll bar this far down, under the cog.
@@ -253,7 +165,7 @@ local function UpdatePageBar()
             local d = pages[pageOrder[i]]
             if d and d.keepSearch and d.hasContent and d.hasContent() then def = d break end
         end
-    elseif pages[activePage] and pages[activePage].keepSearch then
+    elseif SearchOn() and pages[activePage] and pages[activePage].keepSearch then
         -- On the page itself the same bar leads back to the search.
         back = true
     end
@@ -294,8 +206,8 @@ end
 
 local function SelectPage(id)
     if not panel then return end
-    if id == false then id = nil elseif id == nil then id = activePage end
-    if id and not pages[id] then id = nil end
+    if id == false then id = Home() elseif id == nil then id = activePage or Home() end
+    if id and not pages[id] then id = Home() end
     activePage = id
     -- A page has its own fields and its return bar: the search bar goes
     -- and the panel takes its strip. The cog stays for a page with a menu
@@ -333,7 +245,7 @@ local function SelectPage(id)
 end
 
 local function ShowOurPanel(pageID)
-    if not IsMapSearchEnabled() then return end
+    if not TabEnabled() then return end
     local qmf = Host()
     if not qmf or not panel then return end
     if SidePanel.frame and not SidePanel.Expand() then return end
@@ -368,10 +280,7 @@ local function ShowOurPanel(pageID)
     if panel.AlignToBlizzardSearch then panel.AlignToBlizzardSearch() end
     SelectPage(pageID)
     RefreshSelectGlows()
-    if activePage == nil then
-        local sb = panel.searchBox
-        MapTab:RunSearch(sb and (sb.GetTypedText and sb:GetTypedText() or sb:GetText()) or "")
-    end
+    if activePage == nil and search then search.Run() end
 end
 
 local function HideOurPanel()
@@ -392,7 +301,7 @@ local function HideOurPanel()
             if ns.MapSearch.ClearHighlight then ns.MapSearch:ClearHighlight() end
         end
     end
-    if ReleaseMapTabMemory then ReleaseMapTabMemory(true) end
+    if search then search.Release(true) end
     RefreshSelectGlows()
 end
 
@@ -417,1648 +326,6 @@ local function JoinColumnTab(tab)
     column.hooked[tab] = true
     column.tabs[#column.tabs + 1] = tab
     hooksecurefunc(tab, "SetChecked", ColumnTabChecked)
-end
-
-local function PromptAlias(data)
-    if ResultHandlers and ResultHandlers.PromptForAlias then
-        ResultHandlers:PromptForAlias(data)
-    end
-end
-
--- A link to copy, in a box: the game's menus have no copy rows.
-local function CopyBox(title, text)
-    if not ns.ShowThemedDialog then return end
-    ns.ShowThemedDialog({
-        text = title,
-        messageColor = ns.GOLD_COLOR,
-        hasEditBox = true,
-        editBoxDefault = text,
-        acceptText = _G["OKAY"] or "OK",
-        onAccept = function() end,
-    })
-end
-
--- The right-click menu as the game draws its own (the tracker's quest
--- menu): the map tab is the game's look throughout. The row stays lit
--- while the menu is up, as the main search rows do, and lets go when the
--- menu closes.
-local currentRelease
-local function ShowGameMenu(row, isPinned, onPin, onGuide, onAddAlias, data, extra)
-    if not (MenuUtil and MenuUtil.CreateContextMenu) then return false end
-    local name = data and data.name
-    if row and row.LockHighlight then row:LockHighlight() end
-    local released = false
-    local function Release()
-        if released then return end
-        released = true
-        if row and row.UnlockHighlight then row:UnlockHighlight() end
-    end
-    local ok, menu = pcall(MenuUtil.CreateContextMenu, row or panel or UIParent, function(_, root)
-        if name and name ~= "" then root:CreateTitle(name) end
-        if extra.onGPS and extra.onGPSFrom then
-            local gps = root:CreateButton(L["APP_GPS"])
-            gps:CreateButton(L["CTX_GPS_TO"], extra.onGPS)
-            gps:CreateButton(L["CTX_GPS_FROM"], extra.onGPSFrom)
-        elseif extra.onGPS then
-            root:CreateButton(L["CTX_GPS"], extra.onGPS)
-        elseif extra.onGPSFrom then
-            root:CreateButton(L["CTX_GPS_FROM"], extra.onGPSFrom)
-        end
-        if onGuide then root:CreateButton(L["CTX_GUIDE"], onGuide) end
-        root:CreateButton(isPinned and (_G["RECENT_ALLIES_MENU_BUTTON_LABEL_UNPIN"] or "Unpin")
-            or (_G["RECENT_ALLIES_MENU_BUTTON_LABEL_PIN"] or "Pin"), onPin)
-        if onAddAlias then root:CreateButton(L["CTX_ADD_ALIAS"], onAddAlias) end
-        if extra.sendLink and ns.BuildSendLinkRows then
-            local rows = ns.BuildSendLinkRows(extra.sendLink.link)
-            if rows then
-                local sub = root:CreateButton(L["CTX_SEND_LINK"])
-                for i = 1, #rows do
-                    local r = rows[i]
-                    if r.isSeparator then
-                        sub:CreateDivider()
-                    elseif r.copy then
-                        sub:CreateButton(r.text, function() CopyBox(r.text, r.copy) end)
-                    else
-                        local b = sub:CreateButton(r.text, r.onClick or function() end)
-                        if r.disabled and b.SetEnabled then b:SetEnabled(false) end
-                    end
-                end
-            end
-        end
-        if extra.wowheadUrl then
-            root:CreateButton(L["CTX_WOWHEAD"], function() CopyBox(L["CTX_WOWHEAD"], extra.wowheadUrl) end)
-        end
-        if root.AddMenuReleasedCallback then root:AddMenuReleasedCallback(Release) end
-    end)
-    if not ok then
-        Release()
-        return false
-    end
-    -- The menu frames are pooled: one hide hook each, releasing whichever
-    -- row opened the menu last.
-    currentRelease = Release
-    if menu and menu.HookScript and not menu._efReleaseHooked then
-        menu._efReleaseHooked = true
-        menu:HookScript("OnHide", function() if currentRelease then currentRelease() end end)
-    end
-    return true
-end
-
-local function ShowPopup(isPinned, onPin, onGuide, onAddAlias, data, row)
-    local extra
-    local wowheadUrl = data and ns.GetWowheadLink and ns.GetWowheadLink(data)
-    if wowheadUrl then
-        extra = { wowheadUrl = wowheadUrl }
-    end
-    -- Map results have a location but usually no game-object chat link, so the
-    -- Send-link menu carries a world map pin the recipient can click to open the
-    -- map at this spot.
-    local mapPinLink = data and ns.GetMapPinLink and ns.GetMapPinLink(data)
-    if mapPinLink then
-        extra = extra or {}
-        extra.sendLink = { link = mapPinLink }
-    end
-    if data and EasyFind.API.CallAction("gps", "canNavigate", data) then
-        extra = extra or {}
-        extra.onGPS = function() EasyFind.API.CallAction("gps", "navigate", data) end
-        extra.onGPSFrom = function() EasyFind.API.CallAction("gps", "setStart", data) end
-    end
-    if ShowGameMenu(row, isPinned, onPin, onGuide, onAddAlias, data, extra or {}) then return end
-    Utils.ShowPinMenu("EasyFindPinPopup", isPinned, onPin, onGuide, onAddAlias, {
-        strata = "TOOLTIP",
-        level = 100,
-        width = 96,
-        rowHeight = 22,
-    }, extra)
-end
-
--- Suppress hover previews briefly after every keystroke: re-renders fire
--- OnEnter for rows that appear under a stationary cursor, which would
--- spuriously preview pins as the user types.
-local lastTypeTime = 0
-local HOVER_PREVIEW_TYPING_GUARD = 0.3
-
--- fromKeyboard bypasses the typing guard: keyboard nav is explicit user
--- intent, unlike stray OnEnter when a rendered row lands under a
--- stationary cursor during typing.
-local function HoverPreview(data, fromKeyboard)
-    if not fromKeyboard and GetTime() - lastTypeTime < HOVER_PREVIEW_TYPING_GUARD then return end
-    local MapSearch = ns.MapSearch
-    if MapSearch and MapSearch.RunHoverPreview then
-        MapSearch:RunHoverPreview(data)
-    end
-end
-
-local function ClearHoverPreview()
-    local MapSearch = ns.MapSearch
-    if MapSearch and MapSearch.EndHoverPreview then
-        MapSearch:EndHoverPreview()
-    end
-end
-
-RefreshCurrentSearch = function()
-    if not panel or not panel.searchBox then return end
-    local sb = panel.searchBox
-    MapTab:RunSearch(sb.GetTypedText and sb:GetTypedText() or sb:GetText() or "")
-end
-
--- directOverride is forwarded as `false` by the right-click Guide menu to
--- force breadcrumb/teaching mode regardless of the user's default
--- left-click setting.
-local function TriggerResultSelect(data, directOverride)
-    local MapSearch = ns.MapSearch
-    if MapSearch and MapSearch.SelectResult then MapSearch:SelectResult(data, directOverride) end
-    -- Don't re-render: MapTab keeps its list visible after activation so
-    -- the user can click/preview adjacent results. OnMapChanged handles
-    -- the "This Zone" label refresh.
-end
-
-local function RowOnClick(row, button)
-    local data = row.data
-    if not data then return end
-    local MapSearch = ns.MapSearch
-
-    if data.isRecentSearch then
-        if data.query and panel and panel.searchBox then
-            panel.searchBox:SetText(data.query)
-            panel.searchBox:ClearFocus()
-        end
-        return
-    end
-
-    if button == "RightButton" then
-        local isPinned = MapSearch and MapSearch:IsMapItemPinned(data)
-        ShowPopup(isPinned, function()
-            if isPinned then MapSearch:UnpinMapItem(data) else MapSearch:PinMapItem(data) end
-            RefreshCurrentSearch()
-        end, MapSearch.GuideAllowed(data) and function() TriggerResultSelect(data, false) end or nil,
-        function() PromptAlias(data) end, data, row)
-        return
-    end
-
-    MapTab:PushRecentSearch(currentQuery)
-    TriggerResultSelect(data)
-    if MapSearch and MapSearch.KeepHeldTurn and MapSearch:KeepHeldTurn() then RefreshCurrentSearch() end
-end
-
--- Pinning a parent here promotes it into the Pinned section,
--- carrying its current collapsed state so the pinned copy opens
--- the way the user was viewing it.
-local function HeaderRightClick(navigateData, capturedCollapsed)
-    if not navigateData then return end
-    local MapSearch = ns.MapSearch
-    if not MapSearch then return end
-    local isPinned = MapSearch:IsMapItemPinned(navigateData)
-    ShowPopup(isPinned, function()
-        if isPinned then
-            MapSearch:UnpinMapItem(navigateData)
-        else
-            navigateData.collapsed = capturedCollapsed or nil
-            MapSearch:PinMapItem(navigateData)
-            navigateData.collapsed = nil
-        end
-        RefreshCurrentSearch()
-    end, MapSearch.GuideAllowed(navigateData) and function() TriggerResultSelect(navigateData, false) end or nil,
-    function() PromptAlias(navigateData) end, navigateData)
-end
-
-local mapList
-local function MapList()
-    if mapList then return mapList end
-    mapList = ns.PlaceList.New(panel.scrollChild, {
-        click = RowOnClick,
-        headerClick = function(data) TriggerResultSelect(data) end,
-        headerMenu = HeaderRightClick,
-        refresh = function() RefreshCurrentSearch() end,
-        searchBox = function() return panel and panel.searchBox end,
-        fontScale = FontScale,
-        preview = function(data) HoverPreview(data) end,
-        endPreview = ClearHoverPreview,
-        deleteRecent = function(query) MapTab:ForgetRecentSearch(query) end,
-        autoExpand = function() return EasyFind.db.mapTabAutoExpand ~= false end,
-        -- Rows on screen mean the "no matches" line is stale; the pooled
-        -- rows are placed afresh, so no selection carries over.
-        beforeRender = function(hasContent)
-            if hasContent and panel and panel.emptyMsg then panel.emptyMsg:Hide() end
-            navRowIndex = 0
-            if navFrame then Utils.SafeCallMethod(navFrame, "EnableKeyboard", false) end
-            if navKeyRepeat then navKeyRepeat.Stop() end
-        end,
-        routeButton = true,
-    })
-    visibleNavRows = mapList.navRows
-    return mapList
-end
-
-ReleaseMapTabMemory = function(trimFrames)
-    if pendingSearchTimer then CancelPendingSearch() end
-    if mapList then
-        if trimFrames then
-            mapList:Trim(ROW_POOL_RETAIN, HEADER_POOL_RETAIN, SECTION_POOL_RETAIN)
-        else
-            mapList:Clear()
-        end
-    end
-    if panel and panel.scrollChild then panel.scrollChild:SetHeight(1) end
-    if panel and panel.emptyMsg then panel.emptyMsg:Hide() end
-    if panel then
-        panel.topResultName = nil
-        panel.topResultCandidates = nil
-    end
-    navRowIndex = 0
-    if visibleNavRows then wipe(visibleNavRows) end
-    if navFrame then Utils.SafeCallMethod(navFrame, "EnableKeyboard", false) end
-    if navKeyRepeat then navKeyRepeat.Stop() end
-    if ns.MapSearch and ns.MapSearch.ReleaseIdleSearchMemory then
-        ns.MapSearch:ReleaseIdleSearchMemory()
-    end
-end
-
--- Returns the SavedVariables pin list directly (not a copy) so mutations
--- to fields like `collapsed` on a pinned parent persist.
-local function BuildPinnedSection()
-    local pins = EasyFind.db.pinnedMapItems
-    if not pins or #pins == 0 then return nil end
-    return pins
-end
-
--- ZONE results with these mapTypes are too coarse to be "local"
--- (continents are direct children of the Azeroth world map but aren't
--- meaningfully "in this zone").
-local EXCLUDE_FROM_LOCAL_MAPTYPES = {}
-if Enum and Enum.UIMapType then
-    EXCLUDE_FROM_LOCAL_MAPTYPES[Enum.UIMapType.Cosmic] = true
-    EXCLUDE_FROM_LOCAL_MAPTYPES[Enum.UIMapType.World] = true
-    EXCLUDE_FROM_LOCAL_MAPTYPES[Enum.UIMapType.Continent] = true
-end
-
-local function ResultDedupeKey(r)
-    if not r then return "" end
-    local name = r.name or ""
-    if r.category == "flightmaster" then
-        return "fm:" .. name
-    end
-    if r.isDungeonEntrance then
-        return "instance:" .. tostring(r.entranceMapID or r.mapID or r.coordMapID or 0)
-            .. ":" .. name
-    end
-    if r.isZone and r.zoneMapID then
-        return "zone:" .. tostring(r.zoneMapID)
-    end
-    local mapID = r.mapID or r.coordMapID or r.entranceMapID
-        or r.zoneMapID or r.parentMapID or 0
-    local x = r.x or r.entranceX or 0
-    local y = r.y or r.entranceY or 0
-    return tostring(r.category or "location") .. ":" .. tostring(mapID)
-        .. ":" .. name .. ":" .. tostring(x) .. ":" .. tostring(y)
-end
-
-local function IsMapTabAliasData(data)
-    return data and (data.mapSearchResult or data.isZone or data.isDungeonEntrance
-        or data.zoneMapID or data.entranceMapID
-        or (data.category and (data.x or data.entranceX or data.mapID or data.coordMapID)))
-end
-
-local function ResultIsOnViewedMap(data, viewedMapID)
-    if not data or not viewedMapID then return false end
-    return data.mapID == viewedMapID
-        or data.coordMapID == viewedMapID
-        or data.entranceMapID == viewedMapID
-        or data.zoneMapID == viewedMapID
-        or data.parentMapID == viewedMapID
-end
-
--- isLocal=true also excludes continent-level zone results so "This Zone"
--- doesn't list entire continents.
-local function FilterAndDedupe(results, seen, isLocal)
-    local filters = EasyFind.db.mapTabFilters or {}
-    -- The continent exclusion keeps OTHER continents out of "This Zone";
-    -- the viewed map itself must stay so searching its own name matches.
-    local viewedMapID = isLocal and ns.MapSearch.ViewedMapID() or nil
-    local out = {}
-    if not results then return out end
-    for i = 1, #results do
-        local r = results[i]
-        if r and not r.isPinHeader then
-            -- A zone row from a source that carried no map type is looked
-            -- up: a continent nested inside a continent (Quel'Thalas
-            -- under the Eastern Kingdoms) must fall out of "This Zone"
-            -- here, unmarked, or the global pass drops it as a duplicate
-            -- and it shows nowhere.
-            local zoneType = r.zoneMapType
-            if isLocal and r.isZone and zoneType == nil and r.zoneMapID and GetMapInfo then
-                local info = GetMapInfo(r.zoneMapID)
-                zoneType = info and info.mapType
-            end
-            local excludeLocal = isLocal and r.isZone and zoneType
-                and EXCLUDE_FROM_LOCAL_MAPTYPES[zoneType]
-                and r.zoneMapID ~= viewedMapID
-            if not excludeLocal then
-                -- FMs are scanned both locally and globally with different
-                -- (x,y) per scan. Key by name so the local pass claims
-                -- first and the global pass dedupes cleanly.
-                local key = ResultDedupeKey(r)
-                if not seen[key] then
-                    seen[key] = true
-                    if ns.MapSearch.PassesFilter(r, filters) then
-                        out[#out + 1] = r
-                    end
-                end
-            end
-        end
-    end
-    return out
-end
-
--- t at the start of a word of s (lowercase): "ah" is no match inside
--- "Jeremiah" (2026-12-09: "undercity ah" on the map listed that quest and
--- no auction house, the bar the auction house). A byte past ASCII is a
--- letter, so no word starts inside an accented name either.
-local function StartsWord(s, t)
-    local from = 1
-    while true do
-        local a = s:find(t, from, true)
-        if not a then return false end
-        local b = a > 1 and s:byte(a - 1)
-        if not b or not ((b >= 48 and b <= 57) or (b >= 97 and b <= 122) or b >= 128) then return true end
-        from = a + 1
-    end
-end
-
--- Token must be lowercase. Checks name, keywords, category (with plural
--- flex, or the kind the token names, as the bar reads it: "ah", "fp"),
--- pathPrefix, ancestor names, each by a word's start; falls back to
--- abbrev expansion so "nr" resolves against "northrend".
-local function POIMatchesToken(poi, t, kind)
-    -- A number against a row's level (an extension's, MINOR 17): "fishing 150".
-    local byLevel = ns.ProviderLists.LevelMatch(poi, t)
-    if byLevel ~= nil then return byLevel end
-    if poi.name and StartsWord(poi.name:lower(), t) then return true end
-    if poi.keywords then
-        for i = 1, #poi.keywords do
-            if StartsWord(poi.keywords[i]:lower(), t) then return true end
-        end
-    end
-    if poi.category then
-        local c = poi.category:lower()
-        if c == t or c == t .. "s" then return true end
-        if #t > 1 and t:sub(-1) == "s" and c == t:sub(1, -2) then return true end
-        if kind and poi.category == kind then return true end
-    end
-    if poi.pathPrefix and StartsWord(poi.pathPrefix:lower(), t) then return true end
-    local mapID = poi.mapID or poi.zoneMapID or poi.entranceMapID
-    local names = GetAncestorNames(mapID)
-    for i = 1, #names do
-        if StartsWord(names[i], t) then return true end
-    end
-    local expanded = ExpandZoneAbbrev(t)
-    if expanded then
-        if poi.name and StartsWord(poi.name:lower(), expanded) then return true end
-        for i = 1, #names do
-            if StartsWord(names[i], expanded) then return true end
-        end
-    end
-    return false
-end
-
-local function PoiKey(r)
-    return (r.mapID or 0) .. ":" .. (r.name or "") .. ":" .. (r.x or 0) .. ":" .. (r.y or 0) .. ":" .. (r.category or "")
-end
-
--- The whole text first, as the bar reads it ("undercity ah": the auction
--- house in Undercity, a place and a kind); then per token, a candidate set,
--- union by identity, kept where every token matches some facet: "northrend
--- raid", "org fp", "dalaran bank". The whole text's rows lead.
-local function BuildMultiTokenResults(tokens, isGlobal, text)
-    local MapSearch = ns.MapSearch
-    if not MapSearch or not MapSearch.BuildResults then return {} end
-    local seenKeys = SEARCH_SCRATCH.seenKeys
-    local candidates = SEARCH_SCRATCH.multiTokenCandidates
-    wipe(seenKeys)
-    wipe(candidates)
-    local out = {}
-    if text then
-        local whole = MapSearch:BuildResults(text, isGlobal, true)
-        for i = 1, #whole do
-            local k = PoiKey(whole[i])
-            if not seenKeys[k] then
-                seenKeys[k] = true
-                out[#out + 1] = whole[i]
-            end
-        end
-    end
-    for _, tok in ipairs(tokens) do
-        local perRef = MapSearch:BuildResults(tok, isGlobal, true)
-        for i = 1, #perRef do
-            local r = perRef[i]
-            local k = PoiKey(r)
-            if not seenKeys[k] then
-                seenKeys[k] = true
-                candidates[#candidates + 1] = r
-            end
-        end
-    end
-    local tokensLower, kinds = {}, {}
-    for i, tok in ipairs(tokens) do
-        tokensLower[i] = tok:lower()
-        kinds[i] = MapSearch.GetCategoryMatch and MapSearch:GetCategoryMatch(tokensLower[i]) or false
-    end
-    for _, r in ipairs(candidates) do
-        local matches = true
-        for i = 1, #tokensLower do
-            if not POIMatchesToken(r, tokensLower[i], kinds[i] or nil) then
-                matches = false
-                break
-            end
-        end
-        if matches then out[#out + 1] = r end
-    end
-    return out
-end
-
--- The map tab's searches run sliced, as the bar's do (Search/Query.lua): a
--- query over many places held a retail frame 150-550 ms (2026-12-13). One
--- at a time, the newest stopping the one in flight; never beside the bar's
--- own run or another caller's search, which share the scorer's tables.
-local MapRun = { SLICE_MS = 8 }
-
--- A run stopped inside a map search leaves its mode and scope set: put back.
-function MapRun.Restore()
-    local MapSearch = ns.MapSearch
-    if not MapSearch then return end
-    if MapSearch.SetGlobalSearchActive then MapSearch.SetGlobalSearchActive(MapRun.mode) end
-    MapSearch.searchUnder = MapRun.under
-end
-
-function MapRun.Stop()
-    local handle = MapRun.handle
-    if not handle then return end
-    MapRun.handle, MapRun.co = nil, nil
-    handle:Cancel()
-    MapRun.Restore()
-end
-
--- request: { text, viewedMapID, aliasMatches, onDone(localRaw, localFiltered,
--- globalFiltered) }. onDone runs in the run: what the caller does with the
--- places (the GPS's creatures along a route) pauses as the search does.
-function MapRun.Start(request)
-    MapRun.Stop()
-    local MapSearch = ns.MapSearch
-    MapRun.mode = MapSearch.IsGlobalSearchActive and MapSearch:IsGlobalSearchActive() or false
-    MapRun.under = MapSearch.searchUnder
-    MapRun.request = request
-    local ended = false
-    local handle = Utils.RunSliced(function()
-        MapRun.co = coroutine.running()
-        local Search = ns.Search
-        while Search and Search.IsSearchRunning and Search:IsSearchRunning() do coroutine.yield() end
-        request.onDone(MapTab.Results(request.text, request.viewedMapID, request.aliasMatches))
-    end, function(ok, err)
-        ended = true
-        if MapRun.request == request then MapRun.request, MapRun.handle, MapRun.co = nil, nil, nil end
-        if not ok then
-            MapRun.Restore()
-            return Utils.ErrorHandler(err)
-        end
-    end, MapRun.SLICE_MS, "mapTab")
-    if not ended then MapRun.handle = handle end
-end
-
--- The map tab's places for text as MapTab.Results gives them, under
--- viewedMapID (nil: the shown map), sliced: onDone(localRaw, localFiltered,
--- globalFiltered) once they are in. A newer search stops this one, which
--- then never answers.
-function MapTab.ResultsSliced(text, viewedMapID, onDone)
-    MapRun.Start({ text = text, viewedMapID = viewedMapID, onDone = onDone })
-end
-
--- Another search is about to run (the bar's, the GPS's list): a run of
--- ours in flight stops and starts over a frame later, behind it.
-function MapTab.YieldToBar()
-    local request = MapRun.handle and MapRun.request
-    if not request then return end
-    MapRun.Stop()
-    Utils.SafeAfter(0, function()
-        if MapRun.request == request and not MapRun.handle then MapRun.Start(request) end
-    end)
-end
-
--- The map tab's places for text, as it lists them: the shown map's own
--- first, then the world's, filtered and deduped (aliases in). viewedMapID
--- searches as if that map were shown: the GPS pop-out lists the same
--- places under the player's map (2026-12-05: the two lists differed, two
--- searches). Returns the shown map's raw rows too (its zone headers).
-function MapTab.Results(text, viewedMapID, aliasMatches)
-    local MapSearch = ns.MapSearch
-    if not (MapSearch and MapSearch.BuildResults) then return {}, {}, {} end
-    if MapRun.handle and coroutine.running() ~= MapRun.co then MapTab.YieldToBar() end
-    if aliasMatches == nil and ns.Aliases and text ~= "" then aliasMatches = ns.Aliases:GetMatches(text:lower()) end
-    local function Run()
-        -- Multi-token queries switch to per-token matching with ancestor
-        -- awareness so "northrend raid" means "raids under Northrend".
-        local tokens = SEARCH_SCRATCH.tokens
-        wipe(tokens)
-        for tok in text:gmatch("%S+") do tokens[#tokens + 1] = tok end
-        local multiToken = #tokens > 1
-        -- BuildResults returns a reusable module-level table; the second
-        -- call wipes it. Shallow-copy before calling again.
-        local seen = SEARCH_SCRATCH.seen
-        wipe(seen)
-        local localRaw
-        if multiToken then
-            localRaw = BuildMultiTokenResults(tokens, false, text)
-        else
-            local localRawRef = MapSearch:BuildResults(text, false, true)
-            localRaw = {}
-            for i = 1, #localRawRef do localRaw[i] = localRawRef[i] end
-        end
-        -- Local-first dedup so a POI in the current zone wins local ownership.
-        local localFiltered = FilterAndDedupe(localRaw, seen, true)
-        local globalRaw
-        if multiToken then
-            globalRaw = BuildMultiTokenResults(tokens, true, text)
-        else
-            globalRaw = MapSearch:BuildResults(text, true, true)
-        end
-        local globalFiltered = FilterAndDedupe(globalRaw, seen, false)
-        if aliasMatches then
-            local shown = MapSearch.ViewedMapID()
-            for i = #aliasMatches, 1, -1 do
-                local data = aliasMatches[i] and aliasMatches[i].data
-                if IsMapTabAliasData(data) then
-                    local key = ResultDedupeKey(data)
-                    if not seen[key] then
-                        seen[key] = true
-                        if ResultIsOnViewedMap(data, shown) then
-                            tinsert(localFiltered, 1, data)
-                        else
-                            tinsert(globalFiltered, 1, data)
-                        end
-                    end
-                end
-            end
-        end
-        -- A number typed with a row's words: the highest level over both parts.
-        if multiToken then
-            local Lists = ns.ProviderLists
-            local best = Lists.BestLevel(globalFiltered, Lists.BestLevel(localFiltered))
-            localFiltered = Lists.KeepLevels(localFiltered, tokens, best)
-            globalFiltered = Lists.KeepLevels(globalFiltered, tokens, best)
-        end
-        local viewed = MapSearch.ViewedMapID()
-        local function OnViewed(place)
-            return ResultIsOnViewedMap(place, viewed)
-                or (place.mapID and MapUtils.GetZoneUnderAncestor(place.mapID, viewed) ~= nil)
-        end
-        ns.ProviderLists.Expand(localFiltered, globalFiltered, OnViewed)
-        ns.ProviderLists.SplitSpots(localFiltered, globalFiltered, OnViewed)
-        return localRaw, localFiltered, globalFiltered
-    end
-    if not viewedMapID then return Run() end
-    -- Inside our own run no pcall may stand between it and its pauses.
-    if MapRun.co and coroutine.running() == MapRun.co then
-        MapSearch.searchUnder = viewedMapID
-        local localRaw, localFiltered, globalFiltered = Run()
-        MapSearch.searchUnder = MapRun.under
-        return localRaw, localFiltered, globalFiltered
-    end
-    return MapSearch.SearchUnder(viewedMapID, Run)
-end
-
-function MapTab:RunSearch(text)
-    if not panel then return end
-    text = text or ""
-    if activePage and pages[activePage] and pages[activePage].keepSearch and text ~= currentQuery then
-        SelectPage(false)
-        RefreshSelectGlows()
-    end
-    currentQuery = text
-    lastQueryGen = lastQueryGen + 1
-    local myGen = lastQueryGen
-    MapRun.Stop()
-    local scrollChild = panel.scrollChild
-    local scrollFrame = panel.scrollFrame
-    local MapSearch = ns.MapSearch
-    local pinned = BuildPinnedSection()
-    local aliasMatches
-    if ns.Aliases and text ~= "" then
-        aliasMatches = ns.Aliases:GetMatches(text:lower())
-    end
-
-    -- Preserve scroll on refresh paths (pin toggle, collapse, filter).
-    -- Reset to top on a fresh query.
-    local preserveScroll = scrollFrame and text == lastRenderedQuery
-    local savedScroll = preserveScroll and scrollFrame:GetVerticalScroll() or 0
-    lastRenderedQuery = text
-    local function restoreScroll()
-        if not scrollFrame then return end
-        local maxScroll = mmax(0, (scrollChild:GetHeight() or 0) - (scrollFrame:GetHeight() or 0))
-        scrollFrame:SetVerticalScroll(mmin(savedScroll, maxScroll))
-    end
-
-    -- Reset collapse state on text change so each new search starts with
-    -- every matched parent auto-expanded. Same-text refreshes preserve.
-    local list = MapList()
-    list:Begin(text)
-
-    if #text < 2 and not aliasMatches then
-        local showRecent = EasyFind.db.mapTabShowRecent
-        local recentList = showRecent and EasyFind.db.mapTabRecentSearches
-        local limit = MapTab.GetRecentLimit and MapTab.GetRecentLimit() or 3
-        if recentList and #recentList > limit then
-            local trimmed = {}
-            for i = 1, limit do trimmed[i] = recentList[i] end
-            recentList = trimmed
-        end
-        local hasRecent = recentList and #recentList > 0
-        if pinned or hasRecent then
-            list:Render({ query = text, pinned = pinned, recent = hasRecent and recentList or nil })
-        else
-            list:Clear()
-            scrollChild:SetHeight(1)
-        end
-        panel.emptyMsg:Hide()
-        panel.topResultName = nil
-        panel.topResultCandidates = nil
-        restoreScroll()
-        return
-    end
-    panel.emptyMsg:Hide()
-    if not MapSearch or not MapSearch.BuildResults then
-        list:Clear(); return
-    end
-
-    -- Sliced: the list is drawn when the run ends.
-    local function Render(localRaw, localFiltered, globalFiltered)
-        if myGen ~= lastQueryGen then return end
-        local localEntries
-
-        -- When viewing a single zone, every "This Zone" result is in that zone and
-        -- the section header already names it, so a continent > zone tree just
-        -- restates the header. Group only when the viewed map is broad (continent/
-        -- world), where results genuinely span multiple zones.
-        -- With parent zones off (a setting), only the matches, flat.
-        local grouped = EasyFind.db.mapTabShowParents ~= false
-        local viewedMapID = WorldMapFrame and WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
-        local viewedInfo = viewedMapID and GetMapInfo and GetMapInfo(viewedMapID)
-        if grouped and viewedInfo and EXCLUDE_FROM_LOCAL_MAPTYPES[viewedInfo.mapType] then
-            localEntries = ns.PlaceList.GroupBySharedParent(localFiltered)
-            -- A continent-type zone match (e.g. EK while viewing EK) gets
-            -- dropped from local by EXCLUDE_FROM_LOCAL_MAPTYPES, leaving its
-            -- group with synthesized navigateData so auto-expand never fires.
-            -- Promote the synthesized header back to the real result.
-            for i = 1, #localRaw do
-                local r = localRaw[i]
-                if r and r.isZone and r.zoneMapID then
-                    for j = 1, #localEntries do
-                        local e = localEntries[j]
-                        if e.type == "group" and e.ancestorMapID == r.zoneMapID
-                           and e.navigateData and e.navigateData.synthesized then
-                            e.navigateData = r
-                        end
-                    end
-                end
-            end
-        else
-            -- Single zone (or smaller): list the POIs flat, no redundant headers.
-            localEntries = ns.PlaceList.FlatEntries(localFiltered)
-        end
-
-        local globalEntries
-        if grouped then
-            globalEntries, globalFiltered = ns.PlaceList.WorldEntries(globalFiltered)
-        else
-            globalEntries = ns.PlaceList.FlatEntries(globalFiltered)
-        end
-
-        -- 'This zone' already covers the viewed continent, so drop any
-        -- global group whose continent matches it.
-        if grouped and viewedMapID then
-            for i = #globalEntries, 1, -1 do
-                local e = globalEntries[i]
-                if e.type == "group" and e.ancestorMapID == viewedMapID then
-                    tremove(globalEntries, i)
-                end
-            end
-        end
-
-        -- Ghost/Tab picks the first NAME whose lowercase prefix matches the
-        -- typed text, so a fuzzy-winning non-prefix doesn't shadow a slightly
-        -- lower-scored prefix match. Stash a window of candidates here.
-        local CANDIDATE_CAP = 12
-        local candidates = SEARCH_SCRATCH.candidateNames
-        wipe(candidates)
-        if localFiltered then
-            for i = 1, mmin(#localFiltered, CANDIDATE_CAP) do
-                if localFiltered[i] and localFiltered[i].name then
-                    candidates[#candidates + 1] = localFiltered[i].name
-                end
-            end
-        end
-        for i = 1, mmin(#globalFiltered, CANDIDATE_CAP) do
-            if globalFiltered[i] and globalFiltered[i].name then
-                candidates[#candidates + 1] = globalFiltered[i].name
-            end
-        end
-        panel.topResultCandidates = candidates
-        panel.topResultName = candidates[1]
-
-        list:Render({
-            query = text, pinned = pinned,
-            localEntries = localEntries,
-            localLabel = viewedInfo and L["MAP_SECTION_THIS_ZONE_NAMED"]:format(viewedInfo.name) or L["MAP_SECTION_THIS_ZONE"],
-            globalEntries = globalEntries, globalLabel = L["MAP_SECTION_ACROSS_WORLD"],
-        })
-
-        -- Behind a page (the GPS) the results are hidden, and so is their empty line.
-        -- Read from the entries drawn: same-named zones leave globalFiltered for
-        -- their one header.
-        if activePage == nil and (not pinned or #pinned == 0)
-           and #localEntries == 0 and #globalEntries == 0 then
-            panel.emptyMsg:SetText("|cff999999" .. L["MAP_NO_MATCHES"] .. "|r")
-            panel.emptyMsg:Show()
-        end
-        restoreScroll()
-    end
-    MapRun.Start({ text = text, aliasMatches = aliasMatches, onDone = Render })
-end
-
--- The open query again, once a source it searched has finished loading.
-function MapTab:RefreshSearch()
-    if panel and panel:IsShown() and currentQuery ~= "" then MapTab:RunSearch(currentQuery) end
-end
-
--- Search box captures arrow / Alt+J/K / Enter / Esc while focused and
--- falls back to typing. Navigating down hands focus to navFrame, which
--- captures j/k/Enter/Esc so the user can keep moving without reclaiming
--- the editbox. Re-typing or Esc hands focus back.
-
-local HandleNavKey
-local RefocusSearchBox
-local RefocusSearchBoxAfterAltNav
-
-local function StopNavRepeatAndRefocus(key)
-    local navKey = Utils.NormalizeKey(key)
-    if not (navKeyRepeat and navKeyRepeat.IsKey(navKey)) then return end
-    navKeyRepeat.Stop(navKey)
-    if navRowIndex ~= 0 then return end
-    if navKey == "J" or navKey == "K" then
-        RefocusSearchBoxAfterAltNav(navKey)
-    else
-        RefocusSearchBox()
-    end
-end
-
-local function EnsureNavFrame()
-    if navFrame then return navFrame end
-    if not panel then return nil end
-    navFrame = CreateFrame("Frame", nil, panel)
-    Utils.SafeCallMethod(navFrame, "EnableKeyboard", false)
-    Utils.SafeCallMethod(navFrame, "SetPropagateKeyboardInput", true)
-    navFrame:SetScript("OnKeyDown", function(self, key)
-        Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", not HandleNavKey(key, false))
-    end)
-    navFrame:SetScript("OnKeyUp", function(_, key)
-        StopNavRepeatAndRefocus(key)
-    end)
-    navKeyRepeat = Utils.CreateKeyRepeat(navFrame)
-    return navFrame
-end
-
-local function UpdateNavHighlight()
-    for i = 1, #visibleNavRows do
-        local f = visibleNavRows[i]
-        if f then
-            local selected = (i == navRowIndex)
-            if f.hoverOverlay then
-                f.hoverOverlay:SetShown(selected)
-                if f.label then
-                    if selected then
-                        f.label:SetTextColor(0.90, 0.88, 0.85, 1.0)
-                    elseif not f:IsMouseOver()
-                       and not (f.toggleBtn and f.toggleBtn:IsMouseOver()) then
-                        local g = f._matchColor
-                        f.label:SetTextColor(
-                            g and GOLD_COLOR[1] or 0.60,
-                            g and GOLD_COLOR[2] or 0.58,
-                            g and GOLD_COLOR[3] or 0.55, 1.0)
-                    end
-                end
-            elseif f.LockHighlight then
-                if selected then f:LockHighlight() else f:UnlockHighlight() end
-            end
-        end
-    end
-    if navRowIndex > 0 and panel and panel.scrollFrame then
-        local f = visibleNavRows[navRowIndex]
-        if f then Utils.ScrollToButton(panel.scrollFrame, f) end
-    end
-    if navRowIndex > 0 then
-        local f = visibleNavRows[navRowIndex]
-        local data = f and (f.data or f.navigateData)
-        if data then
-            HoverPreview(data, true)
-        else
-            ClearHoverPreview()
-        end
-    else
-        ClearHoverPreview()
-    end
-end
-
-local function SetNavFrameCapture(on)
-    local nf = EnsureNavFrame()
-    if not nf then return end
-    Utils.SafeCallMethod(nf, "EnableKeyboard", on and true or false)
-    -- A missed OnKeyUp (e.g. click on map mid-hold) would leave the
-    -- ticker firing the move action next time navFrame became visible.
-    if not on and navKeyRepeat then navKeyRepeat.Stop() end
-end
-
-RefocusSearchBox = function()
-    if navRowIndex ~= 0 then return end
-    if not (panel and panel.searchBox) then return end
-    panel.searchBox._blockAutoFocus = nil
-    panel.searchBox:SetFocus()
-end
-
-RefocusSearchBoxAfterAltNav = function(key)
-    Utils.ScheduleAfterAltNavRelease(key, RefocusSearchBox)
-end
-
-local function SetNavRowIndex(i)
-    if i < 0 then i = 0 end
-    if i > #visibleNavRows then i = #visibleNavRows end
-    navRowIndex = i
-    UpdateNavHighlight()
-end
-
-local function MoveNavSelection(delta)
-    if #visibleNavRows == 0 then return false end
-    local newIdx = navRowIndex + delta
-    if newIdx < 1 then newIdx = 1 end
-    if newIdx > #visibleNavRows then newIdx = #visibleNavRows end
-    if newIdx == navRowIndex then return false end
-    SetNavRowIndex(newIdx)
-    return true
-end
-
-local function MoveNavSelectionUpOrExit()
-    if #visibleNavRows == 0 then return false end
-    if navRowIndex <= 1 then
-        SetNavRowIndex(0)
-        SetNavFrameCapture(false)
-        return false
-    end
-    return MoveNavSelection(-1)
-end
-
-local function FindFirstNavRowIndex()
-    local fallback
-    for i = 1, #visibleNavRows do
-        local row = visibleNavRows[i]
-        local data = row and (row.data or row.navigateData)
-        if data then
-            if not fallback then fallback = i end
-            if not data.isRecentSearch and not data.isPinned then return i end
-        end
-    end
-    return fallback
-end
-
-local function SelectFirstNavRow()
-    local idx = FindFirstNavRowIndex()
-    if not idx then return false end
-    if panel and panel.searchBox then panel.searchBox:ClearFocus() end
-    SetNavFrameCapture(true)
-    SetNavRowIndex(idx)
-    return true
-end
-
-local function ActivateNavSelection()
-    if navRowIndex == 0 then return false end
-    local f = visibleNavRows[navRowIndex]
-    if not f then return false end
-    local handler = f:GetScript("OnClick")
-    if handler then
-        handler(f, "LeftButton")
-        return true
-    end
-    return false
-end
-
--- keepSearchFocus is true from editbox OnKeyDown, false from navFrame.
-HandleNavKey = function(key, keepSearchFocus)
-    local delta, altNav, navKey = Utils.GetVerticalNavIntent(key)
-    if delta == 1 then
-        if #visibleNavRows == 0 then return false end
-        if keepSearchFocus and panel and panel.searchBox then
-            panel.searchBox:ClearFocus()
-        end
-        SetNavFrameCapture(true)
-        if altNav then
-            Utils.StartAltNavRepeat(navKeyRepeat, navKey, panel and panel.searchBox,
-                function() return MoveNavSelection(1) end)
-        else
-            Utils.StartKeyRepeatOnce(navKeyRepeat, navKey, function()
-                return MoveNavSelection(1)
-            end)
-        end
-        return true
-    elseif delta == -1 then
-        if #visibleNavRows == 0 then return false end
-        -- Up from the first row exits back to the search box.
-        if navRowIndex <= 1 then
-            SetNavRowIndex(0)
-            SetNavFrameCapture(false)
-            if keepSearchFocus then
-                if altNav then Utils.SuppressNextAltNavChar(panel and panel.searchBox, navKey) end
-            elseif altNav then
-                RefocusSearchBoxAfterAltNav(navKey)
-            else
-                RefocusSearchBox()
-            end
-            return true
-        end
-        if keepSearchFocus and panel and panel.searchBox then
-            panel.searchBox:ClearFocus()
-        end
-        SetNavFrameCapture(true)
-        if altNav then
-            Utils.StartAltNavRepeat(navKeyRepeat, navKey, panel and panel.searchBox,
-                MoveNavSelectionUpOrExit,
-                RefocusSearchBox)
-        else
-            Utils.StartKeyRepeatOnce(navKeyRepeat, navKey, function()
-                local moved = MoveNavSelectionUpOrExit()
-                if not moved and navRowIndex == 0 then RefocusSearchBox() end
-                return moved
-            end)
-        end
-        return true
-    elseif key == "SPACE" then
-        -- Space in the editbox is a literal character; in navFrame it
-        -- toggles the highlighted group header's collapse.
-        if keepSearchFocus then return false end
-        if navRowIndex > 0 then
-            local f = visibleNavRows[navRowIndex]
-            if f and f.toggleBtn and f.toggleBtn:IsShown() then
-                -- Toggle triggers a refresh that wipes visibleNavRows.
-                -- Snapshot groupKey and reselect after re-render so the
-                -- user can spam Space without losing selection.
-                local savedGroupKey = f.groupKey
-                local handler = f.toggleBtn:GetScript("OnClick")
-                if handler then handler(f.toggleBtn) end
-                if savedGroupKey then
-                    for i = 1, #visibleNavRows do
-                        if visibleNavRows[i].groupKey == savedGroupKey then
-                            SetNavRowIndex(i)
-                            SetNavFrameCapture(true)
-                            break
-                        end
-                    end
-                end
-            end
-            return true
-        end
-        return false
-    elseif key == "ENTER" then
-        if navRowIndex > 0 then
-            ActivateNavSelection()
-            -- Mirror mouse-click flow: unfocus searchBox, drop nav
-            -- selection, disable navFrame keyboard. Otherwise the next
-            -- Esc would refocus the bar instead of closing the map.
-            SetNavRowIndex(0)
-            SetNavFrameCapture(false)
-            if panel and panel.searchBox then panel.searchBox:ClearFocus() end
-            return true
-        end
-        return SelectFirstNavRow()
-    elseif key == "ESCAPE" then
-        if not keepSearchFocus then
-            -- First Esc clears selection and refocuses search; second
-            -- (nothing highlighted) propagates so the map closes.
-            if navRowIndex > 0 then
-                SetNavRowIndex(0)
-                SetNavFrameCapture(false)
-                if panel and panel.searchBox then panel.searchBox:SetFocus() end
-                return true
-            end
-            return false
-        else
-            if panel and panel.searchBox then panel.searchBox:ClearFocus() end
-            return true
-        end
-    end
-    return false
-end
-
-local function CreateSearchBox(parent)
-    local editBox = CreateFrame("EditBox", nil, parent, "SearchBoxTemplate")
-    editBox:SetSize(301, 20)
-    editBox:SetAutoFocus(false)
-    editBox:SetMaxLetters(60)
-    Utils.ReleaseFocusOnOutsideClick(editBox)
-    if editBox.Instructions then
-        -- Some locales render the descriptive placeholder wider than the
-        -- box; fall back to Blizzard's plain "Search" when it can't fit.
-        -- Re-checked on resize since the box is re-anchored after layout.
-        local function FitPlaceholder()
-            local instructions = editBox.Instructions
-            instructions:SetText(L["MAP_SEARCH_PLACEHOLDER"])
-            local avail = instructions:GetWidth() or 0
-            local getter = instructions.GetUnboundedStringWidth or instructions.GetStringWidth
-            if avail > 0 and getter(instructions) > avail then
-                instructions:SetText(_G["SEARCH"] or "Search")
-            end
-        end
-        FitPlaceholder()
-        editBox:HookScript("OnSizeChanged", FitPlaceholder)
-        Utils.SafeAfter(0, FitPlaceholder)
-        editBox.FitPlaceholder = FitPlaceholder
-    end
-
-    -- WoW silently focuses visible EditBoxes after creation despite
-    -- SetAutoFocus(false). On /reload with WorldMap open, this editbox
-    -- auto-focuses; its OnKeyDown sets SetPropagateKeyboardInput(false)
-    -- for every key, silently eating SPACE/WASD even though the bar
-    -- looks unfocused. Reject focus within the first couple frames.
-    editBox._blockAutoFocus = true
-    editBox:HookScript("OnEditFocusGained", function(self)
-        if self._blockAutoFocus then self:ClearFocus() end
-    end)
-    editBox:HookScript("OnMouseDown", function(self) self._blockAutoFocus = nil end)
-    editBox:ClearFocus()
-    SafeAfter(0, function()
-        SafeAfter(0, function()
-            if editBox then editBox._blockAutoFocus = nil; editBox:ClearFocus() end
-        end)
-    end)
-
-    local function UpdateClear(self)
-        if self.clearButton then
-            self.clearButton:SetShown(self:HasFocus() or self:GetText() ~= "")
-        end
-    end
-
-    -- SearchBoxTemplate's clear button only clears text+focus; without
-    -- this hook the list re-renders to its "empty query" state (pinned
-    -- + recent), which feels like the clear didn't take.
-    if editBox.clearButton then
-        editBox.clearButton:HookScript("OnClick", function()
-            if ReleaseMapTabMemory then ReleaseMapTabMemory(false) end
-            -- The X ends a "show me how" under way with the search.
-            if ns.MapSearch and ns.MapSearch.ClearZoneHighlight then ns.MapSearch:ClearZoneHighlight() end
-        end)
-    end
-
-    local function FindPrefixCandidate(q)
-        if not panel or q == "" then return nil end
-        local qLower = q:lower()
-        local list = panel.topResultCandidates
-        if not list then return nil end
-        for i = 1, #list do
-            local name = list[i]
-            if name and #name >= #q
-               and name:sub(1, #q):lower() == qLower
-               and name:lower() ~= qLower then
-                return name
-            end
-        end
-        return nil
-    end
-    editBox.FindPrefixCandidate = FindPrefixCandidate
-
-    Utils.AttachAltNavCharSuppressor(editBox, function(self, restoredText)
-        UpdateClear(self)
-        if pendingSearchTimer then CancelPendingSearch() end
-        if currentQuery ~= restoredText then MapTab:RunSearch(restoredText or "") end
-    end)
-
-    Utils.AttachAutocomplete(editBox, {
-        enabled = function() return EasyFind.db.mapTabAutocomplete ~= false end,
-        findCandidate = FindPrefixCandidate,
-        onTypedChanged = function(self, typed, _, grew)
-            lastTypeTime = GetTime()
-            UpdateClear(self)
-            SchedulePendingSearch(self, typed, grew)
-        end,
-        onAccepted = function(text, source)
-            if text and text ~= "" then MapTab:RunSearch(text) end
-            if source ~= "right" and source ~= "alt-l" and source ~= "click" then
-                MapTab:PushRecentSearch(text)
-            end
-        end,
-    })
-    editBox:HookScript("OnEditFocusGained", UpdateClear)
-    editBox:HookScript("OnEditFocusLost", function(self)
-        UpdateClear(self)
-    end)
-
-    -- WoW editboxes default to propagating every keystroke to the
-    -- binding system, firing player keybinds while the user types.
-    -- Always clamp propagation to false at the end.
-    editBox:HookScript("OnKeyDown", function(self, key)
-        local navKey = Utils.NormalizeKey(key)
-        if IsAltKeyDown() and navKey and navKey:match("^[A-Z]$") then
-            Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", false)
-        end
-        if IsAltKeyDown() and (navKey == "J" or navKey == "K") then
-            Utils.SuppressNextAltNavChar(self, navKey)
-        end
-        if self.HasAutocomplete and self:HasAutocomplete() and self.AcceptAutocomplete then
-            if navKey == "RIGHT" or navKey == "ARROWRIGHT" then
-                self:AcceptAutocomplete("right")
-                Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", false)
-                return
-            elseif navKey == "L" and IsAltKeyDown() then
-                self:AcceptAutocomplete("alt-l")
-                Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", false)
-                return
-            end
-        end
-        if pendingSearchTimer
-           and (navKey == "DOWN" or navKey == "UP" or navKey == "ENTER"
-                or (IsAltKeyDown() and (navKey == "J" or navKey == "K"))) then
-            RunPendingSearchNow()
-        end
-        HandleNavKey(navKey, true)
-        Utils.SafeCallMethod(self, "SetPropagateKeyboardInput", false)
-    end)
-    -- WoW pairs OnKeyUp to the original frame regardless of focus
-    -- changes mid-press, so the navFrame handler isn't always reached.
-    editBox:HookScript("OnKeyUp", function(_, key)
-        StopNavRepeatAndRefocus(key)
-    end)
-
-    -- SearchBoxTemplate doesn't always grab focus cleanly after clicks
-    -- around results or map pins; explicit SetFocus makes the caret
-    -- reappear every time.
-    editBox:HookScript("OnMouseDown", function(self)
-        self:SetFocus()
-        if navFrame then
-            Utils.SafeCallMethod(navFrame, "EnableKeyboard", false)
-        end
-        if navKeyRepeat then navKeyRepeat.Stop() end
-        navRowIndex = 0
-    end)
-    editBox:HookScript("OnEditFocusGained", function()
-        if navFrame then
-            Utils.SafeCallMethod(navFrame, "EnableKeyboard", false)
-        end
-        if navKeyRepeat then navKeyRepeat.Stop() end
-    end)
-
-    editBox:HookScript("OnEnterPressed", function(self)
-        if navRowIndex > 0 then return end
-        RunPendingSearchNow()
-        local current = self:GetText() or ""
-        local typed = self.GetTypedText and self:GetTypedText() or current
-        local accepted = false
-        if self.HasAutocomplete and self:HasAutocomplete() and self.AcceptAutocomplete then
-            accepted = self:AcceptAutocomplete()
-            current = self:GetText() or ""
-        elseif current ~= "" and current ~= typed and self.AcceptAutocomplete then
-            accepted = self:AcceptAutocomplete()
-            current = self:GetText() or ""
-        end
-        if not accepted then MapTab:PushRecentSearch(current) end
-        if current ~= currentQuery then MapTab:RunSearch(current) end
-        SelectFirstNavRow()
-    end)
-    return editBox
-end
-
-local RECENT_ABSOLUTE_MAX = 20
-local function GetRecentLimit()
-    local n = EasyFind.db and EasyFind.db.mapTabRecentCount
-    if type(n) ~= "number" or n < 1 then n = 3 end
-    if n > RECENT_ABSOLUTE_MAX then n = RECENT_ABSOLUTE_MAX end
-    return n
-end
-MapTab.GetRecentLimit = GetRecentLimit
-
-function MapTab:RefreshIfOpen()
-    if panel and panel:IsShown() and RefreshCurrentSearch then
-        RefreshCurrentSearch()
-    end
-end
-
-function MapTab:PushRecentSearch(text)
-    if type(text) ~= "string" then return end
-    text = text:match("^%s*(.-)%s*$") or ""
-    if #text < 2 then return end
-    local db = EasyFind.db
-    if not db then return end
-    db.mapTabRecentSearches = db.mapTabRecentSearches or {}
-    local list = db.mapTabRecentSearches
-    local lowerNew = text:lower()
-    for i = #list, 1, -1 do
-        if type(list[i]) == "string" and list[i]:lower() == lowerNew then
-            tremove(list, i)
-        end
-    end
-    tinsert(list, 1, text)
-    local limit = GetRecentLimit()
-    while #list > limit do tremove(list) end
-end
-
--- A recent search's X, here or in a GPS search: gone from the list.
-function MapTab:ForgetRecentSearch(query)
-    local list = EasyFind.db and EasyFind.db.mapTabRecentSearches
-    if not (list and query) then return end
-    local lowerQ = query:lower()
-    for i = #list, 1, -1 do
-        if type(list[i]) == "string" and list[i]:lower() == lowerQ then
-            tremove(list, i)
-        end
-    end
-    MapTab:RefreshIfOpen()
-end
-
-local FILTER_OPTIONS = {
-    { key = "zones",      label = _G["ZONES"] or "Zones" },
-    { key = "instances",  label = L["MAP_FILTER_INSTANCES"] },
-    { key = "raid",       label = _G["RAIDS"] or "Raids",                   parentKey = "instances" },
-    { key = "dungeon",    label = _G["DUNGEONS"] or "Dungeons",             parentKey = "instances" },
-    { key = "delve",      label = _G["DELVES_LABEL"] or "Delves",           parentKey = "instances", caps = "delves" },
-    { key = "travel",     label = L["MAP_FILTER_TRAVEL"],   tooltip = L["MAP_FILTER_TRAVEL_TT"] },
-    { key = "flights",    label = L["MAP_FILTER_FLIGHTS"],                  parentKey = "travel" },
-    { key = "boats",      label = L["MAP_FILTER_BOATS"],                    parentKey = "travel" },
-    { key = "portals",    label = L["MAP_FILTER_PORTALS"],                  parentKey = "travel" },
-    { key = "services",   label = L["MAP_FILTER_SERVICES"], tooltip = L["MAP_FILTER_SERVICES_TT"] },
-    { key = "banks",      label = L["MAP_FILTER_BANKS"],           parentKey = "services" },
-    { key = "auction",    label = L["MAP_FILTER_AUCTION"],         parentKey = "services" },
-    { key = "inns",       label = L["MAP_FILTER_INNS"],            parentKey = "services" },
-    { key = "mail",       label = L["MAP_FILTER_MAIL"],            parentKey = "services" },
-    { key = "trainers",   label = L["MAP_FILTER_TRAINERS"],        parentKey = "services" },
-    { key = "vendors",    label = L["MAP_FILTER_VENDORS"],         parentKey = "services" },
-    { key = "appearance", label = L["MAP_FILTER_APPEARANCE"],      parentKey = "services" },
-    { key = "otherservices", label = L["MAP_FILTER_OTHER_SERVICES"], parentKey = "services" },
-    { key = "rares",      label = L["MAP_FILTER_RARES"] },
-    { key = "npcs",       label = L["FILTER_NPCS"],         tooltip = L["MAP_FILTER_NPCS_TT"] },
-}
-
--- Rows for systems this client does not have are dropped once (Shared/Caps.lua).
-if ns.Caps then
-    for i = #FILTER_OPTIONS, 1, -1 do
-        local row = FILTER_OPTIONS[i]
-        if row.caps and ns.Caps[row.caps] == false then tremove(FILTER_OPTIONS, i) end
-    end
-end
-
--- Sub-row that only shows while the parent Rares filter is checked.
--- Mirrors `alwaysShowRares` in SavedVariables (shared with Options/OptionsPanel.lua).
--- The cog's menu: the "Show" buckets as check rows, each bucket's kinds
--- in a flyout beside it (auto-track under Rares), the text size last.
-local MENU_CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
-
-local function Filters()
-    EasyFind.db.mapTabFilters = EasyFind.db.mapTabFilters or {}
-    return EasyFind.db.mapTabFilters
-end
-
-local function SetAutoTrack(on)
-    EasyFind.db.alwaysShowRares = on and true or false
-    local MapSearch = ns.MapSearch
-    -- Deferred: a synchronous rescan during the click leaves the canvas unpainted.
-    if MapSearch and MapSearch.UpdateRareTracking then
-        SafeAfter(0, function() MapSearch:UpdateRareTracking() end)
-    end
-    if ns.optionsFrame and ns.optionsFrame.rareTrackCheckbox then
-        ns.optionsFrame.rareTrackCheckbox:SetChecked(EasyFind.db.alwaysShowRares)
-    end
-end
-
--- A bucket's kinds, ticked while on and dim while the bucket is off.
-local function BucketRows(parent, onChanged)
-    return function()
-        local filters = Filters()
-        local off = filters[parent.key] == false
-        local rows = {}
-        for _, opt in ipairs(FILTER_OPTIONS) do
-            if opt.parentKey == parent.key then
-                rows[#rows + 1] = { text = opt.label, keepOpen = true, disabled = off,
-                    icon = filters[opt.key] ~= false and MENU_CHECK or nil,
-                    get = function() return Filters()[opt.key] ~= false end,
-                    onClick = function()
-                        filters[opt.key] = filters[opt.key] == false
-                        onChanged(opt.key, filters[opt.key])
-                    end }
-            end
-        end
-        if parent.key == "rares" then
-            rows[#rows + 1] = { text = L["MAP_AUTO_TRACK"], tooltip = L["MAP_AUTO_TRACK_RARES_TT"], keepOpen = true,
-                disabled = off, icon = EasyFind.db.alwaysShowRares and MENU_CHECK or nil,
-                get = function() return EasyFind.db.alwaysShowRares == true end,
-                onClick = function() SetAutoTrack(not EasyFind.db.alwaysShowRares) end }
-        end
-        return rows
-    end
-end
-
--- The creature rows' facets (reaction, role, type, expansion), as the
--- bar's NPC options: a flyout per facet of ticks over one table of
--- npcFilters, false leaving a value out. Shared with the bar.
-local function NpcFacetRows(onChanged)
-    return function()
-        local off = Filters().npcs == false
-        local rows = {}
-        local Flt = ns.Filters
-        for _, facet in ipairs(Flt and Flt.NpcFacets and Flt:NpcFacets() or {}) do
-            local defs = facet.defs()
-            if #defs > 1 then
-                rows[#rows + 1] = { text = facet.label, keepOpen = true, disabled = off, submenu = function()
-                    local picks = Flt.NpcFacet(facet.name)
-                    local out = {}
-                    for _, d in ipairs(facet.defs()) do
-                        out[#out + 1] = { text = d.label, keepOpen = true, disabled = off,
-                            icon = picks[d.key] ~= false and MENU_CHECK or nil,
-                            get = function() return Flt.NpcFacet(facet.name)[d.key] ~= false end,
-                            onClick = function()
-                                if picks[d.key] == false then picks[d.key] = nil else picks[d.key] = false end
-                                onChanged("npcs", Filters().npcs ~= false)
-                            end }
-                    end
-                    return out
-                end }
-            end
-        end
-        return rows
-    end
-end
-
--- The text size on the panel's chrome too: the search box and its
--- placeholder, the empty hint, the footer's two labels.
-function MapTab.ScaleChrome(p)
-    local s = FontScale()
-    local box = p.searchBox
-    if box then
-        ScaleFont(box, "ChatFontNormal", s)   -- SearchBoxTemplate's own
-        if box.FitHeight then box.FitHeight() end
-        if box.Instructions then ScaleFont(box.Instructions, "GameFontDisableSmall", s) end
-        if box.FitPlaceholder then box.FitPlaceholder() end
-    end
-    if p.emptyMsg then ScaleFont(p.emptyMsg, "GameFontHighlight", s) end
-    if p.recentLabel then ScaleFont(p.recentLabel, "GameFontHighlightSmall", s) end
-    if p.expandLabel then ScaleFont(p.expandLabel, "GameFontHighlightSmall", s) end
-    if p.extTip then ScaleFont(p.extTip.text, "GameFontHighlightSmall", s) end
-    if p.LayoutChecks then p.LayoutChecks() end
-end
-
--- The extension recommendation shown or gone, as the setting says.
-function MapTab.RefreshExtensionTip()
-    if panel and panel.LayoutChecks then panel.LayoutChecks() end
-end
-
--- The text size choices, one ticked.
-local function FontRows(onPick)
-    return function()
-        -- A size stepped live ticks the nearest choice.
-        local cur, near = FontScale(), nil
-        for _, choice in ipairs(FONT_SIZES) do
-            if not near or math.abs(choice[2] - cur) < math.abs(near - cur) then near = choice[2] end
-        end
-        local rows = {}
-        for _, choice in ipairs(FONT_SIZES) do
-            rows[#rows + 1] = { text = L[choice[1]], keepOpen = true, radio = true,
-                icon = choice[2] == near and MENU_CHECK or nil,
-                get = function() return choice[2] == near end,
-                onClick = function()
-                    EasyFind.db.mapTabFontSize = choice[2]
-                    onPick()
-                end }
-        end
-        return rows
-    end
-end
-
--- The text size stepped live (Ctrl+wheel, Ctrl+plus or minus), 0 back to
--- normal; within the menu's sizes, on their 0.05 grid.
-function MapTab.StepFontSize(delta)
-    local cur = FontScale()
-    local s = delta == 0 and 1 or math.floor((cur + delta * 0.05) * 100 + 0.5) / 100
-    s = math.max(FONT_SIZES[1][2], math.min(FONT_SIZES[#FONT_SIZES][2], s))
-    if s == cur or not (panel and panel.OnFontPicked) then return end
-    EasyFind.db.mapTabFontSize = s
-    panel.OnFontPicked()
-end
-
--- The Show choices: a title, then a check per bucket with its kinds in a
--- flyout; the map tab's menu and the GPS search boxes' gear open these.
-local function ShowDefs(onChanged)
-    local filters = Filters()
-    local defs = { { kind = "title", label = (_G["SHOW"] or "Show") .. ":" } }
-    for _, opt in ipairs(FILTER_OPTIONS) do
-        if not opt.parentKey then
-            local kinds = opt.key == "rares"
-            for _, o in ipairs(FILTER_OPTIONS) do
-                if o.parentKey == opt.key then kinds = true end
-            end
-            defs[#defs + 1] = { kind = "check", label = opt.label, tooltip = opt.tooltip,
-                rows = (kinds and BucketRows(opt, onChanged)) or (opt.key == "npcs" and NpcFacetRows(onChanged)) or nil,
-                get = function() return filters[opt.key] ~= false end,
-                set = function(v)
-                    filters[opt.key] = v and true or false
-                    onChanged(opt.key, v)
-                end }
-        end
-    end
-    return defs
-end
-
--- An extension's kinds of row (Fishing's fish and its zones), ticked while
--- on and dim while the extension is off.
-local function KindRows(kinds, key, onChanged)
-    return function()
-        local filters = Filters()
-        local off = filters[key] == false
-        local rows = {}
-        for _, p in ipairs(kinds) do
-            local cat = p.category
-            rows[#rows + 1] = { text = p.label, keepOpen = true, disabled = off,
-                icon = filters[cat] ~= false and MENU_CHECK or nil,
-                get = function() return Filters()[cat] ~= false end,
-                onClick = function()
-                    filters[cat] = filters[cat] == false
-                    onChanged(cat, filters[cat])
-                end }
-        end
-        return rows
-    end
-end
-
--- The extensions whose rows this tab lists, a check each after NPCs,
--- named as the bar's filter names them. One kind keys its category as
--- GetFilterBucket buckets it; several key "ext.<id>" (PassesFilter).
-local function PlacedDefs(defs, onChanged)
-    local filters, Extensions = Filters(), ns.Extensions
-    local byOwner, owners = {}, {}
-    for _, p in pairs(Extensions.Providers.byKey) do
-        if p.place then
-            local owner = Extensions.byID and Extensions.byID[p.extension]
-            local id = owner and p.extension or p.category
-            local o = byOwner[id]
-            if not o then
-                o = { id = id, label = owner and owner.name or p.label, kinds = {} }
-                byOwner[id], owners[#owners + 1] = o, o
-            end
-            o.kinds[#o.kinds + 1] = p
-        end
-    end
-    local function ByLabel(a, b) return a.label < b.label end
-    table.sort(owners, ByLabel)
-    for _, o in ipairs(owners) do
-        local kinds = o.kinds
-        table.sort(kinds, ByLabel)
-        local key = #kinds == 1 and kinds[1].category or "ext." .. o.id
-        defs[#defs + 1] = { kind = "check", label = o.label,
-            rows = #kinds > 1 and KindRows(kinds, key, onChanged) or nil,
-            get = function() return filters[key] ~= false end,
-            set = function(v)
-                filters[key] = v and true or false
-                onChanged(key, v)
-            end }
-    end
-end
-
--- "Show own faction only": one setting for every surface, the bar's Map
--- flyout too (EasyFind.db.mapOwnFaction, on unless false).
-local function OwnFactionOn() return EasyFind.db.mapOwnFaction ~= false end
-
-local function SetOwnFaction(on, onChanged)
-    EasyFind.db.mapOwnFaction = on
-    local MapSearch = ns.MapSearch
-    if MapSearch and MapSearch.ResetSearchPoisCache then MapSearch.ResetSearchPoisCache() end
-    onChanged("mapOwnFaction", on)
-end
-
-local function OwnFactionDef(onChanged)
-    return { kind = "check", label = L["FILTER_OWN_FACTION"], tooltip = L["FILTER_OWN_FACTION_TT"],
-        get = OwnFactionOn, set = function(v) SetOwnFaction(v and true or false, onChanged) end }
-end
-
-local function MapOptionsDefs(onChanged, onFontPick)
-    local defs = ShowDefs(onChanged)
-    PlacedDefs(defs, onChanged)
-    defs[#defs + 1] = OwnFactionDef(onChanged)
-    defs[#defs + 1] = { kind = "separator" }
-    defs[#defs + 1] = { kind = "check", label = L["MAP_SHOW_PARENTS"], tooltip = L["MAP_SHOW_PARENTS_TT"],
-        get = function() return EasyFind.db.mapTabShowParents ~= false end,
-        set = function(v)
-            EasyFind.db.mapTabShowParents = v and true or false
-            RefreshCurrentSearch()
-        end }
-    defs[#defs + 1] = { kind = "submenu", label = L["OPT_FONT_SIZE"], rows = FontRows(onFontPick) }
-    return defs
-end
-
-local function NativeTip(elem, title, text)
-    elem:SetTooltip(function(tooltip)
-        GameTooltip_SetTitle(tooltip, title)
-        GameTooltip_AddNormalLine(tooltip, text)
-    end)
-end
-
--- Flyout rows as the game's menu entries: a row with a state is a check
--- (a radio among sizes), one with only a flyout a button; the rows are
--- read again on every rebuild, so each click shows the new state.
-local function AddNativeRows(elem, rows)
-    for _, r in ipairs(type(rows) == "function" and rows() or rows) do
-        local sub
-        if r.separator then
-            elem:CreateDivider()
-        elseif r.get then
-            sub = (r.radio and elem.CreateRadio or elem.CreateCheckbox)(elem, r.text, r.get, r.onClick)
-        else
-            sub = elem:CreateButton(r.text, r.onClick)
-        end
-        if sub then
-            if r.disabled then sub:SetEnabled(false) end
-            if r.tooltip then NativeTip(sub, r.text, r.tooltip) end
-            if r.submenu then AddNativeRows(sub, r.submenu) end
-        end
-    end
-end
-
--- The cog's menu as the game draws its own: the map tab is the game's
--- look throughout (the GPS window keeps EasyFind's). False where the
--- client has no menu kit (the toggle popup stands in).
-local function ShowNativeMapOptions(owner, defs)
-    if not (MenuUtil and MenuUtil.CreateContextMenu) then return false end
-    local ok = pcall(MenuUtil.CreateContextMenu, owner, function(_, root)
-        for _, d in ipairs(defs) do
-            if d.kind == "title" then
-                root:CreateTitle(d.label)
-            elseif d.kind == "separator" then
-                root:CreateDivider()
-            elseif d.kind == "check" then
-                local box = root:CreateCheckbox(d.label, d.get, function() d.set(not d.get()) end)
-                if d.tooltip then NativeTip(box, d.label, d.tooltip) end
-                if d.rows then AddNativeRows(box, d.rows) end
-            elseif d.kind == "submenu" then
-                AddNativeRows(root:CreateButton(d.label), d.rows)
-            end
-        end
-    end)
-    return ok
-end
-
--- A Show choice changed, here or in a GPS box: every list it shapes
--- searches again (the tab, the bar, the GPS boxes).
-function MapTab.FilterChanged(key)
-    if key == "flights" and ns.MapSearch and ns.MapSearch.ReleaseIdleSearchMemory then
-        ns.MapSearch:ReleaseIdleSearchMemory()
-    end
-    RefreshCurrentSearch()
-    -- Rares is the parent of auto-track: toggling it starts or stops
-    -- tracking too (deferred, as the auto-track row's own click is).
-    if key == "rares" and ns.MapSearch and ns.MapSearch.UpdateRareTracking then
-        SafeAfter(0, function() ns.MapSearch:UpdateRareTracking() end)
-    end
-    local uiMod = ns.Search
-    local uiSb = uiMod and uiMod.searchFrame and uiMod.searchFrame.editBox
-    if uiMod and uiMod.OnSearchTextChanged and uiSb and uiSb:IsShown() then
-        local txt = uiSb:GetText() or ""
-        if txt ~= "" then uiMod:OnSearchTextChanged(txt) end
-    end
-    EasyFind.API.Fire("easyfind", "mapFiltersChanged")
-end
-
--- The Show choices for a GPS search box's gear.
-function MapTab.ShowDefs()
-    local defs = ShowDefs(MapTab.FilterChanged)
-    defs[#defs + 1] = OwnFactionDef(MapTab.FilterChanged)
-    return defs
-end
-
--- The same Show buckets as flyout rows for another surface's menu (the
--- GPS window and section): a click flips a bucket, hover opens its kinds.
-function MapTab.FilterRows(onChanged)
-    return function()
-        local filters = Filters()
-        local rows = {}
-        for _, opt in ipairs(FILTER_OPTIONS) do
-            if not opt.parentKey then
-                local kinds = opt.key == "rares"
-                for _, o in ipairs(FILTER_OPTIONS) do
-                    if o.parentKey == opt.key then kinds = true end
-                end
-                rows[#rows + 1] = { text = opt.label, tooltip = opt.tooltip, keepOpen = true,
-                    icon = filters[opt.key] ~= false and MENU_CHECK or nil,
-                    get = function() return Filters()[opt.key] ~= false end,
-                    submenu = (kinds and BucketRows(opt, onChanged)) or (opt.key == "npcs" and NpcFacetRows(onChanged)) or nil,
-                    onClick = function()
-                        filters[opt.key] = filters[opt.key] == false
-                        onChanged(opt.key, filters[opt.key])
-                    end }
-            end
-        end
-        rows[#rows + 1] = { text = L["FILTER_OWN_FACTION"], tooltip = L["FILTER_OWN_FACTION_TT"], keepOpen = true,
-            icon = OwnFactionOn() and MENU_CHECK or nil, get = OwnFactionOn,
-            onClick = function() SetOwnFaction(not OwnFactionOn(), onChanged) end }
-        return rows
-    end
 end
 
 local function CreateFilterCog(parent)
@@ -2112,7 +379,8 @@ local function EdgeSpan(f, edge, ts)
     if name and name:find("^EasyFind") then return nil end
     -- A restricted frame (the game's ping pins) refuses to be measured.
     local measured, l, b, w, h = pcall(f.GetRect, f)
-    if not (measured and l) or (issecret and (issecret(l) or issecret(b) or issecret(w) or issecret(h))) then return nil end
+    if not (measured and l) then return nil end
+    if issecret and (issecret(l) or issecret(b) or issecret(w) or issecret(h)) then return nil end
     local s = f:GetEffectiveScale() / ts
     l, b, w, h = l * s, b * s, w * s, h * s
     -- Standing past the edge: the map's own corner buttons stand inside it.
@@ -2355,6 +623,18 @@ local function DragHint()
     if TabsMovable() then GameTooltip:AddLine(L["MAP_TABS_MOVE_TT"], 0.6, 0.6, 0.6, true) end
 end
 
+-- The first tab's own words: the search list's, or its first page's.
+local function HomeTip()
+    local def = pages[Home() or false]
+    if not def then
+        GameTooltip:SetText(L["MAP_SEARCH_TITLE"])
+        GameTooltip:AddLine(L["MAP_SEARCH_TT"], 1, 1, 1, true)
+        return
+    end
+    GameTooltip:SetText(def.title or def.id)
+    if def.tooltip then GameTooltip:AddLine(def.tooltip, 1, 1, 1, true) end
+end
+
 local function CreateTabFrame(qmf)
     local tab = CreateFrame("Frame", "EasyFindMapSearchTab", qmf)
     -- Match the side tabs it stacks under: their size copied from
@@ -2402,8 +682,7 @@ local function CreateTabFrame(qmf)
     end)
     tab:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText(L["MAP_SEARCH_TITLE"])
-        GameTooltip:AddLine(L["MAP_SEARCH_TT"], 1, 1, 1, true)
+        HomeTip()
         DragHint()
         GameTooltip:Show()
     end)
@@ -2438,9 +717,8 @@ local function CreateBackTab(qmf)
     -- case: the chrome atlases mix "tab-side" and "Tab-side").
     local src = qmf.QuestsTab.Icon
     if not src then
-        for i = 1, qmf.QuestsTab:GetNumRegions() do
-            local r = select(i, qmf.QuestsTab:GetRegions())
-            if r and r.GetObjectType and r:GetObjectType() == "Texture" then
+        for _, r in ipairs({ qmf.QuestsTab:GetRegions() }) do
+            if r.GetObjectType and r:GetObjectType() == "Texture" then
                 local atlas = r.GetAtlas and r:GetAtlas()
                 local low = atlas and atlas:lower() or ""
                 if atlas and not low:find("tab") and not low:find("glow") then src = r break end
@@ -2553,7 +831,7 @@ end
 
 local function EnsureExtraTab(id)
     local def = pages[id]
-    if not def or def.noTab or extraTabs[id] then return end
+    if not def or def.noTab or id == Home() or extraTabs[id] then return end
     local qmf = _G["QuestMapFrame"]
     if not qmf or not qmf.MapLegendTab then return end
     extraTabs[id] = CreateExtraTab(qmf, def)
@@ -2649,8 +927,7 @@ function SidePanel.Build()
     end)
     toggle:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText(L["MAP_SEARCH_TITLE"])
-        GameTooltip:AddLine(L["MAP_SEARCH_TT"], 1, 1, 1, true)
+        HomeTip()
         GameTooltip:Show()
     end)
     toggle:SetScript("OnLeave", GameTooltip_Hide)
@@ -2757,7 +1034,7 @@ end
 -- The toggle shows on the windowed map, and the panel opens as it was left.
 function SidePanel.Sync()
     local wmf = WorldMapFrame
-    local windowed = IsMapSearchEnabled() and not wmf:IsMaximized()
+    local windowed = TabEnabled() and not wmf:IsMaximized()
     SidePanel.toggle:SetShown(windowed)
     if not windowed then
         HideOurPanel()
@@ -2767,8 +1044,9 @@ function SidePanel.Sync()
     end
 end
 
--- Sibling content panel: paper backdrop, gold border, search + cog at
--- top, scrollable content below.
+
+-- Sibling content panel: paper backdrop, gold border, the cog, the bar
+-- that leads to a page, and the search list's own widgets where it is.
 local function CreatePanel(qmf)
     local anchor = qmf.ContentsAnchor or qmf.QuestsFrame or qmf
 
@@ -2819,119 +1097,15 @@ local function CreatePanel(qmf)
     local cog = CreateFilterCog(outer)
     cog:SetSize(15, 16)
     cog:SetPoint("TOPRIGHT", p, "TOPRIGHT", 19, 25)
-    p.cog = cog
-
-    -- Fallback search-box position; AlignToBlizzardSearch re-anchors it
-    -- to mirror the Quests tab box once measurable.
-    local searchBox = CreateSearchBox(outer)
-    searchBox:ClearAllPoints()
-    -- Tall enough for its text at every text size, its border art with it;
-    -- never under the client's own box.
-    searchBox.minHeight = 20
-    searchBox.FitHeight = function()
-        local _, size = searchBox:GetFont()
-        local h = mmax(searchBox.minHeight, math.floor((size or 14) + 8 + 0.5))
-        searchBox:SetHeight(h)
-        for _, key in ipairs({ "Left", "Middle", "Right" }) do
-            if searchBox[key] then searchBox[key]:SetHeight(h) end
-        end
-    end
-    searchBox.FitHeight()
-    -- Clear of the quest border's top on the side panel.
-    searchBox:SetPoint("TOPLEFT", outer, "TOPLEFT", 4, SidePanel.frame and -2 or -5)
-    searchBox:SetPoint("RIGHT", cog, "LEFT", -6, 0)
-    p.searchBox = searchBox
-
-    local OnFilterChanged = MapTab.FilterChanged
-    local function OnFontPicked()
-        MapTab.ScaleChrome(p)
-        RefreshCurrentSearch()
-        EasyFind.API.Fire("easyfind", "mapTextSizeChanged")
-    end
-    p.OnFontPicked = OnFontPicked
     cog:SetScript("OnClick", function()
-        -- On a page with a menu of its own: that menu.
+        -- On a page with a menu of its own: that menu; else the list's.
         local page = activePage and pages[activePage]
         if page and page.cog then return page.cog(cog) end
-        local defs = MapOptionsDefs(OnFilterChanged, OnFontPicked)
-        if not ShowNativeMapOptions(cog, defs) then ns.ShowTogglePopup("EasyFindMapTabOptions", cog, defs, {}) end
+        if search then search.Cog(cog) end
     end)
-
-    p.AlignToBlizzardSearch = function()
-        local qsb = not SidePanel.frame and _G["QuestScrollFrame"] and QuestScrollFrame.SearchBox
-        if not qsb then return end
-        local n = qsb:GetNumPoints() or 0
-        if n == 0 then return end
-        -- Its left edge and height, then on to the cog: a wider pane than
-        -- the client's leaves the client's fixed width short of it.
-        searchBox:ClearAllPoints()
-        for i = 1, n do
-            local point, relTo, relPoint, x, y = qsb:GetPoint(i)
-            if point and not point:find("RIGHT") then
-                searchBox:SetPoint(point, relTo, relPoint, x, y)
-            end
-        end
-        local w, h = qsb:GetSize()
-        if h and h > 0 then searchBox.minHeight = h end
-        if p.cog then
-            searchBox:SetPoint("RIGHT", p.cog, "LEFT", -6, 0)
-        elseif w and w > 0 then
-            searchBox:SetWidth(w)
-        end
-        searchBox.FitHeight()
-    end
-    p.MeasureBlizzardSearch = p.AlignToBlizzardSearch
-
-    local scrollFrame = CreateFrame("ScrollFrame", nil, p)
-    scrollFrame:SetPoint("TOPLEFT", p, "TOPLEFT", 4, -4)
-    -- 28px bottom inset for the "Show recent searches" checkbox.
-    scrollFrame:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -4, 28)
-    scrollFrame:EnableMouseWheel(true)
-    p.scrollFrame = scrollFrame
-
-    local scrollChild = CreateFrame("Frame", nil, scrollFrame)
-    scrollChild:SetSize(1, 1)
-    scrollFrame:SetScrollChild(scrollChild)
-    scrollFrame:HookScript("OnSizeChanged", function(_, w) scrollChild:SetWidth(w) end)
-    scrollChild:SetWidth(scrollFrame:GetWidth())
-    scrollFrame:SetScript("OnMouseWheel", function(self, delta)
-        local maxScroll = mmax(0, scrollChild:GetHeight() - self:GetHeight())
-        local cur = self:GetVerticalScroll() or 0
-        local target = cur - delta * 24
-        if target < 0 then target = 0 end
-        if target > maxScroll then target = maxScroll end
-        self:SetVerticalScroll(target)
-    end)
-    p.scrollChild = scrollChild
-
-    local scrollBar = CreateFrame("EventFrame", nil, p, "MinimalScrollBar")
-    scrollBar:SetFrameStrata("HIGH")
-    scrollBar:SetPoint("TOPLEFT", p, "TOPRIGHT", p.barGap, 2)
-    scrollBar:SetPoint("BOTTOMLEFT", p, "BOTTOMRIGHT", p.barGap, -4)
-    p.scrollBar = scrollBar
-
-    local function SyncScrollBar()
-        local contentH = scrollChild:GetHeight() or 0
-        local viewH = scrollFrame:GetHeight() or 0
-        if scrollBar.SetVisibleExtentPercentage then
-            local extent = contentH > 0 and mmin(1, viewH / contentH) or 1
-            scrollBar:SetVisibleExtentPercentage(extent)
-        end
-        if scrollBar.SetScrollPercentage then
-            local maxScroll = mmax(1, contentH - viewH)
-            scrollBar:SetScrollPercentage((scrollFrame:GetVerticalScroll() or 0) / maxScroll)
-        end
-    end
-    if scrollBar.RegisterCallback and scrollBar.Event and scrollBar.Event.OnScroll then
-        scrollBar:RegisterCallback(scrollBar.Event.OnScroll, function(_, pct)
-            local maxScroll = mmax(0, (scrollChild:GetHeight() or 0) - (scrollFrame:GetHeight() or 0))
-            scrollFrame:SetVerticalScroll(pct * maxScroll)
-        end, p)
-    end
-    scrollFrame:HookScript("OnSizeChanged", SyncScrollBar)
-    scrollFrame:HookScript("OnVerticalScroll", SyncScrollBar)
-    hooksecurefunc(scrollChild, "SetHeight", SyncScrollBar)
-    p.SyncScrollBar = SyncScrollBar
+    p.cog = cog
+    p.inSidePanel = SidePanel.frame ~= nil
+    if search then search.Build(p, outer) end
 
     -- The directions bar above the results (see UpdatePageBar).
     local pageBar = ns.CreateModernButton(p, "", 100, 20)
@@ -2971,101 +1145,7 @@ local function CreatePanel(qmf)
     clearX:HookScript("OnLeave", function() Utils.SafeAfter(0.05, HoverX) end)
     pageBar:Hide()
     p.pageBar = pageBar
-
-    local emptyMsg = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    emptyMsg:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 20, -24)
-    emptyMsg:SetPoint("TOPRIGHT", scrollFrame, "TOPRIGHT", -20, -24)
-    emptyMsg:SetJustifyH("CENTER")
-    emptyMsg:SetText("|cff999999" .. L["MAP_EMPTY_HINT"] .. "|r")
-    p.emptyMsg = emptyMsg
-
-    local recentCheck = CreateFrame("CheckButton", "EasyFindMapTabRecentCheck", p, "UICheckButtonTemplate")
-    recentCheck:SetSize(20, 20)
-    recentCheck:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 4, 4)
-    recentCheck:SetHitRectInsets(0, -120, 0, 0)
-    local recentLabel = recentCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    recentLabel:SetPoint("LEFT", recentCheck, "RIGHT", 2, 1)
-    recentLabel:SetText(L["MAP_SHOW_RECENT"])
-    recentCheck:SetScript("OnShow", function(self)
-        self:SetChecked(EasyFind.db.mapTabShowRecent ~= false)
-    end)
-    recentCheck:SetScript("OnClick", function(self)
-        EasyFind.db.mapTabShowRecent = self:GetChecked() and true or false
-        RefreshCurrentSearch()
-    end)
-    p.recentCheck = recentCheck
-
-    local expandCheck = CreateFrame("CheckButton", "EasyFindMapTabAutoExpandCheck", p, "UICheckButtonTemplate")
-    expandCheck:SetSize(20, 20)
-    expandCheck:SetPoint("LEFT", recentLabel, "RIGHT", 12, -1)
-    expandCheck:SetHitRectInsets(0, -120, 0, 0)
-    local expandLabel = expandCheck:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    expandLabel:SetPoint("LEFT", expandCheck, "RIGHT", 2, 1)
-    expandLabel:SetText(L["MAP_AUTO_EXPAND"])
-    expandCheck:SetScript("OnShow", function(self)
-        self:SetChecked(EasyFind.db.mapTabAutoExpand ~= false)
-    end)
-    p.recentLabel, p.expandLabel = recentLabel, expandLabel
-    expandCheck:SetScript("OnClick", function(self)
-        EasyFind.db.mapTabAutoExpand = self:GetChecked() and true or false
-        RefreshCurrentSearch()
-    end)
-    expandCheck:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOPRIGHT")
-        GameTooltip:SetText(L["MAP_AUTO_EXPAND"])
-        GameTooltip:AddLine(L["MAP_AUTO_EXPAND_TT"], 1, 1, 1, true)
-        GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(L["MAP_AUTO_EXPAND_EXAMPLE"], 0.85, 0.85, 0.85, true)
-        GameTooltip:Show()
-    end)
-    expandCheck:SetScript("OnLeave", GameTooltip_Hide)
-    p.expandCheck = expandCheck
-    -- Without the GPS extension, a line over the checks recommends it; a
-    -- click on its name gives the page's address (2026-11-02).
-    local tip = CreateFrame("Frame", nil, p)
-    tip:Hide()
-    tip:SetHyperlinksEnabled(true)
-    tip.text = tip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    tip.text:SetPoint("TOPLEFT", tip, "TOPLEFT", 0, 0)
-    tip.text:SetPoint("TOPRIGHT", tip, "TOPRIGHT", 0, 0)
-    tip.text:SetJustifyH("LEFT")
-    tip.text:SetWordWrap(true)
-    tip:SetScript("OnHyperlinkClick", function(_, link) ns.ExtensionTipClick(link) end)
-    tip:SetScript("OnHyperlinkEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(L["EXT_PAGE_TT"], 1, 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    tip:SetScript("OnHyperlinkLeave", GameTooltip_Hide)
-    p.extTip = tip
-    -- The checks share the bottom line where both fit, else stack; the
-    -- recommendation over them; the list ends above it all.
-    function p.LayoutChecks()
-        local need = 64 + recentLabel:GetUnboundedStringWidth() + expandLabel:GetUnboundedStringWidth()
-        local stacked = need > p:GetWidth()
-        expandCheck:ClearAllPoints()
-        if stacked then
-            expandCheck:SetPoint("BOTTOMLEFT", recentCheck, "TOPLEFT", 0, 2)
-        else
-            expandCheck:SetPoint("LEFT", recentLabel, "RIGHT", 12, -1)
-        end
-        local foot = stacked and 50 or 28
-        local link = ns.ExtensionTipLink and ns.ExtensionTipLink("EasyFind_GPS", L["MAP_GPS_TIP_LINK"])
-        tip:SetShown(link ~= nil)
-        if link then
-            tip.text:SetText(L["MAP_GPS_TIP_FMT"]:format(link))
-            tip:ClearAllPoints()
-            tip:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 8, foot)
-            tip:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -8, foot)
-            local h = tip.text:GetStringHeight() or 12
-            tip:SetHeight(h)
-            foot = foot + h + 6
-        end
-        p.footH = foot
-        if panel == p then UpdatePageBar() end
-    end
-    p:HookScript("OnSizeChanged", p.LayoutChecks)
-    MapTab.ScaleChrome(p)
+    if search then search.Built(p) end
 
     return p
 end
@@ -3078,10 +1158,32 @@ function MapTab:RegisterPage(def)
     if not (def and def.id) then return end
     if not pages[def.id] then pageOrder[#pageOrder + 1] = def.id end
     pages[def.id] = def
+    Wake()
     if initialized then
         EnsureExtraTab(def.id)
         PlaceTab()
     end
+end
+
+-- The search list comes with its extension: the tab's first view from then on.
+function MapTab:SetSearch(provider)
+    search = provider
+    Wake()
+end
+
+-- For the list's own code. The panel up on a view (false: the tab's first,
+-- nil: the last shown), and whether it took.
+function MapTab.ShowView(id)
+    ShowOurPanel(id)
+    return selectedIsOurs
+end
+-- The page showing, nil on the list.
+function MapTab.ActivePage()
+    return activePage and pages[activePage] or nil
+end
+function MapTab.ShowList()
+    SelectPage(false)
+    RefreshSelectGlows()
 end
 
 -- Re-derive the directions bar (a page's content changed).
@@ -3089,13 +1191,12 @@ function MapTab:RefreshPageBar()
     UpdatePageBar()
 end
 
--- Back to the results with the current text, if the panel is up.
+-- Back to the tab's first view, if the panel is up.
 function MapTab:ShowSearchView()
     if not (panel and selectedIsOurs) then return end
     SelectPage(false)
     RefreshSelectGlows()
-    local sb = panel.searchBox
-    self:RunSearch(sb and (sb.GetTypedText and sb:GetTypedText() or sb:GetText()) or "")
+    if activePage == nil and search then search.Run() end
 end
 
 function MapTab:GetPageFrame(id)
@@ -3109,7 +1210,7 @@ end
 
 -- Open the map if needed and show a registered page.
 function MapTab:ShowPage(id)
-    if not IsMapSearchEnabled() or not pages[id] then return false end
+    if not TabEnabled() or not pages[id] then return false end
     if not initialized then self:Initialize() end
     if not WorldMapFrame or not WorldMapFrame:IsShown() then
         ns.MapSearch.OpenMap()
@@ -3126,66 +1227,16 @@ function MapTab:ShowPage(id)
     return true
 end
 
-function MapTab:Focus()
-    if not IsMapSearchEnabled() then return false end
-    if not initialized then self:Initialize() end
-    if not WorldMapFrame or not WorldMapFrame:IsShown() then
-        ns.MapSearch.OpenMap()
-        if not initialized then self:Initialize() end
-    end
-    -- If init hasn't completed (rare race), ADDON_LOADED at the bottom
-    -- consumes _pendingFocus to retry once the panel exists.
-    if not panel then
-        MapTab._pendingFocus = true
-        return false
-    end
-    ShowOurPanel(false)
-    if not selectedIsOurs then return false end
-    -- Re-apply on next frame against async tab restoration that fires
-    -- after this OnShow chain settles.
-    SafeAfter(0, function()
-        if not panel then return end
-        if not panel:IsShown() then ShowOurPanel(false) end
-        if panel.searchBox and selectedIsOurs and panel:IsShown() then
-            panel.searchBox:SetFocus()
-        end
-    end)
-    return true
+function MapTab:IsOpen()
+    return selectedIsOurs and panel and (panel.outer or panel):IsVisible() or false
 end
 
-function MapTab:OpenWithQuery(query)
-    if not IsMapSearchEnabled() then return false end
-    if not initialized then self:Initialize() end
-    if not WorldMapFrame or not WorldMapFrame:IsShown() then
-        ns.MapSearch.OpenMap()
-        if not initialized then self:Initialize() end
-    end
-    -- ADDON_LOADED replays this once the panel exists.
-    if not panel then
-        MapTab._pendingQuery = query
-        return false
-    end
-    -- Set text BEFORE invoking the tab's OnMouseUp: ShowOurPanel reads
-    -- the editbox text and runs a synchronous RunSearch, so seeding
-    -- first avoids a flash of empty / recent-searches state.
-    if panel.searchBox then
-        panel.searchBox:SetText(query or "")
-        panel.searchBox:ClearFocus()
-    end
-    ShowOurPanel(false)
-    if not selectedIsOurs then return false end
-    SafeAfter(0, function()
-        if not panel then return end
-        if not panel:IsShown() then ShowOurPanel(false) end
-        if panel.searchBox and panel:IsShown() then
-            if panel.searchBox:GetText() ~= (query or "") then
-                panel.searchBox:SetText(query or "")
-            end
-            panel.searchBox:ClearFocus()
-        end
-    end)
-    return true
+function MapTab:Close()
+    lastSelectedWasOurs = false
+    if SidePanel.frame then EasyFind.db.mapSidePanelOpen = false end
+    HideOurPanel()
 end
+
 
 -- The tab's flat side to its art's: the atlas is drawn at its own size in
 -- the middle of the tab, its art 3 of its 51 columns in (the side's sizes,
@@ -3229,7 +1280,7 @@ function PlaceTab()
         local wmf = _G["WorldMapFrame"]
         local nine = wmf and wmf.BorderFrame and wmf.BorderFrame.NineSlice
         local inset = (nine and nine:GetAlpha() < 0.01) and -4 or -12
-        -- ClassicUI Forever's own map frame: its edge is the border's.
+        -- On a replacement map the frame edge is the border.
         local openers = ns.SearchOpeners
         local replaced = openers and openers.Replacement and openers.Replacement("worldMap")
         local own = replaced and replaced.GetFrame("worldMap")
@@ -3240,8 +1291,7 @@ function PlaceTab()
             local row = own:GetHeight() / 768 * own:GetEffectiveScale() / backTab:GetEffectiveScale()
             wmf, inset = own, -(TabArtInset(backTab) + 2 * row)
         end
-        -- The pane's top under the frame's, on the screen (CUIF's frame is
-        -- scaled apart), in the tab's own units.
+        -- Compare both tops on screen, then convert to the tab's scale.
         local qTop, wTop = qmf:GetTop(), wmf and wmf:GetTop()
         if qTop and wTop then
             local drop = (qTop * qmf:GetEffectiveScale() - wTop * wmf:GetEffectiveScale()) / backTab:GetEffectiveScale()
@@ -3272,8 +1322,8 @@ function PlaceTab()
 end
 
 function MapTab:Initialize()
-    if not IsMapSearchEnabled() then
-        lastSelectedWasOurs = false
+    if not TabEnabled() then
+        self:Close()
         if initialized and tabFrame then tabFrame:Hide() end
         for _, extraTab in pairs(extraTabs) do extraTab:Hide() end
         if initialized and panel then
@@ -3286,7 +1336,11 @@ function MapTab:Initialize()
         end
         return
     end
-    if initialized then return end
+    if initialized then
+        -- The list switched off under the open panel: on to what the tab opens on now.
+        if selectedIsOurs and activePage == nil and not SearchOn() then MapTab.ShowList() end
+        return
+    end
     local qmf = _G["QuestMapFrame"]
     if not (qmf and qmf.MapLegendTab) then
         -- No quest panel with side tabs beside this map: the side panel.
@@ -3336,9 +1390,8 @@ function MapTab:Initialize()
             end)
             local function shouldRestoreEasyFindTab()
                 return lastSelectedWasOurs
-                    and not MapTab._pendingFocus
-                    and MapTab._pendingQuery == nil
-                    and IsMapSearchEnabled()
+                    and not (search and search.Pending())
+                    and TabEnabled()
                     and not (WorldMapFrame.IsMaximized and WorldMapFrame:IsMaximized())
             end
             local function restoreEasyFindTab()
@@ -3348,45 +1401,10 @@ function MapTab:Initialize()
                     ShowOurPanel()
                 end
             end
+            -- A focus or a query asked for before the map was up.
+            if search then search.MapShown() end
             -- Switch immediately so the native tab doesn't flash first;
             -- next-frame pass defends against late tab restoration.
-            if MapTab._pendingFocus then
-                MapTab._pendingFocus = nil
-                if panel then
-                    ShowOurPanel()
-                    if panel.searchBox and selectedIsOurs and panel:IsShown() then
-                        panel.searchBox:SetFocus()
-                    end
-                end
-                SafeAfter(0, function()
-                    if panel then
-                        ShowOurPanel()
-                        if panel.searchBox and selectedIsOurs and panel:IsShown() then
-                            panel.searchBox:SetFocus()
-                        end
-                    end
-                end)
-            end
-            if MapTab._pendingQuery ~= nil and not MapTab._pendingFocus then
-                local q = MapTab._pendingQuery
-                MapTab._pendingQuery = nil
-                if panel then
-                    ShowOurPanel()
-                    if panel.searchBox and panel:IsShown() then
-                        panel.searchBox:SetText(q or "")
-                        panel.searchBox:ClearFocus()
-                    end
-                end
-                SafeAfter(0, function()
-                    if panel then
-                        ShowOurPanel()
-                        if panel.searchBox and panel:IsShown() then
-                            panel.searchBox:SetText(q or "")
-                            panel.searchBox:ClearFocus()
-                        end
-                    end
-                end)
-            end
             if shouldRestoreEasyFindTab() then
                 restoreEasyFindTab()
                 SafeAfter(0, restoreEasyFindTab)
@@ -3396,14 +1414,10 @@ function MapTab:Initialize()
             if selectedIsOurs then
                 lastSelectedWasOurs = true
                 HideOurPanel()
-            elseif ReleaseMapTabMemory then
-                ReleaseMapTabMemory(true)
+            elseif search then
+                search.Release(true)
             end
-            -- Close boundary: the release above frees the session's caches
-            -- but the old two-step nudge (CollectMapGarbage) never claimed
-            -- them, so they sat in the memory meter for minutes. The shared
-            -- sweep does (mechanics in Utils.NoteSurfaceClosed).
-            Utils.NoteSurfaceClosed("mapSearch", MapShownForSweep, TrimAfterMapSearch)
+            if search then search.MapHidden() end
         end)
     end
 
@@ -3411,7 +1425,7 @@ function MapTab:Initialize()
         local function UpdateTabVisibility()
             if SidePanel.frame then SidePanel.Sync() return end
             if not tabFrame then return end
-            if not IsMapSearchEnabled() then
+            if not TabEnabled() then
                 HideOurPanel()
                 tabFrame:Hide()
                 return
@@ -3430,37 +1444,31 @@ function MapTab:Initialize()
         UpdateTabVisibility()
     end
 
-    -- "This Zone" label and contents are zone-scoped, so refresh when
-    -- the displayed map changes (right-click to zoom out, etc.).
+    -- The list's rows are the shown map's: they follow it.
     hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
         -- Not for a hovered row's turn: the rows would move under the cursor.
         if ns.MapSearch and ns.MapSearch:HoldsTurn() then return end
-        if selectedIsOurs and panel and panel:IsShown() then
-            RefreshCurrentSearch()
-        end
+        if search and selectedIsOurs and panel and panel:IsShown() then search.MapChanged() end
     end)
 
-    -- Consume any Focus() that came in before init completed.
-    if MapTab._pendingFocus then
-        MapTab._pendingFocus = nil
-        SafeAfter(0, function() MapTab:Focus() end)
-    end
-    if MapTab._pendingQuery ~= nil then
-        local q = MapTab._pendingQuery
-        MapTab._pendingQuery = nil
-        SafeAfter(0, function() MapTab:OpenWithQuery(q) end)
-    end
+    if search then search.Ready() end
 end
 
-local eventFrame = CreateFrame("Frame")
-eventFrame:RegisterEvent("ADDON_LOADED")
-eventFrame:RegisterEvent("PLAYER_LOGIN")
-eventFrame:SetScript("OnEvent", function(_, event, addonName)
-    if not IsMapSearchEnabled() then return end
-    if event == "ADDON_LOADED" and addonName == "Blizzard_WorldMap" then
-        SafeAfter(0, function() MapTab:Initialize() end)
-    elseif event == "PLAYER_LOGIN" then
-        local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Blizzard_WorldMap")
-        if isLoaded then SafeAfter(0, function() MapTab:Initialize() end) end
-    end
-end)
+-- The first page or the search list wakes the tab: set up once the world
+-- map's code is in, at login or when that loads.
+local awake
+function Wake()
+    if awake then return end
+    awake = true
+    local Loaded = C_AddOns and C_AddOns.IsAddOnLoaded
+    local function Setup() MapTab:Initialize() end
+    local eventFrame = CreateFrame("Frame")
+    eventFrame:RegisterEvent("ADDON_LOADED")
+    eventFrame:RegisterEvent("PLAYER_LOGIN")
+    eventFrame:SetScript("OnEvent", function(_, event, addonName)
+        if event == "ADDON_LOADED" and addonName ~= "Blizzard_WorldMap" then return end
+        if Loaded and Loaded("Blizzard_WorldMap") then SafeAfter(0, Setup) end
+    end)
+    -- Woken in the world (a page added late): the map may be in already.
+    if IsLoggedIn() and Loaded and Loaded("Blizzard_WorldMap") then SafeAfter(0, Setup) end
+end

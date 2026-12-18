@@ -184,10 +184,6 @@ function tests.oneSwitch_inEveryMapMenu()
         "a root row is EasyFind.db's own key")
     H.assertTrue(dropdown:find("if MapSearch and MapSearch.ResetSearchPoisCache then MapSearch.ResetSearchPoisCache() end", 1, true) ~= nil,
         "a flipped switch searches afresh, not from the query's kept rows")
-    local tab = Read("MapSearch/MapTab.lua")
-    local _, uses = tab:gsub("OwnFactionDef%(", "")
-    H.assertEq(uses, 3, "defined, the map tab's menu and the GPS search gear")
-    H.assertTrue(tab:find('rows[#rows + 1] = { text = L["FILTER_OWN_FACTION"]', 1, true) ~= nil, "the GPS window's Show rows")
     H.assertTrue(Read("Apps/Options/OptionsPanel.lua"):find('"mapOwnFaction"', 1, true) ~= nil, "the map settings reset")
 end
 

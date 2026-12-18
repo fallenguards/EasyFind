@@ -59,7 +59,7 @@ local STATE_KEYS = {
     profiles = true, profileActive = true, profileKeys = true, profileSpecs = true,
     profileExportIncl = true, profileScope = true, profileAssign = true,
     visible = true, tutorialDone = true, spotlightsDone = true, learnedStepLocks = true,
-    lastSeenVersion = true, revampedTutorialVersion = true, setupComplete = true,
+    mapTabSplitSeen = true, mapKeyOffered = true, lastSeenVersion = true, revampedTutorialVersion = true, setupComplete = true,
     uiSearchHistory = true, mapTabRecentSearches = true,
     clipboard = true, charGold = true, charRealms = true,
     nativeKeybindsImported = true, suggestedKeybindsSeeded = true, suggestedKeybindsApplied = true,

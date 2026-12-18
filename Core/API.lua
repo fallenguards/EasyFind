@@ -919,8 +919,8 @@ function API.RegisterSearchProvider(def)
     return true
 end
 
--- A provider row's spots on the map tab: the map searched for the row,
--- its spots pinned on the viewed map, else the nearest one's map (MINOR 3).
+-- Show a row's spots or areas on the world map. The optional Map Search
+-- Tab also lists the row's matches beside it (MINOR 3).
 function API.ShowPlaces(key, row)
     local p = Providers.byKey[key]
     if not (p and type(row) == "table" and ns.MapSearch and ns.MapSearch.ShowProviderPlaces) then return false end

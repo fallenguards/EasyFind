@@ -1,9 +1,4 @@
--- Our Quests and search tabs under ClassicUI Forever's classic map (Forever,
--- 2026-11-09/10): the back tab hangs off CUIF's own map frame, scaled apart
--- from the quest pane, and its drop was the two GetTop values subtracted
--- across scales: /efd maptabs measured the tab 399.8 down where the pane's
--- top is 43.8 (map scale 0.9), so both tabs sat at the map's foot. The drop
--- is taken on the screen and put back in the tab's units.
+-- The quest pane and the map can have different scales.
 local H = require("Harness")
 
 local function Drop(qTop, qs, wTop, ws, tabScale)
@@ -19,7 +14,7 @@ function tests.theDrop_isTheScreenGap_inTheTabsUnits()
 end
 
 function tests.placeTab_convertsBothTopsToTheScreen()
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
+    local f = assert(io.open("MapSearch/MapTab.lua", "rb"))
     local src = f:read("*a")
     f:close()
     H.assertTrue(src:find("(qTop * qmf:GetEffectiveScale() - wTop * wmf:GetEffectiveScale()) / backTab:GetEffectiveScale()",

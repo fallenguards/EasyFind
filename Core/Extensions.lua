@@ -223,6 +223,8 @@ local FIRST_EXTENSIONS = "4.0.0"
 local TEX = "Interface\\AddOns\\EasyFind\\textures\\"
 local CLASSICS_AND_FOREVER = { "era", "tbc", "mists", "forever" }
 local FIRST_PARTY = {
+    { addon = "EasyFind_MapSearch", project = "EasyFind: Map Search Tab and Utilities Extension",
+      copyName = "mapsearch", title = L["TUT_FEATURE_MAP"], icon = TEX .. "ext-mapsearch", blurb = L["EXT_CARD_MAP_SEARCH"] },
     { addon = "EasyFind_GPS", project = "EasyFind: GPS Navigation Extension", slug = "easyfind-gps-navigation-extension",
       name = L["APP_GPS"], bundled = { "4.0.0", "4.0.2" }, min = "1.6.0",
       title = L["APP_GPS"], icon = TEX .. "gps-icon", blurb = L["EXT_CARD_GPS"] },
@@ -405,6 +407,12 @@ end
 -- Looked at, it is not suggested again.
 function ns.ShowExtensionPage(slug)
     for _, e in ipairs(FIRST_PARTY) do
+        if e.copyName and e.copyName == slug and not e.slug then
+            -- Before a project address exists, offer the exact name to copy.
+            ns.ShowThemedDialog({ text = e.project, hasEditBox = true, readOnly = true,
+                editBoxDefault = e.project, single = true, acceptText = _G["OKAY"] or "Okay" })
+            return
+        end
         if e.slug == slug then
             SuggestState(e.addon).off = true
             ns.ShowThemedDialog({ text = e.project .. "\n" .. L["EXT_PAGE_COPY"], hasEditBox = true, readOnly = true,
@@ -459,7 +467,7 @@ end
 function ns.ExtensionCatalog()
     local yours, rest = {}, {}
     for _, e in ipairs(FIRST_PARTY) do
-        if e.slug and ns.ExtensionRunsHere(e) then
+        if (e.slug or e.copyName) and ns.ExtensionRunsHere(e) then
             local list = HostOn(e) and yours or rest
             list[#list + 1] = e
         end
@@ -482,6 +490,23 @@ end
 function ns.NoteUpgrade(from)
     if ns.CompareVersion(from, FIRST_EXTENSIONS) < 0 or #Went(from) > 0 then EasyFind.db.extensionsNoticeFrom = from end
 end
+
+-- Main marks a new installation seen. An upgrade without the tab
+-- gets its own line even when the player skipped several releases.
+-- installed(addon): the game's answer; a preview passes its own.
+local function TellMapTabSplit(installed)
+    if EasyFindDB.mapTabSplitSeen or InCombatLockdown() then return end
+    EasyFindDB.mapTabSplitSeen = true
+    if (installed or Installed)("EasyFind_MapSearch") then return end
+    for _, e in ipairs(FIRST_PARTY) do
+        if e.addon == "EasyFind_MapSearch" then
+            local link = ns.BlueChatLink(PAGE_LINK .. (e.slug or e.copyName), e.project)
+            print(ns.CHAT_LOGO .. L["MAP_EXT_MOVED"]:format(link))
+            return
+        end
+    end
+end
+ns.TellMapTabSplit = TellMapTabSplit
 
 -- installed(addon): the game's answer; a preview passes its own.
 local function TellExtensions(installed)
@@ -565,6 +590,12 @@ local function ByAddon(addon)
     for _, e in ipairs(FIRST_PARTY) do
         if e.addon == addon then return e end
     end
+end
+
+-- One of ours by its folder: its page's link box.
+function ns.ShowExtensionPageOf(addon)
+    local e = ByAddon(addon)
+    if e then ns.ShowExtensionPage(e.slug or e.copyName) end
 end
 
 -- The extensions to offer: { e, host, key } each. all: every one as if it
@@ -708,6 +739,7 @@ noticeWatch:RegisterEvent("PLAYER_LOGIN")
 noticeWatch:SetScript("OnEvent", function(self)
     self:UnregisterAllEvents()
     C_Timer.After(10, function()
+        TellMapTabSplit()
         TellExtensions()
         TellOutdated()
     end)

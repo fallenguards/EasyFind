@@ -8,7 +8,6 @@ local H = require("Harness")
 local KNOWN = {
     ["Apps/Guide/Highlight.lua"] = 7,
     ["Apps/Icons/IconPickerSearch.lua"] = 1,
-    ["MapSearch/MapTab.lua"] = 2,
     ["MapSearch/Search/Scanners.lua"] = 2,
     ["MapSearch/Zones/Breadcrumbs.lua"] = 2,
     ["Search/Results/Handlers/Spellbook.lua"] = 1,

@@ -3,6 +3,23 @@ local _, ns = ...
 local L = ns.L
 if not L then return end
 
+L["TUT_FILTERS"]                        = "Фильтры"
+L["TUT_FILTERS_DESC"]                   = "Выберите категории для поиска или введите @ для разового фильтра."
+L["TUT_ONE_KEY"]                        = "Клавиши строки поиска для всех персонажей"
+L["TUT_ONE_HINT"]                       = "Нажмите кнопку и нужные клавиши. Щелчок правой кнопкой сбрасывает выбор. Esc отменяет ввод."
+L["MAP_EXT_ENABLE"]                     = "Включить вкладку поиска по карте"
+L["MAP_EXT_ENABLE_TT"]                  = "Перезагрузите интерфейс для применения изменений. Поиск мест в основной строке работает и без вкладки."
+L["EXT_CARD_MAP_SEARCH"]                = "Поиск рядом с картой. Наведите курсор для просмотра места и щёлкните, чтобы открыть его."
+L["MAP_EXT_MOVED"]                      = "Вкладка поиска по карте EasyFind теперь входит в %s. Искать места по-прежнему можно в строке поиска."
+L["OPT_MAP_EXT_NOTE"]                   = "Настройки вкладки поиска по карте и утилит находятся на её {L:mapext}странице расширения{/L}."
+L["OPT_MAP_EXT_GET"]                    = "Нужно больше функций карты? Загляните в {L:mapext}Map Search Tab and Utilities Extension{/L}."
+L["MAP_EXT_KEY_ASK"]                    = "Открывать вкладку поиска по карте откуда угодно клавишей %s?"
+L["MAP_EXT_KEY_NOW"]                    = "Сейчас эта клавиша: %s."
+L["MAP_EXT_KEY_BUSY"]                   = "Эта клавиша уже занята."
+L["MAP_EXT_KEY_USE"]                    = "Да, %s"
+L["MAP_EXT_KEY_CHOOSE"]                 = "Своя клавиша"
+L["MAP_EXT_KEY_NONE"]                   = "Без клавиши"
+
 -- Russian translations. Omitted keys fall back to enUS.
 -- Blizzard UI labels come from `_G[KEY]` lookups and need no entries here.
 

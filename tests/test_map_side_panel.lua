@@ -31,7 +31,7 @@ local function Region(name, kind)
 end
 
 local function Load(classicMap)
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
+    local f = assert(io.open("MapSearch/MapTab.lua", "rb"))
     local src = f:read("*a"):gsub("\r\n", "\n")
     f:close()
     local s = assert(src:find("-- Classic's windowed map grows a side panel", 1, true), "the side panel block")
@@ -50,7 +50,7 @@ local function Load(classicMap)
         CreateFrame = function(_, name) return Region(name) end,
         ns = { GPS_ICON_TEX = "pin" }, Utils = { RGB = function(c) return c[1], c[2], c[3] end },
         TAB_ICON_GOLD = { 1, 0.82, 0 }, L = setmetatable({}, { __index = function(_, k) return k end }),
-        EasyFind = { db = {} }, IsMapSearchEnabled = function() return true end,
+        EasyFind = { db = {} }, TabEnabled = function() return true end,
         HideOurPanel = function() hidden = hidden + 1 end, ShowOurPanel = function() end,
         hooksecurefunc = function() end, unpack = table.unpack or unpack,
         SQUARE_BUTTON_TEXCOORDS = { LEFT = { 1, 2, 3, 4 }, RIGHT = { 2, 1, 3, 4 } },
@@ -143,7 +143,7 @@ function tests.everyCloseComesBackWhereTheClientPutIt()
 end
 
 function tests.theArtSlicesJoin()
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
+    local f = assert(io.open("MapSearch/MapTab.lua", "rb"))
     local src = f:read("*a")
     f:close()
     local W, BARS_U, EDGE_U, CAP_U = src:match("local W, BARS_U, EDGE_U, CAP_U = (%d+), (%d+), (%d+), (%d+)")

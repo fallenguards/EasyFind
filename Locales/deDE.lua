@@ -3,6 +3,23 @@ local _, ns = ...
 local L = ns.L
 if not L then return end
 
+L["TUT_FILTERS"]                        = "Filter"
+L["TUT_FILTERS_DESC"]                   = "Wähle die Suchbereiche oder grenze eine einzelne Suche mit @ ein."
+L["TUT_ONE_KEY"]                        = "Tastenkürzel für die Suchleiste für alle Charaktere"
+L["TUT_ONE_HINT"]                       = "Klicke auf die Schaltfläche und drücke die Tasten. Rechtsklick löscht die Belegung. Esc bricht ab."
+L["MAP_EXT_ENABLE"]                     = "Kartensuche-Tab aktivieren"
+L["MAP_EXT_ENABLE_TT"]                  = "Lade die Benutzeroberfläche neu. Die Suchleiste findet Orte auch bei deaktiviertem Tab."
+L["EXT_CARD_MAP_SEARCH"]                = "Suche neben der Karte. Zeige mit der Maus auf einen Ort für die Vorschau und klicke, um ihn anzuzeigen."
+L["MAP_EXT_MOVED"]                      = "Der Kartensuche-Tab von EasyFind ist jetzt in %s zu finden. Die Suchleiste findet weiterhin Orte."
+L["OPT_MAP_EXT_NOTE"]                   = "Die Einstellungen für Kartensuche-Tab und Hilfsmittel findest du auf der {L:mapext}Erweiterungsseite{/L}."
+L["OPT_MAP_EXT_GET"]                    = "Mehr Kartenfunktionen gewünscht? Sieh dir die {L:mapext}Map Search Tab and Utilities Extension{/L} an."
+L["MAP_EXT_KEY_ASK"]                    = "Den Kartensuche-Tab von überall mit %s öffnen?"
+L["MAP_EXT_KEY_NOW"]                    = "Diese Taste ist derzeit: %s."
+L["MAP_EXT_KEY_BUSY"]                   = "Diese Taste ist derzeit belegt."
+L["MAP_EXT_KEY_USE"]                    = "%s nutzen"
+L["MAP_EXT_KEY_CHOOSE"]                 = "Taste wählen"
+L["MAP_EXT_KEY_NONE"]                   = "Keine Taste"
+
 -- German translations. Any key omitted falls back to the enUS source.
 -- Many Blizzard UI labels (Mounts, Achievements, Reputation, etc.) come
 -- from `_G[KEY]` lookups in the source code and DO NOT need entries here.

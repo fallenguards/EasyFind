@@ -100,14 +100,5 @@ function tests.whatKeepCountsAsInsideKeepsTheFocus()
     box.hooks.OnEditFocusLost()
 end
 
--- The GPS extension's boxes: its own repo's test.
-function tests.theMapTabsSearchBoxReleases()
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
-    local src = f:read("*a")
-    f:close()
-    H.assertTrue(src:find("editBox:SetMaxLetters%(60%)%s+Utils%.ReleaseFocusOnOutsideClick%(editBox%)") ~= nil,
-        "the map tab's search box")
-end
-
 local pass, fail, failures = H.runSuite("FocusRelease", tests)
 return { pass = pass, fail = fail, failures = failures }

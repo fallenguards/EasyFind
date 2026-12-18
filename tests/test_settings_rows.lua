@@ -103,13 +103,71 @@ end
 
 local tests = {}
 
+-- The Map tab holds EasyFind's own map markers; the Map Search Tab's
+-- controls are its extension's, on its page.
+function tests.theMapTabHoldsTheMarkersAlone()
+    local rows, _, ns = DeclaredRows(true)
+    local L = ns.L
+    local tabs = { ["Open Map Search Tab"] = true, [L.MAP_EXT_ENABLE] = true, [L.OPT_SHOW_RECENT_SEARCHES] = true,
+        [L.OPT_RECENT_COUNT] = true, [L.MAP_SHOW_PARENTS] = true }
+    local onMap = {}
+    for _, row in ipairs(rows) do
+        H.assertFalse(tabs[row.name] == true, row.name)
+        if row.path[1] == L.OPT_TAB_MAP then onMap[#onMap + 1] = row.name end
+    end
+    H.assertEq(table.concat(onMap, " | "), table.concat({ L.OPT_BLINKING, L.OPT_AUTO_TRACK_RARES,
+        L.OPT_AUTO_TRACK_MAP_PINS, L.OPT_AUTO_CLEAR_MAP_PINS, L.OPT_MAP_WAYPOINT_ONLY, "Instance Entrances",
+        L.OPT_INSTANCE_PIN_GPS_TIP, L.OPT_RESET_SETTINGS, L.OPT_PIN_HIGHLIGHT, L.OPT_ICON_SIZE }, " | "))
+    local panel = source("Apps/Options/OptionsPanel.lua")
+    H.assertNil(panel:find("EASYFIND_MAP_FOCUS", 1, true))
+    H.assertNotNil(panel:find('IsExtensionRegistered("mapsearch")', 1, true), "the note shows with the extension only")
+    H.assertNotNil(panel:find('OpenSettings("mapsearch")', 1, true), "the note's link opens the extension's page")
+end
+
+-- Without the Map Search Tab the note says where to get it.
+function tests.withoutTheTabTheNoteLinksItsPage()
+    local panel = source("Apps/Options/OptionsPanel.lua")
+    H.assertNotNil(panel:find('hasTab and L["OPT_MAP_EXT_NOTE"] or L["OPT_MAP_EXT_GET"]', 1, true))
+    H.assertNotNil(panel:find('ns.ShowExtensionPageOf("EasyFind_MapSearch")', 1, true), "its link is the link box")
+    H.assertNotNil(panel:find('not ns.ExtensionInstalled("EasyFind_MapSearch")', 1, true), "none for one turned off")
+    H.assertNotNil(panel:find("hasTab or not EasyFind.db.hideExtensionTips", 1, true), "off with recommendations")
+    H.assertNotNil(source("Locales/enUS.lua"):find(
+        "Want more map functionality? See the {L:mapext}Map Search Tab and Utilities Extension{/L}.", 1, true))
+end
+
+-- The tip to get the GPS shows only without it, so its row does too.
+function tests.theGpsTipRowGoesWithTheGps()
+    local _, env, ns = DeclaredRows(true)
+    local tip = ns.L.OPT_INSTANCE_PIN_GPS_TIP
+    H.assertTrue(Declares(ns.SettingsRows.Rows(), tip))
+    env.EasyFind.API.HasAction = function(id, action) return id == "gps" and action == "navigate" end
+    H.assertFalse(Declares(ns.SettingsRows.Rows(), tip))
+end
+
+-- The markers reset from the Map tab, the tab's own from its extension:
+-- no key is in both lists.
+function tests.theMapsTwoResetsShareNoKey()
+    local panel = source("Apps/Options/OptionsPanel.lua")
+    local seen, shared = {}, {}
+    for key in panel:match("\nlocal MAP_RESET_KEYS = {(.-)\n}"):gmatch('"([%a_][%w_]*)"') do seen[key] = true end
+    local pins = 0
+    for key in panel:match("\nlocal MAP_PIN_RESET_KEYS = {(.-)\n}"):gmatch('"([%a_][%w_]*)"') do
+        pins = pins + 1
+        if seen[key] then shared[#shared + 1] = key end
+    end
+    H.assertEq(pins, 9)
+    H.assertEq(table.concat(shared, ", "), "")
+end
+
 function tests.theWindowsRowsAllStay()
     local rows = DeclaredRows()
     local baseline = dofile(H.ADDON_ROOT .. "/tests/fixtures/options_rows_baseline.lua")
     local used, missing = {}, {}
     for _, b in ipairs(baseline) do
-        -- Chat's, GPS's and Notes' rows are their own repos' to test.
-        if b[2] ~= "Chat" and b[2] ~= "GPS" and b[2] ~= "Notes" then
+        -- Chat's, GPS's and Notes' rows are their own repos' to test, as
+        -- the Map Search Tab's own two are.
+        local map = (b[1] == "Map" and b[3] == "Recent Count") or b[3] == "Open Map Search Tab"
+        if not map and b[2] ~= "Chat" and b[2] ~= "GPS" and b[2] ~= "Notes" then
             local found
             for i, row in ipairs(rows) do
                 if not used[i] and row.path[1] == b[1] and (row.path[2] or "") == b[2]

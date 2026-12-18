@@ -18,13 +18,11 @@ local UIParent      = UIParent
 local InCombatLockdown = InCombatLockdown
 local GetBindingKey = GetBindingKey
 
-local GOLD       = ns.GOLD_COLOR
 -- Its own size: the options window grows as its tabs fill; this stays.
 local WIZ_W, WIZ_H = 544, 436
 local TUTORIAL_IMAGE_MAX_W = 516
 local TUTORIAL_IMAGE_MAX_H = 240
 local TOGGLE_ACTION = "EASYFIND_TOGGLE_FOCUS"
-local MAP_ACTION    = "EASYFIND_MAP_FOCUS"
 
 local PANEL_BG_ALPHA = 0.97
 local TEXT_PRIM      = ns.TEXT_PRIMARY
@@ -127,25 +125,6 @@ local SEARCH_TUTORIAL_SLIDES = {
         },
     },
     {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-search-filters-hires",
-        texCoord = TutorialTexCoord(908, 420, 1024, 512),
-        w = 454, h = 210,
-        text = L["TUT_SLIDE_FILTER_MENU"],
-        -- HD Gauntlet cursor on the filter button to show how to open the menu.
-        overlay = {
-            tex = GAUNTLET_CURSOR_TEX,
-            texCoord = GAUNTLET_CURSOR_TEXCOORD,
-            size = 34,
-            ox = 362, oy = 12,
-        },
-    },
-    {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-search-quickfilters-hires",
-        texCoord = TutorialTexCoord(908, 420, 1024, 512),
-        w = 454, h = 210,
-        text = L["TUT_SLIDE_AT_PREFIX"],
-    },
-    {
         image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-search-currency-hires",
         caps = "currencies",
         texCoord = TutorialTexCoord(908, 420, 1024, 512),
@@ -238,7 +217,7 @@ local function ExtensionSlides()
     end
     local onCurseForge = {}
     for _, e in ipairs(ns.FirstPartyExtensions or {}) do
-        if e.title and e.slug and ns.ExtensionRunsHere(e) then onCurseForge[#onCurseForge + 1] = e end
+        if e.title and (e.slug or e.copyName) and ns.ExtensionRunsHere(e) then onCurseForge[#onCurseForge + 1] = e end
     end
     Paged(onCurseForge, L["TUT_EXT_INTRO"])
     local builtIn = {}
@@ -250,81 +229,25 @@ local function ExtensionSlides()
 end
 local APPS_TUTORIAL_SLIDES = ExtensionSlides()
 
-local MAP_SEARCH_TUTORIAL_SLIDES = {
+local FILTER_TUTORIAL_SLIDES = {
     {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-map-intro-hires",
+        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-search-filters-hires",
         texCoord = TutorialTexCoord(908, 420, 1024, 512),
         w = 454, h = 210,
-        text = L["TUT_MAP_INTRO_DESC"],
-        caps = "mapTabStrip",
-        -- Cursor on the map's search tab in the right-side tab strip.
+        text = L["TUT_SLIDE_FILTER_MENU"],
+        -- HD Gauntlet cursor on the filter button to show how to open the menu.
         overlay = {
             tex = GAUNTLET_CURSOR_TEX,
             texCoord = GAUNTLET_CURSOR_TEXCOORD,
-            size = 30,
-            ox = 430, oy = 206,
+            size = 34,
+            ox = 362, oy = 12,
         },
     },
     {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-map-zones-hires",
+        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-search-quickfilters-hires",
         texCoord = TutorialTexCoord(908, 420, 1024, 512),
         w = 454, h = 210,
-        text = L["TUT_MAP_TAB_DESC"],
-        -- Cursor on the Crystalsong Forest row, just left of the arrow tail.
-        overlay = {
-            tex = GAUNTLET_CURSOR_TEX,
-            texCoord = GAUNTLET_CURSOR_TEXCOORD,
-            size = 30,
-            ox = 188, oy = 88,
-        },
-    },
-    {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-map-hover-hires",
-        texCoord = TutorialTexCoord(908, 420, 1024, 512),
-        w = 454, h = 210,
-        text = L["TUT_MAP_HOVER_DESC"],
-        -- Cursor on the panel's Training Dummies row, just right of the word.
-        overlay = {
-            tex = GAUNTLET_CURSOR_TEX,
-            texCoord = GAUNTLET_CURSOR_TEXCOORD,
-            size = 30,
-            ox = 158, oy = 146,
-        },
-    },
-    {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-map-rares-hires",
-        caps = "retail",
-        texCoord = TutorialTexCoord(908, 420, 1024, 512),
-        w = 454, h = 210,
-        text = L["TUT_MAP_RARES_DESC"],
-        -- Cursor on the highlighted Ash'an rare result; the arrow ties it to
-        -- its spot on the map.
-        overlay = {
-            tex = GAUNTLET_CURSOR_TEX,
-            texCoord = GAUNTLET_CURSOR_TEXCOORD,
-            size = 30,
-            ox = 240, oy = 145,
-        },
-    },
-    {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-map-autotrack-hires",
-        caps = "retail",
-        texCoord = TutorialTexCoord(908, 420, 1024, 512),
-        w = 454, h = 210,
-        text = L["TUT_MAP_AUTOTRACK_DESC"],
-        -- Cursor on the Rares filter toggle in the cog menu.
-        overlay = {
-            tex = GAUNTLET_CURSOR_TEX,
-            texCoord = GAUNTLET_CURSOR_TEXCOORD,
-            size = 30,
-            ox = 195, oy = 176,
-        },
-    },
-    {
-        image = "Interface\\AddOns\\EasyFind\\Onboarding\\Images\\tutorial-map-gps-hires",
-        texCoord = TutorialTexCoord(908, 420, 1024, 512),
-        w = 454, h = 210,
-        text = L["TUT_MAP_GPS_DESC"],
+        text = L["TUT_SLIDE_AT_PREFIX"],
     },
 }
 
@@ -940,7 +863,7 @@ local function ExtensionCard(parent)
         end
 
         local have = e.addon and ns.ExtensionInstalled(e.addon)
-        card.slug = (e.addon and not have) and e.slug or nil
+        card.slug = (e.addon and not have) and (e.slug or e.copyName) or nil
         share.slug = have and e.slug or nil
         share:SetShown(share.slug ~= nil)
         if share.slug then
@@ -996,55 +919,6 @@ local function ExtensionCardGrid(parent)
         end
     end
     return grid
-end
-
--- The Map feature tile mirrors the world-map side tab players actually click:
--- the side-tab silhouette with the gold map pin on it, in the art the client
--- draws there (see MapSearch/MapTab.lua SIDE_TAB). Rendered at the atlas's native
--- proportions, scaled into the tile's icon slot; the glyph keeps the live tab's
--- ~22/55 glyph-to-tab height ratio and its active gold tint.
-local MAP_TAB_TILE_H = 44
-local FOREVER_TABS = ns.Caps and ns.Caps.forever
-local function BuildMapSideTabReplica(tile, anchor)
-    local silo = tile:CreateTexture(nil, "BACKGROUND")
-    silo:SetAtlas(FOREVER_TABS and "QuestLog-tab-side" or "common-sidetab", true)
-    local nw, nh = silo:GetSize()
-    local scale = (nh and nh > 0) and (MAP_TAB_TILE_H / nh) or 1
-    silo:SetSize((nw or 34) * scale, (nh or MAP_TAB_TILE_H) * scale)
-    silo:SetPoint("CENTER", anchor, "CENTER", 0, 0)
-
-    local mag = tile:CreateTexture(nil, "ARTWORK")
-    mag:SetTexture(ns.GPS_ICON_TEX)
-    mag:SetTexCoord(0, 1, 0, 1)
-    local magSize = MAP_TAB_TILE_H * 22 / 55
-    mag:SetSize(magSize, magSize)
-    mag:SetPoint("CENTER", silo, "CENTER", (FOREVER_TABS and 0 or -2) * scale, 0)
-    mag:SetVertexColor(Utils.RGB(GOLD))
-
-    -- Show the tab as selected, mirroring CreateTabFrame's setGlow(tab, true):
-    -- the same select-glow atlas, scaled with the silhouette so the halo sits
-    -- around the tab exactly as it does live.
-    local glow = tile:CreateTexture(nil, "OVERLAY")
-    glow:SetAtlas(FOREVER_TABS and "QuestLog-Tab-side-Glow-Select" or "common-sidetab-selected", true)
-    local gw, gh = glow:GetSize()
-    glow:SetSize((gw or 44) * scale, (gh or 55) * scale)
-    glow:SetPoint("CENTER", silo, "CENTER", 0, 0)
-end
-
--- Classic's map search opens from the side panel's corner button: its
--- square face and gold pin, as the map shows it.
-local function BuildMapSideToggleReplica(tile, anchor)
-    local size = MAP_TAB_TILE_H * 0.8
-    local face = tile:CreateTexture(nil, "BACKGROUND")
-    face:SetTexture("Interface\\Buttons\\UI-SquareButton-Up")
-    face:SetTexCoord(2 / 32, 29 / 32, 3 / 32, 29 / 32)
-    face:SetSize(size, size)
-    face:SetPoint("CENTER", anchor, "CENTER", 0, 0)
-    local pin = tile:CreateTexture(nil, "ARTWORK")
-    pin:SetTexture(ns.GPS_ICON_TEX)
-    pin:SetSize(size * 0.55, size * 0.55)
-    pin:SetPoint("CENTER", face, "CENTER", 0, 0)
-    pin:SetVertexColor(Utils.RGB(GOLD))
 end
 
 local function BuildSearchBarReplica(parent, w, h)
@@ -1310,16 +1184,10 @@ local function BuildPage2(parent)
         function() ShowDetail(d1) end)
     t1:SetPoint("TOPLEFT", grid, "TOPLEFT", 38, -96)
 
-    local d2 = CreateCarouselDetailView(L["TUT_FEATURE_MAP"], MAP_SEARCH_TUTORIAL_SLIDES)
-    local t2 = FeatureTile(grid, nil, nil, nil,
-        L["TUT_FEATURE_MAP"],
-        classic and L["TUT_FEATURE_MAP_DESC_CLASSIC"] or L["TUT_FEATURE_MAP_DESC"],
+    local d2 = CreateCarouselDetailView(L["TUT_FILTERS"], FILTER_TUTORIAL_SLIDES)
+    local t2 = FeatureTile(grid, nil, ns.FILTER_ARROW_TEX, nil,
+        L["TUT_FILTERS"], L["TUT_FILTERS_DESC"],
         function() ShowDetail(d2) end)
-    if classic then
-        BuildMapSideToggleReplica(t2.tile, t2.tile.icon)
-    else
-        BuildMapSideTabReplica(t2.tile, t2.tile.icon)
-    end
     t2:SetPoint("TOPRIGHT", grid, "TOPRIGHT", -38, -96)
 
     -- Anchor each lower tile to the grid so a hover scale doesn't move its sibling.
@@ -1763,7 +1631,7 @@ end
 local function BuildPage3(parent)
     local p = MakePage(parent)
 
-    local title = HeaderText(p, L["TUT_KEYBIND_HEADER"], "GameFontNormalLarge", HEADER_MAX_W)
+    local title = HeaderText(p, L["TUT_ONE_KEY"], "GameFontNormalLarge", HEADER_MAX_W)
     title:SetPoint("TOP", p, "TOP", 0, -36)
 
     local sub = BodyText(p, "")
@@ -1772,15 +1640,11 @@ local function BuildPage3(parent)
 
     local uiKb  = CreateKbWidget(p, TOGGLE_ACTION, L["TUT_KEYBIND_SEARCH_BAR"])
     uiKb.label:SetPoint("BOTTOM", uiKb.btn, "TOP", 0, 6)
-    local KB_GROUP_GAP = 44
-    local mapKb = CreateKbWidget(p, MAP_ACTION, L["TUT_KEYBIND_MAP_TAB"])
-    kbWidgets = { uiKb, mapKb }
-    uiKb.btn:SetPoint("BOTTOM", p, "CENTER", 0, KB_GROUP_GAP / 2)
-    mapKb.btn:SetPoint("TOP", uiKb.btn, "BOTTOM", 0, -KB_GROUP_GAP)
-    mapKb.label:SetPoint("BOTTOM", mapKb.btn, "TOP", 0, 6)
+    kbWidgets = { uiKb }
+    uiKb.btn:SetPoint("CENTER", p, "CENTER", 0, -10)
 
     local hint = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    hint:SetText(L["TUT_KEYBIND_CAPTURE_HINT"])
+    hint:SetText(L["TUT_ONE_HINT"])
     hint:SetTextColor(Utils.RGB(TEXT_DIM, 1))
     hint:SetPoint("BOTTOM", p, "BOTTOM", 0, 22)
     hint:SetWidth(WIZ_W - 100)

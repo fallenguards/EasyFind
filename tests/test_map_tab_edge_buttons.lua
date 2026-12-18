@@ -1,15 +1,8 @@
--- On WoW Forever our map tabs stand in a column of their own on the map's
--- right edge, where other addons put a button, a tab or a whole column of
--- them too (players' reports, 2026-12-01: a fishing addon's column of fish
--- that grows with the zone, another route addon's tab). Whatever addon it
--- is, our column takes the first stretch of the edge clear of every
--- button-sized frame past it, and follows them as they come and go. The
--- player can also Ctrl+drag the tabs as one round the map's right, top and
--- bottom edges, never off them; Ctrl+right-click puts them back.
+-- Tabs follow the free space on the map edge. Ctrl+drag moves the group.
 local H = require("Harness")
 
 local function Read(path)
-    local f = assert(io.open(H.ADDON_ROOT .. "/" .. path, "rb"))
+    local f = assert(io.open((path == "MapSearch/MapTab.lua" and "." or H.ADDON_ROOT) .. "/" .. path, "rb"))
     local src = f:read("*a"):gsub("\r\n", "\n")
     f:close()
     return src
@@ -80,7 +73,7 @@ end
 
 -- The fishing addon draws its whole column as one frame, 37 wide and 26
 -- a fish tall, past 200 in a zone of many fish; it was taken for a window
--- beside the map and our tabs covered it (2026-12-02).
+-- beside the map and our tabs covered it.
 function tests.oneTallNarrowColumn_putsOursUnderIt()
     local Place = Load({ Frame(1000, 800 - 30 - 347, 37, 347) })
     H.assertEq(Place(-28, 100), -(30 + 347) - 3)
@@ -106,7 +99,7 @@ function tests.whatIsNotAButtonPastTheEdge_takesNoRoom()
         Frame(1000, 100, 300, 700),                          -- a window beside the map
         Frame(1000, 740, 36, 36, { name = "EasyFindMapQuestsTab" }),
         Frame(1000, 740, 36, 36, { forbidden = true }),
-        Frame(1000, 740, 36, 36, { restricted = true }),   -- the game's ping pin (2026-12-02)
+        Frame(1000, 740, 36, 36, { restricted = true }),   -- the game's ping pin
     })
     H.assertEq(Place(-28, 100), -28)
 end
@@ -139,8 +132,7 @@ end
 local function Tab(st, key, sideW, sideH)
     local t = { w = sideW, h = sideH, _efSideW = sideW, _efSideH = sideH, _efArt = {} }
     local art = { key = key }
-    -- As the game: the coordinates set before stay unless reset (2026-12-02,
-    -- the art a sliver after a round trip).
+    -- SetAtlas keeps the previous coordinates unless told to reset.
     function art:SetAtlas(atlas, _, _, reset)
         self.atlas = atlas
         if reset then self.coords = nil end
@@ -229,8 +221,7 @@ function tests.ctrlDrag_slidesTheTabsDownTheMapsSide()
 end
 
 -- Round the corner: the nearest edge to the cursor takes the group, laid
--- along it with the art turned (2026-12-02: "doesnt let me drag around edge
--- to go to top/bottom instead of right side").
+-- along it with the art turned.
 function tests.ctrlDrag_takesTheTabsToTheTopAndBottom()
     local st, db, Down = LoadDrag()
     st.cx, st.cy = 1010, 750

@@ -300,7 +300,7 @@ function API.RegisterItemSources(id, fn) end
 function API.RegisterInstancePage(id, fn) end
 ---Your verdicts changed (a drop rated, the gear changed): @upgrades is built again when shown (MINOR 10).
 function API.RefreshUpgrades() end
----A provider row's spots on the map tab: the map searched for the row, its spots pinned on the viewed map, else the nearest one's map opened (MINOR 3). key: the provider's; row: the copy select got. True when shown.
+---Show the provider row's spots or areas on the world map (MINOR 3). The optional Map Search Tab also lists matches. Pass the provider key and the row select received. True when shown.
 ---@return boolean
 function API.ShowPlaces(key, row) end
 ---Opens the world map on a map, or turns the open map to it, the way the game's own open does (MINOR 11). Turn the map only through this: an addon's SetMapID marks the map as the addon's for the session, and the game refuses its own actions on every later open. In a fight the game refuses the open: false, and the turn happens as the fight ends if the map is still up.

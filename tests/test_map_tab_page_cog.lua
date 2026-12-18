@@ -1,10 +1,10 @@
 -- A page on the map search tab with a menu of its own keeps the tab's cog
 -- where it stood, and its own scroll bar starts under it: the GPS page's
--- bar ran to the top over the cog's spot and the cog was gone (2026-12-11).
+-- bar ran to the top over the cog's spot and the cog was gone.
 local H = require("Harness")
 
 local function Read(rel)
-    local f = assert(io.open(H.ADDON_ROOT .. "/" .. rel, "rb"))
+    local f = assert(io.open(rel, "rb"))
     local src = f:read("*a"):gsub("\r\n", "\n")
     f:close()
     return src
@@ -31,7 +31,8 @@ local function Load(pages)
     panel.anchor = {}
     local MapTab = {}
     local env = setmetatable({ panel = panel, pages = pages, MapTab = MapTab, pageOrder = {},
-        ns = { HideTogglePopup = function() end },
+        ns = { HideTogglePopup = function() end }, Home = function() return nil end,
+        SearchOn = function() return true end,
         CreateFrame = function() return Widget() end }, { __index = _G })
     local chunk = assert(load(src:sub(s, e) .. "\nreturn SelectPage", "=MapTab.lua pages", "t", env))
     return chunk(), panel, MapTab

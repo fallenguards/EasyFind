@@ -10,7 +10,6 @@ local H = require("Harness")
 local PLAYER_ACTIONS = {
     ["Apps/Icons/IconGrid.lua"] = { 1, "a chat link clicked: its id typed in" },
     ["Apps/Quicklists/Quicklists.lua"] = { 1, "a list picked" },
-    ["MapSearch/MapTab.lua"] = { 1, "map filters changed" },
     ["Search/Aliases.lua"] = { 1, "an alias added" },
     ["Search/Filters/AppearanceItemOptions.lua"] = { 1, "an option changed" },
     ["Search/Filters/Dropdown.lua"] = { 1, "a filter changed" },

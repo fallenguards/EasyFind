@@ -36,6 +36,7 @@ local ALLOWED = {
     ["Core/Extensions.lua|ns.CHAT_LOGO .. msg"] = { 2, "release" },
     -- An extension of ours too old for this EasyFind, a line a session until updated.
     ["Core/Extensions.lua|EXT_OUTDATED_FMT"] = { 1, "alert" },
+    ["Core/Extensions.lua|MAP_EXT_MOVED"] = { 1, "release" },
     -- The login line: an extension for an addon the player runs, else thanks;
     -- off with "Hide extension recommendations" (his picks, 2026-11-25).
     ["Core/Extensions.lua|ns.CHAT_LOGO .. line"] = { 1, "release" },

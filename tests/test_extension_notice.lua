@@ -44,6 +44,7 @@ local function Load(installed, caps)
     }
     local env = setmetatable({
         ns = ns, L = {
+            MAP_EXT_MOVED = "Moved to %s.",
             EXT_WENT_ONE_FMT = "went %s: %s.", EXT_WENT_MANY_FMT = "went %s: %s all.", EXT_GET_ONE_FMT = "get it %s.",
             EXT_SPLIT_GET_FMT = "get %s.", EXT_AND_FMT = "%s and %s",
             APP_CHAT = "Chat", APP_GPS = "GPS", APP_NOTES = "Notes",
@@ -52,7 +53,7 @@ local function Load(installed, caps)
             TUT_EXT_INTRO = "Click one for its link.", EXT_WINDOW_YOURS = "For yours.",
             EXT_OUTDATED_FMT = "%s %s is old.",
         },
-        EasyFind = { db = {} },
+        EasyFind = { db = {} }, EasyFindDB = {},
         C_AddOns = {
             DoesAddOnExist = function(name) return installed and installed[name] ~= nil or false end,
             IsAddOnLoaded = function(name) return installed and installed[name] ~= nil or false end,
@@ -65,13 +66,13 @@ local function Load(installed, caps)
         time = os.time,
         print = function(line) said[#said + 1] = line end,
     }, { __index = _G })
-    assert(load(src:sub(s, e - 1), "=Extensions.lua notice", "t", env))()
+    assert(load(src:sub(s, e - 1) .. "\nns.TryMapNotice = TellMapTabSplit", "=Extensions.lua notice", "t", env))()
     for _, x in ipairs(ns.FirstPartyExtensions) do
         if x.addon == "EasyFind_Chat" then x.slug = "easyfind-chat-extension" end
         if x.addon == "EasyFind_GPS" then x.slug = "easyfind-gps-navigation-extension" end
         if x.addon == "EasyFind_Notes" then x.slug = "easyfind-notes-extension" end
     end
-    return ns, env.EasyFind.db, said, dialogs, menus
+    return ns, env.EasyFind.db, said, dialogs, menus, env.EasyFindDB
 end
 
 local CHAT = "[EasyFind: Chat Extension](easyfind:page:easyfind-chat-extension)"
@@ -177,14 +178,38 @@ end
 -- installed ones checked, a row's click the page's address.
 -- The [Extensions] link opens the extensions window (2026-12-05: "i HATE
 -- the window-in-place in chat"): every one for this game, the player's first.
+function tests.onlyAnUpgradeMissingTheTabGetsTheNoticeOnce()
+    local ns, _, said, dialogs = Load()
+    inCombat = true
+    ns.TryMapNotice()
+    H.assertEq(#said, 0)
+    inCombat = false
+    ns.TryMapNotice()
+    ns.TryMapNotice()
+    H.assertEq(#said, 1)
+    H.assertTrue(said[1]:find("[EasyFind: Map Search Tab and Utilities Extension]", 1, true) ~= nil)
+    local key = assert(said[1]:match("easyfind:page:([%w%-]+)"))
+    ns.ShowExtensionPage(key)
+    H.assertTrue(dialogs[1].editBoxDefault ~= nil)
+    local fresh, _, welcome, _, _, db = Load()
+    local main = Read("Core/Main.lua")
+    local mark = assert(main:match("if not lastSeen then EasyFindDB.mapTabSplitSeen = true end"))
+    assert(load(mark, "=new account", "t", { EasyFindDB = db }))()
+    fresh.TryMapNotice()
+    H.assertEq(#welcome, 0)
+    local have, _, lines = Load({ EasyFind_MapSearch = true })
+    have.TryMapNotice()
+    H.assertEq(#lines, 0)
+end
+
 function tests.theExtensionsLinkListsEveryPage()
     local ns, _, _, _, windows = Load({ EasyFind_GPS = true })
     ns.ShowExtensionPages()
     local shown = windows[1]
-    H.assertEq(#shown.list, 16, "every page with a slug, on WoW Forever")
+    H.assertEq(#shown.list, 17, "the catalog on WoW Forever")
     local order = {}
     for _, e in ipairs(shown.list) do order[#order + 1] = (e.project:gsub("^EasyFind: ", ""):gsub(" Extension$", "")) end
-    H.assertEq(table.concat(order, ", "), "GPS Navigation, Notes, Chat, Questie, HandyNotes, Auctionator, "
+    H.assertEq(table.concat(order, ", "), "Map Search Tab and Utilities, GPS Navigation, Notes, Chat, Questie, HandyNotes, Auctionator, "
         .. "DungeonJournal, Classic Bestiary, Spoken, ALL THE THINGS, Pawn, TradeSkillMaster, RestedXP, AuctionMaster, "
         .. "CVar Browser, Forever Leveling BiS",
         "the order the cards show too")
@@ -194,7 +219,7 @@ function tests.theExtensionsLinkListsEveryPage()
     retail.ShowExtensionPages()
     local names = {}
     for _, e in ipairs(retailWindows[1].list) do names[#names + 1] = e.project end
-    H.assertEq(#names, 11, "retail runs no Questie, Spoken, Classic Bestiary or DungeonJournal: " .. table.concat(names, ", "))
+    H.assertEq(#names, 12, "retail runs no Questie, Spoken, Classic Bestiary or DungeonJournal: " .. table.concat(names, ", "))
 end
 
 -- Never a menu at the cursor for these again: the window holds any number.
@@ -235,6 +260,17 @@ function tests.aPageLinkGivesTheAddressToCopy()
     H.assertTrue(dialogs[1].readOnly and dialogs[1].single)
 end
 
+-- By its folder: the name to copy before a project address exists.
+function tests.aPageOpensByItsFolder()
+    local ns, _, _, dialogs = Load()
+    ns.ShowExtensionPageOf("EasyFind_MapSearch")
+    H.assertEq(dialogs[1].editBoxDefault, "EasyFind: Map Search Tab and Utilities Extension")
+    ns.ShowExtensionPageOf("EasyFind_GPS")
+    H.assertEq(dialogs[2].editBoxDefault, "https://www.curseforge.com/wow/addons/easyfind-gps-navigation-extension")
+    ns.ShowExtensionPageOf("EasyFind_Nothing")
+    H.assertEq(#dialogs, 2)
+end
+
 -- Main.lua hands the notice the version left, and page links to it.
 function tests.mainWiresIt()
     local main = Read("Core/Main.lua")
@@ -266,14 +302,7 @@ function tests.aRecommendationLinksThePage_untilHiddenOrInstalled()
     H.assertNil(had.ExtensionTipLink("EasyFind_GPS", "x"), "the player has it")
 end
 
--- The map tab's line over its footer checks, and the setting in both the
--- options window and the search bar's settings rows.
-function tests.theMapTabRecommendsGPS_andTheSettingHidesIt()
-    local map = Read("MapSearch/MapTab.lua")
-    H.assertTrue(map:find('ns.ExtensionTipLink("EasyFind_GPS", L["MAP_GPS_TIP_LINK"])', 1, true) ~= nil, "the GPS recommendation")
-    H.assertTrue(map:find('local tip = CreateFrame("Frame", nil, p)\n    tip:Hide()', 1, true) ~= nil, "hidden until laid out")
-    H.assertTrue(map:find('tip:SetScript("OnHyperlinkClick", function(_, link) ns.ExtensionTipClick(link) end)', 1, true) ~= nil)
-    H.assertTrue(map:find("foot = foot + h + 6", 1, true) ~= nil, "the list ends above it")
+function tests.theRecommendationSettingIsInTheWindowAndSearch()
     local opts, rows = Read("Apps/Options/OptionsPanel.lua"), Read("Core/SettingsRows.lua")
     H.assertTrue(opts:find('CreateCheckbox(sec3, "HideExtTips", L["OPT_HIDE_EXT_TIPS"])', 1, true) ~= nil, "in General")
     H.assertTrue(opts:find("optionsFrame.extTipsCheckbox:SetChecked(EasyFind.db.hideExtensionTips == true)", 1, true) ~= nil, "kept in step")

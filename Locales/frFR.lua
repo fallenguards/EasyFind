@@ -3,6 +3,23 @@ local _, ns = ...
 local L = ns.L
 if not L then return end
 
+L["TUT_FILTERS"]                        = "Filtres"
+L["TUT_FILTERS_DESC"]                   = "Choisissez les catégories à rechercher ou tapez @ pour limiter une seule recherche."
+L["TUT_ONE_KEY"]                        = "Raccourci de la barre de recherche pour tous les personnages"
+L["TUT_ONE_HINT"]                       = "Cliquez sur le bouton et appuyez sur les touches. Clic droit pour effacer. Échap pour annuler."
+L["MAP_EXT_ENABLE"]                     = "Activer l'onglet Recherche de carte"
+L["MAP_EXT_ENABLE_TT"]                  = "Rechargez l'interface pour appliquer ce changement. La barre de recherche trouve les lieux même sans cet onglet."
+L["EXT_CARD_MAP_SEARCH"]                = "Cherchez à côté de la carte. Survolez un lieu pour un aperçu et cliquez pour l'afficher."
+L["MAP_EXT_MOVED"]                      = "L'onglet Recherche de carte d'EasyFind fait désormais partie de %s. La barre de recherche trouve toujours les lieux."
+L["OPT_MAP_EXT_NOTE"]                   = "Les réglages de l'onglet Recherche de carte et utilitaires se trouvent sur sa {L:mapext}page d'extension{/L}."
+L["OPT_MAP_EXT_GET"]                    = "Envie de plus de fonctions de carte ? Voyez la {L:mapext}Map Search Tab and Utilities Extension{/L}."
+L["MAP_EXT_KEY_ASK"]                    = "Ouvrir l'onglet Recherche de carte de n'importe où avec %s ?"
+L["MAP_EXT_KEY_NOW"]                    = "Cette touche sert actuellement à : %s."
+L["MAP_EXT_KEY_BUSY"]                   = "Cette touche est déjà utilisée."
+L["MAP_EXT_KEY_USE"]                    = "Utiliser %s"
+L["MAP_EXT_KEY_CHOOSE"]                 = "Autre touche"
+L["MAP_EXT_KEY_NONE"]                   = "Aucune touche"
+
 -- French translations. Any key omitted falls back to the enUS source.
 -- Blizzard UI labels come from `_G[KEY]` lookups and need no entries here.
 

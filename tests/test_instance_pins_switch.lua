@@ -21,23 +21,12 @@ function tests.thePinsRead_theSetting()
     H.assertTrue(Read("Core/Main.lua"):find("foreverInstancePins = true,", 1, true) ~= nil, "on by default")
 end
 
-function tests.theWindowAndTheBar_bothShowIt()
+-- The extension exercises both switches and the redraw from its settings page.
+function tests.resetRestoresAndRedrawsInstancePins()
     local panel = Read("Apps/Options/OptionsPanel.lua")
-    H.assertTrue(panel:find('CreateCheckbox(mapIconSettings, "InstancePins", ns.InstancePinsLabel()', 1, true) ~= nil)
-    H.assertTrue(panel:find("optionsFrame.instancePinsCheckbox:SetChecked(EasyFind.db.foreverInstancePins ~= false)", 1, true) ~= nil,
-        "follows a change made on the bar")
-    H.assertTrue(panel:find('"mapWaypointOnly", "foreverInstancePins",', 1, true) ~= nil, "the map's reset puts it back")
-    local rows = Read("Core/SettingsRows.lua")
-    H.assertTrue(rows:find("Check(ns.InstancePinsLabel(), nil,", 1, true) ~= nil)
-end
-
-function tests.aChange_redrawsTheMapsIcons()
-    local panel = Read("Apps/Options/OptionsPanel.lua")
-    local s = assert(panel:find('CreateCheckbox(mapIconSettings, "InstancePins"', 1, true))
-    H.assertTrue(panel:find("ns.RefreshInstancePins()", s, true) ~= nil)
-    H.assertTrue(Read("Core/SettingsRows.lua"):find("ns.RefreshInstancePins()", 1, true) ~= nil)
-    H.assertTrue(Read("Core/Main.lua"):find("if ns.RefreshInstancePins then ns.RefreshInstancePins() end", 1, true) ~= nil,
-        "and after a reset")
+    H.assertTrue(panel:find('"mapWaypointOnly", "foreverInstancePins", "instancePinGpsTip",', 1, true) ~= nil)
+    H.assertTrue(Read("Core/Main.lua"):find("if ns.RefreshInstancePins then ns.RefreshInstancePins() end", 1, true) ~= nil)
+    H.assertTrue(Read("Core/Main.lua"):find("instancePinGpsTip = true,", 1, true) ~= nil)
 end
 
 -- The icon's tooltip says what a click does: with no GPS loaded a click
@@ -78,14 +67,6 @@ function tests.theTooltip_saysWhatAClickDoes()
     H.assertEq(Tooltip(false, false, true), "Shadowfang Keep | Dungeon | INSTANCE_PIN_WAYPOINT_TT", "the tip turned off")
     H.assertEq(Tooltip(true, false), "Shadowfang Keep | Dungeon | INSTANCE_PIN_WAYPOINT_TT",
         "the GPS there but map clicks set to a waypoint: no tip to get it")
-end
-
-function tests.theTip_hasItsSwitch_inTheWindowAndTheBar()
-    H.assertTrue(Read("Core/Main.lua"):find("instancePinGpsTip = true,", 1, true) ~= nil, "on by default")
-    local panel = Read("Apps/Options/OptionsPanel.lua")
-    H.assertTrue(panel:find('CreateCheckbox(mapIconSettings, "InstancePinGpsTip", L["OPT_INSTANCE_PIN_GPS_TIP"]', 1, true) ~= nil)
-    H.assertTrue(panel:find('"foreverInstancePins", "instancePinGpsTip",', 1, true) ~= nil, "the map's reset puts it back")
-    H.assertTrue(Read("Core/SettingsRows.lua"):find('Check(L["OPT_INSTANCE_PIN_GPS_TIP"], nil,', 1, true) ~= nil)
 end
 
 local pass, fail, failures = H.runSuite("InstancePinsSwitch", tests)

@@ -1,7 +1,4 @@
--- The tutorial's slides: every picture a slide names ships tracked in
--- Onboarding/Images, the map tab's rares slides show on retail alone (the
--- other clients track no rares from the map tab), and the map tab deck
--- ends on the GPS extension.
+-- The tutorial pictures and extension cards.
 local H = require("Harness")
 
 local function Read(rel)
@@ -38,31 +35,23 @@ function tests.everySlidePicture_shipsTracked()
     end
     p:close()
     local slides = Slides(Read(WIZARD))
-    H.assertTrue(#slides > 15, "the slides read: " .. #slides)
+    H.assertTrue(#slides == 15, "the slides read: " .. #slides)
     for _, s in ipairs(slides) do
         H.assertTrue(tracked[s.image], s.image .. " is not a tracked file in Onboarding/Images")
     end
 end
 
-function tests.theRaresSlides_showOnRetailAlone()
-    local seen = 0
-    for _, s in ipairs(Slides(Read(WIZARD))) do
-        if s.text == "TUT_MAP_RARES_DESC" or s.text == "TUT_MAP_AUTOTRACK_DESC" then
-            seen = seen + 1
-            H.assertEq(s.caps, "retail", s.text)
-        end
-    end
-    H.assertEq(seen, 2)
-end
-
-function tests.theMapTabDeck_endsOnTheGPSExtension()
+function tests.filtersHaveTheirOwnTile_andTheTabIsAnExtension()
     local src = Read(WIZARD)
-    local deck = assert(src:match("local MAP_SEARCH_TUTORIAL_SLIDES = {\n(.-)\n}\n"))
+    local deck = assert(src:match("local FILTER_TUTORIAL_SLIDES = {\n(.-)\n}\n"))
     local slides = Slides("\n" .. deck)
-    local last = slides[#slides]
-    H.assertEq(last.text, "TUT_MAP_GPS_DESC")
-    H.assertEq(last.image, "tutorial-map-gps-hires")
-    H.assertNil(last.caps, "every client")
+    H.assertEq(#slides, 2)
+    H.assertEq(slides[1].text, "TUT_SLIDE_FILTER_MENU")
+    H.assertEq(slides[2].text, "TUT_SLIDE_AT_PREFIX")
+    H.assertNil(src:find("EASYFIND_MAP_FOCUS", 1, true))
+    H.assertNil(src:find("tutorial-map-", 1, true))
+    H.assertTrue(src:find("kbWidgets = { uiKb }", 1, true) ~= nil)
+    H.assertTrue(Read("Core/Extensions.lua"):find('addon = "EasyFind_MapSearch"', 1, true) ~= nil)
 end
 
 -- The Extensions deck draws a card per extension of ours on CurseForge:

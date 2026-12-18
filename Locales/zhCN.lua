@@ -3,6 +3,23 @@ local _, ns = ...
 local L = ns.L
 if not L then return end
 
+L["TUT_FILTERS"]                        = "筛选"
+L["TUT_FILTERS_DESC"]                   = "选择搜索的类别，或输入 @ 只筛选本次搜索。"
+L["TUT_ONE_KEY"]                        = "为所有角色设置搜索栏快捷键"
+L["TUT_ONE_HINT"]                       = "点击按钮后按下快捷键。右键清除，按 Esc 取消。"
+L["MAP_EXT_ENABLE"]                     = "启用地图搜索标签"
+L["MAP_EXT_ENABLE_TT"]                  = "重新加载界面后生效。关闭标签后，仍可在主搜索栏查找地点。"
+L["EXT_CARD_MAP_SEARCH"]                = "在地图旁搜索。悬停预览位置，点击查看该地点。"
+L["MAP_EXT_MOVED"]                      = "EasyFind 的地图搜索标签已移至 %s。你仍可在搜索栏查找地点。"
+L["OPT_MAP_EXT_NOTE"]                   = "地图搜索标签和实用工具的设置请见其{L:mapext}扩展页面{/L}。"
+L["OPT_MAP_EXT_GET"]                    = "想要更多地图功能？请看 {L:mapext}Map Search Tab and Utilities Extension{/L}。"
+L["MAP_EXT_KEY_ASK"]                    = "要用 %s 随时打开地图搜索标签吗？"
+L["MAP_EXT_KEY_NOW"]                    = "该按键目前用于：%s。"
+L["MAP_EXT_KEY_BUSY"]                   = "该按键已被占用。"
+L["MAP_EXT_KEY_USE"]                    = "使用 %s"
+L["MAP_EXT_KEY_CHOOSE"]                 = "选择按键"
+L["MAP_EXT_KEY_NONE"]                   = "不设按键"
+
 -- Simplified Chinese translations. Omitted keys fall back to enUS.
 -- Blizzard UI labels come from `_G[KEY]` lookups and need no entries here.
 

@@ -194,6 +194,7 @@ local function setupWoWGlobals(env, clock)
     end
 
     env.InCombatLockdown = function() return false end
+    env.IsLoggedIn = function() return false end
     env.IsKeyDown = function() return false end
     env.IsShiftKeyDown = function() return false end
     env.IsControlKeyDown = function() return false end

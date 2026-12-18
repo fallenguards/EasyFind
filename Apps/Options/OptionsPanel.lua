@@ -106,11 +106,16 @@ local UI_RESET_KEYS = {
 
 -- Restored from ns.DB_DEFAULTS so the reset can never drift from the
 -- first-run defaults (a duplicated copy here once re-enabled auto-track).
+-- The Map Search Tab's own, reset from its extension page.
 local MAP_RESET_KEYS = {
+    "globalSearchFilters", "localSearchFilters", "mapTabFilters", "mapOwnFaction", "mapTabShowRecent",
+    "mapTabAutoExpand", "mapTabAutocomplete", "mapTabShowParents", "mapTabRecentCount", "mapTabFontSize",
+}
+
+-- EasyFind's map markers, reset from the Map tab.
+local MAP_PIN_RESET_KEYS = {
     "iconScale", "mapPinStyle", "blinkingPins", "autoPinClear", "mapWaypointOnly", "foreverInstancePins", "instancePinGpsTip",
-    "autoTrackPins", "globalSearchFilters", "localSearchFilters",
-    "mapTabFilters", "mapOwnFaction", "alwaysShowRares", "mapTabShowRecent",
-    "mapTabAutoExpand", "mapTabShowParents", "mapTabRecentCount", "mapTabFontSize",
+    "autoTrackPins", "alwaysShowRares",
 }
 
 local UI_POSITION_KEYS = {
@@ -177,8 +182,6 @@ local function SyncOptionControls()
     if optionsFrame.resultRowsRow then optionsFrame.resultRowsRow:SetValue(EasyFind.db.uiResultsRows or 6) end
     if optionsFrame.SetWowheadSelection then optionsFrame.SetWowheadSelection(EasyFind.db.wowheadLocale or "auto") end
     if optionsFrame.searchOpacityRow then optionsFrame.searchOpacityRow:SetValue(mfloor((EasyFind.db.searchWindowOpacity or ns.SEARCH_WINDOW_ALPHA) * 100 + 0.5)) end
-    if optionsFrame.mapIconPresetRow then optionsFrame.mapIconPresetRow:SetValue(EasyFind.db.iconScale or 0.8) end
-    if optionsFrame.recentCountStepper then optionsFrame.recentCountStepper:SetValue(EasyFind.db.mapTabRecentCount or 3) end
 
     if optionsFrame.visibilityModeRow then optionsFrame.visibilityModeRow:SetValue(GetVisibilityModeValue()) end
     if optionsFrame.lockPositionCheckbox then optionsFrame.lockPositionCheckbox:SetChecked(EasyFind.db.lockPosition or false) end
@@ -197,11 +200,11 @@ local function SyncOptionControls()
     if optionsFrame.minimapBtnCheckbox then optionsFrame.minimapBtnCheckbox:SetChecked(EasyFind.db.showMinimapButton ~= false) end
     if optionsFrame.updateNotifyCheckbox then optionsFrame.updateNotifyCheckbox:SetChecked(EasyFind.db.updateNotify ~= false) end
     if optionsFrame.extTipsCheckbox then optionsFrame.extTipsCheckbox:SetChecked(EasyFind.db.hideExtensionTips == true) end
-    if optionsFrame.rareTrackCheckbox then optionsFrame.rareTrackCheckbox:SetChecked(EasyFind.db.alwaysShowRares or false) end
+    if optionsFrame.PlaceMapNote then optionsFrame.PlaceMapNote() end
 
-    if optionsFrame.mapTabShowRecentCheckbox then optionsFrame.mapTabShowRecentCheckbox:SetChecked(EasyFind.db.mapTabShowRecent ~= false) end
-    if optionsFrame.UpdateRecentCountEnabled then optionsFrame.UpdateRecentCountEnabled() end
+    if optionsFrame.mapIconPresetRow then optionsFrame.mapIconPresetRow:SetValue(EasyFind.db.iconScale or 0.8) end
     if optionsFrame.mapPinStyleRow then optionsFrame.mapPinStyleRow:SetValue(EasyFind.db.mapPinStyle or "glow") end
+    if optionsFrame.rareTrackCheckbox then optionsFrame.rareTrackCheckbox:SetChecked(EasyFind.db.alwaysShowRares or false) end
     if optionsFrame.blinkingPinsCheckbox then optionsFrame.blinkingPinsCheckbox:SetChecked(EasyFind.db.blinkingPins or false) end
     if optionsFrame.autoTrackPinsCheckbox then optionsFrame.autoTrackPinsCheckbox:SetChecked(EasyFind.db.autoTrackPins ~= false) end
     if optionsFrame.autoPinClearCheckbox then optionsFrame.autoPinClearCheckbox:SetChecked(EasyFind.db.autoPinClear ~= false) end
@@ -210,7 +213,6 @@ local function SyncOptionControls()
     if optionsFrame.instancePinGpsTipCheckbox then
         optionsFrame.instancePinGpsTipCheckbox:SetChecked(EasyFind.db.instancePinGpsTip ~= false)
     end
-    if optionsFrame.UpdateMapToggleVisual then optionsFrame.UpdateMapToggleVisual() end
 
     if optionsFrame.RetintIndicatorPreviews then optionsFrame.RetintIndicatorPreviews() end
     if optionsFrame.fontBtnText then optionsFrame.fontBtnText:SetText(EasyFind.db.font or (_G["DEFAULT"] or "Default")) end
@@ -229,7 +231,6 @@ local function SyncOptionControls()
     -- version must never shadow what the player actually set here.
     if optionsFrame.toggleFocusBtn then optionsFrame.toggleFocusBtn:SetText(EasyFind:GetAccountKeybind("EASYFIND_TOGGLE_FOCUS") or (_G["NOT_BOUND"] or "Not Bound")) end
     if optionsFrame.focusBarBtn then optionsFrame.focusBarBtn:SetText(EasyFind:GetAccountKeybind("EASYFIND_FOCUS_BAR") or (_G["NOT_BOUND"] or "Not Bound")) end
-    if optionsFrame.mapFocusBtn then optionsFrame.mapFocusBtn:SetText(EasyFind:GetAccountKeybind("EASYFIND_MAP_FOCUS") or (_G["NOT_BOUND"] or "Not Bound")) end
     if optionsFrame.clearBtn then optionsFrame.clearBtn:SetText(EasyFind:GetAccountKeybind("EASYFIND_CLEAR") or (_G["NOT_BOUND"] or "Not Bound")) end
 end
 
@@ -1431,44 +1432,6 @@ local function CreateStepperRow(parent, labelText, minVal, maxVal, getter, sette
     return row
 end
 
-local function SetControlsEnabled(controls, enabled)
-    for _, ctrl in ipairs(controls) do
-        local objType = ctrl.GetObjectType and ctrl:GetObjectType()
-        if objType == "CheckButton" then
-            if enabled then ctrl:Enable() else ctrl:Disable() end
-            if ctrl.Text then
-                local r, g, b = enabled and 1.0 or DISABLED_TEXT[1], enabled and 1.0 or DISABLED_TEXT[2], enabled and 1.0 or DISABLED_TEXT[3]
-                ctrl.Text:SetTextColor(r, g, b)
-            end
-            if ctrl.RefreshVisual then ctrl:RefreshVisual() end
-        elseif objType == "Slider" then
-            if enabled then ctrl:Enable() else ctrl:Disable() end
-            if ctrl.Text then
-                ctrl.Text:SetTextColor(enabled and NORMAL_TEXT[1] or DISABLED_TEXT[1], enabled and NORMAL_TEXT[2] or DISABLED_TEXT[2], enabled and NORMAL_TEXT[3] or DISABLED_TEXT[3])
-            end
-            if ctrl.Low then ctrl.Low:SetTextColor(enabled and 0.7 or 0.4, enabled and 0.7 or 0.4, enabled and 0.7 or 0.4) end
-            if ctrl.High then ctrl.High:SetTextColor(enabled and 0.7 or 0.4, enabled and 0.7 or 0.4, enabled and 0.7 or 0.4) end
-            if ctrl.valueText then ctrl.valueText:SetTextColor(enabled and 1.0 or 0.4, enabled and 1.0 or 0.4, enabled and 1.0 or 0.4) end
-            if ctrl.inputBox then
-                if enabled then ctrl.inputBox:Enable(); ctrl.inputBox:SetTextColor(1, 1, 1)
-                else ctrl.inputBox:Disable(); ctrl.inputBox:SetTextColor(0.4, 0.4, 0.4) end
-            end
-            if ctrl.suffixLabel then ctrl.suffixLabel:SetTextColor(enabled and 1 or 0.4, enabled and 1 or 0.4, enabled and 1 or 0.4) end
-            if ctrl.resetBtn then
-                if enabled then ctrl.resetBtn:Enable() else ctrl.resetBtn:Disable() end
-            end
-        elseif objType == "Button" then
-            if enabled then ctrl:Enable() else ctrl:Disable() end
-        elseif objType == "Frame" then
-            if ctrl.SetGroupEnabled then
-                ctrl:SetGroupEnabled(enabled)
-            else
-                ctrl:SetAlpha(enabled and 1.0 or 0.35)
-            end
-        end
-    end
-end
-
 -- Per-tab builders, split out of Options:Initialize: Lua caps any single
 -- function at 200 local variables and the one-piece builder crossed the
 -- limit. Each tab now owns its function (and local budget); the pieces
@@ -1541,9 +1504,6 @@ local function BuildHomeTab(ctx)
             setbind = function()
                 if ctx.bindsTabIndex then SwitchToTab(ctx.bindsTabIndex) end
                 FlashBindButton()
-            end,
-            maptab = function()
-                if ns.MapTab and ns.MapTab.Focus then ns.MapTab:Focus() end
             end,
             tutorial = OpenTutorialWizard,
         },
@@ -1642,6 +1602,7 @@ local function BuildGeneralBindsTab(ctx)
     extTipsCheckbox:SetScript("OnClick", function(self)
         EasyFind.db.hideExtensionTips = self:GetChecked() or nil
         if ns.MapTab and ns.MapTab.RefreshExtensionTip then ns.MapTab.RefreshExtensionTip() end
+        if optionsFrame.PlaceMapNote then optionsFrame.PlaceMapNote() end
     end)
     optionsFrame.extTipsCheckbox = extTipsCheckbox
 
@@ -2032,14 +1993,12 @@ local function BuildGeneralBindsTab(ctx)
         { label = L["OPT_KEYBIND_TOGGLE_SEARCH"], action = "EASYFIND_TOGGLE_FOCUS" },
         { label = L["OPT_KEYBIND_FOCUS_BAR"],     action = "EASYFIND_FOCUS_BAR",
           needsAlwaysShow = true },
-        { label = L["OPT_KEYBIND_OPEN_MAP_TAB"],  action = "EASYFIND_MAP_FOCUS" },
         { label = L["OPT_KEYBIND_CLEAR_ALL"],     action = "EASYFIND_CLEAR" },
     }
 
     local keybindTooltips = {
         EASYFIND_TOGGLE_FOCUS = { L["OPT_KEYBIND_TOGGLE_SEARCH"], L["OPT_KB_TOGGLE_TT_DESC"] },
         EASYFIND_FOCUS_BAR    = { L["OPT_KEYBIND_FOCUS_BAR"],     L["OPT_KB_FOCUS_TT_DESC"] },
-        EASYFIND_MAP_FOCUS    = { L["OPT_KEYBIND_OPEN_MAP_TAB"],  L["OPT_KB_MAP_TT_DESC"] },
         EASYFIND_CLEAR        = { L["OPT_KEYBIND_CLEAR_ALL"],     L["OPT_KB_CLEAR_TT_DESC"] },
     }
 
@@ -2104,7 +2063,6 @@ local function BuildGeneralBindsTab(ctx)
     end
     optionsFrame.toggleFocusBtn = keybindButtons["EASYFIND_TOGGLE_FOCUS"]
     optionsFrame.focusBarBtn    = keybindButtons["EASYFIND_FOCUS_BAR"]
-    optionsFrame.mapFocusBtn    = keybindButtons["EASYFIND_MAP_FOCUS"]
     optionsFrame.clearBtn       = keybindButtons["EASYFIND_CLEAR"]
 
     -- Focus-only bind is meaningful only while the bar is persistently
@@ -2745,151 +2703,74 @@ local function BuildSearchTab(ctx)
 
 end
 
+-- EasyFind's own map markers: a place picked in the bar pins the map with
+-- or without the Map Search Tab.
 local function BuildMapTab(ctx)
-    local CreateTab, FRAME_W, COL_LEFT = ctx.CreateTab, ctx.FRAME_W, ctx.COL_LEFT
-    local RESET_BTN_W = ctx.RESET_BTN_W
+    local CreateTab, FRAME_W, RESET_BTN_W = ctx.CreateTab, ctx.FRAME_W, ctx.RESET_BTN_W
     local sec2 = CreateTab(L["OPT_TAB_MAP"])
-
-    local mapEnableCheckbox = CreateCheckbox(sec2, "EnableMap", L["OPT_ENABLE_MAP_MODULE"],
-        L["OPT_ENABLE_MAP_TT"],
-        false, 222)
-    mapEnableCheckbox:SetPoint("TOPLEFT", sec2, "TOPLEFT", COL_LEFT, -6)
-    mapEnableCheckbox:SetChecked(EasyFind.db.enableMapSearch ~= false)
-
-    local mapControls = {}
-    local function UpdateMapToggleVisual()
-        local enabled = EasyFind.db.enableMapSearch ~= false
-        mapEnableCheckbox:SetChecked(enabled)
-        SetControlsEnabled(mapControls, enabled)
-        if optionsFrame.UpdateRecentCountEnabled then optionsFrame.UpdateRecentCountEnabled() end
-    end
-    optionsFrame.UpdateMapToggleVisual = UpdateMapToggleVisual
-
-    -- Off waits for the disable prompt's yes.
-    mapEnableCheckbox:SetScript("OnClick", function(self)
-        local on = self:GetChecked() and true or false
-        ns.SettingsRows.SetMapEnabled(on)
-        if not on then self:SetChecked(true) end
-    end)
-
-    local mapSep = sec2:CreateTexture(nil, "ARTWORK")
-    mapSep:SetPoint("TOPLEFT", sec2, "TOPLEFT", 6, -40)
-    mapSep:SetPoint("RIGHT", sec2, "RIGHT", -6, 0)
-    mapSep:SetHeight(1)
-    -- Gold reads fine on dark fills only; light themes use their own
-    -- separator tone.
-    local function RestyleMapSep()
-        local theme = Look().theme
-        local sep = theme and theme.lightTheme and theme.separatorColor
-        if sep then
-            mapSep:SetColorTexture(sep[1], sep[2], sep[3], 0.8)
-        else
-            mapSep:SetColorTexture(0.8, 0.65, 0.0, 0.6)
-        end
-    end
-    RestyleMapSep()
-    optionsFrame.RestyleMapSep = RestyleMapSep
-
     local GROUP_W = FRAME_W - 16
     local ROW_H = 28
 
-    local mapTabLabel = sec2:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontNormalSmall)
-    mapTabLabel:SetPoint("TOPLEFT", sec2, "TOPLEFT", 8, -48)
-    mapTabLabel:SetText(L["OPT_MAP_TAB_SECTION"])
-    mapTabLabel:SetTextColor(Utils.RGB(SECTION_TITLE_TEXT, 1))
-
-    local mapTabSettings = CreateSettingsGroup(sec2, GROUP_W, ROW_H * 4 + 8)
-    mapTabSettings:SetPoint("TOPLEFT", mapTabLabel, "BOTTOMLEFT", 0, -3)
-    optionsFrame.mapTabSettings = mapTabSettings
-
-    local mapTabShowRecentCheckbox = CreateCheckbox(mapTabSettings, "MapTabShowRecent", L["OPT_SHOW_RECENT_SEARCHES"],
-        L["OPT_SHOW_RECENT_TT"], false, GROUP_W)
-    mapTabShowRecentCheckbox:SetPoint("TOPLEFT", mapTabSettings, "TOPLEFT", 0, -4)
-    mapTabShowRecentCheckbox:SetChecked(EasyFind.db.mapTabShowRecent ~= false)
-    optionsFrame.mapTabShowRecentCheckbox = mapTabShowRecentCheckbox
-
-    local recentCountStepper = CreateStepperRow(mapTabSettings, L["OPT_RECENT_COUNT"], 1, 10,
-        function() return EasyFind.db.mapTabRecentCount or 3 end,
-        function(value)
-            EasyFind.db.mapTabRecentCount = value
-            local list = EasyFind.db.mapTabRecentSearches
-            if list then
-                while #list > value do table.remove(list) end
-            end
-            if ns.MapTab and ns.MapTab.RefreshIfOpen then ns.MapTab:RefreshIfOpen() end
-        end,
-        L["OPT_RECENT_COUNT_TT"], GROUP_W)
-    recentCountStepper:SetPoint("TOPLEFT", mapTabShowRecentCheckbox, "BOTTOMLEFT", 0, 0)
-    optionsFrame.recentCountStepper = recentCountStepper
-
-    local mapAutocompleteCheckbox = CreateCheckbox(mapTabSettings, "MapTabAutocomplete",
-        L["OPT_INLINE_AUTOCOMPLETE"], L["OPT_INLINE_AUTOCOMPLETE_TT"], false, GROUP_W)
-    mapAutocompleteCheckbox:SetPoint("TOPLEFT", recentCountStepper, "BOTTOMLEFT", 0, 0)
-    mapAutocompleteCheckbox:SetChecked(EasyFind.db.mapTabAutocomplete ~= false)
-    mapAutocompleteCheckbox:SetScript("OnClick", function(self)
-        EasyFind.db.mapTabAutocomplete = self:GetChecked() and true or false
-        if self.RefreshVisual then self:RefreshVisual() end
-        if not EasyFind.db.mapTabAutocomplete then
-            local box = ns.MapTab and ns.MapTab.searchBox
-            if box and box.StripAutocomplete then box:StripAutocomplete() end
-        end
+    local resetMapBtn = CreateModernButton(sec2)
+    resetMapBtn:SetSize(RESET_BTN_W, 20)
+    resetMapBtn:SetPoint("TOPRIGHT", sec2, "TOPRIGHT", -8, -8)
+    resetMapBtn:SetText(L["OPT_RESET_SETTINGS"])
+    resetMapBtn:SetScript("OnClick", function()
+        ShowResetConfirm(L["POPUP_RESET_EXTENSION"]:format(L["OPT_TAB_MAP"]), function() Options:DoResetMapPins() end)
     end)
-    optionsFrame.mapAutocompleteCheckbox = mapAutocompleteCheckbox
-
-    local mapShowParentsCheckbox = CreateCheckbox(mapTabSettings, "MapTabShowParents",
-        L["MAP_SHOW_PARENTS"], L["MAP_SHOW_PARENTS_TT"], false, GROUP_W)
-    mapShowParentsCheckbox:SetPoint("TOPLEFT", mapAutocompleteCheckbox, "BOTTOMLEFT", 0, 0)
-    mapShowParentsCheckbox:SetChecked(EasyFind.db.mapTabShowParents ~= false)
-    mapShowParentsCheckbox:SetScript("OnClick", function(self)
-        EasyFind.db.mapTabShowParents = self:GetChecked() and true or false
-        if self.RefreshVisual then self:RefreshVisual() end
-        if ns.MapTab and ns.MapTab.RefreshIfOpen then ns.MapTab:RefreshIfOpen() end
-    end)
-    optionsFrame.mapShowParentsCheckbox = mapShowParentsCheckbox
-
-    local function UpdateRecentCountEnabled()
-        recentCountStepper:SetGroupEnabled(EasyFind.db.enableMapSearch ~= false and EasyFind.db.mapTabShowRecent ~= false)
-    end
-    optionsFrame.UpdateRecentCountEnabled = UpdateRecentCountEnabled
-    mapTabShowRecentCheckbox:SetScript("OnClick", function(self)
-        EasyFind.db.mapTabShowRecent = self:GetChecked()
-        if self.RefreshVisual then self:RefreshVisual() end
-        UpdateRecentCountEnabled()
-        RunSoon(function()
-            if ns.MapTab and ns.MapTab.RefreshIfOpen then ns.MapTab:RefreshIfOpen() end
-        end)
-    end)
-    UpdateRecentCountEnabled()
-
-    mapTabSettings:AddControl(mapTabShowRecentCheckbox)
-    mapTabSettings:AddControl(recentCountStepper)
 
     local mapIconsLabel = sec2:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontNormalSmall)
-    mapIconsLabel:SetPoint("TOPLEFT", mapTabSettings, "BOTTOMLEFT", 0, -6)
     mapIconsLabel:SetText(L["OPT_EF_MAP_ICONS_SECTION"])
     mapIconsLabel:SetTextColor(Utils.RGB(SECTION_TITLE_TEXT, 1))
 
-    local mapIconSettings = CreateSettingsGroup(sec2, GROUP_W, ROW_H * 6 + 8)
-    mapIconSettings:SetPoint("TOPLEFT", mapIconsLabel, "BOTTOMLEFT", 0, -3)
+    -- With the Map Search Tab installed: where its own settings are.
+    -- Without it: where to get it, off with the recommendations switch.
+    local hasTab = EasyFind.API.IsExtensionRegistered("mapsearch")
+    local note
+    if hasTab or not ns.ExtensionInstalled("EasyFind_MapSearch") then
+        note = ns.BuildFlowText(sec2, hasTab and L["OPT_MAP_EXT_NOTE"] or L["OPT_MAP_EXT_GET"], {
+            width = GROUP_W - RESET_BTN_W - 16,
+            font = OPT_FONTS.GameFontHighlightSmall,
+            textColor = { 1, 1, 1 },
+            linkDispatch = { mapext = function()
+                if hasTab then return EasyFind.API.OpenSettings("mapsearch") end
+                ns.ShowExtensionPageOf("EasyFind_MapSearch")
+            end },
+        })
+        note:SetPoint("TOPLEFT", sec2, "TOPLEFT", 8, -10)
+    end
+    local function PlaceMapNote()
+        local shown = note ~= nil and (hasTab or not EasyFind.db.hideExtensionTips)
+        if note then note:SetShown(shown) end
+        mapIconsLabel:ClearAllPoints()
+        if shown then
+            mapIconsLabel:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -10)
+        else
+            mapIconsLabel:SetPoint("TOPLEFT", sec2, "TOPLEFT", 8, -14)
+        end
+    end
+    PlaceMapNote()
+    optionsFrame.PlaceMapNote = PlaceMapNote
+
+    local mapIconSettings = CreateSettingsGroup(sec2, GROUP_W, ROW_H + 8)
+    mapIconSettings:SetPoint("TOPLEFT", mapIconsLabel, "BOTTOMLEFT", 0, -6)
     optionsFrame.mapIconSettings = mapIconSettings
 
-    local pinStyleChoices = {
-        { label = L["OPT_PIN_GLOW"], value = "glow" },
-        { label = L["OPT_PIN_BOX"],  value = "box" },
-        { label = _G["NONE"] or "None", value = "off" },
-    }
-    local mapPinStyleRow = CreatePresetRow(mapIconSettings, L["OPT_PIN_HIGHLIGHT"], pinStyleChoices,
-        function() return EasyFind.db.mapPinStyle or "glow" end,
-        function(value)
-            EasyFind.db.mapPinStyle = value
-            if ns.MapSearch and ns.MapSearch.UpdatePinHighlight then ns.MapSearch:UpdatePinHighlight() end
-        end,
-        L["OPT_PIN_HIGHLIGHT_TT"], GROUP_W)
-    optionsFrame.mapPinStyleRow = mapPinStyleRow
+    -- Rows stack under one another; the group grows by each.
+    local lastRow, rowCount = nil, 0
+    local function Stack(row)
+        if lastRow then
+            row:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 0, 0)
+        else
+            row:SetPoint("TOPLEFT", mapIconSettings, "TOPLEFT", 0, -4)
+        end
+        lastRow, rowCount = row, rowCount + 1
+        mapIconSettings:SetHeight(ROW_H * rowCount + 8)
+        return mapIconSettings:AddControl(row)
+    end
 
-    local blinkingPinsCheckbox = CreateCheckbox(mapIconSettings, "BlinkingPins", L["OPT_BLINKING"],
-        L["OPT_BLINKING_TT"], false, GROUP_W)
-    blinkingPinsCheckbox:SetPoint("TOPLEFT", mapIconSettings, "TOPLEFT", 0, -4)
+    local blinkingPinsCheckbox = Stack(CreateCheckbox(mapIconSettings, "BlinkingPins", L["OPT_BLINKING"],
+        L["OPT_BLINKING_TT"], false, GROUP_W))
     blinkingPinsCheckbox:SetChecked(EasyFind.db.blinkingPins or false)
     blinkingPinsCheckbox:SetScript("OnClick", function(self)
         EasyFind.db.blinkingPins = self:GetChecked()
@@ -2900,35 +2781,8 @@ local function BuildMapTab(ctx)
     end)
     optionsFrame.blinkingPinsCheckbox = blinkingPinsCheckbox
 
-    local iconSizeChoices = {
-        { label = L["OPT_FONT_SMALL"], value = 0.65 },
-        { label = L["OPT_FONT_MED"],   value = 0.80 },
-        { label = L["OPT_FONT_LARGE"], value = 1.05 },
-        { label = L["OPT_FONT_XL"],    value = 1.30 },
-    }
-    local mapIconPresetRow = CreatePresetRow(mapIconSettings, L["OPT_ICON_SIZE"], iconSizeChoices,
-        function() return EasyFind.db.iconScale or 0.8 end,
-        function(value)
-            EasyFind.db.iconScale = value
-            if ns.MapSearch and ns.MapSearch.UpdateIconScales then
-                ns.MapSearch:UpdateIconScales()
-            end
-            local uiInd = _G["EasyFindIndicatorFrame"]
-            if uiInd then
-                uiInd:SetScale(EasyFind.db.iconScale or 0.8)
-            end
-        end,
-        L["OPT_ICON_SIZE_TT"], GROUP_W)
-    optionsFrame.mapIconPresetRow = mapIconPresetRow
-
-    mapIconSettings:AddControl(blinkingPinsCheckbox)
-
-    -- Rare tracking and pin auto-track/clear act only on EasyFind's own pins,
-    -- so they live with the addon's other map-icon settings instead of a
-    -- section that reads like it governs the game's default map pins.
-    local rareTrackCheckbox = CreateCheckbox(mapIconSettings, "RareTrack", L["OPT_AUTO_TRACK_RARES"],
-        L["OPT_AUTO_TRACK_RARES_TT"], false, GROUP_W)
-    rareTrackCheckbox:SetPoint("TOPLEFT", blinkingPinsCheckbox, "BOTTOMLEFT", 0, 0)
+    local rareTrackCheckbox = Stack(CreateCheckbox(mapIconSettings, "RareTrack", L["OPT_AUTO_TRACK_RARES"],
+        L["OPT_AUTO_TRACK_RARES_TT"], false, GROUP_W))
     rareTrackCheckbox:SetChecked(EasyFind.db.alwaysShowRares or false)
     rareTrackCheckbox:SetScript("OnClick", function(self)
         EasyFind.db.alwaysShowRares = self:GetChecked()
@@ -2936,97 +2790,88 @@ local function BuildMapTab(ctx)
         RunSoon(function()
             if ns.MapSearch then
                 ns.MapSearch:UpdateRareTracking()
-                if ns.MapSearch.UpdateAutoTrackLabel then
-                    ns.MapSearch:UpdateAutoTrackLabel()
-                end
+                if ns.MapSearch.UpdateAutoTrackLabel then ns.MapSearch:UpdateAutoTrackLabel() end
             end
         end)
     end)
     optionsFrame.rareTrackCheckbox = rareTrackCheckbox
 
-    local autoTrackPinsCheckbox = CreateCheckbox(mapIconSettings, "AutoTrackPins", L["OPT_AUTO_TRACK_MAP_PINS"],
-        L["OPT_AUTO_TRACK_PINS_TT"], false, GROUP_W)
-    autoTrackPinsCheckbox:SetPoint("TOPLEFT", rareTrackCheckbox, "BOTTOMLEFT", 0, 0)
+    local autoTrackPinsCheckbox = Stack(CreateCheckbox(mapIconSettings, "AutoTrackPins", L["OPT_AUTO_TRACK_MAP_PINS"],
+        L["OPT_AUTO_TRACK_PINS_TT"], false, GROUP_W))
     autoTrackPinsCheckbox:SetChecked(EasyFind.db.autoTrackPins ~= false)
     autoTrackPinsCheckbox:SetScript("OnClick", function(self)
         EasyFind.db.autoTrackPins = self:GetChecked()
     end)
     optionsFrame.autoTrackPinsCheckbox = autoTrackPinsCheckbox
 
-    local autoPinClearCheckbox = CreateCheckbox(mapIconSettings, "AutoPinClear", L["OPT_AUTO_CLEAR_MAP_PINS"],
-        L["OPT_AUTO_PIN_CLEAR_TT"], false, GROUP_W)
-    autoPinClearCheckbox:SetPoint("TOPLEFT", autoTrackPinsCheckbox, "BOTTOMLEFT", 0, 0)
+    local autoPinClearCheckbox = Stack(CreateCheckbox(mapIconSettings, "AutoPinClear", L["OPT_AUTO_CLEAR_MAP_PINS"],
+        L["OPT_AUTO_PIN_CLEAR_TT"], false, GROUP_W))
     autoPinClearCheckbox:SetChecked(EasyFind.db.autoPinClear ~= false)
     autoPinClearCheckbox:SetScript("OnClick", function(self)
         EasyFind.db.autoPinClear = self:GetChecked()
     end)
     optionsFrame.autoPinClearCheckbox = autoPinClearCheckbox
 
-    mapIconSettings:AddControl(rareTrackCheckbox)
-    mapIconSettings:AddControl(autoTrackPinsCheckbox)
-    mapIconSettings:AddControl(autoPinClearCheckbox)
-
     -- The game's waypoint alone, where the client has one (not Era, TBC).
-    local lastCheckbox = autoPinClearCheckbox
     if ns.MapSearch and ns.MapSearch.HasGameWaypoint then
-        local waypointOnlyCheckbox = CreateCheckbox(mapIconSettings, "MapWaypointOnly", L["OPT_MAP_WAYPOINT_ONLY"],
-            L["OPT_MAP_WAYPOINT_ONLY_TT"], false, GROUP_W)
-        waypointOnlyCheckbox:SetPoint("TOPLEFT", autoPinClearCheckbox, "BOTTOMLEFT", 0, 0)
+        local waypointOnlyCheckbox = Stack(CreateCheckbox(mapIconSettings, "MapWaypointOnly", L["OPT_MAP_WAYPOINT_ONLY"],
+            L["OPT_MAP_WAYPOINT_ONLY_TT"], false, GROUP_W))
         waypointOnlyCheckbox:SetChecked(EasyFind.db.mapWaypointOnly == true)
         waypointOnlyCheckbox:SetScript("OnClick", function(self)
             EasyFind.db.mapWaypointOnly = self:GetChecked() or nil
         end)
         optionsFrame.waypointOnlyCheckbox = waypointOnlyCheckbox
-        mapIconSettings:AddControl(waypointOnlyCheckbox)
-        lastCheckbox = waypointOnlyCheckbox
     end
 
     -- EasyFind's dungeon and raid icons, where the map has none (Forever, Era, TBC).
     if ns.RefreshInstancePins then
-        local instancePinsCheckbox = CreateCheckbox(mapIconSettings, "InstancePins", ns.InstancePinsLabel(),
-            nil, false, GROUP_W)
-        instancePinsCheckbox:SetPoint("TOPLEFT", lastCheckbox, "BOTTOMLEFT", 0, 0)
+        local instancePinsCheckbox = Stack(CreateCheckbox(mapIconSettings, "InstancePins", ns.InstancePinsLabel(),
+            nil, false, GROUP_W))
         instancePinsCheckbox:SetChecked(EasyFind.db.foreverInstancePins ~= false)
         instancePinsCheckbox:SetScript("OnClick", function(self)
             EasyFind.db.foreverInstancePins = self:GetChecked() and true or false
             ns.RefreshInstancePins()
         end)
         optionsFrame.instancePinsCheckbox = instancePinsCheckbox
-        mapIconSettings:AddControl(instancePinsCheckbox)
-        lastCheckbox = instancePinsCheckbox
 
         -- Their tooltip's tip to get the GPS, while it is not loaded.
-        local gpsTipCheckbox = CreateCheckbox(mapIconSettings, "InstancePinGpsTip", L["OPT_INSTANCE_PIN_GPS_TIP"],
-            nil, false, GROUP_W)
-        gpsTipCheckbox:SetPoint("TOPLEFT", lastCheckbox, "BOTTOMLEFT", 0, 0)
-        gpsTipCheckbox:SetChecked(EasyFind.db.instancePinGpsTip ~= false)
-        gpsTipCheckbox:SetScript("OnClick", function(self)
-            EasyFind.db.instancePinGpsTip = self:GetChecked() and true or false
-        end)
-        optionsFrame.instancePinGpsTipCheckbox = gpsTipCheckbox
-        mapIconSettings:AddControl(gpsTipCheckbox)
-        lastCheckbox = gpsTipCheckbox
+        if not EasyFind.API.HasAction("gps", "navigate") then
+            local gpsTipCheckbox = Stack(CreateCheckbox(mapIconSettings, "InstancePinGpsTip", L["OPT_INSTANCE_PIN_GPS_TIP"],
+                nil, false, GROUP_W))
+            gpsTipCheckbox:SetChecked(EasyFind.db.instancePinGpsTip ~= false)
+            gpsTipCheckbox:SetScript("OnClick", function(self)
+                EasyFind.db.instancePinGpsTip = self:GetChecked() and true or false
+            end)
+            optionsFrame.instancePinGpsTipCheckbox = gpsTipCheckbox
+        end
     end
 
-    -- The preset rows sit under the run of checkboxes.
-    mapPinStyleRow:SetPoint("TOPLEFT", lastCheckbox, "BOTTOMLEFT", 0, 0)
-    mapIconSettings:AddControl(mapPinStyleRow)
-    mapIconPresetRow:SetPoint("TOPLEFT", mapPinStyleRow, "BOTTOMLEFT", 0, 0)
-    mapIconSettings:AddControl(mapIconPresetRow)
+    optionsFrame.mapPinStyleRow = Stack(CreatePresetRow(mapIconSettings, L["OPT_PIN_HIGHLIGHT"], {
+            { label = L["OPT_PIN_GLOW"], value = "glow" },
+            { label = L["OPT_PIN_BOX"],  value = "box" },
+            { label = _G["NONE"] or "None", value = "off" },
+        },
+        function() return EasyFind.db.mapPinStyle or "glow" end,
+        function(value)
+            EasyFind.db.mapPinStyle = value
+            if ns.MapSearch and ns.MapSearch.UpdatePinHighlight then ns.MapSearch:UpdatePinHighlight() end
+        end,
+        L["OPT_PIN_HIGHLIGHT_TT"], GROUP_W))
 
-    local resetMapBtn = CreateModernButton(sec2)
-    resetMapBtn:SetSize(RESET_BTN_W, 20)
-    resetMapBtn:SetPoint("TOPRIGHT", sec2, "TOPRIGHT", -8, -8)
-    resetMapBtn:SetText(L["OPT_RESET_SETTINGS"])
-    resetMapBtn:SetScript("OnClick", function()
-        ShowResetConfirm(L["POPUP_RESET_MAP_SEARCH_SETTINGS"], function() Options:DoResetMap() end)
-    end)
-
-    mapControls = {
-        resetMapBtn, mapTabSettings, mapIconSettings
-    }
-    UpdateMapToggleVisual()
-
+    optionsFrame.mapIconPresetRow = Stack(CreatePresetRow(mapIconSettings, L["OPT_ICON_SIZE"], {
+            { label = L["OPT_FONT_SMALL"], value = 0.65 },
+            { label = L["OPT_FONT_MED"],   value = 0.80 },
+            { label = L["OPT_FONT_LARGE"], value = 1.05 },
+            { label = L["OPT_FONT_XL"],    value = 1.30 },
+        },
+        function() return EasyFind.db.iconScale or 0.8 end,
+        function(value)
+            EasyFind.db.iconScale = value
+            if ns.MapSearch and ns.MapSearch.UpdateIconScales then ns.MapSearch:UpdateIconScales() end
+            local uiInd = _G["EasyFindIndicatorFrame"]
+            if uiInd then uiInd:SetScale(EasyFind.db.iconScale or 0.8) end
+        end,
+        L["OPT_ICON_SIZE_TT"], GROUP_W))
 end
 
 local function BuildShortcutsTab(ctx)
@@ -6386,7 +6231,6 @@ function Options:Initialize()
         if self.UpdateShortcutColors then pcall(self.UpdateShortcutColors) end
         if self.RestyleTutorialLink then pcall(self.RestyleTutorialLink) end
         if self.UpdateHomeVersion then pcall(self.UpdateHomeVersion) end
-        if self.RestyleMapSep then pcall(self.RestyleMapSep) end
         if self.RestyleClicksSep then pcall(self.RestyleClicksSep) end
         if self.RestyleSettingsSearch then pcall(self.RestyleSettingsSearch) end
         if self.RepaintFlyouts then pcall(self.RepaintFlyouts) end
@@ -7468,13 +7312,13 @@ end
 -- re-reads, the management tables rebuild, the Profiles tab re-lists.
 function Options:OnProfileSwitched()
     if not isInitialized then return end
-    SyncOptionControls()
+    self:SyncControls()
     if ns.RefreshBindTables then ns.RefreshBindTables() end
     if optionsFrame and optionsFrame.RefreshProfilesTab then optionsFrame.RefreshProfilesTab() end
 end
 
 function Options:DoResetAll()
-    local needsReload = EasyFind.db.enableMapSearch == false
+    local needsReload = ns.SettingsRows.ShowReloadPrompt and EasyFind.db.enableMapSearch == false
     EasyFind:ResetSettingsToDefaults()
     if EasyFind.ResetAccountKeybindsToDefaults then
         EasyFind:ResetAccountKeybindsToDefaults()
@@ -7482,7 +7326,7 @@ function Options:DoResetAll()
     ResetOptionsPosition()
     ClearMapRuntime()
 
-    SyncOptionControls()
+    self:SyncControls()
     if ns.RefreshAddonFont then ns.RefreshAddonFont() end
     RefreshUIRuntime(true)
     RefreshMapRuntime()
@@ -7500,7 +7344,13 @@ end
 function Options:DoResetMap()
     ApplyDefaultKeys(MAP_RESET_KEYS)
     EasyFind.db.mapTabsPos = nil   -- the map tabs moved by Ctrl+drag go back
-    SyncOptionControls()
+    self:SyncControls()
+    RefreshMapRuntime()
+end
+
+function Options:DoResetMapPins()
+    ApplyDefaultKeys(MAP_PIN_RESET_KEYS)
+    self:SyncControls()
     RefreshMapRuntime()
 end
 

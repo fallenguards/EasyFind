@@ -683,7 +683,6 @@ function EasyFind:OpenFeatureRequest() OpenFeatureRequest() end
 -- Account-wide binds a brand-new install starts with; seeded once at login.
 local SUGGESTED_KEYBINDS = {
     EASYFIND_TOGGLE_FOCUS = "CTRL-SPACE",
-    EASYFIND_MAP_FOCUS = "CTRL-M",
 }
 
 -- The welcome message's links. ResultLinks registers the easyfind link type
@@ -1004,6 +1003,12 @@ local EASYFIND_BINDINGS = { "EASYFIND_TOGGLE_FOCUS", "EASYFIND_FOCUS_BAR", "EASY
 local EASYFIND_BINDING_LOOKUP = {}
 for i = 1, #EASYFIND_BINDINGS do EASYFIND_BINDING_LOOKUP[EASYFIND_BINDINGS[i]] = true end
 
+-- Leave a saved tab key dormant on clients without the extension.
+local function BindingActive(action)
+    return action ~= "EASYFIND_MAP_FOCUS" or
+        (ns.MapTab and ns.MapTab.Focus and EasyFind.db and EasyFind.db.enableMapSearch ~= false)
+end
+
 local bindingOverrideOwner = CreateFrame("Frame")
 
 local KEYBIND_BUTTON = {
@@ -1025,9 +1030,6 @@ do
     focusBtn:SetScript("OnClick", function()
         if ns.Search and ns.Search.Focus then ns.Search:Focus() end
     end)
-    local mapBtn = CreateFrame("Button", "EasyFindKeybindMapButton", UIParent)
-    mapBtn:Hide()
-    mapBtn:SetScript("OnClick", function() EasyFind:FocusMapSearch() end)
     local clearBtn = CreateFrame("Button", "EasyFindKeybindClearButton", UIParent)
     clearBtn:Hide()
     clearBtn:SetScript("OnClick", function() EasyFind:ClearAll() end)
@@ -1056,7 +1058,7 @@ local function ApplyAccountKeybinds()
     for i = 1, #EASYFIND_BINDINGS do
         local action = EASYFIND_BINDINGS[i]
         local key = store[action]
-        if key and key ~= "" then
+        if key and key ~= "" and BindingActive(action) then
             SetOverrideBindingClick(bindingOverrideOwner, true, key, KEYBIND_BUTTON[action])
         end
     end
@@ -1133,7 +1135,7 @@ function EasyFind:IsOwnKey(combo)
     local store = EasyFindDB and EasyFindDB.accountKeybinds
     if store then
         for i = 1, #EASYFIND_BINDINGS do
-            if store[EASYFIND_BINDINGS[i]] == combo then return true end
+            if store[EASYFIND_BINDINGS[i]] == combo and BindingActive(EASYFIND_BINDINGS[i]) then return true end
         end
     end
     local action = GetBindingAction and GetBindingAction(combo)
@@ -1148,6 +1150,8 @@ function EasyFind:ResetAccountKeybindsToDefaults()
     for action, key in pairs(SUGGESTED_KEYBINDS) do store[action] = key end
     EasyFindDB.accountKeybinds = store
     EasyFindDB.suggestedKeybindsSeeded = true
+    -- The Map Search Tab offers its key again, as on a new install.
+    EasyFindDB.mapKeyOffered = nil
     ApplyAccountKeybinds()
 end
 
@@ -1286,9 +1290,7 @@ local function OnPlayerLogin()
         ns.RequestOnboarding()
     end
 
-    if EasyFind.db.enableMapSearch ~= false then
-        SafeInit(ns.MapSearch,  "MapSearch")
-    end
+    SafeInit(ns.MapSearch,     "MapSearch")
     SafeInit(ns.Search,        "UI")
     SafeInit(ns.VersionCheck,  "VersionCheck")
     SafeInit(ns.RowCopy,       "RowCopy")
@@ -1369,6 +1371,10 @@ local function OnPlayerLogin()
 
     local currentVersion = ns.version
     local lastSeen = EasyFind.db.lastSeenVersion
+    -- An install from before the tab's split had its key from EasyFind:
+    -- the extension never offers it one.
+    if lastSeen and not EasyFindDB.mapTabSplitSeen then EasyFindDB.mapKeyOffered = true end
+    if not lastSeen then EasyFindDB.mapTabSplitSeen = true end
     local toldNews = false
     if currentVersion and currentVersion ~= lastSeen then
         -- A new install reaches here with lastSeen nil: nothing to announce.
@@ -1777,7 +1783,7 @@ function EasyFind:FocusSearchUI()
 end
 
 function EasyFind:ToggleFocusSearchUI()
-    if EasyFind.db.enableMapSearch ~= false and WorldMapFrame and WorldMapFrame:IsShown() and ns.MapTab then
+    if WorldMapFrame and WorldMapFrame:IsShown() and BindingActive("EASYFIND_MAP_FOCUS") then
         ns.MapTab:Focus()
     elseif ns.Search then
         ns.Search:ToggleFocus()
@@ -1785,8 +1791,7 @@ function EasyFind:ToggleFocusSearchUI()
 end
 
 function EasyFind:FocusMapSearch()
-    if EasyFind.db.enableMapSearch == false then return end
-    if ns.MapTab then ns.MapTab:Focus() end
+    if BindingActive("EASYFIND_MAP_FOCUS") then ns.MapTab:Focus() end
 end
 
 -- Hide/show the whole chat cluster (windows, tabs, dock, chat buttons).

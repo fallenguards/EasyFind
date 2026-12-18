@@ -1,13 +1,9 @@
--- Another addon's tab column beside the quest log (ForeverCore.QuestLogTabs,
--- Shortest Path Forever's: a Quests tab and its panels' tabs, built from the
--- game's side tab template with no display mode). Our tabs were placed only
--- under tabs with a display mode, so they lay over that column (issue #33).
--- Ours now hang under its lowest tab, our Quests tab gives way to its, and
--- the two sides close each other's panel.
+-- Columns of side tabs can have no display mode. Avoid covering them.
+-- The two sides close each other's panel.
 local H = require("Harness")
 
 local function Source()
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
+    local f = assert(io.open("MapSearch/MapTab.lua", "rb"))
     local src = f:read("*a"):gsub("\r\n", "\n")
     f:close()
     return src
@@ -78,7 +74,7 @@ local function Load()
         QuestMapFrame = qmf, SidePanelTabButtonMixin = mixin,
         ForeverCore = { QuestLogTabs = api }, ForeverQuestLogQuestsTab = quests,
         tabFrame = ours, backTab = back, TAB_STACK_GAP = -3, pageOrder = {}, extraTabs = {},
-        IsMapSearchEnabled = function() return true end, Host = function() return qmf end,
+        TabEnabled = function() return true end, Host = function() return qmf end,
         panel = ourPanel, SidePanel = {}, MapTab = {}, activePage = "page",
         SelectPage = function() end, RefreshSelectGlows = function() end,
         selectedIsOurs = false, lastSelectedWasOurs = false,
@@ -96,7 +92,7 @@ local function Load()
         end,
     }, { __index = _G })
     env._G = env
-    local code = Slice(src, "-- Another addon's tab column", "local function IsMapSearchEnabled()")
+    local code = Slice(src, "-- Another addon's tab column", "-- The search list its extension brings")
         .. Slice(src, "local function CoverClientPanel(qmf, covered)")
         .. Slice(src, "local function ShowOurPanel(pageID)")
         .. Slice(src, "-- A side tab beside the quest log", "local function JoinColumnTab(tab)")

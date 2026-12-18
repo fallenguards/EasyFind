@@ -31,17 +31,13 @@ Supported results can do more than just open a panel:
 - Open boss and loot entries in the Encounter Journal.
 - On retail, open an item's sources to see which recipes use it.
 - Guide to collection entries, favorite pets, rename pets, and open supported collection tools.
-- Open map destinations in the Map Search tab and track or preview them from the world map.
+- Click a place to show it on the world map.
 
-### Map Search Tab
+### Finding places
 
-Search from the world map with nested results built for location-first browsing:
+Search for zones, NPCs, instances and travel points in the main bar. Click a result to see it on the world map.
 
-- **"This Zone"** shows matches on the map currently being viewed.
-- **"Across the World"** groups broader matches by continent and zone.
-- Hover map results for POI previews, navigate between zones, place pins, and track destinations.
-- **Show own faction only** (on by default): searches like "bank" or "inn" skip the other faction's; towns, zones and anyone you search by name are still found.
-- The same map results can also be found from the main search bar, just without the nested map layout.
+**EasyFind: Map Search Tab and Utilities Extension** adds a search box beside the world map. Browse this zone or expand results across the world. Hover to preview a location, then click to select it. Set the shortcut and map options in **Extensions > Map Search Tab**. Returning players keep their map settings and shortcut.
 
 ### Search Tools
 
@@ -84,7 +80,7 @@ Configure:
 
 - Themes, window opacity, icon visibility (all, general only, or specific only), and the blacklist.
 - Search behavior, visibility mode (auto-hide, hover show, or always show with combat options), result placement, visible row count, window border, fonts and font size, and Alt+number hints.
-- Map Search behavior, map pins, icon sizing, tracking, recent searches, and result categories.
+- With the Map Search Tab extension, adjust pins, icon sizes, tracking and recent searches.
 - Aliases, keybindings, indicator style/color, search window sizing, and reset tools.
 - Profiles: each character remembers its own, spec profiles switch with your specialization, and any profile exports as a code with a preview on import.
 
@@ -96,7 +92,7 @@ Configure:
 - `calculator` shows the full calculator launcher.
 - `sin30 + 12/3` shows an inline calculator result.
 - `@snip` lists your snippets; `\greet` in chat expands the snippet with that keyword.
-- `nexus` can find map results and open the Map Search tab.
+- `nexus` can find map results and show them on the world map.
 
 ## Commands
 
@@ -111,13 +107,7 @@ Search-bar commands are also available by typing `/` directly in the EasyFind se
 
 ## Keybinds
 
-Two binds ship enabled by default, account-wide: `Ctrl+Space` (Search Bar) and `Ctrl+M` (Map Search Tab). If one of these keys is already bound to something else, EasyFind's bind takes precedence while it is set; your existing bind is not cleared and works again as soon as you rebind or remove EasyFind's.
-
-Change or remove them in EasyFind options. Available binds:
-
-- Search Bar
-- Map Search Tab
-- Clear All
+The search bar uses `Ctrl+Space` by default on all characters. Change or remove it in EasyFind options. You can also bind Focus Search Bar and Clear All. The optional Map Search Tab has its own shortcut under Extensions.
 
 ## Languages
 

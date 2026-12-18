@@ -71,7 +71,7 @@ end
 function tests.everyOptionsResetKeyIsADefault()
     local panel = Read("Apps/Options/OptionsPanel.lua")
     local known, bad, lists = DefaultKeys(), {}, 0
-    for name in ("UI_RESET_KEYS UI_POSITION_KEYS MAP_RESET_KEYS"):gmatch("%S+") do
+    for name in ("UI_RESET_KEYS UI_POSITION_KEYS MAP_RESET_KEYS MAP_PIN_RESET_KEYS"):gmatch("%S+") do
         local body = panel:match("\nlocal " .. name .. " = {(.-)\n}")
         assert(body, name .. " not in OptionsPanel.lua")
         lists = lists + 1
@@ -79,7 +79,7 @@ function tests.everyOptionsResetKeyIsADefault()
             if not known[key] then bad[#bad + 1] = name .. ": " .. key end
         end
     end
-    H.assertEq(lists, 3)
+    H.assertEq(lists, 4)
     H.assertEq(table.concat(bad, ", "), "", "reset keys with no DB_DEFAULTS entry")
     H.assertTrue(not panel:find("\nlocal UI_DEFAULTS = {", 1, true), "no copied default values in the panel")
 end

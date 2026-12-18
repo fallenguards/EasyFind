@@ -317,7 +317,7 @@ loadingScreenFrame:SetScript("OnEvent", function(_, event, isInitialLogin, isRel
         end
 
         -- Keep EasyFind's own waypoint super-tracked (never the player's).
-        if efPlacedWaypoint and EasyFind.db.enableMapSearch ~= false
+        if efPlacedWaypoint
            and EasyFind.db.autoTrackPins ~= false
            and HasUserWaypoint() and not C_SuperTrack.IsSuperTrackingUserWaypoint() then
             if event == "USER_WAYPOINT_UPDATED" then

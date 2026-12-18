@@ -12,7 +12,7 @@ local function Tab()
 end
 
 local function Load(selectedIsOurs, activePage)
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
+    local f = assert(io.open("MapSearch/MapTab.lua", "rb"))
     local src = f:read("*a")
     f:close()
     local s = assert(src:find("local function RefreshSelectGlows()", 1, true))
@@ -26,6 +26,7 @@ local function Load(selectedIsOurs, activePage)
         Utils = { RGB = function() return 1, 1, 1 end },
         TAB_ICON_GOLD = {}, TAB_ICON_DIM = {},
         FindAtlasTexture = function() return nil end, SIDE_TAB_SELECT = "x",
+        Home = function() return nil end,
     }, { __index = _G })
     assert(load(src:sub(s, e) .. "\nreturn RefreshSelectGlows", "=MapTab.lua glows", "t", env))()()
     return search._efSelectGlow.shown, notes._efSelectGlow.shown

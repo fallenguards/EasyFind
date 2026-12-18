@@ -32,9 +32,5 @@ function tests.theMarkSurvivesTheGuidesOwnClearsAndGoesWithTheGuide()
         "the breadcrumb guide's own clear keeps it")
 end
 
-function tests.theSearchBoxesXEndsTheGuide()
-    H.assertTrue(Read("MapSearch/MapTab.lua"):find("if ns%.MapSearch and ns%.MapSearch%.ClearZoneHighlight then ns%.MapSearch:ClearZoneHighlight%(%) end") ~= nil)
-end
-
 local pass, fail, failures = H.runSuite("ZoneGuideHover", tests)
 return { pass = pass, fail = fail, failures = failures }

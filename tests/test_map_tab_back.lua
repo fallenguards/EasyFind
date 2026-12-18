@@ -23,7 +23,7 @@ local function Frame()
 end
 
 local function Load()
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
+    local f = assert(io.open("MapSearch/MapTab.lua", "rb"))
     local src = f:read("*a")
     f:close()
     local s = assert(src:find("local function CreateBackTab(qmf)", 1, true))

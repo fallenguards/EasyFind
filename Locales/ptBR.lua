@@ -3,6 +3,23 @@ local _, ns = ...
 local L = ns.L
 if not L then return end
 
+L["TUT_FILTERS"]                        = "Filtros"
+L["TUT_FILTERS_DESC"]                   = "Escolha onde pesquisar ou digite @ para limitar uma única busca."
+L["TUT_ONE_KEY"]                        = "Atalho da barra de busca para todos os personagens"
+L["TUT_ONE_HINT"]                       = "Clique no botão e pressione as teclas. Clique com o botão direito para limpar. Esc cancela."
+L["MAP_EXT_ENABLE"]                     = "Ativar a aba Busca no Mapa"
+L["MAP_EXT_ENABLE_TT"]                  = "Recarregue a interface para aplicar a mudança. Você pode buscar locais na barra mesmo com a aba desativada."
+L["EXT_CARD_MAP_SEARCH"]                = "Busque ao lado do mapa. Passe o mouse para ver o local e clique para abri-lo."
+L["MAP_EXT_MOVED"]                      = "A aba Busca no Mapa do EasyFind agora faz parte de %s. Você ainda pode buscar locais na barra."
+L["OPT_MAP_EXT_NOTE"]                   = "Os ajustes da aba Busca no Mapa e utilitários ficam na {L:mapext}página da extensão{/L}."
+L["OPT_MAP_EXT_GET"]                    = "Quer mais funções de mapa? Veja a {L:mapext}Map Search Tab and Utilities Extension{/L}."
+L["MAP_EXT_KEY_ASK"]                    = "Abrir a aba Busca no Mapa de qualquer lugar com %s?"
+L["MAP_EXT_KEY_NOW"]                    = "Essa tecla hoje é: %s."
+L["MAP_EXT_KEY_BUSY"]                   = "Essa tecla já está em uso."
+L["MAP_EXT_KEY_USE"]                    = "Usar %s"
+L["MAP_EXT_KEY_CHOOSE"]                 = "Escolher tecla"
+L["MAP_EXT_KEY_NONE"]                   = "Sem tecla"
+
 -- Brazilian Portuguese translations. Omitted keys fall back to enUS.
 -- Blizzard UI labels come from `_G[KEY]` lookups and need no entries here.
 

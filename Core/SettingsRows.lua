@@ -306,50 +306,12 @@ local function WithOptions(fn)
     end
 end
 
--- Map search on or off: both need a reload, off asks first.
-local function MapPopups()
-    if StaticPopupDialogs["EASYFIND_DISABLE_MAP_SEARCH"] then return end
-    local function Lift(self)
-        self:SetFrameStrata("TOOLTIP")
-        self:SetFrameLevel(1000)
-    end
-    StaticPopupDialogs["EASYFIND_DISABLE_MAP_SEARCH"] = {
-        text = L["POPUP_DISABLE_MAP_SEARCH"] .. "\n\n" .. L["POPUP_DISABLE_MAP_SEARCH_DETAIL"],
-        button1 = _G["DISABLE"] or "Disable", button2 = _G["CANCEL"] or "Cancel",
-        OnAccept = function()
-            EasyFind.db.enableMapSearch = false
-            Changed()
-            if ns.MapSearch then
-                pcall(ns.MapSearch.ClearAll, ns.MapSearch)
-                pcall(ns.MapSearch.ClearZoneHighlight, ns.MapSearch)
-            end
-            StaticPopup_Show("EASYFIND_RELOAD_PROMPT")
-        end,
-        OnShow = Lift, timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-    }
-    StaticPopupDialogs["EASYFIND_RELOAD_PROMPT"] = {
-        text = L["POPUP_RELOAD_UI"],
-        button1 = _G["RELOADUI"] or "Reload Now", button2 = L["POPUP_BTN_LATER"],
-        OnAccept = function() ReloadUI() end,
-        OnShow = Lift, timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-    }
-end
-
-function SettingsRows.ShowReloadPrompt()
-    MapPopups()
-    StaticPopup_Show("EASYFIND_RELOAD_PROMPT")
-end
-
-function SettingsRows.SetMapEnabled(on)
-    MapPopups()
-    if on then
-        EasyFind.db.enableMapSearch = true
-        Changed()
-        StaticPopup_Show("EASYFIND_RELOAD_PROMPT")
-    else
-        StaticPopup_Show("EASYFIND_DISABLE_MAP_SEARCH")
-    end
-end
+-- Shared with first-party extension pages that use the same definitions
+-- for the controls in the window and their rows in the search bar.
+SettingsRows.Controls = {
+    Keybind = Keybind, Check = Check, Slider = Slider, Choice = Choice,
+    Button = Button, Confirm = Confirm, WithOptions = WithOptions,
+}
 
 -- Each profile section's label key: literal keys, as the locale audit reads them.
 SettingsRows.PROFILE_SECTION_LABEL_KEY = {
@@ -453,7 +415,6 @@ local function GeneralRows()
             end),
         Keybind(L["OPT_KEYBIND_TOGGLE_SEARCH"], "EASYFIND_TOGGLE_FOCUS"),
         Keybind(L["OPT_KEYBIND_FOCUS_BAR"], "EASYFIND_FOCUS_BAR"),
-        Keybind(L["OPT_KEYBIND_OPEN_MAP_TAB"], "EASYFIND_MAP_FOCUS"),
         Keybind(L["OPT_KEYBIND_CLEAR_ALL"], "EASYFIND_CLEAR"),
         Button(L["OPT_RESET_ALL_SETTINGS"], L["OPT_RESET_ALL_TT_DESC"],
             WithOptions(function(options) options:ConfirmResetAll() end)),
@@ -614,33 +575,14 @@ local function SearchRows()
     return rows
 end
 
+-- EasyFind's own map markers: a place picked in the bar pins the map with
+-- or without the Map Search Tab.
 local function MapRows()
     local db = EasyFind.db
     local function Refresh(method)
         return function() Soon(function() if ns.MapSearch and ns.MapSearch[method] then ns.MapSearch[method](ns.MapSearch) end end) end
     end
     local rows = {
-        Check(L["OPT_ENABLE_MAP_MODULE"], L["OPT_ENABLE_MAP_TT"],
-            function() return db.enableMapSearch ~= false end, SettingsRows.SetMapEnabled),
-        Check(L["OPT_SHOW_RECENT_SEARCHES"], L["OPT_SHOW_RECENT_TT"],
-            function() return db.mapTabShowRecent ~= false end,
-            function(on)
-                db.mapTabShowRecent = on and true or false
-                Soon(function() if ns.MapTab and ns.MapTab.RefreshIfOpen then ns.MapTab:RefreshIfOpen() end end)
-            end),
-        Check(L["MAP_SHOW_PARENTS"], L["MAP_SHOW_PARENTS_TT"],
-            function() return db.mapTabShowParents ~= false end,
-            function(on)
-                db.mapTabShowParents = on and true or false
-                Soon(function() if ns.MapTab and ns.MapTab.RefreshIfOpen then ns.MapTab:RefreshIfOpen() end end)
-            end),
-        Check(L["OPT_INLINE_AUTOCOMPLETE"], L["OPT_INLINE_AUTOCOMPLETE_TT"],
-            function() return db.mapTabAutocomplete ~= false end,
-            function(on)
-                db.mapTabAutocomplete = on and true or false
-                local box = ns.MapTab and ns.MapTab.searchBox
-                if not on and box and box.StripAutocomplete then box:StripAutocomplete() end
-            end),
         Check(L["OPT_BLINKING"], L["OPT_BLINKING_TT"],
             function() return db.blinkingPins == true end,
             function(on)
@@ -665,18 +607,9 @@ local function MapRows()
             function() return db.autoPinClear ~= false end,
             function(on) db.autoPinClear = on and true or false end),
         Button(L["OPT_RESET_SETTINGS"], nil, function()
-            Confirm(L["POPUP_RESET_MAP_SEARCH_SETTINGS"], WithOptions(function(options) options:DoResetMap() end))
+            Confirm(L["POPUP_RESET_EXTENSION"]:format(L["OPT_TAB_MAP"]),
+                WithOptions(function(options) options:DoResetMapPins() end))
         end),
-        Slider(L["OPT_RECENT_COUNT"], L["OPT_RECENT_COUNT_TT"], 1, 10, 1,
-            function() return db.mapTabRecentCount or 3 end,
-            function(value)
-                db.mapTabRecentCount = value
-                local list = db.mapTabRecentSearches
-                if list then
-                    while #list > value do table.remove(list) end
-                end
-                if ns.MapTab and ns.MapTab.RefreshIfOpen then ns.MapTab:RefreshIfOpen() end
-            end),
         Choice(L["OPT_PIN_HIGHLIGHT"], L["OPT_PIN_HIGHLIGHT_TT"], {
                 { label = L["OPT_PIN_GLOW"], value = "glow" }, { label = L["OPT_PIN_BOX"], value = "box" },
                 { label = _G["NONE"] or "None", value = "off" },
@@ -708,9 +641,13 @@ local function MapRows()
                         db.foreverInstancePins = on and true or false
                         ns.RefreshInstancePins()
                     end))
-                table.insert(rows, i + 2, Check(L["OPT_INSTANCE_PIN_GPS_TIP"], nil,
-                    function() return db.instancePinGpsTip ~= false end,
-                    function(on) db.instancePinGpsTip = on and true or false end))
+                -- Their tip to get the GPS shows only while it is not loaded.
+                local HasAction = EasyFind.API.HasAction
+                if not (HasAction and HasAction("gps", "navigate")) then
+                    table.insert(rows, i + 2, Check(L["OPT_INSTANCE_PIN_GPS_TIP"], nil,
+                        function() return db.instancePinGpsTip ~= false end,
+                        function(on) db.instancePinGpsTip = on and true or false end))
+                end
                 break
             end
         end

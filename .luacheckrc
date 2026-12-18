@@ -90,7 +90,7 @@ read_globals = {
     "InterfaceOptions_AddCategory", "InCombatLockdown",
     "IsShiftKeyDown", "IsMouseButtonDown", "IsAltKeyDown", "IsControlKeyDown", "IsModifiedClick",
     "RestartGx", "UpdateWindow",
-    "IsInGroup", "IsInInstance", "IsIndoors", "UnitIsGroupLeader",
+    "IsInGroup", "IsInInstance", "IsIndoors", "IsLoggedIn", "UnitIsGroupLeader",
     "IsInRaid", "IsInGuild", "UnitExists", "UnitIsPlayer", "SendChatMessage",
     "ChatEdit_GetActiveWindow", "ChatEdit_InsertLink", "ChatEdit_ChooseBoxForSend",
     "ChatEdit_UpdateHeader", "ChatEdit_ActivateChat", "ChatEdit_OnTextChanged",

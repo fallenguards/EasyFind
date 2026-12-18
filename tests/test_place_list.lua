@@ -170,13 +170,7 @@ function tests.sameNamedZonesFoldUnderOneHeader_soTheEmptyLineReadsTheEntries()
     H.assertEq(#entries, 1)
     H.assertEq(entries[1].type, "version")
     H.assertEq(#outside, 0, "nothing left outside the header")
-    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/MapTab.lua", "rb"))
-    local src = f:read("*a")
-    f:close()
-    local cond = src:match("if activePage == nil and %(not pinned or #pinned == 0%)(.-)then")
-    H.assertTrue(cond ~= nil, "the empty line's condition")
-    H.assertTrue(cond:find("#globalEntries == 0", 1, true) ~= nil and not cond:find("Filtered", 1, true),
-        "it reads the entries drawn, not the places outside headers")
+
 end
 
 function tests.aHostSkinDressesTheHeaders()
@@ -201,15 +195,6 @@ function tests.aHostSkinDressesTheHeaders()
     skin = NewSkin()
     list:Redraw()
     H.assertEq(painted, 2, "a new skin repaints")
-end
-
-function tests.theMapDrawsThroughIt()
-    for _, path in ipairs({ "/MapSearch/MapTab.lua" }) do
-        local f = assert(io.open(H.ADDON_ROOT .. path, "rb"))
-        local src = f:read("*a")
-        f:close()
-        H.assertTrue(src:find("ns.PlaceList.New(", 1, true) ~= nil, path .. " draws its places through PlaceList")
-    end
 end
 
 local pass, fail, failures = H.runSuite("PlaceList", tests)
