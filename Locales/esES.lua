@@ -10,6 +10,7 @@ L["TUT_ONE_HINT"]                       = "Haz clic en el botón y pulsa las tec
 L["MAP_EXT_ENABLE"]                     = "Activar la pestaña de búsqueda de mapa"
 L["MAP_EXT_ENABLE_TT"]                  = "Recarga la interfaz para aplicar el cambio. La barra de búsqueda encuentra lugares incluso sin la pestaña."
 L["EXT_CARD_MAP_SEARCH"]                = "Busca junto al mapa. Pasa el cursor para ver una ubicación y haz clic para abrirla."
+L["EXT_CARD_FISHING"]                   = "Dónde pescar cada pez, con sus aguas dibujadas en el mapa del mundo."
 L["MAP_EXT_MOVED"]                      = "La pestaña de búsqueda de mapa de EasyFind se ha trasladado a %s. Puedes seguir buscando lugares en la barra."
 L["OPT_MAP_EXT_NOTE"]                   = "Los ajustes de la pestaña de búsqueda de mapa y utilidades están en su {L:mapext}página de extensión{/L}."
 L["OPT_MAP_EXT_GET"]                    = "¿Quieres más funciones de mapa? Mira la {L:mapext}Map Search Tab and Utilities Extension{/L}."

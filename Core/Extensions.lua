@@ -224,7 +224,8 @@ local TEX = "Interface\\AddOns\\EasyFind\\textures\\"
 local CLASSICS_AND_FOREVER = { "era", "tbc", "mists", "forever" }
 local FIRST_PARTY = {
     { addon = "EasyFind_MapSearch", project = "EasyFind: Map Search Tab and Utilities Extension",
-      copyName = "mapsearch", title = L["TUT_FEATURE_MAP"], icon = TEX .. "ext-mapsearch", blurb = L["EXT_CARD_MAP_SEARCH"] },
+      slug = "easyfind-map-search-tab-and-utilities-extension", title = L["TUT_FEATURE_MAP"],
+      icon = TEX .. "ext-mapsearch", blurb = L["EXT_CARD_MAP_SEARCH"] },
     { addon = "EasyFind_GPS", project = "EasyFind: GPS Navigation Extension", slug = "easyfind-gps-navigation-extension",
       name = L["APP_GPS"], bundled = { "4.0.0", "4.0.2" }, min = "1.6.0",
       title = L["APP_GPS"], icon = TEX .. "gps-icon", blurb = L["EXT_CARD_GPS"] },
@@ -237,6 +238,9 @@ local FIRST_PARTY = {
     { addon = "EasyFind_Questie", project = "EasyFind: Questie Extension", slug = "easyfind-questie-extension",
       title = "Questie", icon = TEX .. "ext-questie", blurb = L["EXT_CARD_QUESTIE"], games = CLASSICS_AND_FOREVER,
       host = "Questie", hosts = { "Questie" } },
+    { addon = "EasyFind_Fishing", project = "EasyFind: Fishing Extension", slug = "easyfind-fishing-extension",
+      title = _G["PROFESSIONS_FISHING"] or "Fishing", icon = TEX .. "ext-fishing", blurb = L["EXT_CARD_FISHING"],
+      games = { "era", "tbc", "forever", "retail" } },
     { addon = "EasyFind_HandyNotes", project = "EasyFind: HandyNotes Extension", slug = "easyfind-handynotes-extension",
       title = "HandyNotes", icon = TEX .. "ext-handynotes", blurb = L["EXT_CARD_HANDYNOTES"], games = { "retail", "forever" },
       host = "HandyNotes", hosts = { "HandyNotes" } },

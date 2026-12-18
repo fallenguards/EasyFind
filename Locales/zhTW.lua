@@ -10,6 +10,7 @@ L["TUT_ONE_HINT"]                       = "點擊按鈕後按下快速鍵。右�
 L["MAP_EXT_ENABLE"]                     = "啟用地圖搜尋頁籤"
 L["MAP_EXT_ENABLE_TT"]                  = "重新載入介面後生效。關閉頁籤後，仍可在主搜尋列尋找地點。"
 L["EXT_CARD_MAP_SEARCH"]                = "在地圖旁搜尋。滑鼠移上去可預覽位置，點擊可查看該地點。"
+L["EXT_CARD_FISHING"]                   = "任何魚在哪裡釣，並在世界地圖上畫出其水域。"
 L["MAP_EXT_MOVED"]                      = "EasyFind 的地圖搜尋頁籤已移至 %s。你仍可在搜尋列尋找地點。"
 L["OPT_MAP_EXT_NOTE"]                   = "地圖搜尋頁籤與實用工具的設定請見其{L:mapext}擴充功能頁面{/L}。"
 L["OPT_MAP_EXT_GET"]                    = "想要更多地圖功能？請看 {L:mapext}Map Search Tab and Utilities Extension{/L}。"

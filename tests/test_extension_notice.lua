@@ -206,10 +206,10 @@ function tests.theExtensionsLinkListsEveryPage()
     local ns, _, _, _, windows = Load({ EasyFind_GPS = true })
     ns.ShowExtensionPages()
     local shown = windows[1]
-    H.assertEq(#shown.list, 17, "the catalog on WoW Forever")
+    H.assertEq(#shown.list, 18, "the catalog on WoW Forever")
     local order = {}
     for _, e in ipairs(shown.list) do order[#order + 1] = (e.project:gsub("^EasyFind: ", ""):gsub(" Extension$", "")) end
-    H.assertEq(table.concat(order, ", "), "Map Search Tab and Utilities, GPS Navigation, Notes, Chat, Questie, HandyNotes, Auctionator, "
+    H.assertEq(table.concat(order, ", "), "Map Search Tab and Utilities, GPS Navigation, Notes, Chat, Questie, Fishing, HandyNotes, Auctionator, "
         .. "DungeonJournal, Classic Bestiary, Spoken, ALL THE THINGS, Pawn, TradeSkillMaster, RestedXP, AuctionMaster, "
         .. "CVar Browser, Forever Leveling BiS",
         "the order the cards show too")
@@ -219,7 +219,7 @@ function tests.theExtensionsLinkListsEveryPage()
     retail.ShowExtensionPages()
     local names = {}
     for _, e in ipairs(retailWindows[1].list) do names[#names + 1] = e.project end
-    H.assertEq(#names, 12, "retail runs no Questie, Spoken, Classic Bestiary or DungeonJournal: " .. table.concat(names, ", "))
+    H.assertEq(#names, 13, "retail runs no Questie, Spoken, Classic Bestiary or DungeonJournal: " .. table.concat(names, ", "))
 end
 
 -- Never a menu at the cursor for these again: the window holds any number.
@@ -260,11 +260,12 @@ function tests.aPageLinkGivesTheAddressToCopy()
     H.assertTrue(dialogs[1].readOnly and dialogs[1].single)
 end
 
--- By its folder: the name to copy before a project address exists.
+-- By its folder: its CurseForge address.
 function tests.aPageOpensByItsFolder()
     local ns, _, _, dialogs = Load()
     ns.ShowExtensionPageOf("EasyFind_MapSearch")
-    H.assertEq(dialogs[1].editBoxDefault, "EasyFind: Map Search Tab and Utilities Extension")
+    H.assertEq(dialogs[1].editBoxDefault,
+        "https://www.curseforge.com/wow/addons/easyfind-map-search-tab-and-utilities-extension")
     ns.ShowExtensionPageOf("EasyFind_GPS")
     H.assertEq(dialogs[2].editBoxDefault, "https://www.curseforge.com/wow/addons/easyfind-gps-navigation-extension")
     ns.ShowExtensionPageOf("EasyFind_Nothing")

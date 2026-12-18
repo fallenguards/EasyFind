@@ -9,6 +9,7 @@ L["TUT_ONE_HINT"]                       = "Click the button and press your keys.
 L["MAP_EXT_ENABLE"]                     = "Enable Map Search Tab"
 L["MAP_EXT_ENABLE_TT"]                  = "Reload to apply this change. You can still find places in the main search bar with the tab off."
 L["EXT_CARD_MAP_SEARCH"]                = "Search beside the map. Hover to preview a spot and click to go there."
+L["EXT_CARD_FISHING"]                   = "Where to catch any fish, with its water drawn on the world map."
 L["MAP_EXT_MOVED"]                      = "EasyFind's Map Search Tab has moved to %s. You can still find places in the search bar."
 L["OPT_MAP_EXT_NOTE"]                   = "For Map Search Tab and Utilities settings, see its {L:mapext}extensions page{/L}."
 L["OPT_MAP_EXT_GET"]                    = "Want more map functionality? See the {L:mapext}Map Search Tab and Utilities Extension{/L}."

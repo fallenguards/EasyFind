@@ -10,6 +10,7 @@ L["TUT_ONE_HINT"]                       = "Clicca sul pulsante e premi i tasti. 
 L["MAP_EXT_ENABLE"]                     = "Attiva la scheda Ricerca mappa"
 L["MAP_EXT_ENABLE_TT"]                  = "Ricarica l'interfaccia per applicare la modifica. Puoi cercare luoghi nella barra anche senza la scheda."
 L["EXT_CARD_MAP_SEARCH"]                = "Cerca accanto alla mappa. Passa il mouse su un luogo per l'anteprima e clicca per aprirlo."
+L["EXT_CARD_FISHING"]                   = "Dove pescare ogni pesce, con le sue acque disegnate sulla mappa del mondo."
 L["MAP_EXT_MOVED"]                      = "La scheda Ricerca mappa di EasyFind ora fa parte di %s. Puoi ancora cercare luoghi nella barra."
 L["OPT_MAP_EXT_NOTE"]                   = "Le impostazioni della scheda Ricerca mappa e utilità sono nella sua {L:mapext}pagina dell'estensione{/L}."
 L["OPT_MAP_EXT_GET"]                    = "Vuoi più funzioni per la mappa? Guarda la {L:mapext}Map Search Tab and Utilities Extension{/L}."

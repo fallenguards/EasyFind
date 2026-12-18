@@ -10,6 +10,7 @@ L["TUT_ONE_HINT"]                       = "버튼을 클릭하고 키를 누르�
 L["MAP_EXT_ENABLE"]                     = "지도 검색 탭 사용"
 L["MAP_EXT_ENABLE_TT"]                  = "변경 사항을 적용하려면 UI를 다시 불러오세요. 탭을 꺼도 기본 검색창에서 장소를 찾을 수 있습니다."
 L["EXT_CARD_MAP_SEARCH"]                = "지도 옆에서 검색하세요. 마우스를 올려 위치를 미리 보고 클릭해 해당 지역을 여세요."
+L["EXT_CARD_FISHING"]                   = "어떤 물고기든 어디서 낚는지 알려 주고, 그 낚시터를 세계 지도에 표시합니다."
 L["MAP_EXT_MOVED"]                      = "EasyFind의 지도 검색 탭이 %s 확장 기능으로 이동했습니다. 검색창에서는 계속 장소를 찾을 수 있습니다."
 L["OPT_MAP_EXT_NOTE"]                   = "지도 검색 탭 및 유틸리티 설정은 {L:mapext}확장 기능 페이지{/L}에서 확인하세요."
 L["OPT_MAP_EXT_GET"]                    = "더 많은 지도 기능이 필요하신가요? {L:mapext}Map Search Tab and Utilities Extension{/L} 확장 기능을 확인하세요."

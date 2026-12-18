@@ -10,6 +10,7 @@ L["TUT_ONE_HINT"]                       = "Clique no botão e pressione as tecla
 L["MAP_EXT_ENABLE"]                     = "Ativar a aba Busca no Mapa"
 L["MAP_EXT_ENABLE_TT"]                  = "Recarregue a interface para aplicar a mudança. Você pode buscar locais na barra mesmo com a aba desativada."
 L["EXT_CARD_MAP_SEARCH"]                = "Busque ao lado do mapa. Passe o mouse para ver o local e clique para abri-lo."
+L["EXT_CARD_FISHING"]                   = "Onde pescar cada peixe, com suas águas desenhadas no mapa-múndi."
 L["MAP_EXT_MOVED"]                      = "A aba Busca no Mapa do EasyFind agora faz parte de %s. Você ainda pode buscar locais na barra."
 L["OPT_MAP_EXT_NOTE"]                   = "Os ajustes da aba Busca no Mapa e utilitários ficam na {L:mapext}página da extensão{/L}."
 L["OPT_MAP_EXT_GET"]                    = "Quer mais funções de mapa? Veja a {L:mapext}Map Search Tab and Utilities Extension{/L}."

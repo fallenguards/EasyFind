@@ -10,6 +10,7 @@ L["TUT_ONE_HINT"]                       = "Klicke auf die Schaltfläche und drü
 L["MAP_EXT_ENABLE"]                     = "Kartensuche-Tab aktivieren"
 L["MAP_EXT_ENABLE_TT"]                  = "Lade die Benutzeroberfläche neu. Die Suchleiste findet Orte auch bei deaktiviertem Tab."
 L["EXT_CARD_MAP_SEARCH"]                = "Suche neben der Karte. Zeige mit der Maus auf einen Ort für die Vorschau und klicke, um ihn anzuzeigen."
+L["EXT_CARD_FISHING"]                   = "Wo du jeden Fisch fängst, mit seinem Gewässer auf der Weltkarte eingezeichnet."
 L["MAP_EXT_MOVED"]                      = "Der Kartensuche-Tab von EasyFind ist jetzt in %s zu finden. Die Suchleiste findet weiterhin Orte."
 L["OPT_MAP_EXT_NOTE"]                   = "Die Einstellungen für Kartensuche-Tab und Hilfsmittel findest du auf der {L:mapext}Erweiterungsseite{/L}."
 L["OPT_MAP_EXT_GET"]                    = "Mehr Kartenfunktionen gewünscht? Sieh dir die {L:mapext}Map Search Tab and Utilities Extension{/L} an."

@@ -10,6 +10,7 @@ L["TUT_ONE_HINT"]                       = "Cliquez sur le bouton et appuyez sur 
 L["MAP_EXT_ENABLE"]                     = "Activer l'onglet Recherche de carte"
 L["MAP_EXT_ENABLE_TT"]                  = "Rechargez l'interface pour appliquer ce changement. La barre de recherche trouve les lieux même sans cet onglet."
 L["EXT_CARD_MAP_SEARCH"]                = "Cherchez à côté de la carte. Survolez un lieu pour un aperçu et cliquez pour l'afficher."
+L["EXT_CARD_FISHING"]                   = "Où pêcher chaque poisson, avec ses eaux dessinées sur la carte du monde."
 L["MAP_EXT_MOVED"]                      = "L'onglet Recherche de carte d'EasyFind fait désormais partie de %s. La barre de recherche trouve toujours les lieux."
 L["OPT_MAP_EXT_NOTE"]                   = "Les réglages de l'onglet Recherche de carte et utilitaires se trouvent sur sa {L:mapext}page d'extension{/L}."
 L["OPT_MAP_EXT_GET"]                    = "Envie de plus de fonctions de carte ? Voyez la {L:mapext}Map Search Tab and Utilities Extension{/L}."
