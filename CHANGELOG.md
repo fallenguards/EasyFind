@@ -4,6 +4,13 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.16.2] - 2026-12-23
+
+### Fixed
+- **Vendors and creatures on Classic Era**: in Stormwind, Mulgore, Redridge Mountains and Eastern Plaguelands, pins and GPS routes now lead to where they stand. WoW Forever's maps of those four zones cover different ground, and Era's spots had been placed with them by mistake
+
+---
+
 ## [5.16.1] - 2026-12-23
 
 ### Fixed
