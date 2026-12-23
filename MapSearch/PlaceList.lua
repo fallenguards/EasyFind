@@ -280,7 +280,7 @@ List.__index = List
 --   beforeRender(hasContent)  called first on each draw
 --   autoExpand()              a matched zone lists all its zones (on)
 --   headerSkin()              the group headers' look (MapSkin)
---   routeButton               rows carry the GPS's route button
+--   routeButton               rows and headers carry the GPS's route button
 --   pad                       the rows' inset from the list's edges (4)
 function PlaceList.New(scrollChild, host)
     return setmetatable({
@@ -751,13 +751,37 @@ local function CreateGroupHeader(list)
         if self.navigateData and list.host.preview then list.host.preview(self.navigateData) end
     end)
     hdr:SetScript("OnLeave", function(self)
-        if not self.toggleBtn:IsMouseOver() then
+        local overRoute = self.gpsBtn and self.gpsBtn:IsShown() and self.gpsBtn:IsMouseOver()
+        if not self.toggleBtn:IsMouseOver() and not overRoute then
             HeaderHover(self, false)
             EndPreview(list)
         end
     end)
 
     return hdr
+end
+
+-- The GPS button before a header's name, on a zone it can navigate to.
+local function PlaceHeaderRoute(list, hdr, data)
+    local had = hdr.gpsBtn
+    local size = list:Scaled(ROW_ICON_SIZE)
+    local gps = data and list.host.routeButton and EasyFind.API.CallAction("gps", "rowButton", hdr, data, size)
+    if not gps then
+        if had then had:Hide() end
+        hdr.label:SetPoint("LEFT", hdr, "LEFT", 10, 0)
+        return
+    end
+    if not had then
+        gps:HookScript("OnEnter", function() HeaderHover(hdr, true) end)
+        gps:HookScript("OnLeave", function()
+            if hdr:IsMouseOver() then return end
+            HeaderHover(hdr, false)
+            EndPreview(list)
+        end)
+    end
+    gps:ClearAllPoints()
+    gps:SetPoint("LEFT", hdr, "LEFT", 8, 0)
+    hdr.label:SetPoint("LEFT", gps, "RIGHT", 4, 0)
 end
 
 -- onToggle defaults to flipping the query's own fold state for groupKey;
@@ -795,6 +819,7 @@ function List:AcquireGroupHeader(labelText, groupKey, collapsed, navigateData, h
     hdr.groupKey = groupKey
     hdr.navigateData = navigateData
     hdr._matchColor = navigateData ~= nil
+    PlaceHeaderRoute(self, hdr, navigateData)
     hdr.label:SetTextColor(skin.color(hdr, false))
     local list = self
     hdr.toggleBtn:SetScript("OnClick", function()

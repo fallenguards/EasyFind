@@ -27,7 +27,7 @@ local function Frame()
     end })
 end
 
-local function Load(cMap)
+local function Load(cMap, api)
     local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/PlaceList.lua", "rb"))
     local src = f:read("*a")
     f:close()
@@ -48,7 +48,7 @@ local function Load(cMap)
     local env = setmetatable({
         CreateFrame = function() return Frame() end,
         GameTooltip = Frame(), C_Map = cMap or {}, Enum = { UIMapType = {} },
-        EasyFind = { db = {} },
+        EasyFind = { db = {}, API = api },
         wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
         Game15Font_Shadow = Frame(), GameFontNormal = Frame(), GameFontNormalSmall = Frame(),
     }, { __index = _G })
@@ -195,6 +195,33 @@ function tests.aHostSkinDressesTheHeaders()
     skin = NewSkin()
     list:Redraw()
     H.assertEq(painted, 2, "a new skin repaints")
+end
+
+-- A zone's header carries the GPS button, as its places' rows do.
+function tests.aZoneHeaderCarriesTheRouteButton()
+    local asked, gpsOn = {}, true
+    local PlaceList = Load(nil, { CallAction = function(_, action, row, data)
+        if action ~= "rowButton" or not gpsOn then return nil end
+        asked[#asked + 1] = data
+        row.gpsBtn = row.gpsBtn or Frame()
+        row.gpsBtn:Show()
+        return row.gpsBtn
+    end })
+    local list
+    list = PlaceList.New(Frame(), { click = function() end, refresh = function() list:Redraw() end, routeButton = true })
+    list:Render({ query = "a", globalEntries = PlaceList.GroupBySharedParent(Places(3, 1)) })
+    local hdr = list.headers[1]
+    H.assertTrue(hdr.gpsBtn ~= nil and hdr.gpsBtn:IsShown(), "the header's button")
+    H.assertEq(asked[1].zoneMapID, 1, "it leads to the header's own zone")
+    H.assertEq(asked[1].isZone, true, "the whole zone")
+    gpsOn = false
+    list:Redraw()
+    H.assertEq(hdr.gpsBtn:IsShown(), false, "no GPS, no button")
+
+    gpsOn = true
+    local plain = NewList(PlaceList)
+    plain:Render({ query = "a", globalEntries = PlaceList.GroupBySharedParent(Places(3, 1)) })
+    H.assertEq(plain.headers[1].gpsBtn, nil, "none in a list without route buttons")
 end
 
 local pass, fail, failures = H.runSuite("PlaceList", tests)
