@@ -4,6 +4,13 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.16.1] - 2026-12-23
+
+### Fixed
+- **GPS on zone headers**: in EasyFind: Map Search Tab and Utilities Extension, a zone's own header has the GPS button too, so you can start a route to the zone itself
+
+---
+
 ## [5.16.0] - 2026-12-18
 
 ### Changed

@@ -14,7 +14,7 @@ ns.EasyFind = EasyFind
 EasyFind._ns = ns
 -- This release, bumped with the tocs: a load-on-demand companion read in
 -- from newer files than the session began with meets another and stops.
-ns.BUILD = "5.16.0"
+ns.BUILD = "5.16.1"
 
 local eventFrame = CreateFrame("Frame")
 ns.eventFrame = eventFrame
