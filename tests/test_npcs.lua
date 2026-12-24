@@ -278,6 +278,35 @@ function tests.nameFindsTheCreatureOnItsSpot()
     H.assertEq(find(fresh(), "vancleef")[1].displayID, nil)
 end
 
+-- Its level, type and rank from the shipped planes: a range where it has
+-- one, a title with the level after it, the type alone where none is known.
+function tests.aRowSaysItsLevelTypeAndRank()
+    local function rows(low, span, formats)
+        local append, N, env = fresh(nil, nil, nil, nil, true)
+        local ns = env.EasyFind._ns
+        ns.L.SOURCES_LEVEL_FMT = "level %d"
+        for k, v in pairs(formats or {}) do env._G[k] = v end
+        ns.NPC_DATA.levels = low and planes(1, low) .. planes(1, span) or nil
+        N.Load()
+        return append, N
+    end
+    local append, N = rows({ 5, 11, 0, 30 }, { 1, 0, 0, 0 })
+    H.assertEq(find(append, "vermin")[1].npcKind, "Level 5-6 Humanoid")
+    H.assertEq(find(append, "hog")[1].npcKind, "Level 11 Elite Beast")
+    H.assertEq(find(append, "vancleef")[1].npcKind, "Humanoid", "no level known")
+    H.assertEq(find(append, "brog")[1].npcKind, "General Supplies, level 30")
+    H.assertEq(N.LevelNote(6), "level 5-6")
+    H.assertEq(N.LevelNote(448), "level 11, Elite")
+    H.assertNil(N.LevelNote(639), "none known")
+    H.assertNil(N.LevelNote(424242), "no such creature")
+    append = rows({ 5, 11, 0, 30 }, { 1, 0, 0, 0 }, { UNIT_TYPE_LEVEL_TEMPLATE = "Stufe %d, %s" })
+    H.assertEq(find(append, "vermin")[1].npcKind, "Stufe 5-6, Humanoid", "the client's own words")
+    _G.UNIT_TYPE_LEVEL_TEMPLATE = nil
+    append, N = rows(nil)
+    H.assertEq(find(append, "hog")[1].npcKind, "Beast, Elite", "a client with no levels")
+    H.assertNil(N.LevelNote(448))
+end
+
 -- Along a route: each creature at its spot least out of the way, those
 -- with none on it left out.
 function tests.alongARouteTheSpotOnTheWay()

@@ -240,6 +240,48 @@ local function Roles(i)
 end
 N.Rec, N.Spot, N.Kind, N.Title = Rec, Spot, Kind, Title
 
+-- Creature i's lowest and highest level; nil where the catalog has none.
+local function Level(i)
+    local levels = N.levels
+    local low = levels and sbyte(levels, i) or 0
+    if low == 0 then return nil end
+    return low, low + sbyte(levels, N.n + i)
+end
+N.Level = Level
+
+-- A client format with its level taken as text, so a range fits it.
+local function LevelText(format, low, high, ...)
+    format = format:gsub("%%(%d?%$?)d", "%%%1s")
+    return sformat(format, low == high and tostring(low) or low .. "-" .. high, ...)
+end
+
+local ELITE, RARE_ELITE, BOSS, RARE = 1, 2, 3, 4
+local UNSPECIFIED = 10
+-- What creature i is, for its row: "Level 33-34 Elite Beast", or its title
+-- and level; nil when the catalog knows neither level nor type.
+local function KindText(i, title)
+    local low, high = Level(i)
+    if title then
+        return low and title .. ", " .. LevelText(ns.L["SOURCES_LEVEL_FMT"], low, high) or title
+    end
+    local typeID = Kind(i) % 16
+    local typeName = typeID ~= UNSPECIFIED and N.data.types and N.data.types[typeID] or nil
+    local rank = Rec.flags(i) % 8
+    local elite = rank == ELITE or rank == RARE_ELITE
+    local text
+    if low and typeName then
+        text = LevelText(elite and (_G["UNIT_TYPE_PLUS_LEVEL_TEMPLATE"] or "Level %d Elite %s")
+            or _G["UNIT_TYPE_LEVEL_TEMPLATE"] or "Level %d %s", low, high, typeName)
+    else
+        text = low and LevelText(_G["UNIT_LEVEL_TEMPLATE"] or "Level %d", low, high) or typeName
+        if text and elite then text = text .. ", " .. (_G["ELITE"] or "Elite") end
+    end
+    if not text then return nil end
+    if rank == BOSS then text = text .. ", " .. (_G["BOSS"] or "Boss") end
+    if rank == RARE or rank == RARE_ELITE then text = text .. ", " .. (_G["ITEM_QUALITY3_DESC"] or "Rare") end
+    return text
+end
+
 -- Creature i's model: the catalog's, else one the game told us (MapSearch/NpcFaces.lua); nil for none.
 local function Display(i)
     local display = Rec.display(i)
@@ -346,6 +388,7 @@ local function Bind()
     else
         N.names, N.at, N.low = data.names, at, data.namesLow
     end
+    N.levels = data.levels and #data.levels == count * 2 and data.levels or nil
     N.roleIds = data.roles or {}
     N.planes = data.planes or {}
     N.titleName, N.titleLow, N.classTitle = data.titleName, data.titleLow, data.classTitle or {}
@@ -1120,10 +1163,12 @@ local function Row(i, k)
             end
         end
         local title = N.titleName[t]
+        title = title and title ~= "" and title or nil
         poi = { name = Name(i), category = "npc", isStatic = true, npcID = Rec.id(i), catalog = true,
                 displayID = Display(i),
                 -- What it is ("Journeyman Enchanter"), for the row's subtext.
-                npcTitle = title and title ~= "" and title or nil,
+                npcTitle = title,
+                npcKind = KindText(i, title),
                 keywords = #keywords > 0 and keywords or nil }
         poi.baseKeywords = poi.keywords
         -- The kinds of place it stands in for (a set): "repair" lifts it as
@@ -1195,6 +1240,18 @@ function N.RowOfID(npcID)
     for key, v in pairs(poi) do row[key] = v end
     row.soldName, row.matchNote, row.scoredAs, row.keywords = nil, nil, nil, poi.baseKeywords
     return row
+end
+
+-- "level 33-34, Elite" for a line about the creature of that id, or nil.
+function N.LevelNote(npcID)
+    if not (npcID and Load()) then return nil end
+    local i = IndexOfID(npcID)
+    local low, high
+    if i then low, high = Level(i) end
+    if not low then return nil end
+    local text, rank = LevelText(ns.L["SOURCES_LEVEL_FMT"], low, high), Rec.flags(i) % 8
+    if rank == ELITE or rank == RARE_ELITE then text = text .. ", " .. (_G["ELITE"] or "Elite") end
+    return text
 end
 
 -- Whether creature i passes the NPC filters (EasyFind.db.npcFilters):

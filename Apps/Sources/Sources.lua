@@ -207,8 +207,10 @@ end
 -- row; the page shows a section's first few and asks before showing more.
 
 local function CreatureRows(list, rows, drop)
+    local LevelNote = ns.Npcs and ns.Npcs.LevelNote
     for _, e in ipairs(list or NONE) do
-        rows[#rows + 1] = { creature = e[1], name = D.npcs[e[1]], note = Pct(e[2], drop) or "" }
+        rows[#rows + 1] = { creature = e[1], name = D.npcs[e[1]],
+                            note = Join(Pct(e[2], drop), LevelNote and LevelNote(e[1])) or "" }
     end
 end
 

@@ -60,6 +60,16 @@ function tests.aCreatureWithATitle_leadsWithIt()
         npcTitle = "Trade Supplies", soldName = "Salt" }), "Trade Supplies: Undercity; sells Salt")
 end
 
+-- Its level and type stand for "NPC"; a seller's row keeps to its title.
+function tests.aCreaturesLevelAndType_leadItsRow()
+    H.assertEq(Text:GetFlatSubtext({ mapSearchResult = true, category = "npc", zoneName = "Thousand Needles",
+        npcKind = "Level 33-34 Beast" }), "Level 33-34 Beast: Thousand Needles")
+    ns.L["NPC_SUBTEXT_SELLS_FMT"] = "%s: %s; sells %s"
+    H.assertEq(Text:GetFlatSubtext({ mapSearchResult = true, category = "npc", zoneName = "Undercity",
+        npcKind = "Trade Supplies, level 30", npcTitle = "Trade Supplies", soldName = "Salt" }),
+        "Trade Supplies: Undercity; sells Salt")
+end
+
 -- A weapon master's row names its weapons after its place.
 function tests.weaponMasters_listTheirWeapons()
     ns.L["NPC_SUBTEXT_TEACHES_FMT"] = "%s; teaches %s"
