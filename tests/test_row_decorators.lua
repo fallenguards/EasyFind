@@ -575,5 +575,92 @@ function tests.theScopePathsAskIt()
     H.assertTrue(Read("API/EasyFind_API.lua"):find("---@field candidates? fun(): table<string, table<any, true>>", 1, true) ~= nil, "annotated")
 end
 
+-- Two price extensions (MINOR 21): with no pick the first registered that
+-- has a value for the row shows; the player's pick shows alone.
+function tests.thePricePick_choosesWhoseTextShows()
+    local env, ns, API = Env()
+    env.EasyFind.db = {}
+    API.RegisterExtension({ id = "market", name = "Market", icon = "scale" })
+    API.RegisterRowDecorator({ id = "prices", slot = "price", text = function(row) return row.itemID ~= 9 and 100 or nil end })
+    API.RegisterRowDecorator({ id = "market", slot = "price", text = function() return 250 end })
+    local E = ns.Extensions
+    H.assertEq(E.DecoratorText("price", { itemID = 7 }), 100, "no pick: the first registered")
+    H.assertEq(E.DecoratorText("price", { itemID = 9 }), 250, "the next where the first has none")
+    H.assertEq(E.RowPricePick(), ns.PRICE_ANY)
+    local labels = {}
+    for i, c in ipairs(E.RowPriceChoices()) do labels[i] = c.label end
+    H.assertEq(table.concat(labels, ", "), "NOTES_PRICES_ANY, Prices, Market")
+    E.SetRowPriceFrom("market")
+    H.assertEq(E.DecoratorText("price", { itemID = 7 }), 250, "the picked one")
+    H.assertEq(E.Decorators.bySlot.price.extension, "market", "the slot's lead, as the net worth reads it")
+    H.assertEq(E.RowPricePick(), "market")
+    E.SetRowPriceFrom("prices")
+    H.assertNil(E.DecoratorText("price", { itemID = 9 }), "the picked one has none: nothing, never another's")
+    API.UnregisterRowDecorator("prices", "price")
+    H.assertEq(E.DecoratorText("price", { itemID = 9 }), 250, "its extension gone: the rest, as with no pick")
+    H.assertEq(E.RowPricePick(), ns.PRICE_ANY, "the control shows no pick it cannot honor")
+    E.SetRowPriceFrom(ns.PRICE_ANY)
+    H.assertNil(env.EasyFind.db.rowPriceFrom, "any is no saved value")
+end
+
+-- The pick is a profile's: a switch brings another, and the slots are led
+-- again by it.
+function tests.thePricePick_followsAProfileSwitch()
+    local env, ns, API = Env()
+    env.EasyFind.db = {}
+    API.RegisterExtension({ id = "market", name = "Market", icon = "scale" })
+    API.RegisterRowDecorator({ id = "prices", slot = "price", text = function() return 100 end })
+    API.RegisterRowDecorator({ id = "market", slot = "price", text = function() return 250 end })
+    local E = ns.Extensions
+    H.assertEq(E.DecoratorText("price", { itemID = 7 }), 100, "no pick: the first registered")
+    env.EasyFind.db = { rowPriceFrom = "market" }
+    E.RowPriceChanged()
+    H.assertEq(E.DecoratorText("price", { itemID = 7 }), 250, "the new profile's pick")
+    H.assertEq(E.Decorators.bySlot.price.extension, "market", "the slot's lead")
+    H.assertEq(E.RowPricePick(), "market", "and the control")
+    env.EasyFind.db = {}
+    E.RowPriceChanged()
+    H.assertEq(E.DecoratorText("price", { itemID = 7 }), 100, "back with a profile that has none")
+    local profiles = io.open(H.ADDON_ROOT .. "/Shared/Profiles.lua", "rb"):read("*a")
+    H.assertTrue(profiles:find("ns.Extensions.RowPriceChanged()", 1, true) ~= nil, "a profile switch calls it")
+end
+
+-- A recipe's cost (slot "craft"): one decorator's subtext and tooltip a
+-- row, the picked extension's first; other decorators are untouched.
+function tests.theCraftSlot_speaksWithOneVoice()
+    local env, ns, API = Env()
+    env.EasyFind.db = {}
+    API.RegisterExtension({ id = "market", name = "Market", icon = "scale" })
+    local recipe = function(row) return row.professionRecipeID ~= nil end
+    API.RegisterRowDecorator({ id = "pricesCraft", extension = "prices", slot = "craft", applies = recipe,
+        subtext = function() return "Mats 1g" end, tooltip = function(_, _, tt) tt.lines[#tt.lines + 1] = "prices" end })
+    API.RegisterRowDecorator({ id = "marketCraft", extension = "market", slot = "craft",
+        applies = function(row) return row.professionRecipeID ~= nil and not row.marketOff end,
+        subtext = function() return "Mats 2g" end, tooltip = function(_, _, tt) tt.lines[#tt.lines + 1] = "market" end })
+    API.RegisterRowDecorator({ id = "spoken", applies = recipe, subtext = function() return "voiced" end })
+    local E = ns.Extensions
+    local row = { professionRecipeID = 5 }
+    H.assertEq(E.DecoratorSubtext(row), "Mats 1g, voiced", "one cost, the first registered; the rest as ever")
+    E.SetRowPriceFrom("market")
+    H.assertEq(E.DecoratorSubtext(row), "Mats 2g, voiced", "the picked extension's")
+    local tt = { lines = {} }
+    E.DecorateTooltip(row, tt)
+    H.assertEq(table.concat(tt.lines, ","), "market", "its tooltip alone")
+    H.assertEq(E.DecoratorSubtext({ professionRecipeID = 5, marketOff = true }), "Mats 1g, voiced",
+        "the picked one takes no such row: the other speaks")
+end
+
+function tests.sortKeyGivesAScopesOrder()
+    local _, ns, API = Env()
+    API.RegisterRowDecorator({ id = "prices", sortKey = function(row) return row.gain end })
+    local def = ns.Extensions.Decorators.list[1]
+    H.assertEq(ns.Extensions.DecoratorSortKey(def, { gain = 42 }), 42)
+    H.assertEq(ns.Extensions.DecoratorSortKey(def, {}), 0, "no number: no weight")
+    H.assertEq(ns.Extensions.DecoratorSortKey(def, { gain = 0 / 0 }), 0, "nor a number that is none")
+    H.assertEq(ns.Extensions.DecoratorSortKey(def, { gain = -5 }), -5, "a loss keeps its place")
+    local query = H.readFile and H.readFile("Search/Query.lua") or io.open(H.ADDON_ROOT .. "/Search/Query.lua", "rb"):read("*a")
+    H.assertTrue(query:find("score = sortKey and sortKey(decorator, d) or 0", 1, true) ~= nil, "the browse list asks it")
+end
+
 local pass, fail, failures = H.runSuite("RowDecorators", tests)
 return { pass = pass, fail = fail, failures = failures }

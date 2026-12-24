@@ -480,6 +480,7 @@ function Profiles:RefreshModules()
     if ns.Filters and ns.Filters.ResyncShownOptionPopups then ns.Filters.ResyncShownOptionPopups() end
     if ns.Options and ns.Options.OnProfileSwitched then ns.Options:OnProfileSwitched() end
     if ns.RefreshBindTables then ns.RefreshBindTables() end
+    if ns.Extensions and ns.Extensions.RowPriceChanged then ns.Extensions.RowPriceChanged() end
 end
 
 -- ==== export & import ========================================================

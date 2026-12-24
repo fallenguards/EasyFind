@@ -43,7 +43,7 @@ local BULK_WEIGHT = 0.45
 local BULK_CATEGORY = { Loot = true, npc = true, ["AddOn Settings"] = true, Housing = true, subzone = true }
 local function Relevance(r)
     local s = r.score or 0
-    if s >= 1000 then return s end
+    if s >= 1000 or r.keyed then return s end
     local d = r.data
     -- A creature standing in for the icons of the kind the query names
     -- ("inn") ranks as those icons, never as one of the bulk creatures.
@@ -1060,6 +1060,8 @@ function Search:OnSearchTextChangedNow(text, force)
         local data = ns.Database.uiSearchData
         local ProviderOf = ns.Extensions and ns.Extensions.ProviderOf
         local decorator = quickFilter.decorator
+        -- A decorator's sortKey orders its scope's list, the highest first.
+        local sortKey = decorator and decorator.sortKey and ns.Extensions.DecoratorSortKey
         for i = 1, #data do
             local d = data[i]
             if self:QuickFilterAllowsData(d, quickFilter) then
@@ -1075,7 +1077,8 @@ function Search:OnSearchTextChangedNow(text, force)
                     listed = not browse or browse(d)
                 end
                 if listed then
-                    results[#results + 1] = { data = d, score = 0 }
+                    results[#results + 1] = { data = d, score = sortKey and sortKey(decorator, d) or 0,
+                                              keyed = sortKey and true or nil }
                 end
             end
         end

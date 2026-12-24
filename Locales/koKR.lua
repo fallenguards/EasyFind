@@ -1323,6 +1323,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]            = "쇼핑 목록의 각 줄에 아직 �
 L["NOTES_OPT_PRICE_TOTAL"]               = "쇼핑 목록 합계"
 L["NOTES_OPT_PRICE_TOTAL_TT"]            = "목록 아래에 아직 살 것의 합계를 보여 줍니다. 클릭하면 가격 출처를 고릅니다."
 L["NOTES_OPT_PRICE_SOURCE"]              = "쇼핑 목록 가격 출처"
+L["ROW_PRICE_FROM"]                     = "행 가격 출처"
 L["THEME_PREVIEW_SELECTED"]              = "선택됨"
 L["OPT_ICON_VISIBILITY_TT"]              = "결과 줄에 보이는 아이콘: 왼쪽의 결과 종류, 오른쪽의 아이템 고유 아이콘, 또는 둘 다."
 L["THEME_PREVIEW_INPUT"]                 = "여기에 입력"

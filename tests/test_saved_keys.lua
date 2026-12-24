@@ -8,7 +8,7 @@ local H = require("Harness")
 local NIL_DEFAULT_SETTINGS = {
     "appearanceItemClass", "appearanceItemSlot", "appearanceItemSourceFilters", "heirloomFilter", "lootFilter",
     "npcFilters", "appsMenu", "chatFindMessages", "classicArt", "clipboardMaxDays", "clipboardMaxEntries",
-    "notesShopOffer", "notesPriceSource", "notesPriceLines", "notesPriceTotal", "notesClick",
+    "notesShopOffer", "notesPriceSource", "notesPriceLines", "notesPriceTotal", "notesClick", "rowPriceFrom",
     "optionsPosition", "themeStudioHoverPreview",
     "gpsArrowPos", "gpsArrowText", "mapTabsPos", "gpsAutoLearn", "gpsBeaconStyle", "gpsCog", "gpsDockSlot", "gpsDocked", "gpsHideDone",
     "gpsLaunchWindow", "gpsLineColors", "gpsLineWidth", "gpsMapClick", "gpsNeverDock", "gpsPopout",

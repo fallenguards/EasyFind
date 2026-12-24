@@ -113,7 +113,7 @@
 ---@class EasyFindRowDecorator
 ---@field id string The extension of that id lends its icon.
 ---@field extension? string Another extension's id, when id is not one.
----@field slot? string Where text paints; one shows per slot ("price").
+---@field slot? string Where text paints ("price": the picked extension's, else the first with a value); "craft": one recipe cost a row.
 ---@field label? string Your entries' name when they fold under one row.
 ---@field applies? fun(row: EasyFindRow): boolean The rows you take; without it, rows with an itemID.
 ---@field categories? string[] With no applies: the item rows' category names you take.
@@ -130,7 +130,7 @@
 ---@field candidates? fun(): table<string, table<any, true>> The rows you take by field, { itemID = { [13335] = true } }, before applies is asked (MINOR 6); name = { [lowercase name] = { [mapID] = true } } (MINOR 7).
 ---@field words? fun(): { npc: table<integer, string[]>?, name: table<string, string[]>? } Words the rows you take are found by: by creature id, or "name@mapID" matched in its zone (MINOR 7).
 ---@field keep? fun(row: EasyFindRow): boolean Held for the filter flyout.
----@field sortKey? fun(row: EasyFindRow): string|number Held for the filter flyout.
+---@field sortKey? fun(row: EasyFindRow): number Its scope's list with nothing typed runs highest first.
 
 ---@class EasyFindOption
 ---@field label? string|fun(): string
@@ -174,6 +174,11 @@ function kit.Section(page, title) end
 ---@param action string The binding's name, as in Bindings.xml ("CLICK Frame:LeftButton" for a click binding).
 ---@return Frame
 function kit.GameKeybind(page, label, action, tooltip) end
+
+---The player's pick of which extension prices the item rows; nil with fewer than two.
+---@param page Frame
+---@return Frame?
+function kit.RowPriceFrom(page) end
 
 ---Several switches of a kind as one row: its button says which are on, its menu holds a tick each (MINOR 15).
 ---@param items { label: string, get: fun(): boolean, set: fun(on: boolean), tooltip?: string }[]

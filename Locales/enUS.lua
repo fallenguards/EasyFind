@@ -1309,6 +1309,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]           = "Each shopping list line shows what is
 L["NOTES_OPT_PRICE_TOTAL"]              = "Shopping list total"
 L["NOTES_OPT_PRICE_TOTAL_TT"]           = "The sum of what is left to buy, under the list. A click on it picks where prices come from."
 L["NOTES_OPT_PRICE_SOURCE"]             = "Shopping list prices from"
+L["ROW_PRICE_FROM"]                     = "Row prices from"
 L["CHECK_RENAME_ASK"]                   = "Line text:"
 L["CHECK_RENAME"]                       = "Rename"
 L["CHECK_MOVE_UP"]                      = "Move up"

@@ -1323,6 +1323,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]            = "購物清單的每一行依所選價
 L["NOTES_OPT_PRICE_TOTAL"]               = "購物清單總計"
 L["NOTES_OPT_PRICE_TOTAL_TT"]            = "清單下方顯示還需購買的總花費。點擊可選擇價格來源。"
 L["NOTES_OPT_PRICE_SOURCE"]              = "購物清單價格來源"
+L["ROW_PRICE_FROM"]                     = "列價格來源"
 L["THEME_PREVIEW_SELECTED"]              = "已選取"
 L["OPT_ICON_VISIBILITY_TT"]              = "結果列顯示哪些圖示：左側的結果類型、右側物品自己的圖示，或兩者都顯示。"
 L["THEME_PREVIEW_INPUT"]                 = "在此輸入"

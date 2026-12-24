@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 20 }
+local API = { VERSION = 1, MINOR = 21 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -302,6 +302,14 @@ local function Kit(ctx)
             Run(set, self:GetChecked() and true or false)
         end)
         return box
+    end
+    -- Which extension's price the item rows show, where two or more give
+    -- one (MINOR 21): the same pick on each of their pages. Nil with fewer.
+    function kit.RowPriceFrom(parent)
+        local choices = Extensions.RowPriceChoices()
+        if #choices < 3 then return nil end
+        return kit.Choice(parent, L["ROW_PRICE_FROM"], choices, Extensions.RowPricePick, Extensions.SetRowPriceFrom,
+            nil, ns.PRICE_ANY)
     end
     function kit.Choice(parent, label, choices, get, set, tooltip, default)
         kitNames = kitNames + 1
@@ -1031,8 +1039,10 @@ end
 -- An extension's mark on rows another provider owns: a price at an item
 -- row's right, a voice on a quest row's menu. def: id (required; the
 -- extension of that id, registered first, lends its icon; extension names
--- another), slot (the painted text's place, "price"; the first registered
--- per slot shows), label, applies(row) (true for the rows it takes;
+-- another), slot (the painted text's place, "price": the extension the
+-- player picked shows, else the first registered with a value; "craft", a
+-- recipe's cost: one decorator's subtext and tooltip a row, the picked
+-- extension's first, MINOR 21), label, applies(row) (true for the rows it takes;
 -- without it, rows with an itemID, narrowed by categories), text(row,
 -- link) (paint time: a string or copper, and a state word "good", "dim",
 -- "warn"), tooltip(row, link, tooltip) (lines under the row's), menu(row,
@@ -1043,8 +1053,9 @@ end
 -- where the client has no Adventure Guide: true when it handled it, else
 -- EasyFind's own action for that gesture), hint(row) (the gestures' words
 -- while select takes the row: a word for the click, or { click, alt, ctrl },
--- EasyFind's own word standing for any left out), keep and sortKey (held
--- for the filter flyout). The link: the bag item's, the loot row's, else
+-- EasyFind's own word standing for any left out), sortKey(row) (a number:
+-- its scope's list with nothing typed runs highest first, MINOR 21), keep
+-- (held for the filter flyout). The link: the bag item's, the loot row's, else
 -- "item:ID"; nil on a row without an item.
 -- scopes: a decorator's @scope by its id (MINOR 6); candidates: per
 -- decorator what its candidates() named, asked again after a refresh.
@@ -1131,21 +1142,67 @@ function Extensions.PlaceWords(nameLower, mapID)
     return nil
 end
 
+-- The extension the player picked for the rows' prices, or nil.
+local function PricePick()
+    local pick = EasyFind.db and EasyFind.db.rowPriceFrom
+    return type(pick) == "string" and pick or nil
+end
+
+-- A slot's lead: the picked extension's decorator, else the first registered.
+local function Reslot(slot)
+    local pick, first, lead = PricePick(), nil, nil
+    for i = 1, #Decorators.list do
+        local d = Decorators.list[i]
+        if d.slot == slot then
+            first = first or d
+            if d.extension == pick then lead = d break end
+        end
+    end
+    Decorators.bySlot[slot] = lead or first
+end
+
 function API.UnregisterRowDecorator(id, slot)
     local list = Decorators.list
     for i = #list, 1, -1 do
         local d = list[i]
-        if d.id == id and d.slot == slot then
-            table.remove(list, i)
-            if Decorators.bySlot[slot] == d then
-                Decorators.bySlot[slot] = nil
-                for j = 1, #list do
-                    if list[j].slot == slot then Decorators.bySlot[slot] = list[j] break end
-                end
-            end
+        if d.id == id and d.slot == slot then table.remove(list, i) end
+    end
+    if slot then Reslot(slot) end
+    Decorators.generation = Decorators.generation + 1
+end
+
+-- The price pick's choices: any, then each extension with a price on rows.
+function Extensions.RowPriceChoices()
+    local choices, seen = { { value = ns.PRICE_ANY, label = L["NOTES_PRICES_ANY"] } }, {}
+    for i = 1, #Decorators.list do
+        local d = Decorators.list[i]
+        if d.slot == "price" and not seen[d.extension] then
+            seen[d.extension] = true
+            local own = Extensions.byID[d.extension]
+            choices[#choices + 1] = { value = d.extension, label = own and own.name or d.extension }
         end
     end
-    Decorators.generation = Decorators.generation + 1
+    return choices
+end
+
+-- The pick as its control shows it: any while the picked extension gives no price.
+function Extensions.RowPricePick()
+    local lead, pick = Decorators.bySlot.price, PricePick()
+    return pick and lead and lead.extension == pick and pick or ns.PRICE_ANY
+end
+
+-- The pick read again: set here, or brought by a profile switch.
+function Extensions.RowPriceChanged()
+    for slot in pairs(Decorators.bySlot) do Reslot(slot) end
+    API.RefreshRowDecorations()
+    -- The net worth leads with the rows' price.
+    if ns.Database and ns.Database.MarkDynamicCategoryDirty then ns.Database:MarkDynamicCategoryDirty("charWorth") end
+end
+
+function Extensions.SetRowPriceFrom(id)
+    if id == ns.PRICE_ANY or type(id) ~= "string" then id = nil end
+    EasyFind.db.rowPriceFrom = id
+    Extensions.RowPriceChanged()
 end
 
 -- The latest decorator of this id an extension registered.
@@ -1272,7 +1329,7 @@ function API.RegisterRowDecorator(def)
     end
     API.UnregisterRowDecorator(def.id, def.slot)
     Decorators.list[#Decorators.list + 1] = def
-    if def.slot and not Decorators.bySlot[def.slot] then Decorators.bySlot[def.slot] = def end
+    if def.slot then Reslot(def.slot) end
     -- Its @scope (MINOR 6): EasyFind's rows it takes, searched or listed.
     -- Registered once per id; a later registration takes the scope over.
     -- Its own extension's provider of that key shares the provider's (MINOR 7).
@@ -1384,12 +1441,55 @@ end
 
 -- The slot's text for the row at paint: the value, its state word and the
 -- decorator; nil when none claims the row or it says nothing.
-function Extensions.DecoratorText(slot, row)
-    local def = Decorators.bySlot[slot]
-    if not (def and def.text and DecoratorTakes(def, row)) then return nil end
+local function SlotText(def, row)
+    if not (def.text and DecoratorTakes(def, row)) then return nil end
     local ok, value, word = Utils.Unsliced(xpcall, def.text, Report, row, Extensions.DecoratorLink(row))
     if not (ok and value) then return nil end
     return value, word, def
+end
+
+-- The picked extension's alone; with no pick, the first registered that
+-- has a value for the row.
+function Extensions.DecoratorText(slot, row)
+    local lead, pick = Decorators.bySlot[slot], PricePick()
+    if not lead then return nil end
+    if pick and lead.extension == pick then return SlotText(lead, row) end
+    for i = 1, #Decorators.list do
+        local d = Decorators.list[i]
+        if d.slot == slot then
+            local value, word, def = SlotText(d, row)
+            if value then return value, word, def end
+        end
+    end
+    return nil
+end
+
+-- Slots one decorator speaks for on a row (a recipe's cost from one price
+-- extension): the picked extension's where it takes the row, else the
+-- first registered that does.
+local ONE_VOICE = { craft = true }
+local function Voice(slot, row)
+    local pick, first = PricePick(), nil
+    for i = 1, #Decorators.list do
+        local d = Decorators.list[i]
+        if d.slot == slot and DecoratorTakes(d, row) then
+            if not pick or d.extension == pick then return d end
+            first = first or d
+        end
+    end
+    return first
+end
+
+-- Whether d's subtext and tooltip show on the row.
+local function Speaks(d, row)
+    if ONE_VOICE[d.slot] then return Voice(d.slot, row) == d end
+    return DecoratorTakes(d, row)
+end
+
+-- A decorator's number for a row its scope lists, 0 without one.
+function Extensions.DecoratorSortKey(def, row)
+    local ok, key = Run(def.sortKey, row)
+    return ok and type(key) == "number" and key == key and key or 0
 end
 
 -- The decorators' parts after the row's subtext, joined, or nil.
@@ -1397,7 +1497,7 @@ function Extensions.DecoratorSubtext(row)
     local out
     for i = 1, #Decorators.list do
         local d = Decorators.list[i]
-        if d.subtext and DecoratorTakes(d, row) then
+        if d.subtext and Speaks(d, row) then
             local ok, part = Run(d.subtext, row)
             if ok and type(part) == "string" and part ~= "" then out = out and (out .. ", " .. part) or part end
         end
@@ -1411,7 +1511,7 @@ function Extensions.DecorateTooltip(row, tooltip)
     local any, byKeys = false, false
     for i = 1, #Decorators.list do
         local d = Decorators.list[i]
-        if d.tooltip and DecoratorTakes(d, row) then
+        if d.tooltip and Speaks(d, row) then
             Run(d.tooltip, row, Extensions.DecoratorLink(row), tooltip)
             any = true
             byKeys = byKeys or d.modifiers == true
@@ -1425,7 +1525,7 @@ end
 function Extensions.HasTooltipDecorator(row)
     for i = 1, #Decorators.list do
         local d = Decorators.list[i]
-        if d.tooltip and DecoratorTakes(d, row) then return true end
+        if d.tooltip and Speaks(d, row) then return true end
     end
     return false
 end

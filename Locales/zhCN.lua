@@ -1323,6 +1323,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]            = "购物清单的每一行按所选价
 L["NOTES_OPT_PRICE_TOTAL"]               = "购物清单总计"
 L["NOTES_OPT_PRICE_TOTAL_TT"]            = "清单下方显示还需购买的总花费。点击可选择价格来源。"
 L["NOTES_OPT_PRICE_SOURCE"]              = "购物清单价格来源"
+L["ROW_PRICE_FROM"]                     = "行价格来源"
 L["THEME_PREVIEW_SELECTED"]              = "已选中"
 L["OPT_ICON_VISIBILITY_TT"]              = "结果行显示哪些图标：左侧的结果类型、右侧物品自己的图标，或两者都显示。"
 L["THEME_PREVIEW_INPUT"]                 = "在此输入"

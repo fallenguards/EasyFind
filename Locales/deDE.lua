@@ -1325,6 +1325,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]            = "Jede Zeile einer Einkaufsliste zeigt
 L["NOTES_OPT_PRICE_TOTAL"]               = "Summe der Einkaufsliste"
 L["NOTES_OPT_PRICE_TOTAL_TT"]            = "Die Summe dessen, was noch zu kaufen ist, unter der Liste. Ein Klick darauf wählt, woher die Preise kommen."
 L["NOTES_OPT_PRICE_SOURCE"]              = "Einkaufslisten-Preise von"
+L["ROW_PRICE_FROM"]                     = "Zeilenpreise von"
 L["THEME_PREVIEW_SELECTED"]              = "Ausgewählt"
 L["OPT_ICON_VISIBILITY_TT"]              = "Welche Symbole die Ergebniszeilen zeigen: links die Art des Ergebnisses, rechts das eigene Symbol des Gegenstands, oder beides."
 L["THEME_PREVIEW_INPUT"]                 = "Hier tippen"

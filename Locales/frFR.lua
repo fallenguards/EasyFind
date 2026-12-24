@@ -1322,6 +1322,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]            = "Chaque ligne d'une liste de courses 
 L["NOTES_OPT_PRICE_TOTAL"]               = "Total de la liste de courses"
 L["NOTES_OPT_PRICE_TOTAL_TT"]            = "La somme de ce qu'il reste à acheter, sous la liste. Un clic dessus choisit d'où viennent les prix."
 L["NOTES_OPT_PRICE_SOURCE"]              = "Prix des listes de courses depuis"
+L["ROW_PRICE_FROM"]                     = "Prix des lignes depuis"
 L["THEME_PREVIEW_SELECTED"]              = "Sélectionné"
 L["OPT_ICON_VISIBILITY_TT"]              = "Quelles icônes les lignes de résultats affichent : le type de résultat à gauche, l'icône propre de l'objet à droite, ou les deux."
 L["THEME_PREVIEW_INPUT"]                 = "Tapez ici"

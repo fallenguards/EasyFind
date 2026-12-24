@@ -1323,6 +1323,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]            = "Каждая строка списк
 L["NOTES_OPT_PRICE_TOTAL"]               = "Итог списка покупок"
 L["NOTES_OPT_PRICE_TOTAL_TT"]            = "Сумма того, что осталось купить, под списком. Щелчок по ней выбирает, откуда брать цены."
 L["NOTES_OPT_PRICE_SOURCE"]              = "Цены списка покупок из"
+L["ROW_PRICE_FROM"]                     = "Цены в строках из"
 L["THEME_PREVIEW_SELECTED"]              = "Выбрано"
 L["OPT_ICON_VISIBILITY_TT"]              = "Какие значки показывают строки результатов: тип результата слева, собственный значок предмета справа или оба."
 L["THEME_PREVIEW_INPUT"]                 = "Введите здесь"

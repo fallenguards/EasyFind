@@ -1323,6 +1323,7 @@ L["NOTES_OPT_PRICE_LINES_TT"]            = "Cada linha de uma lista de compras m
 L["NOTES_OPT_PRICE_TOTAL"]               = "Total da lista de compras"
 L["NOTES_OPT_PRICE_TOTAL_TT"]            = "A soma do que falta comprar, abaixo da lista. Um clique nela escolhe de onde vêm os preços."
 L["NOTES_OPT_PRICE_SOURCE"]              = "Preços da lista de compras de"
+L["ROW_PRICE_FROM"]                     = "Preços das linhas de"
 L["THEME_PREVIEW_SELECTED"]              = "Selecionado"
 L["OPT_ICON_VISIBILITY_TT"]              = "Quais ícones as linhas de resultado mostram: o tipo de resultado à esquerda, o ícone do próprio item à direita, ou ambos."
 L["THEME_PREVIEW_INPUT"]                 = "Digite aqui"
