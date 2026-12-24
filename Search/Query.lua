@@ -973,6 +973,9 @@ function Search:OnSearchTextChangedNow(text, force)
         end
     end
     if sourcesOf then text = sourcesOf end
+    -- "wolf 30-35": a level range narrows the list to the rows of those levels.
+    local levelLow, levelHigh
+    if text and ns.LevelRange then text, levelLow, levelHigh = ns.LevelRange.Take(text, quickFilter ~= nil) end
     -- "level 25": the zones and dungeons that fit it (Search/LevelPlaces.lua).
     local placesLevel = not quickFilter and ns.LevelPlaces and ns.LevelPlaces.Query(text)
     if placesLevel then
@@ -1703,6 +1706,7 @@ function Search:OnSearchTextChangedNow(text, force)
         end
         if itemRows < 3 then combined[#combined + 1] = { score = 1, data = CatalogOffRow() } end
     end
+    if levelLow then ns.LevelRange.Keep(combined, levelLow, levelHigh) end
     MapRow.DropStoodInFor(combined)
 
     Mark("joins")

@@ -1018,6 +1018,7 @@ local function FillUIRow(d, r, searchMapID, query, showNear)
     d.matchNote = r.matchNote
     d.npcTitle = r.npcTitle
     d.npcKind = r.npcKind
+    d.levelLow, d.levelHigh = r.levelLow, r.levelHigh
     d.soldName = r.soldName
     d.standsFor = r.standsFor
     d.teachesText = r.teachesText

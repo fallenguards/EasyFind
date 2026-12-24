@@ -159,3 +159,45 @@ function LevelPlaces:Show(level)
     for i = n + 1, #entries do entries[i] = nil end
     ns.Results:ShowHierarchicalResults(entries)
 end
+
+-- ==== a level range in a search ("wolf 30-35", "@quest 30-35") ================
+-- Rows that say their level (a creature's levelLow and levelHigh, a quest
+-- row's level) stay where it meets the range; rows with none leave.
+local LevelRange = {}
+ns.LevelRange = LevelRange
+
+local MAX_LEVEL = 100
+
+-- The text without its range word, then the range; the text alone when it
+-- holds none. scoped: under a @scope a range may stand alone (plain, it
+-- is the calculator's sum).
+function LevelRange.Take(text, scoped)
+    if type(text) ~= "string" then return text end
+    local before, low, high, after = text:match("^(.-)%f[%d](%d+)%-(%d+)%f[^%d](.*)$")
+    low, high = tonumber(low), tonumber(high)
+    if not (low and high and low >= 1 and high >= low and high <= MAX_LEVEL) then return text end
+    -- A word of its own, not a part of one ("2-3" in a name's middle is, "x2-3" is not).
+    if (before ~= "" and not before:find("%s$")) or (after ~= "" and not after:find("^%s")) then return text end
+    local rest = (before .. after):gsub("%s+", " "):match("^%s*(.-)%s*$")
+    if rest == "" and not scoped then return text end
+    return rest, low, high
+end
+
+-- Whether a row's own level meets the range.
+function LevelRange.Fits(data, low, high)
+    local a, b = data.levelLow or data.level, data.levelHigh or data.level
+    return type(a) == "number" and type(b) == "number" and a >= 1 and a <= high and b >= low
+end
+
+-- The list with only the rows that fit, in their order.
+function LevelRange.Keep(list, low, high)
+    local n = 0
+    for i = 1, #list do
+        local entry = list[i]
+        if entry.data and LevelRange.Fits(entry.data, low, high) then
+            n = n + 1
+            list[n] = entry
+        end
+    end
+    for i = #list, n + 1, -1 do list[i] = nil end
+end

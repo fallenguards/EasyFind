@@ -1170,6 +1170,7 @@ local function Row(i, k)
                 npcTitle = title,
                 npcKind = KindText(i, title),
                 keywords = #keywords > 0 and keywords or nil }
+        poi.levelLow, poi.levelHigh = Level(i)
         poi.baseKeywords = poi.keywords
         -- The kinds of place it stands in for (a set): "repair" lifts it as
         -- it lifted the icons.
