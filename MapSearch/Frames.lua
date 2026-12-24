@@ -80,10 +80,15 @@ function Frames.CreateHighlightBox(globalName, parent, opts)
     return frame
 end
 
--- A pin's icon: square art (spell, item and class icons) cut round, as the
--- ring round the pin is; round art and a creature's face (face) as drawn.
+-- A pin's icon: square art (spell, item and class icons, by path or by
+-- file number) cut round and ringed, a creature's face (face) ringed; the
+-- map's own round symbols as drawn.
 local ROUND_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 function Frames.SquareIcon(icon)
+    if type(icon) == "number" then
+        local glyphs = ns.MapSearchData and ns.MapSearchData.GLYPH_FILES
+        return not (glyphs and glyphs[icon])
+    end
     if type(icon) ~= "string" then return false end
     return icon:lower():find("^interface\\icons\\") ~= nil or icon:find("^atlas:classicon%-") ~= nil
 end
@@ -92,6 +97,31 @@ end
 -- ringed in gold: bare, it was lost in the map's art.
 local WELL_RING = { ns.GOLD_COLOR[1], ns.GOLD_COLOR[2], ns.GOLD_COLOR[3], 0.8 }
 local WELL_FILL = { 0.05, 0.04, 0.03, 0.92 }
+
+-- An icon file's own frame, cut away with its corners: it showed as grey
+-- slivers at the four sides of the circle.
+local ICON_TRIM = 0.08
+local BORDER_ART = "Interface\\AddOns\\EasyFind\\textures\\map-pin-border"
+
+-- The thin gold ring over a round-cut icon or a face, as the map's own
+-- symbols carry in their art. Laid over the icon's box: it scales with it.
+local function Border(pin, on)
+    local border = pin.iconBorder
+    if not on then
+        if border then border:Hide() end
+        return
+    end
+    if not border then
+        local layer, sublevel = pin.icon:GetDrawLayer()
+        border = pin.icon:GetParent():CreateTexture(nil, layer, nil, math.min(7, (sublevel or 0) + 1))
+        border:SetTexture(BORDER_ART)
+        border:SetAllPoints(pin.icon)
+        pin.iconBorder = border
+    end
+    border:Show()
+end
+
+-- pin.bareIcon: no ring (a hover's light, the icon drawn again).
 function Frames.SetPinIcon(pin, icon, face, category)
     ns.SetIconWell(pin.icon, nil)
     Utils.SetIconTexture(pin.icon, icon)
@@ -109,8 +139,14 @@ function Frames.SetPinIcon(pin, icon, face, category)
         pin.icon:RemoveMaskTexture(pin.iconMask)
         pin.iconRound = nil
     end
+    -- A whole file only: an atlas is cut to its art already.
+    if round and not (type(icon) == "string" and icon:find("^atlas:")) then
+        pin.icon:SetTexCoord(ICON_TRIM, 1 - ICON_TRIM, ICON_TRIM, 1 - ICON_TRIM)
+    end
     local provider = category and not face and ns.Extensions.Providers.byCategory[category]
-    if provider and provider.iconWell then ns.SetIconWell(pin.icon, WELL_RING, WELL_FILL) end
+    local well = provider and provider.iconWell
+    if well then ns.SetIconWell(pin.icon, WELL_RING, WELL_FILL) end
+    Border(pin, (round or face) and not well and not pin.bareIcon)
 end
 
 function Frames.AddWaypointPinVisuals(pin, opts)

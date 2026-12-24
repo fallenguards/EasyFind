@@ -10,6 +10,12 @@ local ipairs = Utils.ipairs
 -- The ways of travel wear the map's own glyphs, on every client: the
 -- portal in the player's faction, the skyship the Alliance airship.
 local playerFaction = UnitFactionGroup and UnitFactionGroup("player")
+-- The minimap's tracking symbols by file number: round as drawn. Any other
+-- file number is square icon art (an item's, a spell's, an achievement's).
+Data.GLYPH_FILES = {
+    [136452] = true, [136453] = true, [136458] = true, [136459] = true, [136463] = true, [136465] = true,
+    [136466] = true, [1598183] = true, [3852099] = true, [4025144] = true,
+}
 Data.CATEGORY_ICONS = {
     flightmaster = "atlas:FlightMaster",
     zeppelin = "atlas:Vehicle-Air-Horde",
