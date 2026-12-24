@@ -10795,8 +10795,8 @@ end
 -- note (most-recent first) the link appends to. Needs the optional EasyNotes
 -- plugin (loaded on demand); returns nil when it is absent so the menu row is
 -- hidden. Both actions open the editor to the note as confirmation.
-function ns.BuildAddNoteRows(link, name)
-    if not link then return nil end
+function ns.BuildAddNoteRows(link, name, recipeID)
+    if not (link or recipeID) then return nil end
     local Notes = ns.Notes
     if not (Notes and Notes.CreateNote) and C_AddOns and C_AddOns.LoadAddOn
        and ns.IsCompanionLoadable and ns.IsCompanionLoadable("EasyFind_Notes") then
@@ -10807,6 +10807,10 @@ function ns.BuildAddNoteRows(link, name)
         return nil
     end
     local rows = {}
+    -- A recipe: its reagents as a checklist (the Notes extension's row).
+    local recipeRow = recipeID and Notes.RecipeRow and Notes.RecipeRow(recipeID, name)
+    if recipeRow then rows[#rows + 1] = recipeRow end
+    if not link then return #rows > 0 and rows or nil end
     rows[#rows + 1] = {
         text = L["CTX_NEW_NOTE"],
         onClick = function()
