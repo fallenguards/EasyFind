@@ -111,6 +111,18 @@ function tests.theThirdButtonTakesAKeyInPlace()
     H.assertEq(f.third:GetWidth(), 108)
 end
 
+-- A plain question's tick sat at the left under its centered words.
+function tests.aPlainQuestionsTickIsCentered()
+    local w = Load()
+    local f = w.ns.ShowThemedDialog({ text = "Remove them?", checkText = "Do not ask again" })
+    local point = f.check.points[1]
+    H.assertEq(point[1], "TOPLEFT")
+    H.assertEq(point[3], "TOP", "placed from the dialog's middle")
+    H.assertEq(point[4], -(22 + 2 + 16 * LETTER_W) / 2, "the box and its words as one, centered")
+    f = w.ns.ShowThemedDialog({ text = "Name it", hasEditBox = true, checkText = "Hold" })
+    H.assertEq(f.check.points[1][2], 16, "under an edit box it keeps to the box's left")
+end
+
 function tests.escapeOrASecondClickEndsTheListening()
     local w, got = Load(), {}
     local f = Ask(w, { thirdKey = function(combo) got[#got + 1] = combo end })

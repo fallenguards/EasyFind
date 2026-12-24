@@ -6922,7 +6922,13 @@ function ns.ShowThemedDialog(opts)
         f.check:SetHitRectInsets(0, -(f.check.text:GetStringWidth() + 4), 0, 0)
         f.check:SetChecked(opts.checkDefault and true or false)
         f.check:ClearAllPoints()
-        f.check:SetPoint("TOPLEFT", 16, -used)
+        if f._hasEditBox then
+            f.check:SetPoint("TOPLEFT", 16, -used)
+        else
+            -- A plain question: the tick and its words centered under it.
+            local across = f.check:GetWidth() + 2 + f.check.text:GetStringWidth()
+            f.check:SetPoint("TOPLEFT", f, "TOP", -across / 2, -used)
+        end
         f.check:Show()
         used = used + 22 + 10
     else
