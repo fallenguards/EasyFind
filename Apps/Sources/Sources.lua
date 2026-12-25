@@ -191,7 +191,7 @@ local function ZoneName(m)
     return info and info.name or nil
 end
 
--- "45% drop chance" from a kill, "45% chance" from anything else.
+-- "45% drop chance" from a kill, "45% of the time" from anything else.
 local function Pct(p, drop)
     return p and sformat(L[drop and "SOURCES_DROP_CHANCE_FMT" or "SOURCES_CHANCE_FMT"], p) or nil
 end
