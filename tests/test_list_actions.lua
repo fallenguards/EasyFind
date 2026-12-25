@@ -32,6 +32,7 @@ local function World()
     ns.Utils.SetIconTexture = function(tex, icon) tex.icon = icon end
     ns.ResultRender = ns.ResultRender or {}
     ns.ResultRender.ResultsWidth = function(_, frame) return frame:GetWidth() end
+    ns.Filters.GetQuickFilter = function() return nil end
     H.loadModule("Search/Results/ListActions.lua", env, ns)
     local API = env.EasyFind.API
     API.RegisterExtension({ id = "auctionator", name = "Auctionator", icon = 7 })
@@ -72,6 +73,23 @@ function tests.collect_asksEachAction_pinsLeftOut()
     H.assertTrue(Strip.Collect(List({ itemID = 1 })) ~= gen)
     H.assertEq(Strip.n, 0)
     H.assertEq(#ns.Extensions.ListActions, 2)
+end
+
+function tests.collect_saysWhetherTheListIsAScopesOrAPlainSearch()
+    local ns, API, Strip = World()
+    local said
+    API.RegisterListAction({ key = "save", extension = "auctionator",
+        label = function(_, scoped) said = scoped return scoped and "Save (2)" or nil end,
+        onClick = function() end })
+    local active
+    ns.Filters.GetQuickFilter = function() return active end
+    local gen = Strip.Collect(List({ itemID = 1 }, { itemID = 2 }))
+    H.assertEq(said, false, "a plain search")
+    H.assertEq(Strip.n, 0)
+    active = { key = "mounts" }
+    H.assertTrue(Strip.Collect(List({ itemID = 1 }, { itemID = 2 })) ~= gen, "the same rows under a scope: a new render")
+    H.assertEq(said, true, "a scope's list")
+    H.assertEq(Strip.texts[1], "Save (2)")
 end
 
 function tests.registeringAKeyAgain_replacesIt()

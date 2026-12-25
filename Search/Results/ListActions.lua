@@ -29,9 +29,11 @@ function Strip.Collect(hierarchical)
             end
         end
         for i = #rows, count + 1, -1 do rows[i] = nil end
+        -- A scope's list or a page's, as against a plain search.
+        local scoped = ns.Filters:GetQuickFilter() ~= nil
         for i = 1, #actions do
             local def = actions[i]
-            local ok, text = Extensions.Run(def.label, rows)
+            local ok, text = Extensions.Run(def.label, rows, scoped)
             if ok and type(text) == "string" and text ~= "" then
                 n = n + 1
                 if defs[n] ~= def or texts[n] ~= text then changed = true end

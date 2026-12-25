@@ -76,7 +76,7 @@
 ---@class EasyFindListAction
 ---@field key string Required; registering it again replaces it.
 ---@field extension string Required, registered first: its icon stands before the button.
----@field label fun(rows: EasyFindRow[]): string|nil Required: the button's words for this list, nil for no button. Asked at each new list: read, never load.
+---@field label fun(rows: EasyFindRow[], scoped: boolean): string|nil Required: the button's words for this list, nil for no button. Asked at each new list: read, never load. scoped (MINOR 22): a scope's list or a page's, false for a plain search.
 ---@field onClick fun(rows: EasyFindRow[]) Required. rows is EasyFind's own table: read it, never keep it.
 
 ---@class EasyFindLink

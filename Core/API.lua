@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 21 }
+local API = { VERSION = 1, MINOR = 22 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -987,8 +987,9 @@ end
 
 -- A button for a whole result list, on the strip above its first row
 -- (MINOR 18). def: key, extension (required, with its icon: the button
--- wears it), label(rows) (the button's words for this list, nil for no
--- button; asked at each new list, so it reads and never loads),
+-- wears it), label(rows, scoped) (the button's words for this list, nil
+-- for no button; asked at each new list, so it reads and never loads;
+-- scoped, MINOR 22: a scope's list or a page's, false for a plain search),
 -- onClick(rows). rows: the list's rows in order, pins left out; EasyFind's
 -- own table, read and never kept. Registering a key again replaces it.
 local ListActions = {}
