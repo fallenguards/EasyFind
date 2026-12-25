@@ -172,7 +172,8 @@ local function KeepProviderRows(wanted, data)
             if i % 512 == 0 then Utils.SliceCheckpoint() end
             local d = data[i]
             local s = d and d.category and stale[d.category]
-            if s and d.name then s.rows[#s.rows + 1] = d end
+            -- A row that is no place (a list of things, not one of them) stays out.
+            if s and d.name and not d.noPlace then s.rows[#s.rows + 1] = d end
         end
         if GensTotal(gens) == before then
             settled = true

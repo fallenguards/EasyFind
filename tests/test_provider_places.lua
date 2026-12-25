@@ -125,6 +125,21 @@ function tests.aProvidersRows_areKeptUntilTheyChange()
         "and so do the rows that replace them")
 end
 
+-- A row its provider marks as no place (a zone's list of quests, not a
+-- quest) is not listed among the map search's places.
+function tests.aRowMarkedNoPlace_staysOutOfTheMapSearch()
+    local rows = { { name = "Mud Snapper", category = "fishing", spots = SPOTS },
+                   { name = "Mud fish of the lake", category = "fishing", noPlace = true } }
+    local env = Env()
+    env.ns.Database = { uiSearchData = rows, rowsGen = { fishing = 1 } }
+    local fns = Chunk("MapSearch/Search/Results.lua", "-- Every spot a provider's row stands for",
+        "-- The spot a provider's row stands for", "{ append = AppendProviderRows }", env)
+    local fresh = {}
+    fns.append(fresh, "mud", nil)
+    H.assertEq(#fresh, 1, "the place alone")
+    H.assertEq(fresh[1].name, "Mud Snapper")
+end
+
 function tests.theMapsOwnList_showsARowWhereOneOfItsSpotsIs()
     local fns = Appender()
     local fresh = {}
