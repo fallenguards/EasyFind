@@ -105,7 +105,7 @@
 ---@field kind? string What the row is in a word or two ("Rare", "Skyriding Glyphs"): typed, it finds the row as a name starting with it would (MINOR 20).
 ---@field control? EasyFindSettingsControl Drawn on the row and changed where it stands; Alt-click calls select (MINOR 16).
 ---@field cvar? string The game's console variable the row is: it drops beside EasyFind's own row for that setting (MINOR 16).
----@field level? number The level it is for (MINOR 17): in the map search a number typed with its words keeps the rows at the highest level not above it ("fishing 150"), a range those inside it, lowest first ("fishing 50-100").
+---@field level? number The level it is for (MINOR 17): in the map search a number typed with its words keeps the rows at the highest level not above it ("fishing 150"), a range those inside it, lowest first ("fishing 50-100"); in the search bar a range ("wolf 30-35") keeps the rows inside it and drops a row with no level unless its name holds the range (MINOR 21).
 ---@field note? string Its note in the map search (a chance, a level), kept whole at the row's right: a long name is cut instead (MINOR 17).
 ---@field noteState? '"good"'|'"warn"'|'"bad"' Its note painted green, yellow or red in the map search, as a skill against what the row asks (MINOR 18). Gray without it.
 ---@field wholeZone? boolean The row stands for its whole map (mapID) (MINOR 17): it heads its zone's group, and listed, its list's places in that zone replace your other rows there.
@@ -113,7 +113,7 @@
 ---@class EasyFindRowDecorator
 ---@field id string The extension of that id lends its icon.
 ---@field extension? string Another extension's id, when id is not one.
----@field slot? string Where text paints ("price": the picked extension's, else the first with a value); "craft": one recipe cost a row.
+---@field slot? string "price": where text paints, the picked extension's, else the first with a value; "craft": one recipe cost a row from subtext and tooltip, its text never asked (MINOR 21).
 ---@field label? string Your entries' name when they fold under one row.
 ---@field applies? fun(row: EasyFindRow): boolean The rows you take; without it, rows with an itemID.
 ---@field categories? string[] With no applies: the item rows' category names you take.
@@ -130,7 +130,7 @@
 ---@field candidates? fun(): table<string, table<any, true>> The rows you take by field, { itemID = { [13335] = true } }, before applies is asked (MINOR 6); name = { [lowercase name] = { [mapID] = true } } (MINOR 7).
 ---@field words? fun(): { npc: table<integer, string[]>?, name: table<string, string[]>? } Words the rows you take are found by: by creature id, or "name@mapID" matched in its zone (MINOR 7).
 ---@field keep? fun(row: EasyFindRow): boolean Held for the filter flyout.
----@field sortKey? fun(row: EasyFindRow): number Its scope's list with nothing typed runs highest first.
+---@field sortKey? fun(row: EasyFindRow): number Its scope's list with nothing typed runs highest first; asked for every row the scope lists, anything but a number counts as 0 (MINOR 21).
 
 ---@class EasyFindOption
 ---@field label? string|fun(): string
@@ -175,7 +175,7 @@ function kit.Section(page, title) end
 ---@return Frame
 function kit.GameKeybind(page, label, action, tooltip) end
 
----The player's pick of which extension prices the item rows; nil with fewer than two.
+---The player's pick of which extension prices the item rows; nil with fewer than two (MINOR 21).
 ---@param page Frame
 ---@return Frame?
 function kit.RowPriceFrom(page) end
@@ -278,7 +278,7 @@ function API.RefreshListActions() end
 ---@param def EasyFindRowDecorator
 ---@return boolean
 function API.RegisterRowDecorator(def) end
----Takes a decorator back; the next registered for its slot shows.
+---Takes a decorator back; its slot is led by the picked extension's, else the first registered.
 function API.UnregisterRowDecorator(id, slot) end
 ---Shown rows paint their decorations again (new prices after a scan).
 function API.RefreshRowDecorations() end
