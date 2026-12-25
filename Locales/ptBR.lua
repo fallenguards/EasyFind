@@ -317,11 +317,14 @@ L["SHOWME_SAY_MICRO"]                   = "Encaixa no micromenu"
 L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo para fechar"
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
+    "    |cff999999-|r Adicione uma faixa de níveis a uma busca para encontrar o que é desses níveis, como raptor 30-35 para os raptores de nível 30 a 35 (WoW Forever, Classic Era e TBC Anniversary)\n" ..
+    "    |cff999999-|r Nos resultados da busca, as criaturas agora mostram seu tipo sob o nome, como Fera ou Humanoide, em vez de PNJ. No WoW Forever, Classic Era e TBC Anniversary, mostram também o nível\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffExtensões|r\n" ..
+    "    |cff999999-|r Se você usa duas ou mais extensões de preços (EasyFind: Auctionator Extension, EasyFind: TradeSkillMaster Extension, EasyFind: AuctionMaster Extension), a nova configuração Preços das linhas de, nas páginas de configurações delas, deixa você escolher de qual os preços aparecem nos itens\n" ..
+    "    |cff999999-|r Com EasyFind: Notes Extension, clique com o botão direito em uma receita e escolha Adicionar à nota e depois Reagentes como lista de verificação para obter uma lista dos reagentes dela\n" ..
     "|cffFFD100\226\128\162|r |cffffffffAlterado|r\n" ..
-    "    |cff999999-|r A aba de busca ao lado do mapa-múndi agora é uma extensão própria, EasyFind: Map Search Tab and Utilities Extension. Instale-a para continuar buscando ali\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension mantém sua página no mapa-múndi, com ou sem ela\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
-    "    |cff999999-|r Enter em uma sugestão de @ não seleciona mais também a primeira linha da lista\n"
+    "    |cff999999-|r Os marcadores com ícone no mapa-múndi agora são redondos, com um fino anel dourado\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

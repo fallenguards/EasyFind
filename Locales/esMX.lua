@@ -317,11 +317,14 @@ L["SHOWME_SAY_MICRO"]                   = "Se ajusta al micromenú"
 L["SHOWME_SAY_TOGGLE"]                  = "Clic para abrir, otro clic para cerrar"
 L["SHOWME_SAY_REMOVE"]                  = "Arrastra aquí para quitar"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffNovedades|r\n" ..
+    "    |cff999999-|r Agrega un rango de niveles a una búsqueda para encontrar cosas de esos niveles, como raptor 30-35 para los raptores de nivel 30 a 35 (WoW Forever, Classic Era y TBC Anniversary)\n" ..
+    "    |cff999999-|r Las criaturas de los resultados de búsqueda ahora muestran su tipo bajo el nombre, como Bestia o Humanoide, en lugar de PNJ. En WoW Forever, Classic Era y TBC Anniversary también muestran su nivel\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffExtensiones|r\n" ..
+    "    |cff999999-|r Si usas dos o más extensiones de precios (EasyFind: Auctionator Extension, EasyFind: TradeSkillMaster Extension, EasyFind: AuctionMaster Extension), la nueva opción Precios de las filas desde, en sus páginas de configuración, te deja elegir de cuál se muestran los precios en los objetos\n" ..
+    "    |cff999999-|r Con EasyFind: Notes Extension, haz clic derecho en una receta y elige Añadir a nota y luego Componentes como lista de tareas para obtener una lista de sus componentes\n" ..
     "|cffFFD100\226\128\162|r |cffffffffCambios|r\n" ..
-    "    |cff999999-|r La pestaña de búsqueda junto al mapa del mundo ahora es una extensión propia, EasyFind: Map Search Tab and Utilities Extension. Instálala para seguir buscando ahí\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension conserva su página en el mapa del mundo, con o sin ella\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffCorregido|r\n" ..
-    "    |cff999999-|r Enter en una sugerencia de @ ya no selecciona además la primera fila de su lista\n"
+    "    |cff999999-|r Los marcadores con ícono del mapa del mundo ahora son redondos y tienen un fino anillo dorado\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Añadir alias"

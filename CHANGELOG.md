@@ -4,6 +4,28 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.17.0] - 2026-12-25
+
+### Added
+- **Level range in search**: add a level range to a search to find things of those levels. `raptor 30-35` finds raptors that are level 30 to 35. Creatures have levels on WoW Forever, Classic Era and TBC Anniversary. With EasyFind: Questie Extension, `@quest 30-35` lists every quest of those levels
+- **Creature levels** (WoW Forever, Classic Era, TBC Anniversary): creatures in search results now show their level and type under their name, like Level 33-34 Beast for Stranglethorn Raptor, instead of NPC. Elites, bosses and rares say so. A creature with a title shows its level after the title
+- **Levels on an item's sources** (WoW Forever, Classic Era, TBC Anniversary): on an item's sources page, each creature now shows its level after the chance, and Elite if it is one
+- **Row prices from**: if you use two or more price extensions (EasyFind: Auctionator Extension, EasyFind: TradeSkillMaster Extension, EasyFind: AuctionMaster Extension), each one's settings page now has a Row prices from setting, where you choose which one's prices show on items. Pick First with a price to use whichever has a price for the item
+- **Reagents as a checklist**: with EasyFind: Notes Extension, right-click a recipe and choose Add to Note, then Reagents as a checklist. You get a new note that lists each reagent and how many one craft needs
+
+### Changed
+- **Creature rows on retail**: a creature without a title now shows its type, like Beast or Humanoid, instead of NPC, and Elite or Rare if it is one
+- **Prices from two extensions**: if you use two of those price extensions and the first has no price for an item, the item now shows the other one's price
+- **Map pins**: icon pins on the world map are now round with a thin gold ring, like the map's own symbols. Before, some were square or showed grey slivers of the icon's frame inside the circle
+- **Item sources**: sources other than a kill now read like 40% of the time instead of 40% chance
+
+### Technical Notes
+- **Extension API minor 21**: a "craft" decorator slot for a recipe row's cost (one extension's shows per row), a decorator's sortKey to order its scope's list, and the settings kit's RowPriceFrom
+- **Extension API minor 22**: a list action is told whether its list came from a scope or a plain search
+- **For extensions**: an extension can add its own row for a search that names a whole kind of creature, a row marked noPlace stays out of the map's place lists, and a dialog's checkbox is centered when the dialog has no text box
+
+---
+
 ## [5.16.2] - 2026-12-23
 
 ### Fixed

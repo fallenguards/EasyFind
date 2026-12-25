@@ -15,8 +15,9 @@ end
 local CHECKED = { "WHATSNEW_BODY", "WHATSNEW_EXT_CHAT_FMT", "EXT_REMIND_FMT", "EXT_NUDGE_FMT",
     "EXT_NUDGE_SHORTEST_PATH_FMT", "EXT_NUDGE_MANY_FMT", "EXT_WINDOW_YOURS" }
 -- " our ": the player cannot tell whose ("with our Extensions").
+-- The list's view, not the player's: "keeps the rows", a pin that "wears" a ring.
 local BANNED = { "on its own", "on their own", "by itself", "from where you stand", "turns it off", "turns them off",
-    " our " }
+    " our ", "keeps the rows", " wears ", "where it showed", "where it said", "where they said" }
 
 local function Texts()
     local L = English()

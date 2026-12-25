@@ -348,11 +348,14 @@ L["SHOWME_SAY_MICRO"]                   = "Snaps to the micro menu"
 L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
+    "    |cff999999-|r Add a level range to a search to find things of those levels, like raptor 30-35 for raptors that are level 30 to 35 (WoW Forever, Classic Era and TBC Anniversary)\n" ..
+    "    |cff999999-|r Creatures in search results now show their type under their name, like Beast or Humanoid, instead of NPC. On WoW Forever, Classic Era and TBC Anniversary they show their level too\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffExtensions|r\n" ..
+    "    |cff999999-|r If you use two or more price extensions (EasyFind: Auctionator Extension, EasyFind: TradeSkillMaster Extension, EasyFind: AuctionMaster Extension), the new Row prices from setting on their settings pages lets you choose which one's prices show on items\n" ..
+    "    |cff999999-|r With EasyFind: Notes Extension, right-click a recipe and choose Add to Note, then Reagents as a checklist, to get a checklist of its reagents\n" ..
     "|cffFFD100\226\128\162|r |cffffffffChanged|r\n" ..
-    "    |cff999999-|r The search tab beside the world map is now a separate addon, EasyFind: Map Search Tab and Utilities Extension. Install it to keep searching there\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension keeps its page on the world map with or without it\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r Enter on an @ suggestion no longer selects the first row of its list as well\n"
+    "    |cff999999-|r Icon pins on the world map are now round with a thin gold ring\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

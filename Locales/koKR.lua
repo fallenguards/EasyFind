@@ -317,11 +317,14 @@ L["SHOWME_SAY_MICRO"]                   = "마이크로 메뉴에 달라붙습�
 L["SHOWME_SAY_TOGGLE"]                  = "클릭하면 열리고 다시 클릭하면 닫힙니다"
 L["SHOWME_SAY_REMOVE"]                  = "여기로 드래그하면 제거됩니다"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffff새 기능|r\n" ..
+    "    |cff999999-|r 검색어에 레벨 범위를 더하면 그 레벨에 해당하는 것을 찾습니다. 예를 들어 raptor 30-35는 30~35레벨 랩터를 찾습니다 (WoW Forever, Classic Era, TBC Anniversary)\n" ..
+    "    |cff999999-|r 검색 결과의 생물은 이제 이름 아래에 NPC 대신 야수나 인간형 같은 유형을 표시합니다. WoW Forever, Classic Era, TBC Anniversary에서는 레벨도 표시합니다\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff확장 기능|r\n" ..
+    "    |cff999999-|r 가격 확장 기능(EasyFind: Auctionator Extension, EasyFind: TradeSkillMaster Extension, EasyFind: AuctionMaster Extension)을 두 개 이상 쓰면 각 설정 페이지의 새 설정 행 가격 출처에서 아이템에 어느 쪽 가격을 표시할지 고를 수 있습니다\n" ..
+    "    |cff999999-|r EasyFind: Notes Extension이 있으면 제조법을 우클릭하고 메모에 추가, 재료를 점검 목록으로를 차례로 선택해 재료 점검 목록을 만들 수 있습니다\n" ..
     "|cffFFD100\226\128\162|r |cffffffff변경|r\n" ..
-    "    |cff999999-|r 세계 지도 옆의 검색 탭이 이제 별도의 확장 기능 EasyFind: Map Search Tab and Utilities Extension이 되었습니다. 거기서 계속 검색하려면 설치하세요\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension은 그 확장 기능이 있든 없든 세계 지도에 자기 페이지를 유지합니다\n" ..
-    "|cffFFD100\226\128\162|r |cffffffff수정|r\n" ..
-    "    |cff999999-|r @ 추천에서 Enter를 눌러도 그 목록의 첫 줄이 함께 선택되지 않습니다\n"
+    "    |cff999999-|r 세계 지도의 아이콘 핀이 이제 둥글고 얇은 금색 테두리가 있습니다\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "별칭 추가"

@@ -319,11 +319,14 @@ L["SHOWME_SAY_MICRO"]                   = "Rastet im Mikromenü ein"
 L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließt"
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
+    "    |cff999999-|r Füge einer Suche einen Stufenbereich hinzu, um Dinge dieser Stufen zu finden, etwa raptor 30-35 für Raptoren der Stufen 30 bis 35 (WoW Forever, Classic Era und TBC Anniversary)\n" ..
+    "    |cff999999-|r Kreaturen zeigen in den Suchergebnissen jetzt unter ihrem Namen ihren Typ, etwa Wildtier oder Humanoid, statt NSC. Auf WoW Forever, Classic Era und TBC Anniversary zeigen sie auch ihre Stufe\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffErweiterungen|r\n" ..
+    "    |cff999999-|r Wenn du zwei oder mehr Preis-Erweiterungen nutzt (EasyFind: Auctionator Extension, EasyFind: TradeSkillMaster Extension, EasyFind: AuctionMaster Extension), wählst du mit der neuen Einstellung Zeilenpreise von auf ihren Einstellungsseiten, wessen Preise bei Gegenständen angezeigt werden\n" ..
+    "    |cff999999-|r Mit EasyFind: Notes Extension kannst du ein Rezept rechtsklicken und Zu Notiz hinzufügen, dann Reagenzien als Checkliste wählen, um eine Checkliste seiner Reagenzien zu erhalten\n" ..
     "|cffFFD100\226\128\162|r |cffffffffGeändert|r\n" ..
-    "    |cff999999-|r Der Kartensuche-Tab neben der Weltkarte ist jetzt eine eigene Erweiterung, EasyFind: Map Search Tab and Utilities Extension. Installiere sie, um dort weiter zu suchen\n" ..
-    "    |cff999999-|r EasyFind: GPS Navigation Extension behält seine Seite auf der Weltkarte, mit oder ohne sie\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r Enter auf einem @-Vorschlag wählt nicht mehr zusätzlich die erste Zeile seiner Liste aus\n"
+    "    |cff999999-|r Symbol-Pins auf der Weltkarte sind jetzt rund und haben einen dünnen goldenen Ring\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"
