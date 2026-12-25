@@ -1667,7 +1667,7 @@ end
 -- auberdine inn). along (world spot to seconds, nil off the way): only
 -- those along a route, each at its spot least out of the way. True when
 -- more matched than were handed over.
-function N.Append(out, nameSet, query, onlyMap, nearMap, along)
+function N.Append(out, nameSet, query, onlyMap, nearMap, along, levelLow, levelHigh)
     if not query or #query < MIN_QUERY then return false end
     -- A route's along-the-way search waits for the catalog; typing never.
     if along then Load() end
@@ -1826,6 +1826,20 @@ function N.Append(out, nameSet, query, onlyMap, nearMap, along)
     end
     if n == 0 then return false end
     local hits, spot, near = N.hits, N.spot, N.near
+    -- A typed level range: only its creatures compete for the rows.
+    if levelLow then
+        local kept = 0
+        for j = 1, n do
+            local low, high = Level(hits[j])
+            if low and low <= levelHigh and high >= levelLow then
+                kept = kept + 1
+                hits[kept] = hits[j]
+            end
+        end
+        for j = n, kept + 1, -1 do hits[j] = nil end
+        n = kept
+        if n == 0 then return false end
+    end
     if along then
         local kept = 0
         for j = 1, n do

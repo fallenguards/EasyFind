@@ -24,6 +24,17 @@ function tests.aRepaintIsTheSameTextAndScopeOverShownResults()
         "the painted text and scope remembered after the paint")
 end
 
+-- "wolf 1-60" edited to "wolf 1-20": the text left once the range is
+-- taken is the same, the list is another. It starts at the top.
+function tests.anotherLevelRange_isAnotherSearch()
+    H.assertTrue(src:find("        and resultsFrame ~= nil and resultsFrame:IsShown()\n"
+        .. "        and levelLow == SCRATCH.paintLow and levelHigh == SCRATCH.paintHigh\n", 1, true) ~= nil,
+        "the range is part of what makes a repaint")
+    local paint = assert(src:find("self:ShowHierarchicalResults(flatEntries, repaint)", 1, true))
+    H.assertTrue(src:find("SCRATCH.paintLow, SCRATCH.paintHigh = levelLow, levelHigh", paint, true) ~= nil,
+        "the painted range remembered after the paint")
+end
+
 function tests.aRepaintLaysTheTailBeforeThePaint()
     local inline = assert(src:find("if repaint and #tail > 0 then n, lastGroup = AppendTailRows(n, lastGroup, mapSplit) end", 1, true))
     local trim = assert(src:find("TrimFlatEntries(n)\n\n    FloatPinnedFirst(flatEntries, n)", 1, true))

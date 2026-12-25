@@ -173,14 +173,14 @@ local MAX_LEVEL = 100
 -- is the calculator's sum).
 function LevelRange.Take(text, scoped)
     if type(text) ~= "string" then return text end
-    local before, low, high, after = text:match("^(.-)%f[%d](%d+)%-(%d+)%f[^%d](.*)$")
-    low, high = tonumber(low), tonumber(high)
+    local before, a, b, after = text:match("^(.-)%f[%d](%d+)%-(%d+)%f[^%d](.*)$")
+    local low, high = tonumber(a), tonumber(b)
     if not (low and high and low >= 1 and high >= low and high <= MAX_LEVEL) then return text end
     -- A word of its own, not a part of one ("2-3" in a name's middle is, "x2-3" is not).
     if (before ~= "" and not before:find("%s$")) or (after ~= "" and not after:find("^%s")) then return text end
     local rest = (before .. after):gsub("%s+", " "):match("^%s*(.-)%s*$")
     if rest == "" and not scoped then return text end
-    return rest, low, high
+    return rest, low, high, a .. "-" .. b
 end
 
 -- Whether a row's own level meets the range.
@@ -189,12 +189,19 @@ function LevelRange.Fits(data, low, high)
     return type(a) == "number" and type(b) == "number" and a >= 1 and a <= high and b >= low
 end
 
--- The list with only the rows that fit, in their order.
-function LevelRange.Keep(list, low, high)
+-- A row stays where its level meets the range, where its name holds the
+-- range as typed (Crowd Pummeler 9-60), and where it makes a new thing.
+function LevelRange.Stays(data, low, high, word)
+    if data.createRow or LevelRange.Fits(data, low, high) then return true end
+    return word ~= nil and type(data.name) == "string" and data.name:find(word, 1, true) ~= nil
+end
+
+-- The list with only the rows that stay, in their order.
+function LevelRange.Keep(list, low, high, word)
     local n = 0
     for i = 1, #list do
         local entry = list[i]
-        if entry.data and LevelRange.Fits(entry.data, low, high) then
+        if entry.data and LevelRange.Stays(entry.data, low, high, word) then
             n = n + 1
             list[n] = entry
         end

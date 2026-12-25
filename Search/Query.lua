@@ -300,16 +300,17 @@ end
 -- same zone, gets the same rows, so the pass is not run again.
 local MAP_REUSE_S = 1
 local mapMemo = { valid = false }
-local function MapPass(text, rowsOnly)
+local function MapPass(text, rowsOnly, levelLow, levelHigh)
     local count = ns.MapSearchSearch and ns.MapSearchSearch.uiSearchCount
     local zone = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     local m = mapMemo
     if rowsOnly and m.valid and m.text == text and m.count == count and m.zone == zone
-       and GetTime() - m.at < MAP_REUSE_S then
+       and m.low == levelLow and m.high == levelHigh and GetTime() - m.at < MAP_REUSE_S then
         return m.rows
     end
-    local rows = ns.MapSearch:SearchForUI(text)
+    local rows = ns.MapSearch:SearchForUI(text, nil, levelLow, levelHigh)
     m.valid, m.text, m.rows, m.zone, m.at = true, text, rows, zone, GetTime()
+    m.low, m.high = levelLow, levelHigh
     m.count = ns.MapSearchSearch and ns.MapSearchSearch.uiSearchCount
     return rows
 end
@@ -999,8 +1000,14 @@ function Search:OnSearchTextChangedNow(text, force)
     end
     if sourcesOf then text = sourcesOf end
     -- "wolf 30-35": a level range narrows the list to the rows of those levels.
-    local levelLow, levelHigh
-    if text and ns.LevelRange then text, levelLow, levelHigh = ns.LevelRange.Take(text, quickFilter ~= nil) end
+    local levelLow, levelHigh, levelWord
+    if text and ns.LevelRange then
+        local rest, low, high, word = ns.LevelRange.Take(text, quickFilter ~= nil)
+        -- A sum holding a range ("10 + 30-35") stays the calculator's.
+        if low and (quickFilter or not self:EvaluateCalculatorExpression(text)) then
+            text, levelLow, levelHigh, levelWord = rest, low, high, word
+        end
+    end
     -- "level 25": the zones and dungeons that fit it (Search/LevelPlaces.lua).
     local placesLevel = not quickFilter and ns.LevelPlaces and ns.LevelPlaces.Query(text)
     if placesLevel then
@@ -1097,7 +1104,10 @@ function Search:OnSearchTextChangedNow(text, force)
                 -- lists (the quest log, not every quest); every row without it.
                 -- A decorator's scope asks the decorator's browse instead.
                 local listed
-                if decorator and not (quickFilter.joined and quickFilter.categoryLookup[d.category]) then
+                if levelLow then
+                    -- A range alone: every row of those levels, past what browse lists.
+                    listed = ns.LevelRange.Stays(d, levelLow, levelHigh, levelWord)
+                elseif decorator and not (quickFilter.joined and quickFilter.categoryLookup[d.category]) then
                     listed = ns.Extensions.DecoratorBrowses(decorator, d)
                 else
                     local provider = ProviderOf and ProviderOf(d)
@@ -1204,7 +1214,7 @@ function Search:OnSearchTextChangedNow(text, force)
     if not calculatorData and not calculatorLauncher and ns.MapSearch and ns.MapSearch.SearchForUI
        and ((quickFilter and (quickFilter.key == "map" or quickFilter.decorator))
             or (not quickFilter and filters and filters.map ~= false)) then
-        mapResults = MapPass(text, rowsOnly)
+        mapResults = MapPass(text, rowsOnly, levelLow, levelHigh)
     end
     Mark("map")
     local mapPass = ns.MapSearchSearch and ns.MapSearchSearch.uiSearchCount
@@ -1567,7 +1577,7 @@ function Search:OnSearchTextChangedNow(text, force)
     -- A boost that ran a pass of its own rewrote the pooled map rows.
     if mapResults and ns.MapSearchSearch.uiSearchCount ~= mapPass then
         Mark("rows")
-        mapResults = ns.MapSearch:SearchForUI(text)
+        mapResults = ns.MapSearch:SearchForUI(text, nil, levelLow, levelHigh)
         MapPassRedone(mapResults)
         Mark("mapAgain")
     end
@@ -1683,15 +1693,15 @@ function Search:OnSearchTextChangedNow(text, force)
     end
     -- Under @notes a query that is no note's title offers to make one so
     -- titled, last in the list.
-    if quickFilter and quickFilter.key == "notes" and text ~= "" and ns.Notes and ns.Notes.NewFromSearch then
-        local lower = slower(text)
+    if quickFilter and quickFilter.key == "notes" and typedText ~= "" and ns.Notes and ns.Notes.NewFromSearch then
+        local lower = slower(typedText)
         local titled = false
         for ri = 1, #combined do
             local d = combined[ri].data
             if d and d.noteID and d.nameLower == lower then titled = true break end
         end
         if not titled then
-            local title = text
+            local title = typedText
             combined[#combined + 1] = { score = 1, data = {
                 name = Utils.sformat(ns.L["NOTES_ROW_NEW_FMT"], title), category = "Notes",
                 searchCommandDesc = ns.L["NOTES_ROW_NEW_SUB"], icon = ns.NOTES_ICON_TEX,
@@ -1735,7 +1745,7 @@ function Search:OnSearchTextChangedNow(text, force)
         local kindEntry = MapRow.KindEntry(combined, text, filters)
         if kindEntry then combined[#combined + 1] = kindEntry end
     end
-    if levelLow then ns.LevelRange.Keep(combined, levelLow, levelHigh) end
+    if levelLow then ns.LevelRange.Keep(combined, levelLow, levelHigh, levelWord) end
     MapRow.DropStoodInFor(combined)
 
     Mark("joins")
@@ -1750,11 +1760,12 @@ function Search:OnSearchTextChangedNow(text, force)
     local mapSplit = quickFilter and quickFilter.key == "map" and ns.MapSearch and ns.MapSearch.SplitUIRowsByZone
     SCRATCH.clipGroups = quickFilter ~= nil and quickFilter.key == "clipboard"
     -- A repaint of the same query lays the whole list at once and keeps
-    -- the view where it was: a head of fifteen under a view scrolled past
-    -- them threw the view back up at every arrival (2026-11-02).
+    -- the view where it was. Another level range is another query: the
+    -- text left once the range is taken is the same.
     local resultsFrame = Search:GetResultsFrame()
     local repaint = text == lastPaintText and quickFilter == lastPaintFilter
         and resultsFrame ~= nil and resultsFrame:IsShown()
+        and levelLow == SCRATCH.paintLow and levelHigh == SCRATCH.paintHigh
     local TOP_N = mapSplit and #combined or 15
     SCRATCH.nearGen = (SCRATCH.nearGen or 0) + 1
     MarkSettingsRepeats(combined)
@@ -1837,6 +1848,7 @@ function Search:OnSearchTextChangedNow(text, force)
 
     self:ShowHierarchicalResults(flatEntries, repaint)
     lastPaintText, lastPaintFilter = text, quickFilter
+    SCRATCH.paintLow, SCRATCH.paintHigh = levelLow, levelHigh
     Mark("render")
     if #tail > 0 then
         tailGen, tailLastGroup, tailMapSplit = searchGen, lastGroup, mapSplit

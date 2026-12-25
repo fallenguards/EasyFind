@@ -71,7 +71,7 @@ function tests.theListTakesItBeforeTheCut()
         local kindEntry = MapRow.KindEntry(combined, text, filters)
         if kindEntry then combined[#combined + 1] = kindEntry end
     end
-    if levelLow then ns.LevelRange.Keep(combined, levelLow, levelHigh) end
+    if levelLow then ns.LevelRange.Keep(combined, levelLow, levelHigh, levelWord) end
     MapRow.DropStoodInFor(combined)
 ]], 1, true) ~= nil, "with every other source, ahead of the top fifteen")
 end

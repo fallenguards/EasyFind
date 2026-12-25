@@ -1079,7 +1079,7 @@ end
 
 -- filters: the buckets kept, by default the search bar's own (nil), none
 -- (false), or a surface's own table (the GPS's: the map tab's choices).
-function MapSearch:SearchForUI(query, filters)
+function MapSearch:SearchForUI(query, filters, levelLow, levelHigh)
     Search.uiSearchCount = (Search.uiSearchCount or 0) + 1
     Search.uiScoredFor = nil
     if not query or query == "" or #query < 2 then return nil end
@@ -1147,7 +1147,7 @@ function MapSearch:SearchForUI(query, filters)
         Part("findable")
         AppendSubzones(self, pois, existingNames, searchMapID, query)
         Part("subzones")
-        if self.AppendNpcRows then self.AppendNpcRows(fresh, existingNames, query, nil, searchMapID) end
+        if self.AppendNpcRows then self.AppendNpcRows(fresh, existingNames, query, nil, searchMapID, nil, levelLow, levelHigh) end
         Part("creatures")
     end
 

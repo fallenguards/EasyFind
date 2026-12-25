@@ -510,6 +510,31 @@ function tests.pastTheCapTheNearestGetIn()
     H.assertEq(rows[1].name, "Bea Longername")
 end
 
+-- A typed level range thins the creatures before the nearest sixty are
+-- taken: those of the levels asked get in from however far.
+function tests.aLevelRange_isTakenBeforeTheCap()
+    local list, names, low, span = {}, {}, {}, {}
+    local function add(name, level, x, y)
+        list[#list + 1] = { #list + 1, 0, 7 + 16, 0, 0, { 1429, xy(x, y), 1 } }
+        names[#names + 1] = name
+        low[#low + 1], span[#span + 1] = level, 0
+    end
+    for k = 1, 60 do add("Guard " .. k, 10, 0.32, 0.42) end
+    for k = 61, 70 do add("Guard " .. k, 32, 0.9, 0.9) end
+    local append, N, env = fresh(nil, list, table.concat(names, "\n"), nil, true)
+    env.EasyFind._ns.NPC_DATA.levels = planes(1, low) .. planes(1, span)
+    N.Load()
+    local out = {}
+    append(out, {}, "guard", nil, nil, nil, 30, 35)
+    H.assertEq(#out, 10, "the ten of those levels, beyond the sixty nearest")
+    out = {}
+    append(out, {}, "guard")
+    H.assertEq(#out, 60, "no range: the nearest sixty, as before")
+    out = {}
+    append(out, {}, "guard", nil, nil, nil, 50, 55)
+    H.assertEq(#out, 0, "no creature of those levels: none")
+end
+
 -- Under the cap too: an item's few sellers on its sources page came in
 -- name order (Simple Flour from Brill listed one 5,600 yards off first,
 -- the one 23 yards off sixth; GitHub #32, 2026-11-19).
