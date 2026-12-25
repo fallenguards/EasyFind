@@ -49,6 +49,7 @@ local HINTS = {
     openMap          = Hint(V.click, V.openMap),
     pinOnMap         = Hint(V.click, V.pinOnMap),
     pinOrWares       = Hint(V.click, V.pinOnMap, "Shift", V.wares),
+    pinOrLoot        = Hint(V.click, V.pinOnMap, "Shift", V.loot),
     whisperOrInvite  = Hint(V.click, _G["WHISPER"] or "Whisper", "Shift", _G["INVITE"] or "Invite"),
     whisper          = Hint(V.click, _G["WHISPER"] or "Whisper"),
     encounter        = Hint(V.click, V.encounter, "Shift", V.loot),
@@ -107,6 +108,7 @@ function Handlers:GetActionHint(data)
     if data.mapSearchResult then
         if data.isZone then return HINTS.openMap end
         if ns.ItemSources and ns.ItemSources.WareCount(data) then return HINTS.pinOrWares end
+        if ns.CreatureLoot and ns.CreatureLoot.Available(data) then return HINTS.pinOrLoot end
         return HINTS.pinOnMap
     end
     if data.encounterID and data.category == "Boss" then

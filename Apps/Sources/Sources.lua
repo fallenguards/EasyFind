@@ -359,6 +359,63 @@ function SourceData.QuestRewards(questID)
     return rewardsOf[questID]
 end
 
+-- ==== a creature's loot ========================================================
+-- What a creature drops, is skinned for and has in its pockets: the item
+-- lines' d, s and p parts read the other way, once (Search/CreatureLoot.lua).
+-- Each list the likeliest first.
+local lootOf
+local PICK_POCKET = 921
+
+local function LikelierFirst(a, b)
+    if a.chance ~= b.chance then return a.chance > b.chance end
+    return a.item < b.item
+end
+
+-- flat: { item, percent, item, percent, ... }
+local function LootRows(flat, drop)
+    local rows = {}
+    for k = 1, flat and #flat or 0, 2 do
+        local p = flat[k + 1]
+        rows[#rows + 1] = { item = flat[k], note = Pct(p, drop) or "", chance = tonumber(p) or -1 }
+    end
+    tsort(rows, LikelierFirst)
+    return rows
+end
+
+function SourceData.Loot(npcID)
+    D = D or ns.SOURCE_DATA
+    if not (D and npcID) then return nil end
+    if not lootOf then
+        lootOf = {}
+        for itemID, s in pairs(D.items) do
+            for code, body in s:gmatch("([dsp])([%d:%.,]+)") do
+                for id, p in body:gmatch("(%d+):?([%d%.]*)") do
+                    id = tonumber(id)
+                    local lists = lootOf[id]
+                    if not lists then
+                        lists = {}
+                        lootOf[id] = lists
+                    end
+                    local flat = lists[code]
+                    if not flat then
+                        flat = {}
+                        lists[code] = flat
+                    end
+                    flat[#flat + 1] = itemID
+                    flat[#flat + 1] = p ~= "" and p or false
+                end
+            end
+        end
+    end
+    local lists = lootOf[npcID]
+    if not lists then return nil end
+    local out = {}
+    Add(out, _G["LOOT"] or "Loot", LootRows(lists.d, true), "loot")
+    Add(out, Profession(393) or L["SOURCES_SKINNED"], LootRows(lists.s), "skinned")
+    Add(out, SpellName(PICK_POCKET) or L["SOURCES_PICKPOCKETED"], LootRows(lists.p), "pickpocketed")
+    return out
+end
+
 -- An instance by its map id: its name in the client's language, and the
 -- side whose capital holds its door (The Stockade, Ragefire Chasm).
 local instances

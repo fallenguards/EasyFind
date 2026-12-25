@@ -349,9 +349,9 @@ function tests.theFunnelReadsTheCompanionInOnce_onlyWhereThereIsData()
 end
 
 -- A read at login would cost every player its megabytes: the sources page,
--- a quest's rewards page and a dungeon's page, each on the player's own
--- gesture, and the gear list on an extension's call (its scope opened) are
--- the callers.
+-- a quest's rewards page, a dungeon's page and a creature's loot, each on
+-- the player's own gesture, and the gear list on an extension's call (its
+-- scope opened) are the callers.
 function tests.onlyTheSourcesPageAsksForTheData()
     local callers, seen = {}, {}
     local p = assert(io.popen('grep -rn "RequestSourceData" "' .. H.ADDON_ROOT .. '" --include=*.lua'
@@ -366,7 +366,13 @@ function tests.onlyTheSourcesPageAsksForTheData()
     p:close()
     table.sort(callers)
     H.assertEq(table.concat(callers, ", "),
-        "Search/InstancePage.lua, Search/ItemSources.lua, Search/Modules.lua, Search/QuestRewards.lua, Search/SourceGear.lua")
+        "Search/CreatureLoot.lua, Search/InstancePage.lua, Search/ItemSources.lua, Search/Modules.lua, "
+        .. "Search/QuestRewards.lua, Search/SourceGear.lua")
+    local creature = Read("Search/CreatureLoot.lua")
+    local built = assert(creature:find("\nlocal function Sections(npcID)\n", 1, true))
+    local ccall = assert(creature:find("ns.RequestSourceData()", 1, true))
+    H.assertTrue(ccall > built and ccall < assert(creature:find("\nend\n", built, true)), "a creature's loot: as it is built")
+    H.assertNil(creature:find("ns.RequestSourceData()", ccall + 1, true), "and nowhere else")
     local dungeon = Read("Search/InstancePage.lua")
     local sections = assert(dungeon:find("\nlocal function Sections(info, from)\n", 1, true))
     local asks = assert(dungeon:find("ns.RequestSourceData()", 1, true))

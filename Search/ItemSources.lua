@@ -776,7 +776,8 @@ itemLoads:SetScript("OnEvent", function(self, _, itemID, ok)
         refreshPending = false
         local shown = ns.Filters:GetQuickFilter()
         if shown == waresDef and waresDef.rows then tsort(waresDef.rows, WareLess) end
-        if (shown == waresDef or shown == def or (shown and shown.instancePage) or (shown == nil and TypedUp()))
+        if (shown == waresDef or shown == def or (shown and (shown.instancePage or shown.creatureLoot))
+            or (shown == nil and TypedUp()))
            and ns.Search then
             ns.Search:RefreshActiveSearch(true)
         end

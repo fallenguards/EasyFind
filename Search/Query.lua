@@ -964,6 +964,11 @@ function Search:OnSearchTextChangedNow(text, force)
         if ns.QuestRewards then ns.QuestRewards:ShowView(quickFilter, text) end
         return
     end
+    -- A creature's loot page (Search/CreatureLoot.lua).
+    if quickFilter and quickFilter.creatureLoot then
+        if ns.CreatureLoot then ns.CreatureLoot:ShowView(quickFilter, text) end
+        return
+    end
     -- An extension's rows in its order (Search/RowsPage.lua, API.ShowRows).
     if quickFilter and quickFilter.rowsPage then
         if ns.RowsPage then ns.RowsPage:ShowView(quickFilter, text, pageAgain) end

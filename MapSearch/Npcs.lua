@@ -1258,6 +1258,15 @@ function N.LevelNote(npcID)
     return text
 end
 
+-- Whether creature npcID is no friend of the player's side: one to fight.
+function N.Fights(npcID)
+    if not (npcID and Load()) then return false end
+    local i = IndexOfID(npcID)
+    if not i then return false end
+    local horde = UnitFactionGroup and UnitFactionGroup("player") == "Horde"
+    return mfloor(Rec.flags(i) / (horde and 32 or 8)) % 4 ~= 0
+end
+
 -- Whether creature i passes the NPC filters (EasyFind.db.npcFilters):
 -- per facet a table where false leaves that value out, missing keeps it.
 -- type[id], expansion[id] (-1: unknown), role[group], reaction[0 friendly,

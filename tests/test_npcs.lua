@@ -307,6 +307,17 @@ function tests.aRowSaysItsLevelTypeAndRank()
     H.assertNil(N.LevelNote(448))
 end
 
+function tests.aCreatureToFight_isNoFriendOfThePlayersSide()
+    local _, N, env = fresh()
+    env.UnitFactionGroup = function() return "Alliance" end
+    H.assertTrue(N.Fights(6), "hostile")
+    H.assertTrue(N.Fights(448))
+    H.assertFalse(N.Fights(1076), "a vendor of the player's side")
+    H.assertFalse(N.Fights(424242), "no such creature")
+    env.UnitFactionGroup = function() return "Horde" end
+    H.assertFalse(N.Fights(448), "the other side's friend")
+end
+
 -- Along a route: each creature at its spot least out of the way, those
 -- with none on it left out.
 function tests.alongARouteTheSpotOnTheWay()

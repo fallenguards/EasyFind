@@ -521,6 +521,11 @@ function Handlers:SelectResult(data, forceGuide)
         ns.ItemSources:ShowWares(data)
         return
     end
+    -- A creature's Shift lists its loot.
+    if ns.CreatureLoot and ns.ResultGestures.Held() == "shift" and ns.CreatureLoot.Available(data) then
+        ns.CreatureLoot:Show(data)
+        return
+    end
     -- A recipe's Shift lists its mats, as a boss's lists its drops.
     if data.professionRecipeID and ns.ResultGestures.Held() == "shift"
        and ns.RecipeMats and ns.RecipeMats.Available(data) then
