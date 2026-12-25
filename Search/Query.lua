@@ -249,6 +249,31 @@ function MapRow.SamePlace(learned, mapResults)
     end
     return nil
 end
+-- The row an extension answers a whole kind of creature with (flight
+-- master, org repair), placed under the first of those creatures in the
+-- joined list, a copy a category word lifted too; nil with no such
+-- extension, no such search, or its filter off.
+function MapRow.KindEntry(combined, text, filters)
+    local make = ns.MapSearch.KindRow
+    local row = make and make(text)
+    if not row then return nil end
+    local p = ns.Extensions and ns.Extensions.ProviderOf(row)
+    if p and filters and ns.CategoryMap.IsProviderFilterOff(filters, p.key) then return nil end
+    local first, firstRel
+    for ri = 1, #combined do
+        local r = combined[ri]
+        if r.data and r.data.category == "npc" then
+            local rel = Relevance(r)
+            if not first or rel > firstRel
+               or (rel == firstRel and (r.data.mapRank or 0) < (first.data.mapRank or 0)) then
+                first, firstRel = r, rel
+            end
+        end
+    end
+    if not first then return nil end
+    row.mapRank = (first.data.mapRank or 0) + 0.5
+    return { data = row, score = firstRel }
+end
 -- A map row put on top (an alias, a category word, a learned pick): one
 -- copy a place. The same place again lifts the copy already there to the
 -- higher score instead of adding a second. Returns that result.
@@ -1705,6 +1730,10 @@ function Search:OnSearchTextChangedNow(text, force)
             if d and ITEM_CATEGORIES[d.category] then itemRows = itemRows + 1 end
         end
         if itemRows < 3 then combined[#combined + 1] = { score = 1, data = CatalogOffRow() } end
+    end
+    if mapResults and not quickFilter and not levelLow then
+        local kindEntry = MapRow.KindEntry(combined, text, filters)
+        if kindEntry then combined[#combined + 1] = kindEntry end
     end
     if levelLow then ns.LevelRange.Keep(combined, levelLow, levelHigh) end
     MapRow.DropStoodInFor(combined)

@@ -18,6 +18,7 @@ local SliceCheckpoint = ns.Utils and ns.Utils.SliceCheckpoint or function() end
 
 local MIN_QUERY = 3
 local MAX_ROWS = 60     -- candidates handed to the map search's scoring
+local KIND_MAX = 150    -- creatures a row standing for a whole kind takes
 local TOWN_RADIUS2 = 300 ^ 2   -- a town's spots: within this of its inn, in yards squared
 local GRID = 4096       -- a spot's x * GRID + y, each in 1/(GRID - 1) of the map
 local DANGER_LEVELS = 3 -- the client's orange: three levels above
@@ -94,6 +95,8 @@ local N = {
     roleSpots = {}, iconOf = {},
     -- Per query word whether it names a service or title (wordRole) or a
     -- place (wordPlace); the places named and the maps of the chosen ones.
+    -- asked: the kind the last search asked for whole (N.KindAsked).
+    asked = {}, kindWords = {},
     wordRole = {}, wordPlace = {}, hadPlace = {}, placeHit = {}, placeWordsOf = {}, placeList = {}, placeWords = {}, askWords = {}, mapSet = {},
     -- What vendors sell: per item (index j) its names (goodsText, goodsLow,
     -- goodsAt; goodsEn* in English), weapon type and stock lists, per
@@ -1358,7 +1361,7 @@ local function Towns()
     for area, p in pairs(binds) do
         local ok, name = pcall(C_Map.GetAreaInfo, area)
         if ok and name and p.ci then
-            towns[#towns + 1] = { town = true, low = slower(name), ci = p.ci, wx = p.wx, wy = p.wy }
+            towns[#towns + 1] = { town = true, name = name, low = slower(name), ci = p.ci, wx = p.wx, wy = p.wy }
         end
     end
     return towns
@@ -1461,6 +1464,72 @@ local function Places()
     end
     for w = 1, #words do wordPlace[w] = band(mask, lshift(1, w - 1)) ~= 0 or nil end
     return town, true
+end
+
+-- The one place the search's place words chose (a town, or the single
+-- zone named by the most words) and its map; nothing for several zones.
+local function PlaceAsked(town)
+    if town then return town.name end
+    local list, hit, most = N.placeList, N.placeHit, 0
+    for p = 1, #list do
+        if hit[list[p]] > most then most = hit[list[p]] end
+    end
+    local one
+    for p = 1, #list do
+        local place = list[p]
+        if hit[place] == most and not place.town then
+            if one then return nil end
+            one = place
+        end
+    end
+    if one then return one.name, one.mapID end
+    return nil
+end
+
+-- A search for a kind of creature, not one by name: every word a service,
+-- a title's or the place's, or who sells a thing asked with a seller's
+-- word. N.asked then holds its creatures' count, their one title, the
+-- kind's words as typed and the place, for a row standing for them all.
+local function NoteKind(query, n, town, placed, narrowedTo, goods, askKey)
+    local asked = N.asked
+    asked.query = nil
+    if n < 2 or n > KIND_MAX then return end
+    local words, wordRole, wordPlace, wordBits = N.words, N.wordRole, N.wordPlace, N.wordBits
+    local sells = goods and askKey ~= nil
+    local list = N.kindWords
+    for w = #list, 1, -1 do list[w] = nil end
+    for w = 1, #words do
+        if sells then
+            if not wordPlace[w] and band(wordBits[w], VENDOR) == 0 then list[#list + 1] = words[w] end
+        elseif wordRole[w] and not wordPlace[w] then
+            list[#list + 1] = words[w]
+        elseif not wordPlace[w] then
+            return
+        end
+    end
+    if #list == 0 then return end
+    local hits, title = N.hits, nil
+    if not sells then
+        title = Title(hits[1])
+        for j = 2, n do
+            if Title(hits[j]) ~= title then
+                title = nil
+                break
+            end
+        end
+    end
+    local name = title and N.titleName[title]
+    asked.title = name ~= "" and name or nil
+    asked.words, asked.sells, asked.n = tconcat(list, " "), sells or nil, n
+    asked.place, asked.mapID = nil, nil
+    if placed then
+        asked.place, asked.mapID = PlaceAsked(town)
+        asked.place = asked.place or N.placeKey
+    elseif narrowedTo then
+        asked.place, asked.mapID = MapName(narrowedTo), narrowedTo
+    end
+    asked.near = narrowedTo
+    asked.query = slower(query)
 end
 
 -- Marks the creatures carrying a title hit or one of bits, from the lists
@@ -1784,8 +1853,16 @@ function N.Append(out, nameSet, query, onlyMap, nearMap, along)
             end
         end
     end
-    TopRows(hits, n)
-    for j = 1, mmin(n, MAX_ROWS) do
+    if not along and not sellers then
+        NoteKind(query, n, town, placed, nearOnly and set and nearMap or nil, goods, askKey)
+    end
+    -- N.Every's pass keeps every hit; the search the best MAX_ROWS.
+    local rows = n
+    if not N.uncut then
+        TopRows(hits, n)
+        rows = mmin(n, MAX_ROWS)
+    end
+    for j = 1, rows do
         if j % 16 == 0 then SliceCheckpoint() end
         local i = hits[j]
         local k = spot[i] or BestSpot(i, set, pci, px, py, r2)
@@ -1803,6 +1880,27 @@ function N.Sellers(out, name)
     -- and a page asking in a sliced run past its slice died there, empty.
     local ok, err = ns.Utils.Unsliced(pcall, N.Append, out, nil, name)
     N.sellersOnly = nil
+    if not ok then error(err, 0) end
+    return out
+end
+
+-- The kind of creature the search of query asked for whole (flight
+-- master, org repair, salt vendor), nil for any other: n of them, title
+-- the one they share, words as typed, place and mapID where one was
+-- named or the search kept to the player's map (near), sells for an
+-- item's vendors.
+function N.KindAsked(query)
+    local asked = N.asked
+    return query ~= nil and asked.query == slower(query) and asked or nil
+end
+
+-- Every creature a search finds, past the rows it lists; near: the
+-- player's map a search for services alone keeps to.
+function N.Every(query, near)
+    local out = {}
+    N.uncut = true
+    local ok, err = ns.Utils.Unsliced(pcall, N.Append, out, nil, query, nil, near)
+    N.uncut = nil
     if not ok then error(err, 0) end
     return out
 end

@@ -214,9 +214,9 @@ local function vendors(count, extra)
     add("Cid", 2 * 8, REPAIR, 0.31, 0.41)
     add("Dana", 0, 7 + 16 + (2 + 512) * 256, 0.5, 0.5)
     for _, name in ipairs(extra or {}) do add(name, 0, 7 + 16, 0.31, 0.41) end
-    local append, _, env = fresh(nil, list, table.concat(names, "\n"))
+    local append, npcs, env = fresh(nil, list, table.concat(names, "\n"))
     env.UnitFactionGroup = function() return "Alliance" end
-    return append
+    return append, npcs
 end
 
 local function named(rows, name)
@@ -1114,6 +1114,55 @@ function tests.wares_byCreatureId_armorToo()
     H.assertNil(N.Wares(6), "a creature that sells nothing")
     H.assertNil(N.WareCount(6))
     H.assertNil(N.Wares(nil))
+end
+
+-- A search for a kind of creature is noted, for a row standing for them all.
+local FLIGHT = 7 + 16 + 8 * 256
+local function masters()
+    local list = {
+        { 1, 0, FLIGHT, 0, 1, { 1429, xy(0.32, 0.42), 1 } },
+        { 2, 0, FLIGHT, 0, 1, { 1429, xy(0.6, 0.6), 1 } },
+        { 3, 0, FLIGHT, 0, 1, { 1433, xy(0.2, 0.2), 1 } },
+        { 4, 0, 7 + 16, 0, 2, { 1429, xy(0.3, 0.4), 1 } },
+    }
+    return fresh(nil, list, "Ann\nBob\nCy\nDee Master", nil, nil, "Flight Master\nStable Hand")
+end
+
+function tests.aKindAskedWhole_isNotedWithItsCountAndTitle()
+    local append, N = masters()
+    H.assertEq(#find(append, "flight master"), 3)
+    local asked = N.KindAsked("Flight Master")
+    H.assertEq(asked.n, 3)
+    H.assertEq(asked.title, "Flight Master", "the one title they share")
+    H.assertEq(asked.words, "flight master")
+    H.assertNil(asked.place)
+    H.assertNil(N.KindAsked("flight"), "another search's words")
+    find(append, "ann")
+    H.assertNil(N.KindAsked("ann"), "a name is no kind")
+    find(append, "stable hand")
+    H.assertNil(N.KindAsked("stable hand"), "one creature is nothing to stand for")
+end
+
+function tests.aKindOfSeveralTitles_keepsTheWordsTyped()
+    local append, N = vendors(3)
+    find(append, "repair")
+    local asked = N.KindAsked("repair")
+    H.assertEq(asked.n, 3, "the two Arnolds and Bea")
+    H.assertEq(asked.words, "repair")
+    H.assertNil(asked.sells)
+end
+
+function tests.aKindTooLarge_isNotNoted()
+    local append, N = vendors(200)
+    find(append, "repair")
+    H.assertNil(N.KindAsked("repair"), "200 is past what one row takes")
+end
+
+function tests.every_listsPastTheCut_theSearchStillCuts()
+    local append, N = vendors(80)
+    H.assertEq(#find(append, "repair"), 60)
+    H.assertEq(#N.Every("repair"), 80, "79 Arnolds and Bea")
+    H.assertEq(#find(append, "repair"), 60, "the next search is cut again")
 end
 
 local pass, fail, failures = H.runSuite("Npcs", tests)
