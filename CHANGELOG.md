@@ -4,6 +4,22 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.18.0] - 2026-12-26
+
+### Added
+- **Creature loot** (WoW Forever, Classic Era, TBC Anniversary): Shift-click a creature in search results to see what it drops and how often, likeliest first. What skinning it and picking its pocket give are listed under their own headings. Click an item to open its sources page
+
+### Changed
+- **Buttons above the results**: hovering a button above the results now shows what it does and which results it takes. Save as shopping list shows it with EasyFind: Auctionator Extension 1.5.1 and later
+
+### Fixed
+- **Hover hints**: Snippets rows, Quicklists rows and notes from EasyFind: Notes Extension now show what a click does when you hover them, like other rows
+
+### Technical Notes
+- **Extension API minor 23**: a list action can give a tooltip, a sentence on what its click does and the rows it takes
+
+---
+
 ## [5.17.0] - 2026-12-25
 
 ### Added

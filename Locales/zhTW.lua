@@ -318,13 +318,7 @@ L["SHOWME_SAY_TOGGLE"]                  = "點擊開啟，再點關閉"
 L["SHOWME_SAY_REMOVE"]                  = "拖到這裡即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r 在搜尋中加上等級範圍即可找到這些等級的內容，例如 raptor 30-35 可找到 30 到 35 級的迅猛龍（WoW Forever、Classic Era 和 TBC Anniversary）\n" ..
-    "    |cff999999-|r 搜尋結果中的生物現在會在名稱下方顯示其類型，例如野獸或人型生物，而不是 NPC。在 WoW Forever、Classic Era 和 TBC Anniversary 中還會顯示等級\n" ..
-    "|cffFFD100\226\128\162|r |cffffffff擴充功能|r\n" ..
-    "    |cff999999-|r 如果你使用兩個或更多價格擴充功能（EasyFind: Auctionator Extension、EasyFind: TradeSkillMaster Extension、EasyFind: AuctionMaster Extension），可在它們設定頁面的新設定列價格來源中選擇物品顯示誰的價格\n" ..
-    "    |cff999999-|r 安裝 EasyFind: Notes Extension 後，右鍵點擊配方並依序選擇加入筆記和材料檢查清單，即可取得該配方的材料清單\n" ..
-    "|cffFFD100\226\128\162|r |cffffffff變更|r\n" ..
-    "    |cff999999-|r 世界地圖上的圖示標記現在是圓形的，並帶有細金環\n"
+    "    |cff999999-|r 按住 Shift 點擊搜尋結果中的生物，即可查看它掉落什麼以及掉落機率，還有剝皮和偷竊能得到什麼（WoW Forever、Classic Era 和 TBC Anniversary）\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "新增別名"

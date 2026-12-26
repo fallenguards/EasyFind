@@ -318,13 +318,7 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic para abrir, otro clic para cerra
 L["SHOWME_SAY_REMOVE"]                  = "Arrastra aquí para quitar"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovedades|r\n" ..
-    "    |cff999999-|r Agrega un rango de niveles a una búsqueda para encontrar cosas de esos niveles, como raptor 30-35 para los raptores de nivel 30 a 35 (WoW Forever, Classic Era y TBC Anniversary)\n" ..
-    "    |cff999999-|r Las criaturas de los resultados de búsqueda ahora muestran su tipo bajo el nombre, como Bestia o Humanoide, en lugar de PNJ. En WoW Forever, Classic Era y TBC Anniversary también muestran su nivel\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffExtensiones|r\n" ..
-    "    |cff999999-|r Si usas dos o más extensiones de precios (EasyFind: Auctionator Extension, EasyFind: TradeSkillMaster Extension, EasyFind: AuctionMaster Extension), la nueva opción Precios de las filas desde, en sus páginas de configuración, te deja elegir de cuál se muestran los precios en los objetos\n" ..
-    "    |cff999999-|r Con EasyFind: Notes Extension, haz clic derecho en una receta y elige Añadir a nota y luego Componentes como lista de tareas para obtener una lista de sus componentes\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffCambios|r\n" ..
-    "    |cff999999-|r Los marcadores con ícono del mapa del mundo ahora son redondos y tienen un fino anillo dorado\n"
+    "    |cff999999-|r Mantén Shift y haz clic en una criatura de los resultados de búsqueda para ver qué suelta y con qué frecuencia, además de lo que da desollarla o vaciarle los bolsillos (WoW Forever, Classic Era y TBC Anniversary)\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Añadir alias"
