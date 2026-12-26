@@ -78,6 +78,11 @@
 ---@field extension string Required, registered first: its icon stands before the button.
 ---@field label fun(rows: EasyFindRow[], scoped: boolean): string|nil Required: the button's words for this list, nil for no button. Asked at each new list: read, never load. scoped (MINOR 22): a scope's list or a page's, false for a plain search.
 ---@field onClick fun(rows: EasyFindRow[]) Required. rows is EasyFind's own table: read it, never keep it.
+---@field tooltip? fun(rows: EasyFindRow[], scoped: boolean): string|EasyFindListTip|nil The button's hover (MINOR 23): what a click does, in a sentence. Asked at each hover.
+
+---@class EasyFindListTip
+---@field text? string What a click does, in a sentence.
+---@field rows? EasyFindRow[] The rows the click takes: their names are listed under the sentence, the first ten and a count of the rest.
 
 ---@class EasyFindLink
 ---@field key fun(row: EasyFindRow): string|nil A short string the link carries (an id, the sender's progress).

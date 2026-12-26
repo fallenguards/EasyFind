@@ -30,6 +30,8 @@ local function World()
         return button
     end
     ns.Utils.SetIconTexture = function(tex, icon) tex.icon = icon end
+    ns.Utils.AttachDelayedTooltip = function(frame, anchor, resolve) frame.tipAnchor, frame.tip = anchor, resolve end
+    ns.L["IMPORT_PREVIEW_MORE_FMT"] = "and %d more"
     ns.ResultRender = ns.ResultRender or {}
     ns.ResultRender.ResultsWidth = function(_, frame) return frame:GetWidth() end
     ns.Filters.GetQuickFilter = function() return nil end
@@ -120,6 +122,74 @@ function tests.layout_aButtonWithItsExtensionsIcon_noHeightWithout()
     Strip.Collect(List())
     H.assertEq(Strip.Layout(frame, 8), 0)
     H.assertFalse(Strip.frame.shown, "no action, no strip")
+end
+
+-- A button's hover is its action's own: a sentence and the rows it takes.
+local function Hovered(API, Strip, tooltip, ...)
+    API.RegisterListAction({ key = "save", extension = "auctionator",
+        label = function(rows) return #rows > 0 and "Save as shopping list" or nil end,
+        onClick = function() end, tooltip = tooltip })
+    local frame = Widget()
+    frame.width = 400
+    Strip.Collect(List(...))
+    Strip.Layout(frame, 8)
+    return Strip.cells[1].button
+end
+
+function tests.register_aTooltipIsAFunction()
+    local _, API = World()
+    local ok = pcall(API.RegisterListAction, { key = "a", extension = "auctionator", label = print, onClick = print,
+        tooltip = "words" })
+    H.assertFalse(ok, "a string is refused")
+    H.assertTrue(API.MINOR >= 23, "the minor an extension asks for")
+end
+
+function tests.hover_theSentenceOverTheNamesOfTheRowsItTakes()
+    local _, API, Strip = World()
+    local asked
+    local button = Hovered(API, Strip, function(rows, scoped)
+        asked = scoped
+        return { text = "Saves these as a shopping list.", rows = { rows[1], rows[3] } }
+    end, { itemID = 1, name = "Raptor Egg" }, { name = "Booty Bay" }, { itemID = 3, name = "Raptor Hide" })
+    H.assertEq(button.tipAnchor, "ANCHOR_TOP", "above the button, clear of the rows")
+    local title, body, note = button.tip(button)
+    H.assertEq(title, "Saves these as a shopping list.")
+    H.assertEq(body, "Raptor Egg\nRaptor Hide", "the rows it takes, by name")
+    H.assertEq(note, nil, "ten or fewer: no count")
+    H.assertEq(asked, false, "a plain search is said as one")
+end
+
+function tests.hover_pastTenNames_aCountOfTheRest_andAShorterListAfter()
+    local _, API, Strip = World()
+    local take = 13
+    local list = {}
+    for i = 1, 13 do list[i] = { itemID = i, name = "Item " .. i } end
+    local button = Hovered(API, Strip, function(rows)
+        local out = {}
+        for i = 1, take do out[i] = rows[i] end
+        return { rows = out }
+    end, (table.unpack or unpack)(list))
+    local title, body, note = button.tip(button)
+    H.assertEq(title, nil, "no sentence given, none shown")
+    H.assertEq(select(2, body:gsub("\n", "\n")), 9, "ten names")
+    H.assertTrue(body:find("Item 10", 1, true) ~= nil and body:find("Item 11", 1, true) == nil)
+    H.assertEq(note, "and 3 more")
+    take = 2
+    title, body, note = button.tip(button)
+    H.assertEq(title, nil)
+    H.assertEq(body, "Item 1\nItem 2", "the longer list's names are gone")
+    H.assertEq(note, nil)
+end
+
+function tests.hover_aSentenceAlone_andNoneWithoutATooltip()
+    local _, API, Strip = World()
+    local button = Hovered(API, Strip, function() return "Searches them all at once." end, { itemID = 1, name = "Raptor Egg" })
+    local title, body, note = button.tip(button)
+    H.assertEq(title, "Searches them all at once.")
+    H.assertEq(body, nil)
+    H.assertEq(note, nil)
+    button = Hovered(API, Strip, nil, { itemID = 1, name = "Raptor Egg" })
+    H.assertEq(button.tip(button), nil, "an action without one shows nothing")
 end
 
 function tests.layout_aNarrowWindow_cutsTheButtonToIt()

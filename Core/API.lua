@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 22 }
+local API = { VERSION = 1, MINOR = 23 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -990,7 +990,9 @@ end
 -- wears it), label(rows, scoped) (the button's words for this list, nil
 -- for no button; asked at each new list, so it reads and never loads;
 -- scoped, MINOR 22: a scope's list or a page's, false for a plain search),
--- onClick(rows). rows: the list's rows in order, pins left out; EasyFind's
+-- onClick(rows), tooltip(rows, scoped) (MINOR 23: the button's hover, a
+-- sentence or { text, rows = the rows it takes }, their names listed
+-- under it). rows: the list's rows in order, pins left out; EasyFind's
 -- own table, read and never kept. Registering a key again replaces it.
 local ListActions = {}
 Extensions.ListActions = ListActions
@@ -999,6 +1001,9 @@ function API.RegisterListAction(def)
     if type(def) ~= "table" then Fail("RegisterListAction", "expects a table") end
     for k, want in pairs(LIST_ACTION_FIELDS) do
         if type(def[k]) ~= want then Fail("RegisterListAction", k .. " must be a " .. want) end
+    end
+    if def.tooltip ~= nil and type(def.tooltip) ~= "function" then
+        Fail("RegisterListAction", "tooltip must be a function")
     end
     local owner = Extensions.Get(def.extension)
     if not (owner and owner.icon) then
