@@ -1390,6 +1390,7 @@ EasyFind.API.RegisterAction("snippets", "attachExpansion", Snippets.AttachExpans
 local function TriggerText(fmt)
     return function() return Utils.sformat(L[fmt], Snippets.TriggerChar() or "\\") end
 end
+local ROW_HINTS = { open = { click = L["HINT_OPEN"] }, edit = { click = _G["EDIT"] or "Edit" } }
 EasyFind.API.RegisterSearchProvider({
     key = "snippets", category = "Snippet", extension = "snippets",
     label = L["FILTER_SNIPPETS"], icon = ns.SNIPPET_ICON_TEX, iconCoords = ns.SNIPPET_ICON_COORDS,
@@ -1401,6 +1402,7 @@ EasyFind.API.RegisterSearchProvider({
     },
     rows = function() return Snippets:BuildSearchData() end,
     select = function(row) Snippets:EditByName(row.name) end,
+    hint = function(row) return row.snippetIndex and ROW_HINTS.edit or ROW_HINTS.open end,
 })
 
 return Snippets

@@ -106,6 +106,7 @@ API.RegisterSearchProvider({
         local mark = DB().marks[row.markIndex]
         if mark then GoTo(mark) end
     end,
+    hint = { click = "Go there" },
     tooltip = function(row, tooltip)
         local mark = DB().marks[row.markIndex]
         if not mark then return false end

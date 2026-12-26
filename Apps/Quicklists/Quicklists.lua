@@ -547,6 +547,7 @@ EasyFind.API.RegisterSearchProvider({
     eager = true, aliases = { "ql", "quicklist", "quicklists" },
     rows = function() return Quicklists:BuildSearchData() end,
     select = function(row) if row.quicklistID then Quicklists:OpenSoon(row.quicklistID) end end,
+    hint = { click = L["HINT_OPEN"] },
 })
 
 -- ==== wiring ================================================================
