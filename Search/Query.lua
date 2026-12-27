@@ -1012,6 +1012,7 @@ function Search:OnSearchTextChangedNow(text, force)
         if low and (quickFilter or not self:EvaluateCalculatorExpression(text)) then
             text, levelLow, levelHigh, levelWord = rest, low, high, word
         end
+        if not levelLow then ns.LevelRange.Forget() end
     end
     -- "level 25": the zones and dungeons that fit it (Search/LevelPlaces.lua).
     local placesLevel = not quickFilter and ns.LevelPlaces and ns.LevelPlaces.Query(text)
@@ -1647,7 +1648,7 @@ function Search:OnSearchTextChangedNow(text, force)
     -- umbrella parent); IsProviderFilterOff walks the items-parent cascade
     -- so unchecking Items hides all three overlays. English-primary; display
     -- name and icon resolve live at render.
-    if not calculatorData and not calculatorLauncher and text ~= "" and ns.ItemSearch
+    if not calculatorData and not calculatorLauncher and (text ~= "" or levelLow) and ns.ItemSearch
        and ns.Database and ns.Database.ScoreTransientName
        and ((quickFilter and (quickFilter.key == "items" or quickFilter.key == "catalog"))
             or (not quickFilter and (not filters
@@ -1656,14 +1657,27 @@ function Search:OnSearchTextChangedNow(text, force)
         -- "item linen cloth": the catalog scans the cut query, a match
         -- of it one under the same match of the whole query.
         local cut = Steer and Steer.Strip(text, "Item")
-        local itemHits = ns.ItemSearch:Search(cut or text, ScoreCatalogName)
+        -- "sword 30-35": picked inside the scan, whose best few of every
+        -- level would hold none. "@items 30-35": the range's own list.
+        local itemHits
+        if text ~= "" then
+            itemHits = ns.ItemSearch:Search(cut or text, ScoreCatalogName, levelLow, levelHigh, levelWord)
+        else
+            itemHits = ns.ItemSearch:Levels(levelLow, levelHigh)
+        end
         Mark("catalog")
         if itemHits then
             for ii = 1, #itemHits do
                 local hit = itemHits[ii]
                 local hitData = hit.data
+                -- "sword 30-35": Broadsword over the vendors of swords.
+                if levelLow then hit.score = ns.LevelRange.NameScore(hit.score) end
                 if cut then hit.score = hit.score - 1 end
                 local twin = hitData and hitData.itemID and seenCatalogItems[hitData.itemID]
+                if twin ~= true and twin and levelLow and twin.data.reqLevel == nil then
+                    -- The row standing for the item asks for the item's level.
+                    twin.data.reqLevel = hitData.reqLevel
+                end
                 if twin ~= true and twin and (twin.score or 0) < hit.score then
                     -- The row standing for the item ranks as the catalog would.
                     twin.score = hit.score

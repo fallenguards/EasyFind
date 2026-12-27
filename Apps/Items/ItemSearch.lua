@@ -27,6 +27,8 @@ local SliceCheckpoint = Utils.SliceCheckpoint
 local MIN_QUERY = 3      -- below this the catalog matches too much to be useful
 local SCAN_CAP = 250     -- mid-word matches scored per keystroke, after every word start
 local KEEP = 32          -- the best kept of a scan, more than the bar shows
+local LEVELS_KEEP = 100  -- the best kept of a level range with no name typed
+local LEVELS_UNDER = 2048  -- their scores sit this far under every other row's
 local REMEMBER = 2048    -- match positions kept for the next keystroke to narrow over
 -- ScoreName's best for a query not starting the name (initials 135, word
 -- start 120, all words 110, typo 85): kept rows all above it end the scan.
@@ -208,6 +210,12 @@ local seenIDs = {}
 local lastQl, lastComplete = nil, false
 local prevRecs, curRecs = { s = {}, n = 0 }, { s = {}, n = 0 }
 
+-- A typed level range: only the items asking for a level in it are kept,
+-- and one whose name holds the range as typed (rangeWord).
+local rangeLow, rangeHigh, rangeWord
+-- How many a scan keeps: KEEP, or LEVELS_KEEP with no name typed.
+local keepCap = KEEP
+
 local function Beats(score, nameLower, e)
     if score ~= e.score then return score > e.score end
     local other = e.data.name
@@ -216,7 +224,7 @@ local function Beats(score, nameLower, e)
 end
 
 -- One record of the blob (rStart to rEnd) scored and, when it places, kept.
--- Fields: namelower \t id \t quality \t exp \t ilvl
+-- Fields: namelower, id, quality, exp, ilvl, class, tier, [level asked].
 local function Record(rStart, rEnd, ql, qLen, scoreName)
     local t1 = sfind(blob, "\t", rStart, true)
     if not (t1 and t1 <= rEnd) then return end
@@ -225,28 +233,44 @@ local function Record(rStart, rEnd, ql, qLen, scoreName)
     local t3 = t2 and sfind(blob, "\t", t2 + 1, true)
     local itemID = tonumber(ssub(blob, t1 + 1, (t2 or (rEnd + 1)) - 1))
     local quality = t2 and tonumber(ssub(blob, t2 + 1, (t3 or (rEnd + 1)) - 1))
-    -- Type + quality-tier filters (fields 6/7), parsed only when a filter
-    -- is active so the all-on default keeps the 3-field fast path.
-    if filtersActive and t3 then
+    -- Type, quality tier and level (fields 6 to 8), parsed only under a
+    -- filter or a range so the all-on default keeps the 3-field fast path.
+    local asks
+    if (filtersActive or rangeLow) and t3 then
         local t4 = sfind(blob, "\t", t3 + 1, true)
         local t5 = t4 and sfind(blob, "\t", t4 + 1, true)
-        if t5 then
-            local t6 = sfind(blob, "\t", t5 + 1, true)
-            local class = tonumber(ssub(blob, t5 + 1, (t6 or (rEnd + 1)) - 1))
-            if class and classDisabled[class] then
-                return
-            elseif qualityTier > 0 and t6 then
-                local qt = tonumber(ssub(blob, t6 + 1, rEnd))
-                if qt and qt > 0 and qt ~= qualityTier then return end
+        local t6 = t5 and sfind(blob, "\t", t5 + 1, true)
+        if t6 then
+            local t7 = sfind(blob, "\t", t6 + 1, true)
+            if t7 and t7 > rEnd then t7 = nil end
+            if filtersActive then
+                local class = tonumber(ssub(blob, t5 + 1, t6 - 1))
+                if class and classDisabled[class] then
+                    return
+                elseif qualityTier > 0 then
+                    local qt = tonumber(ssub(blob, t6 + 1, (t7 or (rEnd + 1)) - 1))
+                    if qt and qt > 0 and qt ~= qualityTier then return end
+                end
             end
+            asks = t7 and tonumber(ssub(blob, t7 + 1, rEnd))
+        end
+        if rangeLow and not (asks and asks >= rangeLow and asks <= rangeHigh)
+           and not (rangeWord and sfind(nameLower, rangeWord, 1, true)) then
+            return
         end
     end
     if not itemID or seenIDs[itemID] or refusedIDs[itemID] then return end
-    local score = scoreName and scoreName(nameLower, ql, qLen)
+    local score
+    if scoreName then
+        score = scoreName(nameLower, ql, qLen)
+    else
+        -- A range alone: the better quality first, then the lower level.
+        score = (quality or 0) * 128 + 127 - (asks or 0)
+    end
     if not (score and score > 0) then return end
     seenIDs[itemID] = true
     local e
-    if kept < KEEP then
+    if kept < keepCap then
         kept = kept + 1
         e = keep[kept]
         if not e then
@@ -254,7 +278,7 @@ local function Record(rStart, rEnd, ql, qLen, scoreName)
             keep[kept] = e
         end
     else
-        e = keep[KEEP]
+        e = keep[keepCap]
         if not Beats(score, nameLower, e) then return end
     end
     local at = kept
@@ -271,6 +295,7 @@ local function Record(rStart, rEnd, ql, qLen, scoreName)
               nameLower = nameLower, quality = quality }
         dataByID[itemID] = d
     end
+    if asks then d.reqLevel = asks end
     e.data = d
 end
 
@@ -278,6 +303,17 @@ end
 local function LineEnd(s)
     local e = sfind(blob, "\n", s, true)
     return e and e - 1 or blobLen
+end
+
+-- Under a range: the line holding byte s ends in a level inside it.
+local function InRange(s)
+    local nl = LineEnd(s) + 1
+    local b0, b1, b2 = sbyte(blob, nl - 3, nl - 1)
+    local level
+    if b1 == 9 then level = b2 - 48
+    elseif b0 == 9 then level = (b1 - 48) * 10 + b2 - 48
+    elseif sbyte(blob, nl - 4) == 9 then level = (b0 - 48) * 100 + (b1 - 48) * 10 + b2 - 48 end
+    return level ~= nil and level >= rangeLow and level <= rangeHigh
 end
 
 -- The first line start at or after byte p, nil past the end.
@@ -374,7 +410,7 @@ local function Visit(s)
     elseif not WORD_BYTE[prev] then
         local rStart, rEnd = RecordAt(s)
         Record(rStart, rEnd, scanQl, scanLen, scanScore)
-    elseif mn < SCAN_CAP then
+    elseif mn < SCAN_CAP and (not rangeLow or InRange(s)) then
         mn = mn + 1
         midBuf[mn] = s
     end
@@ -505,7 +541,9 @@ local function TypoPass(ql, qLen)
     end
 end
 
-function ItemSearch:Search(query, scoreName)
+-- low, high: a typed level range, only its items kept (word: the range
+-- as typed, which a name may hold).
+function ItemSearch:Search(query, scoreName, low, high, word)
     if not query or #query < MIN_QUERY then return nil end
     if not EnsureBlob() then return nil end
     if not filtersReady then self:RefreshFilters() end
@@ -513,7 +551,8 @@ function ItemSearch:Search(query, scoreName)
     local ql = slower(query)
     local qLen = #ql
     wipe(seenIDs)
-    kept = 0
+    kept, keepCap = 0, KEEP
+    rangeLow, rangeHigh, rangeWord = low, high, low and word or nil
     scanQl, scanLen, scanScore, prefixDone = ql, qLen, scoreName, false
     local narrow = lastComplete and lastQl and qLen > #lastQl and ssub(ql, 1, #lastQl) == lastQl
     -- 1. A fresh query: the names starting with it are one run of sorted
@@ -562,7 +601,7 @@ function ItemSearch:Search(query, scoreName)
                 if not wb[prev] then
                     local rStart, rEnd = RecordAt(s)
                     Record(rStart, rEnd, ql, qLen, scoreName)
-                elseif mc < SCAN_CAP then
+                elseif mc < SCAN_CAP and (not low or InRange(s)) then
                     mc = mc + 1
                     mb[mc] = s
                 end
@@ -595,6 +634,50 @@ function ItemSearch:Search(query, scoreName)
     prevRecs, curRecs = curRecs, prevRecs
     scanScore = nil
     KeepBestOut()
+    return kept > 0 and out or nil
+end
+
+-- A level range alone: its items, best first, from one pass over the
+-- line ends; their scores are negative, so every other row leads.
+function ItemSearch:Levels(low, high)
+    if not (low and high) or not EnsureBlob() then return nil end
+    if not filtersReady then self:RefreshFilters() end
+    Refusals()
+    wipe(seenIDs)
+    kept, keepCap = 0, LEVELS_KEEP
+    rangeLow, rangeHigh, rangeWord = low, high, nil
+    lastQl, lastComplete = nil, false
+    local pos, n = 1, 0
+    while pos <= blobLen do
+        local nl = sfind(blob, "\n", pos, true) or (blobLen + 1)
+        -- The last field's digits; a tier line fails Record's field count.
+        local b0, b1, b2 = sbyte(blob, nl - 3, nl - 1)
+        local level
+        if b1 == 9 then
+            level = b2 - 48
+        elseif b0 == 9 then
+            level = (b1 - 48) * 10 + b2 - 48
+        elseif sbyte(blob, nl - 4) == 9 then
+            level = (b0 - 48) * 100 + (b1 - 48) * 10 + b2 - 48
+        end
+        if level and level >= low and level <= high then
+            local places = kept < keepCap
+            if not places then
+                -- A line that would not place is left unread: its
+                -- quality is the one digit after the second tab.
+                local t1 = sfind(blob, "\t", pos, true)
+                local t2 = t1 and sfind(blob, "\t", t1 + 1, true)
+                places = not t2 or (sbyte(blob, t2 + 1) - 48) * 128 + 127 - level >= keep[keepCap].score
+            end
+            if places then Record(pos, nl - 1, nil, 0, nil) end
+        end
+        pos = nl + 1
+        n = n + 1
+        if n % 256 == 0 then SliceCheckpoint() end
+    end
+    KeepBestOut()
+    -- The player's own rows of those levels come first.
+    for k = 1, kept do out[k].score = out[k].score - LEVELS_UNDER end
     return kept > 0 and out or nil
 end
 

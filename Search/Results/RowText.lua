@@ -308,6 +308,9 @@ end
 -- that casts it, then a decorator's part.
 function Text:GetShownSubtext(data)
     local subtext = self:GetFlatSubtext(data)
+    -- An item row a typed level range kept: the level its item asks for.
+    local asks = data and ns.LevelRange and ns.LevelRange.Note(data)
+    if asks then subtext = subtext ~= "" and (subtext .. ", " .. asks) or asks end
     local owned = data and self:OwnedText(data)
     if owned then subtext = subtext ~= "" and (subtext .. ", " .. owned) or owned end
     -- On @skillups, a recipe the bags can make now: how many.

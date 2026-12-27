@@ -11,6 +11,7 @@ ns.LevelPlaces = LevelPlaces
 local Utils, L = ns.Utils, ns.L
 local ipairs = Utils.ipairs
 local sformat, slower, tsort = Utils.sformat, Utils.slower, Utils.tsort
+local wipe = wipe
 
 -- A dungeon still fits a few levels past its last drop's.
 local PAST_DROPS = 3
@@ -161,12 +162,38 @@ function LevelPlaces:Show(level)
 end
 
 -- ==== a level range in a search ("wolf 30-35", "@quest 30-35") ================
--- Rows that say their level (a creature's levelLow and levelHigh, a quest
--- row's level) stay where it meets the range; rows with none leave.
+-- Rows that say their level (a creature's, a quest's, the level an item
+-- asks for) stay where it meets the range; rows with none leave.
 local LevelRange = {}
 ns.LevelRange = LevelRange
 
 local MAX_LEVEL = 100
+local ITEM_ROWS = { Item = true, Bag = true, Bank = true, Warband = true, Gear = true, Mail = true,
+                    ["Guild Bank"] = true, Loot = true }
+local GetItemInfo = C_Item and C_Item.GetItemInfo or _G["GetItemInfo"]
+-- The item rows the last range kept by their item's level, each with it.
+local asked = setmetatable({}, { __mode = "k" })
+
+-- The level an item row's item asks for: the catalog's, a shipped drop's,
+-- else the client's (never for a drop: a list of them would ask for each).
+function LevelRange.Asks(data)
+    if data.reqLevel then return data.reqLevel end
+    local itemID = data.itemID
+    if type(itemID) ~= "number" or not ITEM_ROWS[data.category] then return nil end
+    local Gear = ns.Upgrades and ns.Upgrades.Gear
+    local _, req
+    if Gear then _, req = Gear(itemID) end
+    if req == nil and data.category ~= "Loot" and GetItemInfo then
+        _, _, _, _, req = GetItemInfo(itemID)
+    end
+    return req and req >= 2 and req or nil
+end
+
+-- "Requires Level 32" for an item row the range on screen kept by it.
+function LevelRange.Note(data)
+    local level = asked[data]
+    return level and sformat(_G["ITEM_MIN_LEVEL"] or "Requires Level %d", level) or nil
+end
 
 -- The text without its range word, then the range; the text alone when it
 -- holds none. scoped: under a @scope a range may stand alone (plain, it
@@ -183,28 +210,47 @@ function LevelRange.Take(text, scoped)
     return rest, low, high, a .. "-" .. b
 end
 
--- Whether a row's own level meets the range.
+-- Whether a row's own level, or the level its item asks for, meets the range.
 function LevelRange.Fits(data, low, high)
     local a, b = data.levelLow or data.level, data.levelHigh or data.level
+    if a == nil and b == nil then
+        a = LevelRange.Asks(data)
+        b = a
+    end
     return type(a) == "number" and type(b) == "number" and a >= 1 and a <= high and b >= low
 end
 
--- A row stays where its level meets the range, where its name holds the
--- range as typed (Crowd Pummeler 9-60), and where it makes a new thing.
+-- A row stays by its level, by a name holding the range as typed (Crowd
+-- Pummeler 9-60), or as a row that makes a new thing or turns a filter on.
 function LevelRange.Stays(data, low, high, word)
-    if data.createRow or LevelRange.Fits(data, low, high) then return true end
+    if data.createRow or data.turnOnFilter or LevelRange.Fits(data, low, high) then return true end
     return word ~= nil and type(data.name) == "string" and data.name:find(word, 1, true) ~= nil
 end
 
 -- The list with only the rows that stay, in their order.
 function LevelRange.Keep(list, low, high, word)
+    wipe(asked)
     local n = 0
     for i = 1, #list do
         local entry = list[i]
-        if entry.data and LevelRange.Stays(entry.data, low, high, word) then
+        local data = entry.data
+        if data and LevelRange.Stays(data, low, high, word) then
             n = n + 1
             list[n] = entry
+            if data.levelLow == nil and data.level == nil then asked[data] = LevelRange.Asks(data) end
         end
     end
     for i = #list, n + 1, -1 do list[i] = nil end
+end
+
+-- A kept item's name match, however weak: over a row matched by a keyword
+-- (200 at most), under a whole word of a name (300).
+function LevelRange.NameScore(score)
+    if score <= 0 or score >= 300 then return score end
+    return 200 + score / 3
+end
+
+-- A search with no range: no row says what its item asks for.
+function LevelRange.Forget()
+    wipe(asked)
 end
