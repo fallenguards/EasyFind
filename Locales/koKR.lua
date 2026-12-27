@@ -1347,6 +1347,7 @@ L["CTX_ADD_SHORTKEY_TT"]                 = "검색이 닫혀 있어도 이 줄�
 L["CTX_BLACKLIST_TT"]                    = "모든 검색에서 이 줄을 숨깁니다. 옵션의 차단 목록 탭에서 되돌릴 수 있습니다."
 L["CTX_EASYFIND_MACRO"]                  = "EasyFind 매크로"
 L["MAP_SHOW_MORE_FMT"]                   = "%d개 더 보기"
+L["MAP_KIND_ZONES_FMT"]                 = "지역 %d곳"
 L["MAP_SHOW_PARENTS"]                    = "상위 지역 표시"
 L["MAP_SHOW_PARENTS_TT"]                 = "각 결과를 대륙과 지역 아래, 접을 수 있는 머리글에 나열합니다. 끄면 결과만 표시됩니다."
 L["OPT_INDICATOR_STYLE_CHEVRONS"]        = "갈매기표"

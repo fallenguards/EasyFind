@@ -1347,6 +1347,7 @@ L["CTX_ADD_SHORTKEY_TT"]                 = "Una tecla que hace lo mismo que un c
 L["CTX_BLACKLIST_TT"]                    = "Oculta esta fila en todas las búsquedas. La pestaña Lista negra de las opciones la recupera."
 L["CTX_EASYFIND_MACRO"]                  = "Macro de EasyFind"
 L["MAP_SHOW_MORE_FMT"]                   = "Mostrar %d más"
+L["MAP_KIND_ZONES_FMT"]                 = "%d zonas"
 L["MAP_SHOW_PARENTS"]                    = "Mostrar zonas principales"
 L["MAP_SHOW_PARENTS_TT"]                 = "Cada coincidencia aparece bajo su continente y su zona, en encabezados que se pliegan. Desactivado, solo se muestran las coincidencias."
 L["OPT_INDICATOR_STYLE_CHEVRONS"]        = "Flechas en V"

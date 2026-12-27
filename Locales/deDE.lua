@@ -1349,6 +1349,7 @@ L["CTX_ADD_SHORTKEY_TT"]                 = "Eine Taste, die tut, was ein Klick a
 L["CTX_BLACKLIST_TT"]                    = "Blendet diese Zeile in jeder Suche aus. Der Reiter Blacklist in den Optionen holt sie zurück."
 L["CTX_EASYFIND_MACRO"]                  = "EasyFind-Makro"
 L["MAP_SHOW_MORE_FMT"]                   = "%d weitere anzeigen"
+L["MAP_KIND_ZONES_FMT"]                 = "%d Zonen"
 L["MAP_SHOW_PARENTS"]                    = "Übergeordnete Zonen anzeigen"
 L["MAP_SHOW_PARENTS_TT"]                 = "Jeder Treffer unter seinem Kontinent und seiner Zone, in einklappbaren Überschriften. Aus: nur die Treffer."
 L["OPT_INDICATOR_STYLE_CHEVRONS"]        = "Winkelpfeile"

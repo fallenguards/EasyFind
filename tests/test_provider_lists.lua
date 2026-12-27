@@ -1,9 +1,5 @@
 -- An extension's row with a list of its own (children, MINOR 17) is listed
--- in the map's search as that list: a fish as its zones, a zone as its fish
--- under its header, the zone's other rows of the provider dropped; two
--- fish whose lists name the same zone stay rows. A row's level answers a
--- typed number ("fishing 150") or range ("fishing 50-100"). The water's
--- fill is strips, an island a hole (2026-12-09).
+-- in the map's search as that list: a fish over its zones, a zone over its fish.
 local H = require("Harness")
 
 local function Load()
@@ -48,29 +44,100 @@ local function NotOn() return false end
 
 local tests = {}
 
-function tests.aFishAlone_isListedAsItsZones()
+local function Maps(list)
+    local out = {}
+    for i, r in ipairs(list) do out[i] = r.mapID end
+    return table.concat(out, ", ")
+end
+
+-- A kind found in several zones is listed once: its zones keep their names
+-- and say whose they are, for the list to head them with the kind.
+function tests.aKind_keepsItsZones_underItself()
     local Lists = Load()
-    local localList, globalList = {}, { Fish("Albacore", { 10, 20 }) }
+    local albacore = Fish("Albacore", { 10, 20 })
+    local localList, globalList = {}, { albacore }
     Lists.Expand(localList, globalList, NotOn)
     H.assertEq(Names(globalList), "Zone10, Zone20")
-    H.assertTrue(globalList[1].wholeZone and globalList[1].isChild, "each zone a place of its own")
-    H.assertEq(globalList[1].note, "50%")
+    H.assertTrue(globalList[1].kindOf == albacore and globalList[2].kindOf == albacore, "each under its kind")
+    H.assertTrue(globalList[1].isChild, "a place of its own")
+    H.assertEq(globalList[1].note, "50%", "a zone's own note stays with it")
     H.assertEq(globalList[1].category, "fishing", "the fish's provider answers its clicks and tooltip")
 end
 
-function tests.aZoneOnTheViewedMap_goesToThisZone()
+-- One place alone is no list: it reads as the kind, in This Zone too.
+function tests.onePlaceAlone_takesTheKindsName()
     local Lists = Load()
     local localList, globalList = {}, { Fish("Albacore", { 10, 20 }) }
     Lists.Expand(localList, globalList, function(p) return p.mapID == 20 end)
-    H.assertEq(Names(globalList), "Zone10")
-    H.assertEq(Names(localList), "Zone20")
+    H.assertEq(Names(globalList), "Albacore")
+    H.assertEq(Maps(globalList), "10")
+    H.assertEq(Names(localList), "Albacore", "the viewed zone's, in This Zone")
+    H.assertEq(Maps(localList), "20")
+    H.assertTrue(not globalList[1].kindOf and not localList[1].kindOf and not localList[1].wholeZone,
+        "a row of its zone, heading nothing")
 end
 
-function tests.twoFishInOneZone_stayRows()
+-- A continent viewed: its zones are a list of their own, apart from the rest.
+function tests.theViewedMapsZones_andTheRest_areTwoLists()
     local Lists = Load()
-    local localList, globalList = {}, { Fish("Albacore", { 10, 20 }), Fish("Snapper", { 20, 30 }), Fish("Eel", { 40 }) }
+    local albacore = Fish("Albacore", { 10, 11, 20, 21 })
+    local localList, globalList = {}, { albacore }
+    Lists.Expand(localList, globalList, function(p) return p.mapID < 20 end)
+    H.assertEq(Names(localList), "Zone10, Zone11")
+    H.assertEq(Names(globalList), "Zone20, Zone21")
+    H.assertTrue(localList[1].kindOf == albacore and globalList[1].kindOf == albacore)
+end
+
+function tests.severalKinds_eachKeepsItsOwnZones()
+    local Lists = Load()
+    local albacore, snapper = Fish("Albacore", { 10, 20 }), Fish("Snapper", { 20, 30 })
+    local localList, globalList = {}, { albacore, snapper, Fish("Eel", { 40 }) }
     Lists.Expand(localList, globalList, NotOn)
-    H.assertEq(Names(globalList), "Albacore, Snapper, Zone40", "Zone20 twice could not be told apart")
+    H.assertEq(Names(globalList), "Zone10, Zone20, Zone20, Zone30, Eel", "Zone20 twice, each under its own fish")
+    H.assertEq(Maps(globalList), "10, 20, 20, 30, 40")
+    H.assertTrue(globalList[2].kindOf == albacore and globalList[3].kindOf == snapper)
+    H.assertTrue(globalList[5].kindOf == nil, "a fish of one zone is a row")
+end
+
+-- Two kinds of one name (two chests both named Solid Chest) stay two kinds.
+function tests.twoKindsOfOneName_areTwoLists()
+    local Lists = Load()
+    local first, second = Fish("Solid Chest", { 10, 20 }), Fish("Solid Chest", { 20, 30 })
+    local localList, globalList = {}, { first, second }
+    Lists.Expand(localList, globalList, NotOn)
+    H.assertEq(Maps(globalList), "10, 20, 20, 30")
+    H.assertTrue(globalList[1].kindOf == first and globalList[4].kindOf == second, "each kind its own zones")
+end
+
+function tests.aRenamedPlace_takesItsZoneNameBack()
+    local Lists = Load()
+    local albacore = Fish("Albacore", { 10, 20 })
+    local globalList = { albacore }
+    Lists.Expand({}, globalList, function(p) return p.mapID == 20 end)
+    H.assertEq(globalList[1].name, "Albacore")
+    local again = { albacore }
+    Lists.Expand({}, again, NotOn)
+    H.assertEq(Names(again), "Zone10, Zone20")
+    H.assertTrue(again[1].wholeZone and again[1].kindOf == albacore, "as its provider made it, under its kind")
+end
+
+-- A fish under a zone whose own list is up would stand there twice.
+function tests.aKindAZonesListNames_isNotListedThereAgain()
+    local Lists = Load()
+    local localList = {}
+    local snapper = Fish("Snapper", { 20, 30 })
+    local globalList = { Zone(20, { "Albacore", "Oily" }), Fish("Albacore", { 10, 20 }), snapper }
+    Lists.Expand(localList, globalList, NotOn)
+    H.assertEq(Names(globalList), "Fishing in Zone20, Albacore, Oily, Albacore, Zone20, Zone30")
+    H.assertEq(Maps(globalList), "20, 20, 20, 10, 20, 30", "Albacore in Zone20 once, from the zone's list")
+    H.assertTrue(globalList[5].kindOf == snapper, "a fish the zone's list does not name keeps its zones")
+end
+
+function tests.twoRowsForOneZone_eachHeadsItsList()
+    local Lists = Load()
+    local globalList = { Zone(20, { "Albacore" }), Zone(20, { "Oily" }) }
+    Lists.Expand({}, globalList, NotOn)
+    H.assertEq(Names(globalList), "Fishing in Zone20, Albacore, Fishing in Zone20, Oily")
 end
 
 function tests.aZone_headsItsFish_andItsOtherRowsDrop()

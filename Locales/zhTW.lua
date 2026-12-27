@@ -1347,6 +1347,7 @@ L["CTX_ADD_SHORTKEY_TT"]                 = "一個按鍵，即使搜尋已關閉
 L["CTX_BLACKLIST_TT"]                    = "在所有搜尋中隱藏此列。選項中的「黑名單」分頁可將其恢復。"
 L["CTX_EASYFIND_MACRO"]                  = "EasyFind 巨集"
 L["MAP_SHOW_MORE_FMT"]                   = "再顯示 %d 個"
+L["MAP_KIND_ZONES_FMT"]                 = "%d 個區域"
 L["MAP_SHOW_PARENTS"]                    = "顯示上層區域"
 L["MAP_SHOW_PARENTS_TT"]                 = "每個結果列在其大陸與區域之下，標題可摺疊。關閉時只顯示符合的結果。"
 L["OPT_INDICATOR_STYLE_CHEVRONS"]        = "V形箭頭"

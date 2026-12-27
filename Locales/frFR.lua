@@ -1346,6 +1346,7 @@ L["CTX_ADD_SHORTKEY_TT"]                 = "Une touche qui fait ce que fait un c
 L["CTX_BLACKLIST_TT"]                    = "Masque cette ligne dans toutes les recherches. L'onglet Liste noire des options la rétablit."
 L["CTX_EASYFIND_MACRO"]                  = "Macro EasyFind"
 L["MAP_SHOW_MORE_FMT"]                   = "Afficher %d de plus"
+L["MAP_KIND_ZONES_FMT"]                 = "%d zones"
 L["MAP_SHOW_PARENTS"]                    = "Afficher les zones parentes"
 L["MAP_SHOW_PARENTS_TT"]                 = "Chaque résultat est listé sous son continent et sa zone, dans des en-têtes repliables. Désactivé, seuls les résultats s'affichent."
 L["OPT_INDICATOR_STYLE_CHEVRONS"]        = "Chevrons"

@@ -1,10 +1,7 @@
 local _, ns = ...
 
--- An extension's row with a list of its own (a provider's children(row),
--- MINOR 17) listed in the map's search as that list: a fish as the zones
--- it is caught in, a zone as its fish under its header. A row's level
--- answers a number typed with it: "fishing 150" keeps the rows at the
--- highest level not above 150, "fishing 50-100" those from 50 to 100.
+-- An extension's row with a list of its own (children, MINOR 17), listed
+-- in the map's search as that list; a typed number answers a row's level.
 local Lists = {}
 ns.ProviderLists = Lists
 
@@ -49,12 +46,20 @@ end
 
 local function Key(place) return place.name .. "\31" .. tostring(place.mapID) end
 
--- The lists' rows in place of the rows that have them, in the two parts of
--- the map's search. Two rows whose lists name the same place on the same map
--- (two fish both caught in Wetlands) stay rows: listed, it could not be told
--- which is which. A row standing for a whole zone heads its list and drops
--- its provider's other rows in that zone (the zone's own parts). onViewed(place)
--- says a place belongs to the viewed map's part.
+local function Named(place, name, wholeZone)
+    if place.name ~= name then place.name, place.nameLower, place.nameNorm = name, nil, nil end
+    place.wholeZone = wholeZone
+end
+
+-- A child as its provider made it: a search before may have renamed it.
+local function AsMade(child)
+    local row = child.providerRow
+    Named(child, row.name, row.wholeZone)
+    child.note, child.noteState, child.kindOf = row.note, row.noteState, nil
+end
+
+-- Each row with a list replaced by its list: a kind's places under the kind
+-- (kindOf), one place alone under the kind's name, a wholeZone row over its list.
 function Lists.Expand(localList, globalList, onViewed)
     local parents = {}
     for _, list in ipairs({ localList, globalList }) do
@@ -64,24 +69,16 @@ function Lists.Expand(localList, globalList, onViewed)
         end
     end
     if #parents == 0 then return end
-    local claimed, clash = {}, {}
-    for _, parent in ipairs(parents) do
-        for _, child in ipairs(Lists.Children(parent)) do
-            local key = Key(child)
-            local other = claimed[key]
-            if other and other ~= parent then
-                clash[parent], clash[other] = true, true
-            else
-                claimed[key] = parent
-            end
-        end
-    end
-    local covered, expanded = {}, {}
+    local covered, expanded, held = {}, {}, {}
     for _, parent in ipairs(parents) do
         local children = Lists.Children(parent)
-        if not clash[parent] and #children > 0 then
+        if #children > 0 then
             expanded[parent] = children
-            if parent.wholeZone and parent.mapID then covered[parent.category .. "\31" .. parent.mapID] = parent end
+            for _, child in ipairs(children) do AsMade(child) end
+            if parent.wholeZone then
+                for _, child in ipairs(children) do held[Key(child)] = true end
+                if parent.mapID then covered[parent.category .. "\31" .. parent.mapID] = parent end
+            end
         end
     end
     if not next(expanded) then return end
@@ -90,14 +87,16 @@ function Lists.Expand(localList, globalList, onViewed)
         local head = covered[r.category .. "\31" .. r.mapID]
         return head ~= nil and head ~= r
     end
-    local toLocal = {}
+    local toLocal, toGlobal = {}, {}
     for _, list in ipairs({ localList, globalList }) do
         local out = {}
         for i = 1, #list do
             local r = list[i]
             local children = expanded[r]
-            if children then
-                if r.wholeZone then out[#out + 1] = r end
+            if not children then
+                if not Covered(r) then out[#out + 1] = r end
+            elseif r.wholeZone then
+                out[#out + 1] = r
                 for _, child in ipairs(children) do
                     if list == globalList and onViewed(child) then
                         toLocal[#toLocal + 1] = child
@@ -105,20 +104,37 @@ function Lists.Expand(localList, globalList, onViewed)
                         out[#out + 1] = child
                     end
                 end
-            elseif not Covered(r) then
-                out[#out + 1] = r
+            else
+                local near, far = {}, {}
+                for _, child in ipairs(children) do
+                    -- A zone's own list that names the kind there shows it already.
+                    if not held[r.name .. "\31" .. tostring(child.mapID)] then
+                        local side = onViewed(child) and near or far
+                        side[#side + 1] = child
+                    end
+                end
+                for _, side in ipairs({ near, far }) do
+                    if #side == 1 then
+                        Named(side[1], r.name, nil)
+                    else
+                        for _, child in ipairs(side) do child.kindOf = r end
+                    end
+                end
+                local nearInto = list == localList and out or toLocal
+                for _, child in ipairs(near) do nearInto[#nearInto + 1] = child end
+                local farInto = list == globalList and out or toGlobal
+                for _, child in ipairs(far) do farInto[#farInto + 1] = child end
             end
         end
         for i = #list, 1, -1 do list[i] = nil end
         for i = 1, #out do list[i] = out[i] end
     end
     for i = 1, #toLocal do localList[#localList + 1] = toLocal[i] end
+    for i = 1, #toGlobal do globalList[#globalList + 1] = toGlobal[i] end
 end
 
--- A row whose spots lie in several zones (a chest found all over) as one
--- same-named place in each, listed under its continent and zone; each
--- folds that zone's spots (2026-12-09: "only showing a fraction of the
--- actual zones where these live"). Spots with no map stay with the row.
+-- A row with spots in several zones: one same-named place in each zone,
+-- holding that zone's spots. Spots with no map stay with the row.
 local zoneParts = setmetatable({}, { __mode = "k" })
 
 local function ZoneParts(r)
@@ -219,9 +235,8 @@ local function LevelLess(a, b)
     return rank[a] < rank[b]
 end
 
--- After matching: a lone number keeps the rows with a level at the highest
--- level any of them has (best: that level over every part of the search);
--- a range puts them lowest first. Rows without a level stay as matched.
+-- A lone number keeps the leveled rows at the highest level (best: over
+-- every part of the search); a range sorts them lowest first.
 function Lists.KeepLevels(rows, tokens, best)
     local lone, range
     for _, t in ipairs(tokens) do

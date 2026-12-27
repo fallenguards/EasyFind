@@ -1347,6 +1347,7 @@ L["CTX_ADD_SHORTKEY_TT"]                 = "Uma tecla que faz o que o clique nes
 L["CTX_BLACKLIST_TT"]                    = "Oculta esta linha de todas as buscas. A aba Lista negra nas opções a traz de volta."
 L["CTX_EASYFIND_MACRO"]                  = "Macro do EasyFind"
 L["MAP_SHOW_MORE_FMT"]                   = "Mostrar mais %d"
+L["MAP_KIND_ZONES_FMT"]                 = "%d zonas"
 L["MAP_SHOW_PARENTS"]                    = "Exibir zonas principais"
 L["MAP_SHOW_PARENTS_TT"]                 = "Cada resultado listado sob seu continente e zona, em cabeçalhos recolhíveis. Desligado, só os resultados aparecem."
 L["OPT_INDICATOR_STYLE_CHEVRONS"]        = "Setas em V"

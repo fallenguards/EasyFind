@@ -47,6 +47,7 @@ local NOTE_COLORS = { good = { 0.25, 0.8, 0.25 }, warn = { 1, 0.75, 0.1 }, bad =
 local NOTE_GRAY = { 0.5, 0.5, 0.5 }
 local HEADER_NOTE = { 0.8, 0.73, 0.47 }
 local function ZoneMapIDDesc(a, b) return (a.zoneMapID or 0) > (b.zoneMapID or 0) end
+local KINDS_OPEN = 3                -- kinds unfolded when a search finds several
 
 local function ScaleFont(fs, template, scale)
     local file, size, flags = _G[template]:GetFont()
@@ -103,8 +104,53 @@ do
     inv:SetScript("OnEvent", function() worldChildrenCache = {} end)
 end
 
+-- A kind's bar: the kind itself to click and route to, the count of its
+-- places as its note after the kind's own. One a section: the counts differ.
+local kindMeta = setmetatable({}, { __mode = "k" })
+local function KindHead(kind, count)
+    local meta = kindMeta[kind]
+    if not meta then
+        meta = { __index = kind }
+        kindMeta[kind] = meta
+    end
+    local counted = L["MAP_KIND_ZONES_FMT"]:format(count)
+    return setmetatable({ note = kind.note and (kind.note .. ", " .. counted) or counted }, meta)
+end
+
+-- A kind found in several places (ProviderLists.Expand's kindOf): one
+-- entry a kind, its places under it. Returns the rest, then the entries.
+local function KindEntries(results)
+    local byKind, entries, rest = {}, {}, nil
+    for i = 1, #results do
+        local r = results[i]
+        local kind = r.kindOf
+        if kind then
+            if not rest then
+                rest = {}
+                for k = 1, i - 1 do rest[k] = results[k] end
+            end
+            local e = byKind[kind]
+            if not e then
+                e = { type = "kind", name = kind.name, kind = kind, items = {} }
+                byKind[kind] = e
+                entries[#entries + 1] = e
+            end
+            e.items[#e.items + 1] = r
+            -- The kind's own note stands on its bar; a place's own stays.
+            if r.note == kind.note and r.noteState == kind.noteState then r.note, r.noteState = nil, nil end
+            r.kindPath = GetTopAncestor(r.mapID)
+        elseif rest then
+            rest[#rest + 1] = r
+        end
+    end
+    for _, e in ipairs(entries) do e.navigateData = KindHead(e.kind, #e.items) end
+    return rest or results, entries
+end
+
 function PlaceList.GroupBySharedParent(results)
     if not results or #results == 0 then return {} end
+    local kinds
+    results, kinds = KindEntries(results)
     local order, groups = {}, {}
     for i = 1, #results do
         local r = results[i]
@@ -209,6 +255,7 @@ function PlaceList.GroupBySharedParent(results)
             end
         end
     end
+    for i = #kinds, 1, -1 do tinsert(order, 1, kinds[i]) end
     return order
 end
 
@@ -257,8 +304,8 @@ end
 
 -- One flat entry per place, in the order given.
 function PlaceList.FlatEntries(results)
-    local entries = {}
-    for i = 1, #results do entries[i] = { type = "flat", data = results[i] } end
+    local rest, entries = KindEntries(results)
+    for i = 1, #rest do entries[#entries + 1] = { type = "flat", data = rest[i] } end
     return entries
 end
 
@@ -943,13 +990,17 @@ function List:Render(args)
         end
         -- A vendor found by what it sells says so in the path's place.
         if data.matchNote then pathText = data.matchNote end
+        -- A kind's place names its continent, beside its own note too.
+        local kindPath = data.kindOf and data.kindPath
+        if kindPath and kindPath ~= data.name then pathText = kindPath end
         if data.note then
             local c = NOTE_COLORS[data.noteState] or NOTE_GRAY
             row.sideNote:SetText(data.note)
             row.sideNote:SetTextColor(c[1], c[2], c[3])
             row.sideNote:Show()
             row.text:SetPoint("RIGHT", row.sideNote, "LEFT", -8, 0)
-            row.text:SetText(data.name or "")
+            row.text:SetText(kindPath and pathText ~= "" and ((data.name or "") .. "  |cff808080" .. pathText .. "|r")
+                or (data.name or ""))
         elseif pathText ~= "" then
             row.text:SetText((data.name or "") .. "  |cff808080" .. pathText .. "|r")
         else
@@ -1001,9 +1052,28 @@ function List:Render(args)
     end
 
     local function renderEntries(entries, sectionKey)
+        local kindsDrawn = 0
         for _, e in ipairs(entries) do
             if e.type == "flat" then
                 placePlace(e.data, 0, nil)
+            elseif e.type == "kind" then
+                -- Several kinds: the first few unfolded, the rest a bar each.
+                kindsDrawn = kindsDrawn + 1
+                local groupKey = sectionKey .. ":kind:" .. e.name .. ":" .. kindsDrawn
+                local collapsed = collapsedDb[groupKey]
+                if collapsed == nil then collapsed = kindsDrawn > KINDS_OPEN end
+                local capturedCollapsed = collapsed
+                local onToggle = function()
+                    collapsedDb[groupKey] = not capturedCollapsed and true or false
+                    host.refresh()
+                end
+                local nav = e.navigateData
+                local icon = e.kind.icon
+                local label = (type(icon) == "number" or type(icon) == "string") and ("|T" .. icon .. ":0|t " .. e.name) or e.name
+                placeCountedHeader(label, groupKey, collapsed, nav, true, onToggle, headerMenu(nav, capturedCollapsed))
+                if not collapsed then
+                    for _, item in ipairs(e.items) do placePlace(item, 18, nil) end
+                end
             elseif e.type == "version" then
                 -- Same name, multiple mapIDs (Dalaran exists in Northrend
                 -- and Broken Isles). Default-collapsed; header navigates
@@ -1065,7 +1135,8 @@ function List:Render(args)
                         -- collapsed; header navigates to highest mapID.
                         local byName, order = {}, {}
                         for _, item in ipairs(items) do
-                            local n = item.name or ""
+                            -- Only zones fold: two same-named places are two places.
+                            local n = item.isZone and (item.name or "") or item
                             local variants = byName[n]
                             if not variants then
                                 variants = {}

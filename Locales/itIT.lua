@@ -1347,6 +1347,7 @@ L["CTX_ADD_SHORTKEY_TT"]                 = "Un tasto che fa ciò che fa un clic 
 L["CTX_BLACKLIST_TT"]                    = "Nasconde questa riga da ogni ricerca. La scheda Lista nera nelle opzioni la ripristina."
 L["CTX_EASYFIND_MACRO"]                  = "Macro di EasyFind"
 L["MAP_SHOW_MORE_FMT"]                   = "Mostra altri %d"
+L["MAP_KIND_ZONES_FMT"]                 = "%d zone"
 L["MAP_SHOW_PARENTS"]                    = "Mostra zone principali"
 L["MAP_SHOW_PARENTS_TT"]                 = "Ogni corrispondenza elencata sotto il suo continente e la sua zona, in intestazioni richiudibili. Disattivato, si vedono solo le corrispondenze."
 L["OPT_INDICATOR_STYLE_CHEVRONS"]        = "Frecce a V"

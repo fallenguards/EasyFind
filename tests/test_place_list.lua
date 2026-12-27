@@ -37,7 +37,8 @@ local function Load(cMap, api)
             RGB = function() return 1, 1, 1 end, SetIconTexture = function() end,
             CreateClearButton = function() return Frame() end,
         },
-        L = setmetatable({ MAP_SHOW_MORE_FMT = "Show %d more" }, { __index = function(_, k) return k end }),
+        L = setmetatable({ MAP_SHOW_MORE_FMT = "Show %d more", MAP_KIND_ZONES_FMT = "%d zones" },
+            { __index = function(_, k) return k end }),
         MapUtils = {
             GetTopAncestor = function(mapID) if mapID then return "Continent" .. mapID, mapID end end,
             GetZoneUnderAncestor = function() return nil end,
@@ -173,6 +174,17 @@ function tests.sameNamedZonesFoldUnderOneHeader_soTheEmptyLineReadsTheEntries()
 
 end
 
+-- Two kinds of one name on one map (two chests both named Solid Chest).
+function tests.sameNamedPlaces_stayTwoRows_onlyZonesFold()
+    local PlaceList = Load()
+    local list = NewList(PlaceList)
+    local first = { name = "Solid Chest", mapID = 7, note = "150" }
+    local second = { name = "Solid Chest", mapID = 7, note = "225" }
+    list:Render({ query = "solid chest", globalEntries = (PlaceList.WorldEntries({ first, second })) })
+    H.assertEq((Shown(list)), 2, "each its own row, under no folded header")
+    H.assertTrue(list.rows[1].data == first and list.rows[2].data == second, "the places themselves, each with its clicks")
+end
+
 function tests.aHostSkinDressesTheHeaders()
     local PlaceList = Load()
     local painted, toggled = 0, 0
@@ -222,6 +234,71 @@ function tests.aZoneHeaderCarriesTheRouteButton()
     local plain = NewList(PlaceList)
     plain:Render({ query = "a", globalEntries = PlaceList.GroupBySharedParent(Places(3, 1)) })
     H.assertEq(plain.headers[1].gpsBtn, nil, "none in a list without route buttons")
+end
+
+-- A kind found in several zones is one bar with its zones under it: the
+-- count on the bar, each zone's continent in grey beside its name.
+function tests.aKindIsOneBar_itsZonesUnderIt()
+    local PlaceList = Load()
+    local list = NewList(PlaceList)
+    local chest = { name = "Solid Chest", icon = 132594, category = "gathering", note = "Lockpicking 175", noteState = "bad" }
+    local entries = PlaceList.GroupBySharedParent({
+        { name = "Azshara", mapID = 10, kindOf = chest, note = "Lockpicking 175", noteState = "bad" },
+        { name = "Ashenvale", mapID = 11, kindOf = chest, note = "50%" },
+        { name = "Inn", mapID = 12 },
+    })
+    H.assertEq(entries[1].type, "kind", "the kind leads the places")
+    H.assertEq(#entries[1].items, 2)
+    local head = entries[1].navigateData
+    H.assertEq(head.name, "Solid Chest", "the bar is the kind: its click and its route")
+    H.assertEq(head.note, "Lockpicking 175, 2 zones", "the kind's note, then how many zones")
+    H.assertEq(head.noteState, "bad")
+    H.assertEq(chest.note, "Lockpicking 175", "the kind itself untouched")
+    H.assertEq(entries[2].name, "Continent12", "a place keeps its continent's bar")
+    list:Render({ query = "solid chest", globalEntries = entries })
+    H.assertEq(list.headers[1].label.text, "|T132594:0|t Solid Chest", "its icon on the bar")
+    H.assertEq(list.headers[1].note.text, "Lockpicking 175, 2 zones")
+    H.assertEq(list.rows[1].text.text, "Azshara  |cff808080Continent10|r")
+    H.assertFalse(list.rows[1].sideNote.shown, "the kind's note is on the bar, not on every zone")
+    H.assertEq(list.rows[2].text.text, "Ashenvale  |cff808080Continent11|r")
+    H.assertEq(list.rows[2].sideNote.text, "50%", "a zone's own note stays")
+end
+
+function tests.twoKindsOfOneName_areTwoBars_theSectionsCountApart()
+    local PlaceList = Load()
+    local first, second = { name = "Solid Chest" }, { name = "Solid Chest" }
+    local world = PlaceList.GroupBySharedParent({
+        { name = "Azshara", mapID = 10, kindOf = first }, { name = "Azshara", mapID = 10, kindOf = second },
+        { name = "Tanaris", mapID = 13, kindOf = first }, { name = "Desolace", mapID = 14, kindOf = second },
+        { name = "Feralas", mapID = 15, kindOf = second },
+    })
+    H.assertEq(#world, 2)
+    H.assertEq(world[1].navigateData.note, "2 zones")
+    H.assertEq(world[2].navigateData.note, "3 zones")
+    local here = PlaceList.FlatEntries({ { name = "Durotar", mapID = 1, kindOf = first }, { name = "Mulgore", mapID = 2, kindOf = first },
+                                         { name = "Mailbox", mapID = 1 } })
+    H.assertEq(here[1].type, "kind", "a flat list heads a kind's zones too")
+    H.assertEq(here[1].navigateData.note, "2 zones")
+    H.assertEq(world[1].navigateData.note, "2 zones", "each section's bar keeps its own count")
+    H.assertEq(here[2].type, "flat")
+end
+
+-- Several kinds: the first three unfolded, the rest a bar each until opened.
+function tests.manyKinds_onlyTheFirstFewAreUnfolded()
+    local PlaceList = Load()
+    local list = NewList(PlaceList)
+    local places = {}
+    for k = 1, 5 do
+        local kind = { name = "Kind " .. k }
+        places[#places + 1] = { name = "Zone A", mapID = 10, kindOf = kind }
+        places[#places + 1] = { name = "Zone B", mapID = 11, kindOf = kind }
+    end
+    list:Render({ query = "kind", globalEntries = PlaceList.GroupBySharedParent(places) })
+    H.assertEq(list.headerAt - 1, 5, "a bar a kind")
+    H.assertEq(list.rowAt - 1, 6, "three kinds' zones")
+    local fourth = list.headers[4]
+    fourth.toggleBtn.OnClick(fourth.toggleBtn)
+    H.assertEq(list.rowAt - 1, 8, "the fourth opened by its toggle")
 end
 
 local pass, fail, failures = H.runSuite("PlaceList", tests)
