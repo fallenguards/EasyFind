@@ -786,6 +786,7 @@ L["MAP_GPS_TIP_FMT"]                    = "Want ability to GPS to any of this? S
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind: GPS Navigation Extension"
 L["OPT_HIDE_EXT_TIPS"]                  = "Hide extension recommendations"
 L["OPT_HIDE_EXT_TIPS_TT"]               = "Stops the chat lines and the notes in EasyFind's windows that suggest an extension you do not have."
+L["EXT_TIP_DISMISS_TT"]                 = "Stop recommending this extension"
 L["MAP_AUTO_EXPAND"]                    = "Auto expand headers"
 L["MAP_SHOW_PARENTS"]                   = "Show parent zones"
 L["MAP_SHOW_PARENTS_TT"]                = "Each match listed under its continent and zone, in headers that fold. Off, only the matches show."

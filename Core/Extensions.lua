@@ -429,10 +429,13 @@ end
 
 -- An extension of ours the player lacks, recommended where it would help
 -- (2026-11-02): its words in the link blue, a click on them its page's
--- address to copy. Nil when the player has it or hides recommendations.
+-- address to copy. Nil when the player has it, hides recommendations or
+-- closed that extension's line.
 function ns.ExtensionTipLink(addon, label)
     local db = EasyFind.db
     if (db and db.hideExtensionTips) or Installed(addon) then return nil end
+    local state = db and type(db.extSuggest) == "table" and db.extSuggest[addon]
+    if type(state) == "table" and state.hidden then return nil end
     for _, e in ipairs(FIRST_PARTY) do
         if e.addon == addon and e.slug then
             local c = ns.LINK_COLOR or { 0.44, 0.84, 1.0 }
@@ -440,6 +443,11 @@ function ns.ExtensionTipLink(addon, label)
             return string.format("|cff%02x%02x%02x|H%s%s|h%s|h|r", Hex(c[1]), Hex(c[2]), Hex(c[3]), PAGE_LINK, e.slug, label)
         end
     end
+end
+
+-- A recommendation line's x: no window of ours recommends that extension again.
+function ns.DismissExtensionTip(addon)
+    SuggestState(addon).hidden = true
 end
 
 -- A click on such a link in a window of ours: true when it was one.

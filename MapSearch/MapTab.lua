@@ -217,6 +217,14 @@ local function SelectPage(id)
         local w = panel[SEARCH_WIDGETS[i]]
         if w then w:SetShown(id == nil or (pageCog and SEARCH_WIDGETS[i] == "cog")) end
     end
+    -- The search's recommendation line leaves with it and is laid out on the way back.
+    if panel.extTip then
+        if id ~= nil then
+            panel.extTip:Hide()
+        elseif panel.LayoutChecks then
+            panel.LayoutChecks()
+        end
+    end
     if panel.anchor then panel:SetPoint("TOPLEFT", panel.anchor, "TOPLEFT", 0, id and 0 or -SEARCH_STRIP) end
     if panel.cog then panel.cog:SetPoint("TOPRIGHT", panel, "TOPRIGHT", 19, id and 25 - SEARCH_STRIP or 25) end
     if id then ns.HideTogglePopup("EasyFindMapTabOptions") end

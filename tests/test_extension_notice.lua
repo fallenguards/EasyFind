@@ -303,6 +303,22 @@ function tests.aRecommendationLinksThePage_untilHiddenOrInstalled()
     H.assertNil(had.ExtensionTipLink("EasyFind_GPS", "x"), "the player has it")
 end
 
+function tests.aLinesX_stopsThatExtensionsRecommendation_andNoOther()
+    local ns, db = Load()
+    H.assertTrue(ns.ExtensionTipLink("EasyFind_GPS", "x") ~= nil)
+    ns.DismissExtensionTip("EasyFind_GPS")
+    H.assertNil(ns.ExtensionTipLink("EasyFind_GPS", "x"), "closed: gone from every window")
+    H.assertTrue(db.extSuggest.EasyFind_GPS.hidden, "kept with the account's other extension notes")
+    H.assertTrue(ns.ExtensionTipLink("EasyFind_MapSearch", "y") ~= nil, "another extension's line stays")
+end
+
+-- A page over the map tab's search takes the search's recommendation line
+-- away with the search's other parts.
+function tests.aPageOverTheSearch_hidesItsRecommendationLine()
+    local tab = Read("MapSearch/MapTab.lua")
+    H.assertTrue(tab:find("if id ~= nil then\n            panel.extTip:Hide()\n        elseif panel.LayoutChecks then", 1, true) ~= nil)
+end
+
 function tests.theRecommendationSettingIsInTheWindowAndSearch()
     local opts, rows = Read("Apps/Options/OptionsPanel.lua"), Read("Core/SettingsRows.lua")
     H.assertTrue(opts:find('CreateCheckbox(sec3, "HideExtTips", L["OPT_HIDE_EXT_TIPS"], L["OPT_HIDE_EXT_TIPS_TT"])', 1, true) ~= nil, "in General")

@@ -698,6 +698,7 @@ L["MAP_GPS_TIP_FMT"]                    = "想用GPS導航到這裡的任何地�
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind: GPS Navigation Extension"
 L["OPT_HIDE_EXT_TIPS"]                  = "隱藏擴充推薦"
 L["OPT_HIDE_EXT_TIPS_TT"]               = "隱藏聊天中的提示，以及 EasyFind 視窗中推薦你尚未安裝的擴充的說明。"
+L["EXT_TIP_DISMISS_TT"]                 = "不再推薦此擴充"
 L["MAP_AUTO_EXPAND"]                    = "自動展開標題"
 L["MAP_AUTO_EXPAND_TT"]                 = "當搜尋符合一個上層區域時，會列出其中包含的每個子區域，即使它們與你的查詢不符。"
 L["MAP_AUTO_EXPAND_EXAMPLE"]            = "例如：搜尋 |cffffd200東|r 會符合東部王國。啟用此項時，其中的每個區域都會被列出。停用時，只顯示名稱確實符合 |cffffd200東|r 的區域（東瘟疫之地等）。"

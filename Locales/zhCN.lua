@@ -698,6 +698,7 @@ L["MAP_GPS_TIP_FMT"]                    = "想用GPS导航到这里的任何地�
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind: GPS Navigation Extension"
 L["OPT_HIDE_EXT_TIPS"]                  = "隐藏扩展推荐"
 L["OPT_HIDE_EXT_TIPS_TT"]               = "隐藏聊天中的提示，以及 EasyFind 窗口中推荐你尚未安装的扩展的说明。"
+L["EXT_TIP_DISMISS_TT"]                 = "不再推荐此扩展"
 L["MAP_AUTO_EXPAND"]                    = "自动展开标题"
 L["MAP_AUTO_EXPAND_TT"]                 = "当搜索匹配到一个上级区域时，会列出其中包含的每个子区域，即使它们与你的查询不匹配。"
 L["MAP_AUTO_EXPAND_EXAMPLE"]            = "例如：搜索 |cffffd200东|r 会匹配到东部王国。启用此项时，其中的每个区域都会被列出。禁用时，只显示名称确实匹配 |cffffd200东|r 的区域（东瘟疫之地等）。"

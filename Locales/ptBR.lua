@@ -698,6 +698,7 @@ L["MAP_GPS_TIP_FMT"]                    = "Quer poder ir a tudo isso por GPS? Ve
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind: GPS Navigation Extension"
 L["OPT_HIDE_EXT_TIPS"]                  = "Ocultar recomendações de extensões"
 L["OPT_HIDE_EXT_TIPS_TT"]               = "Oculta as linhas no bate-papo e as notas nas janelas do EasyFind que sugerem uma extensão que você não tem."
+L["EXT_TIP_DISMISS_TT"]                 = "Parar de recomendar esta extensão"
 L["MAP_AUTO_EXPAND"]                    = "Expandir cabeçalhos auto."
 L["MAP_AUTO_EXPAND_TT"]                 = "Quando uma busca corresponde a uma zona principal, lista todas as subzonas que ela contém, mesmo as que não correspondem à sua consulta."
 L["MAP_AUTO_EXPAND_EXAMPLE"]            = "Exemplo: buscar |cffffd200leste|r corresponde a Reinos do Leste. Com esta opção ativada, cada zona dentro é listada. Desativada, só aparecem as zonas cujo nome realmente corresponde a |cffffd200leste|r (Terras Pestilentas do Leste, etc.)."

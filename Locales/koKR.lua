@@ -698,6 +698,7 @@ L["MAP_GPS_TIP_FMT"]                    = "여기 있는 곳 어디로든 GPS �
 L["MAP_GPS_TIP_LINK"]                   = "EasyFind: GPS Navigation Extension"
 L["OPT_HIDE_EXT_TIPS"]                  = "확장 기능 추천 숨기기"
 L["OPT_HIDE_EXT_TIPS_TT"]               = "가지고 있지 않은 확장 기능을 추천하는 대화창 메시지와 EasyFind 창의 안내를 숨깁니다."
+L["EXT_TIP_DISMISS_TT"]                 = "이 확장 기능을 더 이상 추천하지 않기"
 L["MAP_AUTO_EXPAND"]                    = "머리글 자동 펼치기"
 L["MAP_AUTO_EXPAND_TT"]                 = "검색이 상위 지역과 일치하면, 검색어와 맞지 않는 것까지 포함해 그 안의 모든 하위 지역을 나열합니다."
 L["MAP_AUTO_EXPAND_EXAMPLE"]            = "예: |cffffd200동부|r 검색은 동부 왕국과 일치합니다. 이 옵션이 켜져 있으면 그 안의 모든 지역이 나열됩니다. 꺼져 있으면 이름이 실제로 |cffffd200동부|r 와 맞는 지역만 표시됩니다(동부 역병지대 등)."
