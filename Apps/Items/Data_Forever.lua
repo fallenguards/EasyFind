@@ -177,6 +177,7 @@ abyssal plate vambraces	20687	3	254	68	4	0	60
 abyssal scepter	20515	4	0	1	12	0
 abyssal signet	20514	3	0	1	12	0
 abyssal war beads	20695	3	0	63	4	0	58
+abysswalker greathammer	280206	4	0	70	2	0	60
 acceptable basilisk sample	9440	1	0	1	12	0
 acceptable hyena sample	9441	1	0	1	12	0
 acceptable scorpid sample	9438	1	0	1	12	0
@@ -258,6 +259,7 @@ aegis of stormwind	1203	3	0	54	4	0	49
 aegis of the blood god	19862	4	254	68	4	0	60
 aegis of the scarlet commander	7726	3	0	44	4	0	39
 aegwynn's silver coin	286264	0	0	1	15	0
+aerieguard breastplate	278296	4	0	70	4	0	60
 aetherstill spirits	274616	1	0	1	15	0
 aetherwisp bracers	271096	3	0	18	4	0	13
 agamaggan's clutch	6693	3	0	35	4	0	30
@@ -374,6 +376,7 @@ altered black dragonflight molt	11609	1	0	1	12	0
 altered concoction of cleansing	269013	1	0	60	12	0
 altered snapjaw shell	5098	1	0	1	12	0
 amalgam's band	22326	3	0	63	4	0	58
+amalgamation splitter	280207	4	0	70	2	0	60
 ambassador infernus' bracer	4621	1	0	1	12	0
 ambassador malcin's head	17009	1	0	1	12	0
 ambassador's bloodrobes	286639	3	0	38	4	0	33
@@ -442,7 +445,7 @@ ancient branch	233250	3	0	55	15	0	50
 ancient chestpiece	15601	2	0	46	4	0	41
 ancient cleaver	286983	3	0	33	2	0	28
 ancient cloak	15603	2	0	41	4	0	36
-ancient cornerstone grimoire	17067	4	254	76	4	0	60
+ancient cornerstone grimoire	17067	4	0	70	4	0	60
 ancient corroded leggings	20617	4	254	72	4	0	60
 ancient crown	15602	2	0	45	4	0	40
 ancient defender	15604	2	0	46	4	0	41
@@ -473,6 +476,7 @@ ancient statuette	5424	1	0	1	12	0
 ancient switches thrown	282635	1	0	1	13	0
 ancient tablet	9242	0	0	1	15	0
 ancient vambraces	15600	2	0	42	4	0	37
+ancient verdict	278991	4	0	62	2	0	60
 ancient voodoo pouch	279880	3	0	42	4	0
 ancient war sword	3209	2	0	32	2	0
 ancona chicken	11023	1	0	35	15	0
@@ -698,6 +702,7 @@ armor of thero-shan	7950	2	0	42	4	0
 armor piercer	6679	2	0	29	2	0	24
 armor scraps	17422	1	0	1	12	0
 armored chitin	21222	0	0	60	15	0
+armplates of dominion	278685	4	0	75	4	0	60
 armswake cloak	13203	3	0	60	4	0	55
 arnak's hoof	12884	1	0	1	0	0
 arthas' gold coin	286281	0	0	1	15	0
@@ -717,6 +722,7 @@ ashen crystal vial	274408	1	0	1	12	0
 ashen infused crystal	269233	1	0	1	12	0
 ashjre'thul, crossbow of smiting	19361	4	254	77	2	0	60
 ashkandi, greatsword of the brotherhood	19364	4	254	81	2	0	60
+ashleaf treads	278409	4	0	70	4	0	60
 ashwood bow	5596	1	0	11	2	0
 ashwood seed	17036	1	0	40	15	0
 aspect of neptulon	17310	1	0	1	12	0
@@ -730,10 +736,14 @@ assassination note	12564	1	0	23	12	0	23
 assault band	13095	3	0	44	4	0	39
 astor's letter of introduction	7231	1	0	1	12	0
 astoria robes	15824	2	0	59	4	0
+astraea's promise	278498	4	0	75	4	0	60
+astral bindings	278300	4	0	65	4	0	60
 astral guard	13254	3	254	56	4	0	51
 astral knot blouse	9516	2	0	31	4	0
 astral knot robe	7511	2	0	31	4	0
 astral orb	15987	2	0	61	4	0	56
+astral veil	278539	4	0	68	4	0	60
+astralthorn dagger	278454	4	0	70	2	0	60
 astringent spider venom	238464	1	0	1	12	0
 ataeric's staff	3515	1	0	1	12	0
 atal'ai artifact	6175	1	0	1	12	0
@@ -782,6 +792,7 @@ aurora pants	4044	2	0	40	4	0	35
 aurora robe	6415	2	0	41	4	0	36
 aurora sash	6418	2	0	37	4	0	32
 aurora sphere	7610	2	0	41	4	0	36
+auroral epaulets	278607	4	0	65	4	0	60
 autographed picture of tigule	18228	0	0	1	15	0
 avala's binding	286737	1	0	8	4	0
 avala's core	286325	1	0	1	12	0
@@ -912,6 +923,7 @@ band of dark dominion	19434	4	0	70	4	0	60
 band of earthen might	21182	3	0	66	4	0
 band of earthen wrath	21179	3	0	62	4	0
 band of elven grace	6678	2	0	28	4	0
+band of fallen ambition	280212	4	0	72	4	0	60
 band of flesh	13373	3	0	60	4	0	55
 band of forced concentration	19403	4	0	75	4	0	60
 band of icy depths	21526	4	0	77	4	0	60
@@ -926,6 +938,7 @@ band of servitude	22721	4	254	65	4	0	60
 band of sulfuras	19138	4	0	78	4	0	60
 band of sulfuras	288929	4	0	30	4	0
 band of the better half	284716	4	0	70	4	0	60
+band of the bound wyrm	278395	4	0	72	4	0	60
 band of the cultist	20721	3	0	65	4	0	60
 band of the damned	276073	3	0	61	4	0	56
 band of the fist	17694	2	0	28	4	0
@@ -945,6 +958,7 @@ band of unnatural forces	23038	4	0	85	4	0	60
 band of vaulted secrets	21414	4	0	65	4	0	60
 band of veiled shadows	21405	4	0	65	4	0	60
 band of vigor	18302	3	0	58	4	0	53
+bandalar's grasp	278209	4	0	70	2	0	60
 banded armor	9836	2	0	33	4	0	28
 banded boots	10409	2	0	32	4	0	27
 banded bracers	9837	2	0	30	4	0	25
@@ -968,6 +982,7 @@ bandit shoulders	10405	1	0	22	4	0	17
 bandit's jerkin	263421	1	0	7	4	0
 bandolier of the night watch	3604	2	0	25	11	0
 bands of serra'kis	6902	3	0	27	4	0	22
+bands of the abyss	278435	4	0	68	4	0	60
 bands of the five thunders	227017	3	0	65	4	0
 bandsaw wristbands	273293	3	0	21	4	0	16
 banished centaur's pauldrons	285191	2	0	33	4	0	28
@@ -1026,6 +1041,7 @@ barely legible journal entry, page vii	260354	1	0	1	15	0
 barely legible journal entry, page viii	260356	1	0	1	15	0
 barely legible journal entry, page x	260358	1	0	1	15	0
 bark iron pauldrons	11889	2	0	50	4	0
+bark of the scale	278476	4	0	72	4	0	60
 barkeeper's cloak	5343	2	0	18	4	0
 barkmail leggings	9599	2	0	10	4	0
 barkmail vest	10656	1	0	5	4	0
@@ -1056,6 +1072,7 @@ barrens basher	274744	3	0	25	2	0	20
 barrens headband	274021	3	0	1	4	0
 barrens operations best practices	281036	1	0	1	12	0
 barrier shield	18499	3	0	62	4	0	57
+barrow bastion	278992	4	0	65	4	0	60
 barrow key	5691	1	0	1	12	0
 bartleby's mug	6781	1	0	1	0	0
 barton's scouting report	275482	1	0	1	12	0
@@ -1063,6 +1080,7 @@ basalt buckler	6746	2	0	40	4	0
 basalt necklace	12028	2	0	32	4	0	27
 basalt ring	11996	2	0	34	4	0	29
 basaltscale armor	12108	2	0	58	4	0
+basaltus' seal	278269	4	0	68	4	0	60
 base of atiesh	22734	5	0	1	12	0
 bashguuder	13204	3	0	60	2	0	55
 bashing pauldrons	5319	1	0	20	4	0	15
@@ -1174,11 +1192,13 @@ bear jaw	11408	0	0	1	15	0
 bear meat	3173	1	0	11	7	0
 bear poking stick	274419	3	0	58	2	0	53
 bear shawl	6185	1	0	5	4	0
+bearclaw bracers	278322	4	0	68	4	0	60
 bearded axe	2025	1	0	20	2	0	15
 bearded boneaxe	2878	3	0	30	2	0	25
 bearhide vicegrips	283259	2	0	16	4	0	11
 beast entrails	268632	1	0	1	12	0
 beastbond robe	276745	3	0	55	4	0	50
+beastbreaker	278222	4	0	70	2	0	60
 beastculler's knife	287064	2	0	23	2	0
 beasthunter dagger	15783	2	0	60	2	0
 beastial manacles	6722	2	0	30	4	0
@@ -1252,13 +1272,17 @@ belnistrasz's oathstone	10682	1	0	1	12	0
 belt of arugal	6392	3	0	28	4	0	23
 belt of blades	263405	2	0	15	4	0
 belt of corruption	4131	2	0	44	4	0
+belt of endless marches	278256	4	0	68	4	0	60
+belt of faded steps	278416	4	0	65	4	0	60
 belt of faith	22518	4	0	88	4	0	60
+belt of fallen kingdoms	278513	4	0	65	4	0	60
 belt of heroism	21994	3	0	65	4	0
 belt of heroism	226864	3	0	65	4	0
 belt of might	16864	4	254	66	4	0	60
 belt of might	288890	4	0	30	4	0
 belt of never-ending agony	21586	4	0	88	4	0	60
 belt of preserved heads	20216	3	0	70	4	0
+belt of restorative gales	278272	4	0	70	4	0	60
 belt of revelation	239590	4	0	98	4	0	60
 belt of shadows	260196	2	0	55	4	0
 belt of shriveled heads	20215	3	0	70	4	0
@@ -1312,6 +1336,7 @@ big bag o' gold	243299	1	0	1	15	0
 big bag of enchantment	22249	2	0	65	1	0
 big ball o' bait	268647	1	0	1	12	0
 big basher's belt	286619	2	0	54	4	0	49
+big bauble bag	294110	3	0	60	1	0
 big bear meat	3730	1	0	21	7	0
 big bear steak	3726	1	0	15	0	0	5
 big black mace	7945	2	0	46	2	0	41
@@ -1369,6 +1394,7 @@ black brood battleguards	285063	3	0	47	4	0	42
 black brood pauldrons	19373	4	254	75	4	0	60
 black claw stout	2788	1	0	1	12	0
 black cord	254043	3	0	45	4	0	40
+black court bindings	279047	4	0	75	4	0	60
 black crystal dagger	20647	2	0	59	2	0
 black diamond	11754	2	0	1	12	0
 black dragonflight molt	10575	1	0	1	15	0
@@ -1475,6 +1501,7 @@ blacklash's bindings	4615	1	0	1	12	0
 blacklight bracer	19135	4	254	66	4	0	60
 blackmaw bindings	287030	3	0	59	4	0	54
 blackmaw chain belt	280067	3	0	61	4	0	56
+blackmaw chopper	278669	4	0	70	2	0	60
 blackmaw pouch	273050	1	0	1	15	0
 blackmaw ritual totem	276893	1	0	1	12	0
 blackmetal cape	9512	3	0	46	4	0	41
@@ -1496,6 +1523,7 @@ blacksmithing certification	271622	2	0	1	15	0
 blacksmithing sign	270878	2	0	1	15	0
 blacksteel bar	3861	1	254	45	7	0
 blackstone ring	17713	3	0	54	4	0	49
+blackthorne boots	278501	4	0	75	4	0	60
 blackthorne documents	274725	1	0	1	12	0
 blackthorne intelligence	273772	1	0	1	12	0
 blackthorne maul	273830	1	0	57	2	0	57
@@ -1579,6 +1607,7 @@ blesswind hammer	15229	2	0	55	2	0	50
 blight	7959	3	0	50	2	0	45
 blight gloves	279877	2	0	24	4	0
 blight leather gloves	15708	2	0	58	4	0
+blightbark hauberk	278251	4	0	65	4	0	60
 blighted leggings	7709	3	0	35	4	0	30
 blightleaf rope	273039	3	0	34	4	0	29
 blinding powder	5530	1	0	34	15	0
@@ -2069,14 +2098,18 @@ boorguard tunic	17005	2	0	27	4	0
 boot knife	5379	0	0	8	2	0	3
 boots of avoidance	14549	4	0	45	4	0	40
 boots of conviction	273927	4	0	60	4	0	60
+boots of conviction	280914	4	0	70	4	0	60
 boots of darkness	7027	2	0	28	4	0	23
 boots of displacement	23073	4	254	83	4	0	60
 boots of elements	16670	3	0	59	4	0	54
+boots of emerald lightning	278444	4	0	72	4	0	60
 boots of epiphany	21600	4	0	81	4	0	60
 boots of ferocity	22472	3	0	61	4	0	56
 boots of fright	20634	4	254	72	4	0	60
+boots of gentle rain	279492	4	0	68	4	0	60
 boots of heroism	21995	4	0	60	4	0
 boots of heroism	226879	4	0	60	4	0
+boots of hidden tracks	278503	4	0	75	4	0	60
 boots of prophecy	16811	4	254	66	4	0	60
 boots of prophecy	288839	4	0	30	4	0
 boots of pure thought	19437	4	254	70	4	0	60
@@ -2151,8 +2184,10 @@ braced handguards	6784	2	0	36	4	0
 bracelets of royal redemption	21604	4	0	81	4	0	60
 bracelets of wrath	16959	4	254	76	4	0	60
 bracers of arcane accuracy	19374	4	254	75	4	0	60
+bracers of borrowed power	280211	4	0	72	4	0	60
 bracers of brutality	21457	4	254	72	4	0	60
 bracers of earth binding	3715	1	0	1	12	0
+bracers of elsewhere	278943	4	0	70	4	0	60
 bracers of eternal reckoning	21584	4	0	88	4	0	60
 bracers of heroism	21996	3	0	65	4	0
 bracers of heroism	226863	3	0	65	4	0
@@ -2160,9 +2195,11 @@ bracers of hope	22667	4	0	60	4	0
 bracers of mending	23129	3	254	62	4	0	57
 bracers of might	16861	4	254	66	4	0	60
 bracers of might	288887	4	0	30	4	0
+bracers of natural order	278458	4	0	70	4	0	60
 bracers of prosperity	18525	3	0	63	4	0	58
 bracers of qiraji command	21496	3	254	71	4	0	60
 bracers of rock binding	4628	1	0	1	12	0
+bracers of royal authority	278549	4	0	68	4	0	60
 bracers of subterfuge	22668	4	0	60	4	0
 bracers of ten storms	16943	4	254	76	4	0	60
 bracers of the eclipse	18375	3	0	62	4	0	57
@@ -2170,8 +2207,10 @@ bracers of the fallen son	21594	4	0	88	4	0	60
 bracers of the five thunders	227009	3	0	65	4	0
 bracers of the people's militia	710	1	0	14	4	0
 bracers of the stone princess	17714	3	0	54	4	0	49
+bracers of the unmade king	280208	4	0	72	4	0	60
 bracers of undead cleansing	23091	3	254	63	4	0	58
 bracers of undead slaying	23090	3	254	63	4	0	58
+bracers of unending watch	278978	4	0	72	4	0	60
 bracers of valor	16735	3	0	57	4	0	52
 bracesteel belt	15588	2	0	35	4	0
 brackclaw	2235	2	0	21	2	0	16
@@ -2240,7 +2279,8 @@ breakfast omelette	250080	1	0	15	0	0	5
 breakwater girdle	15404	2	0	18	4	0
 breakwater legguards	18305	3	0	58	4	0	53
 breastplate of annihilation	21814	4	254	73	4	0	60
-breastplate of bloodthirst	12757	4	254	62	4	0
+breastplate of bloodthirst	12757	4	0	62	4	0
+breastplate of glory	280902	4	0	72	4	0	60
 breastplate of heroism	21997	4	0	60	4	0
 breastplate of heroism	226862	4	0	60	4	0
 breastplate of might	16865	4	254	66	4	0	60
@@ -2249,6 +2289,7 @@ breastplate of salvation	250601	4	0	61	4	0	56
 breastplate of ten storms	16950	4	254	76	4	0	60
 breastplate of the chosen	13090	3	0	63	4	0	58
 breastplate of the chromatic flight	12895	4	0	62	4	0
+breastplate of the drowned moon	278931	4	0	68	4	0	60
 breastplate of undead slaying	23087	3	254	63	4	0	58
 breastplate of valor	16730	3	0	63	4	0	58
 breastplate of wrath	16966	4	254	76	4	0	60
@@ -2419,6 +2460,7 @@ broodling essence	12283	1	0	1	12	0
 broodwatcher's belt	275620	3	0	58	4	0	53
 broodwatcher's clenchers	275619	3	0	58	4	0	53
 broodwatcher's treaders	275621	3	0	58	4	0	53
+broodweaver's sabatons	279496	4	0	75	4	0	60
 brother's half-key	210212	1	0	1	13	0
 brown ground squirrel whistle	280794	1	0	30	15	0
 brown horse bridle	5656	3	0	40	15	0	40
@@ -2484,6 +2526,7 @@ bulky bludgeon	1825	0	0	28	2	0	23
 bulky iron spaulders	18493	3	0	60	4	0	55
 bulky maul	13821	0	0	57	2	0	52
 bullova	2523	1	0	35	2	0	30
+bulwark of lost seasons	278216	4	0	70	4	0	60
 bundle of akiris reeds	4028	1	0	1	12	0
 bundle of atal'ai artifacts	6193	1	0	1	12	0
 bundle of blacksmithing materials	268192	1	0	1	12	0
@@ -2508,6 +2551,7 @@ bundle of reports	16783	1	0	1	12	0
 bundle of scrolls	277651	1	0	15	15	0
 bundle of wood	13872	1	0	1	12	0
 burial shawl	18681	3	0	61	4	0	56
+buriza-do kyanon	278957	4	0	70	2	0	60
 burning blade medallion	4859	1	0	1	12	0
 burning blood	6844	1	0	1	12	0
 burning blossom	23247	1	0	1	15	0
@@ -2576,6 +2620,7 @@ cabalist helm	7529	2	0	47	4	0	42
 cabalist leggings	7528	2	0	48	4	0	43
 cabalist spaulders	7532	2	0	47	4	0	42
 cabbage kimchi	21031	1	0	55	0	0	45
+cabochon-stitched leggings	278663	4	0	65	4	0	60
 cache of mau'ari	12384	1	0	1	12	0
 cache of zanzil's altered mixture	8073	1	0	1	12	0
 cactus apple	11583	1	0	1	12	0
@@ -2641,7 +2686,7 @@ canvas shoes	1764	0	0	17	4	0	12
 canvas shoulderpads	1769	0	0	20	4	0	15
 canvas vest	1770	0	0	17	4	0	12
 cap of harmony	4124	2	0	40	4	0
-cap of the scarlet savant	12752	4	254	62	4	0
+cap of the scarlet savant	12752	4	0	62	4	0
 cape of eternal justice	21397	4	0	67	4	0	60
 cape of the black baron	13340	3	0	63	4	0	58
 cape of the brotherhood	5193	3	0	24	4	0	19
@@ -2826,6 +2871,7 @@ cerulean talisman	12019	2	0	32	4	0	27
 cerulean talisman	7427	2	0	31	4	0	26
 chain of binding	274997	3	0	44	4	0	39
 chain of the corruptor	275004	3	0	46	4	0	41
+chain of the dark elder	278314	4	0	68	4	0	60
 chain of the five thunders	227024	4	0	60	4	0
 chained essence of eranikus	10455	2	0	60	4	0
 chainlink towel	9648	2	0	48	4	0
@@ -2917,6 +2963,7 @@ channeler's ring	272406	3	0	65	4	0	60
 channeler's staff	4437	2	0	23	2	0	18
 chanting blade	14151	3	0	18	2	0	13
 chaplain's mitre	287017	3	0	53	4	0	48
+chaps of faded reverie	278408	4	0	72	4	0	60
 charged crystal	271898	1	0	1	12	0
 charged gear	9461	3	0	36	4	0	31
 charged leather bracers	270055	2	0	38	4	0
@@ -2973,6 +3020,7 @@ chest of heroism	226880	4	0	60	4	0
 chest of spoils	20602	1	0	1	15	0
 chest of the five thunders	227040	4	0	60	4	0
 chesterfall musket	7729	3	0	33	2	0	28
+chestguard of glory	280908	4	0	72	4	0	60
 chestguard of heroism	226872	4	0	60	4	0
 chestguard of undead slaying	23088	3	254	63	4	0	58
 chestnut mantle	17695	2	0	28	4	0
@@ -3004,6 +3052,7 @@ chieftain's leggings	9954	2	0	51	4	0	46
 chieftain's shoulders	9955	2	0	50	4	0	45
 chilled basilisk haunch	2476	1	0	1	12	0
 chillhide bracers	13537	3	0	60	4	0	55
+chillhowl's dominion	279493	4	0	75	4	0	60
 chillnail splinter	10704	2	0	46	2	0
 chillpike	13148	3	254	61	2	0	56
 chillsteel girdle	11783	3	0	57	4	0	52
@@ -3071,6 +3120,7 @@ chunk of boar meat	769	1	0	5	7	0
 chunk of flesh	2085	0	0	15	15	0
 cilice of regret	263403	2	0	11	4	0
 cinched belt	5328	2	0	15	4	0
+cincture of possession	278428	4	0	68	4	0	60
 cinder bracers	23379	2	0	58	0	0
 cinder of cynders	21989	1	0	1	12	0
 cinder wand	5242	2	0	16	2	0
@@ -3088,6 +3138,7 @@ circle of applied force	19432	4	0	75	4	0	60
 circle of flame	11808	4	0	59	4	0	54
 circle of hope	20006	3	0	52	4	0
 circlet of faith	22514	4	0	88	4	0	60
+circlet of preserved moments	278940	4	0	70	4	0	60
 circlet of prophecy	16813	4	254	66	4	0	60
 circlet of prophecy	288841	4	0	30	4	0
 circlet of restless dreams	20623	4	254	72	4	0	60
@@ -3187,12 +3238,15 @@ cloak of the scourge	23030	4	254	83	4	0	60
 cloak of the shrouded mists	17102	4	254	74	4	0	60
 cloak of the shrouded mists	288921	4	0	30	4	0
 cloak of the tidemistress	276737	3	0	52	4	0	47
+cloak of the unerring	278412	4	0	70	4	0	60
 cloak of the unseen path	21403	4	0	67	4	0	60
 cloak of the veiled paws	244352	1	-3	1	4	0
+cloak of the verdant conclave	278446	4	0	70	4	0	60
 cloak of unending life	21409	4	0	67	4	0	60
 cloak of untold secrets	21627	4	254	77	4	0	60
 cloak of veiled shadows	21406	4	0	67	4	0	60
 cloak of warding	18413	3	0	62	4	0	57
+cloak of wild majesty	280205	4	0	72	4	0	60
 cloaked hood	1280	2	0	38	4	0	33
 clobrok's block rock	274955	2	0	42	4	0
 cloth request	2724	1	0	1	12	0
@@ -3436,6 +3490,7 @@ construct cloak	279848	2	0	36	4	0
 construct's grips	286992	3	0	33	4	0	28
 contest winner's tabard	19160	1	0	1	4	0
 control console operating manual	5088	1	0	1	12	0
+convergence plate	278500	4	0	75	4	0	60
 convert's bindings	279860	2	0	46	4	0
 cooked crab claw	2682	1	0	10	0	0
 cooked glossy mightfish	13927	1	0	45	0	0	35
@@ -3465,6 +3520,7 @@ coppercloth gloves	4767	2	0	15	4	0	10
 coral band	11994	2	0	25	4	0	20
 coral claymore	3188	2	0	17	2	0	12
 cord bracers	5590	1	0	11	4	0
+cord of ancient burden	278497	4	0	75	4	0	60
 cord of elements	16673	3	0	58	4	0	53
 cord of the five thunders	22098	3	0	65	4	0
 cord of the five thunders	227008	3	0	65	4	0
@@ -3497,14 +3553,14 @@ corrupt tested sample	15103	1	0	50	15	0
 corrupted amethrax shard	277179	3	0	1	15	0
 corrupted ashbringer	22691	4	254	86	2	0	60
 corrupted blackwood staff	20724	2	0	62	2	0
-corrupted boots of the harbinger	279042	4	0	65	15	0	60
-corrupted boots of the sentinel	279041	4	0	65	15	0	60
-corrupted boots of the warden	279040	4	0	65	15	0	60
+corrupted boots of the harbinger	279042	4	0	70	15	0	60
+corrupted boots of the sentinel	279041	4	0	70	15	0	60
+corrupted boots of the warden	279040	4	0	70	15	0	60
 corrupted brain stem	5952	1	0	1	12	0
 corrupted cat figurine	276909	0	0	1	15	0
-corrupted chestguard of the harbinger	279026	4	0	65	15	0	60
-corrupted chestguard of the sentinel	279025	4	0	65	15	0	60
-corrupted chestguard of the warden	279024	4	0	65	15	0	60
+corrupted chestguard of the harbinger	279026	4	0	72	15	0	60
+corrupted chestguard of the sentinel	279025	4	0	72	15	0	60
+corrupted chestguard of the warden	279024	4	0	72	15	0	60
 corrupted chillhowl shard	277172	3	0	1	15	0
 corrupted core	235899	1	0	1	12	0
 corrupted dreadspinner shard	277174	3	0	1	15	0
@@ -3512,20 +3568,20 @@ corrupted felbloom	253017	1	0	60	12	0	50
 corrupted felwood sample	12234	1	0	1	12	0
 corrupted furbolg totem	5389	1	0	1	12	0
 corrupted gemstone	277154	1	0	1	15	0	60
-corrupted gloves of the harbinger	279036	4	0	65	15	0	60
-corrupted gloves of the sentinel	279035	4	0	65	15	0	60
-corrupted gloves of the warden	279034	4	0	65	15	0	60
+corrupted gloves of the harbinger	279036	4	0	70	15	0	60
+corrupted gloves of the sentinel	279035	4	0	70	15	0	60
+corrupted gloves of the warden	279034	4	0	70	15	0	60
 corrupted grovewalker sap	269008	1	0	60	12	0
-corrupted helm of the harbinger	279033	4	0	65	15	0	60
-corrupted helm of the sentinel	279032	4	0	65	15	0	60
-corrupted helm of the warden	279031	4	0	65	15	0	60
+corrupted helm of the harbinger	279033	4	0	68	15	0	60
+corrupted helm of the sentinel	279032	4	0	68	15	0	60
+corrupted helm of the warden	279031	4	0	68	15	0	60
 corrupted kor gem	6995	1	0	1	12	0
-corrupted leggings of the harbinger	279039	4	0	65	15	0	60
-corrupted leggings of the sentinel	279038	4	0	65	15	0	60
-corrupted leggings of the warden	279037	4	0	65	15	0	60
-corrupted pauldrons of the harbinger	279030	4	0	65	15	0	60
-corrupted pauldrons of the sentinel	279029	4	0	65	15	0	60
-corrupted pauldrons of the warden	279028	4	0	65	15	0	60
+corrupted leggings of the harbinger	279039	4	0	72	15	0	60
+corrupted leggings of the sentinel	279038	4	0	72	15	0	60
+corrupted leggings of the warden	279037	4	0	72	15	0	60
+corrupted pauldrons of the harbinger	279030	4	0	70	15	0	60
+corrupted pauldrons of the sentinel	279029	4	0	70	15	0	60
+corrupted pauldrons of the warden	279028	4	0	70	15	0	60
 corrupted riverglades pendant	281657	3	0	41	4	0	36
 corrupted sorrowful shard	277178	3	0	1	15	0
 corrupted soul shard	11515	1	0	1	12	0
@@ -3559,6 +3615,7 @@ cow king's hide	13009	3	0	51	4	0	46
 cowardly flight potion	5632	1	254	25	0	0	15
 cowl of dark ambition	280072	3	0	61	4	0	56
 cowl of necromancy	2621	2	0	36	4	0	31
+cowl of winter's grace	278313	4	0	68	4	0	60
 coyote hide wraps	274932	2	0	38	4	0
 coyote jawbone	6166	1	0	1	12	0
 coyote meat	2673	1	0	10	7	0
@@ -3882,16 +3939,21 @@ crossroads' supply crates	12708	1	0	1	12	0
 crowfeather tunic	275832	2	0	57	4	0
 crown jewels of eldre'thalas	285953	1	0	1	12	0
 crown of caer darrow	13986	3	0	63	4	0
+crown of conviction	280924	4	0	70	4	0	60
 crown of destruction	18817	4	254	76	4	0	60
 crown of heroism	226860	4	0	60	4	0
 crown of maldazzar	284065	2	0	58	4	0	53
 crown of revelation	239575	4	0	98	4	0	60
+crown of the blackmaw	278960	4	0	65	4	0	60
 crown of the council	20489	1	0	1	12	0
+crown of the crescent hunt	278302	4	0	65	4	0	60
 crown of the fire festival	23323	1	0	1	4	0
 crown of the five thunders	227013	4	0	60	4	0
+crown of the hollow queen	278615	4	0	65	4	0	60
 crown of the ogre king	18526	3	0	63	4	0	58
 crown of the penitent	13216	2	0	61	4	0
 crown of tyranny	13359	3	0	63	4	0	58
+crown of vigilance	278451	4	0	70	4	0	60
 crown of will	3554	1	0	1	12	0
 crownroar chestplate	280027	3	0	63	4	0	58
 crude bastard sword	1412	0	0	7	2	0	2
@@ -3989,10 +4051,12 @@ crystal yield	11565	1	0	55	12	0
 crystal-flecked cord	281261	2	0	55	4	0
 crystal-flecked waistguard	281262	2	0	55	4	0
 crystal-infused cleaver	279908	3	0	62	2	0
+crystalheart skullcap	278914	4	0	65	4	0	60
 crystalized honey	19960	1	0	1	12	0
 crystalized scales	5675	1	0	1	12	0
 crystalline cuffs	14148	3	0	18	4	0	13
 crystalline pauldrons	279904	3	0	62	4	0
+crystalline rampart	278658	4	0	70	4	0	60
 crystalline silk	273181	1	0	1	12	0
 crystalline threaded cape	20697	3	254	63	4	0	58
 crystallized azsharite	10714	1	0	1	12	0
@@ -4004,6 +4068,7 @@ crystallized note	10839	1	0	1	15	0
 crystallized note	10840	1	0	1	15	0
 crystallized shard	276158	0	0	1	15	0
 crystalpine stinger	13037	3	0	32	2	0	27
+crystalstring hornbow	278666	4	0	70	2	0	60
 cubic draconia	271611	1	0	1	12	0
 cubic zirconia ring	7341	1	0	20	4	0
 cudgel	2492	1	0	7	2	0	2
@@ -4013,6 +4078,7 @@ cuergo's gold with worm	9361	1	0	1	0	0
 cuergo's hidden treasure	9265	2	0	45	12	0
 cuergo's key	9275	1	0	1	12	0
 cuergo's treasure map	9254	1	0	40	12	0	40
+cuirass of the broken oath	278275	4	0	70	4	0	60
 cuirboulli belt	2142	1	0	27	4	0	22
 cuirboulli boots	2143	1	0	27	4	0	22
 cuirboulli bracers	2144	1	0	27	4	0	22
@@ -4109,6 +4175,7 @@ damaged elemental bracer	5447	0	0	1	15	0
 damaged locket	266252	1	0	1	12	0
 damaged scimitar	280399	1	0	2	2	0
 damaged undermine supply crate	272151	2	0	60	15	0
+damaged undermine supply crate	293714	2	0	60	15	0
 damp diary page (day 4)	6304	0	0	1	15	0
 damp diary page (day 512)	6306	0	0	1	15	0
 damp diary page (day 87)	6305	0	0	1	15	0
@@ -4183,8 +4250,10 @@ dark whisper blade	20720	3	254	65	2	0	60
 darkbind fingers	13525	3	0	62	4	0	57
 darkblade	260186	2	0	55	2	0
 darkclaw lobster	13888	1	0	55	7	0	45
+darkened apotheosis signet	280213	4	0	72	4	0	60
 darkhound blood	2858	1	0	1	12	0
 darkhound hide	278243	1	0	1	12	0
+darklash girdle	278951	4	0	72	4	0	60
 darkmantle belt	22002	3	0	65	4	0
 darkmantle belt	226832	3	0	65	4	0
 darkmantle boots	22003	4	0	60	4	0
@@ -4308,6 +4377,7 @@ darkwater talwar	11121	3	0	27	2	0	22
 darkweave breeches	12987	3	0	22	4	0	17
 darkwood fishing pole	6366	1	254	20	2	0	15
 darkwood staff	3446	2	0	13	2	0
+darlissa's embrace	278964	4	0	70	4	0	60
 darnassian bleu	2070	1	0	5	0	0
 darnassian knife	287062	2	0	14	2	0
 darnassus gift collection	22133	1	0	1	15	0
@@ -4328,6 +4398,7 @@ dawn armor	252483	4	0	61	4	0	56
 dawn treaders	19052	3	0	58	4	0	53
 dawn's edge	12774	3	0	55	2	0	50
 dawn's gambit	12368	1	0	1	12	0
+dawnbloom bracers	278545	4	0	68	4	0	60
 dawnbringer shoulders	12625	3	0	58	4	0	53
 dawnrider's chestpiece	9663	2	0	45	4	0
 dawnspire cord	12466	3	0	53	4	0	48
@@ -4399,7 +4470,7 @@ deathbone gauntlets	14622	3	0	61	4	0	56
 deathbone girdle	14620	3	0	61	4	0	56
 deathbone legguards	14623	3	0	61	4	0	56
 deathbone sabatons	14621	3	0	61	4	0	56
-deathbringer	17068	4	254	75	2	0	60
+deathbringer	17068	4	0	70	2	0	60
 deathcharger's reins	13335	3	0	60	15	0	60
 deathchill armor	10764	3	0	43	4	0	39
 deathclasp's pincer	20385	1	0	1	12	0
@@ -4444,8 +4515,10 @@ deathstalker shortsword	3455	1	0	11	2	0
 deathweed	5173	1	0	30	15	0
 debt collector	273827	3	0	31	2	0	26
 decapitating sword	3740	2	0	24	2	0	19
+decayer's drape	278270	4	0	65	4	0	60
 decaying flesh bands	274380	3	0	42	4	0	37
 decaying flesh belt	283460	2	0	12	4	0	7
+deceit	228162	4	0	70	2	0	60
 deckhand's shirt	5107	1	0	14	4	0
 deckswabber's mitts	274745	2	0	35	4	0	30
 decoded tablet transcription	20405	1	0	1	12	0
@@ -4474,6 +4547,7 @@ deep woodlands cloak	19121	3	0	51	4	0
 deep-dweller's grips	286662	3	0	40	4	0	35
 deep-sea waders	259890	2	0	48	4	0
 deepblaze	279896	3	0	18	2	0
+deepburn mantle	278946	4	0	72	4	0	60
 deepdive helmet	10506	2	0	46	4	0
 deepfury bracers	13120	3	0	55	4	0	50
 deepfury's orders	4429	1	0	1	12	0
@@ -4483,7 +4557,9 @@ deeproar cord	280011	3	0	63	4	0	58
 deeprock bracers	21184	4	0	62	4	0
 deeprock salt	8150	1	0	40	7	0
 deeprun rat kabob	17119	1	0	15	0	0	5
+deepscar knucklebreaker	278555	4	0	70	2	0	60
 deepstrider tumor	6082	1	0	1	12	0
+deepwell armguards	278657	4	0	65	4	0	60
 deepwood bracers	3204	2	0	26	4	0	21
 deerhide pants	270014	2	0	20	4	0
 default stationery	9311	1	0	1	0	0
@@ -4513,6 +4589,7 @@ defender's leather hood	252447	3	0	25	4	0	20
 defender's leather kilt	252457	3	0	30	4	0	25
 defender's leather pants	252445	3	0	25	4	0	20
 defender's leather tunic	252450	3	0	27	4	0	22
+defiance waistcord	278986	4	0	72	4	0	60
 defiant orc head	5918	1	0	1	12	0
 defias docket	5947	1	0	1	12	0
 defias enforcer's chest	287020	3	0	54	4	0	49
@@ -4639,10 +4716,17 @@ demonbane knife	287077	2	0	59	2	0
 demondash spaulders	18320	3	0	58	4	0	53
 demonfork	12621	3	0	59	2	0	54
 demonheart boots	273943	4	0	60	4	0	60
+demonheart boots	280889	4	0	70	4	0	60
 demonheart gloves	273941	4	0	60	4	0	60
+demonheart gloves	280888	4	0	70	4	0	60
 demonheart leggings	273940	4	0	60	4	0	60
+demonheart leggings	280886	4	0	72	4	0	60
+demonheart robes	280883	4	0	72	4	0	60
+demonheart skullcap	280887	4	0	70	4	0	60
 demonheart spaulders	273942	4	0	60	4	0	60
+demonheart spaulders	280882	4	0	70	4	0	60
 demonhide bracers	270033	2	0	27	4	0
+demonhide harness	278608	4	0	72	4	0	60
 demonic bone ring	12058	2	0	64	4	0	59
 demonic figurine	16583	1	0	60	15	0
 demonic gauntlet	234819	4	0	71	4	0	60
@@ -4726,10 +4810,12 @@ desert ziggurat drape	274645	3	0	48	4	0	43
 desertstalkers's gauntlets	20713	3	0	63	4	0
 desertwalker cane	12471	3	0	47	4	0	42
 desolate band	271809	2	0	43	4	0
+despair's end	278405	4	0	70	4	0	60
 desperado cape	2241	2	0	23	4	0	18
 desperate barrier	271798	2	0	38	4	0	35
 destiny	647	4	0	57	2	0	52
 destroyed red scepter shard	21141	0	0	1	12	0
+destructive bindings	278948	4	0	72	4	0	60
 detailed parchment	6496	1	0	1	12	0
 detention strap	13950	3	254	62	4	0	57
 determined band	277208	2	0	45	4	0
@@ -4794,6 +4880,7 @@ dire wand	8186	2	0	26	2	0	21
 dire warbear harness	227803	4	0	65	4	0	60
 dire warbear woolies	227804	4	0	65	4	0	60
 dire wolf fang	893	0	0	1	15	0
+direclaw greaves	278459	4	0	70	4	0	60
 direhammer leggings	270260	3	0	18	4	0	13
 direhorn matriarch's heart	285951	1	0	1	12	0
 direwing legguards	13075	3	0	63	4	0	58
@@ -4891,9 +4978,11 @@ doomhide gauntlets	18544	4	254	71	4	0	60
 doomrigger's clasp	12352	1	0	1	12	0
 doomsayer's robe	4746	2	0	42	4	0
 doomsday flare	18630	1	0	1	12	0
+doomseer breastplate	278956	4	0	72	4	0	60
 doomshot	12654	3	0	59	6	0	54
 doomspike	3413	3	0	27	2	0	22
 doomulus prime	22348	3	0	65	2	0
+doomwarden spaulders	278987	4	0	72	4	0	60
 doomwarder blood	6252	1	0	1	12	0
 dormant heart of the mountain	249473	3	0	55	4	0	50
 dormant runestone	281359	1	0	1	13	0
@@ -4969,6 +5058,7 @@ dragonscale buckler	281650	3	0	43	4	0	38
 dragonscale gauntlets	8347	3	0	45	4	0	40
 dragonscale pants	270114	2	0	51	4	0
 dragonskin cowl	22225	3	0	60	4	0	55
+dragonslayer's javelin	228165	4	0	70	2	0	60
 dragonslayer's signet	18403	4	0	65	4	0
 dragonspine key	12143	1	0	1	13	0
 dragonspur wraps	20615	4	254	71	4	0	60
@@ -4983,6 +5073,7 @@ dragonstalker's spaulders	16937	4	254	76	4	0	60
 drained crystal fragment	271771	1	0	1	12	0
 drained vessel	279291	1	0	1	12	0
 drake fang talisman	19406	4	0	75	4	0	60
+drake root pauldrons	278394	4	0	72	4	0	60
 drake talon cleaver	19353	4	254	75	2	0	60
 drake talon pauldrons	19394	4	254	75	4	0	60
 drake tooth necklace	21531	4	0	77	4	0	60
@@ -4998,6 +5089,8 @@ dran's ripple delivery	8685	1	0	1	12	0
 drape of benediction	18208	4	254	67	4	0	60
 drape of recovery	272413	3	0	65	4	0	60
 drape of shifting energy	273045	3	0	32	4	0	27
+drape of the black march	278917	4	0	72	4	0	60
+drape of the black thorn	278215	4	0	65	4	0	60
 drape of unyielding strength	21394	4	0	67	4	0	60
 drape of vaulted secrets	21415	4	0	67	4	0	60
 draped cloak	5405	1	0	5	4	0
@@ -5009,11 +5102,14 @@ draught of greater water breathing	18294	1	0	45	0	0	35
 draught of water breathing	5996	1	0	18	0	0	8
 draught of water walking	8827	1	0	34	0	0	24
 drawing kit	10445	1	0	1	12	0
+drazhuul, harvester of empires	278678	4	0	70	2	0	60
 dread mage hat	3556	2	0	30	4	0
 dreadblade	4088	2	0	47	2	0	42
+dreadbound sabatons	278974	4	0	72	4	0	60
 dreadforge retaliator	11931	3	0	59	2	0	54
 dreadfrost saber	274603	3	0	40	2	0	35
 dreadguard's protector	18756	3	0	62	4	0	57
+dreadmire hatchet	278227	4	0	70	2	0	60
 dreadmist belt	16702	3	0	58	4	0	53
 dreadmist bracers	16703	3	0	57	4	0	52
 dreadmist leggings	16699	3	0	61	4	0	56
@@ -5031,14 +5127,22 @@ dreadnaught pauldrons	22419	4	0	86	4	0	60
 dreadnaught sabatons	22420	4	0	86	4	0	60
 dreadnaught waistguard	22422	4	0	88	4	0	60
 dreadscorn's spaulders	282021	2	0	59	4	0	54
+dreadspun legwraps	278934	4	0	68	4	0	60
 dreadwhisper's touch	284070	2	0	60	2	0	55
 dream dust	11176	1	0	45	7	0
+dream prison shackles	278507	4	0	75	4	0	60
+dream's divide	279513	4	0	62	2	0	57
 dreambough wand	249234	2	0	48	2	0	43
+dreambound husk	278429	4	0	72	4	0	60
+dreamcaller's visage	278206	4	0	65	4	0	60
 dreamer's belt	4829	2	0	29	4	0	24
 dreamer's chestguard	270043	3	0	32	4	0
 dreamer's leggings	270016	2	0	22	4	0
 dreamfoil	13463	1	0	54	7	0
+dreamless sky epaulets	278441	4	0	72	4	0	60
 dreamless sleep potion	12190	1	0	45	0	0	35
+dreampiercer	278202	4	0	70	2	0	60
+dreamsap wristguards	278542	4	0	68	4	0	60
 dreamscale	20381	2	0	63	7	0
 dreamscale breastplate	20380	4	0	68	4	0	60
 dreamsinger legguards	13010	3	0	26	4	0	21
@@ -5135,6 +5239,7 @@ duskbat pelt	2876	1	0	1	12	0
 duskbat wing	3264	1	0	1	12	0
 duskbat wing membrane	278242	1	0	1	12	0
 duskbringer	2205	3	0	25	2	0	20
+dusksong dungarees	278294	4	0	70	4	0	60
 duskstalker's hide	284165	2	0	11	4	0	6
 dusksteel throwing knife	20086	2	0	52	2	0
 duskweed petal	286214	1	0	1	12	0
@@ -5209,6 +5314,7 @@ dwarven tinder	3339	1	0	1	12	0
 dwarven tome	279898	2	0	17	4	0
 dwarven tradeskill signpost	270868	3	0	1	15	0
 dwarven tree chopper	2907	2	0	20	2	0
+dynastic breastplate	279486	4	0	65	4	0	60
 e.c.a.c.	7970	1	0	1	0	0
 eagle eye	4591	0	0	1	15	0
 eagle owl	280803	1	0	30	15	0
@@ -5263,6 +5369,7 @@ earthpower vest	21183	3	0	66	4	0
 earthroot	2449	1	0	5	7	0
 earthshaker	17073	4	0	66	2	0	60
 earthshaker	288900	4	0	30	2	0
+earthshaker sabatons	278961	4	0	65	4	0	60
 earthshatter boots	22468	4	0	86	4	0	60
 earthshatter girdle	22470	4	0	88	4	0	60
 earthshatter handguards	22469	4	0	88	4	0	60
@@ -5300,10 +5407,12 @@ ebonsteel spaulders	12557	3	0	59	4	0	54
 ebony boneclub	10571	3	0	37	2	0	32
 ebony flame gloves	19407	4	254	75	4	0	60
 echeyakee's hide	5100	1	0	1	12	0
+echoesworn brigandine	278255	4	0	68	4	0	60
 ectoplasmic distiller	21946	1	0	1	12	0
 ectoplasmic resonator	13354	1	0	1	12	0
 edana's dark heart	9528	1	0	1	12	0
 edge of oblivion	269327	0	0	1	2	0
+edge of obsession	278670	4	0	70	2	0	60
 edge of the people's militia	1566	2	0	17	2	0
 edge of winter	17704	2	0	38	2	0	33
 edged bastard sword	3196	2	0	18	2	0	13
@@ -5480,6 +5589,7 @@ elunite ore	6808	1	0	1	12	0
 elunite sword	6967	2	0	15	2	0
 elura's medallion	6809	1	0	1	12	0
 eluvi'ana	276188	2	0	15	2	0
+eluvi'tor	284042	4	0	52	2	0	55
 elven chain boots	13125	3	0	50	4	0	45
 elven chain wristguards	269501	2	0	60	4	0	55
 elven cup relic	5330	1	0	1	12	0
@@ -5930,10 +6040,10 @@ eridan's vial	11682	1	0	1	12	0
 erudite's amulet	277204	2	0	23	4	0
 escape plan	287026	3	0	54	2	0	49
 eschewal greaves	11872	2	0	54	4	0
-eskhandar's collar	18205	4	254	71	4	0	60
-eskhandar's left claw	18202	4	254	66	2	0	60
-eskhandar's pelt	18204	4	254	66	4	0	60
-eskhandar's right claw	18203	4	254	66	2	0	60
+eskhandar's collar	18205	4	0	68	4	0	60
+eskhandar's left claw	18202	4	0	70	2	0	60
+eskhandar's pelt	18204	4	0	65	4	0	60
+eskhandar's right claw	18203	4	0	70	2	0	60
 espadon	2024	1	0	21	2	0	16
 especially delicious berries	274958	1	0	1	12	0
 essence bottle	234818	1	0	1	12	0
@@ -5989,6 +6099,7 @@ eternium lockbox	5760	2	0	60	15	0
 ethereal mantle	270046	2	0	30	4	0
 ethereal mist cape	11873	2	0	56	4	0
 ethereal talisman	4430	2	0	43	4	0
+eventide blade	278221	4	0	70	2	0	60
 everfrost sample	285960	1	0	1	12	0
 everglow lantern	5323	2	0	25	4	0
 everglowing robe	19129	2	0	49	4	0
@@ -6159,8 +6270,10 @@ fall/winter night	13845	1	0	25	15	0
 fallbrush handgrips	13184	3	0	61	4	0	56
 fallen adventurer's femur	282559	0	0	50	15	0
 fallen dragon's scepter	281312	3	0	32	2	0
+fallen grove sabatons	278253	4	0	65	4	0	60
 fallen guard's pendant	279837	2	0	36	4	0
 fallen moonstone	5508	1	0	1	12	0
+fallen world girdle	278926	4	0	72	4	0	60
 fallenroot longbow	273843	3	0	28	2	0	23
 falorne's homemade tart	251917	1	0	5	0	0
 false documents	11941	0	0	1	15	0
@@ -6177,6 +6290,7 @@ fang of korialstrasz	21523	4	0	76	2	0	60
 fang of magmatus	271095	3	0	18	2	0	13
 fang of the crystal spider	13218	3	0	61	2	0	56
 fang of the faceless	19859	4	254	68	2	0	60
+fang of the forlorn	278223	4	0	70	2	0	60
 fang of the mystics	17070	4	254	70	2	0	60
 fang of vagash	3627	1	0	1	12	0
 fang of venoxis	19903	4	254	65	2	0	60
@@ -6223,6 +6337,7 @@ feathered headdress	3011	2	0	38	4	0	33
 feathered leggings	277225	2	0	45	4	0	40
 feathermoon headdress	13113	3	0	63	4	0	58
 featherskin cape	10843	3	0	54	4	0	49
+featherstorm longbow	278219	4	0	70	2	0	60
 feathery wing	11417	0	0	1	15	0
 feeble shortbow	2777	0	0	13	2	0	8
 feeble sword	1413	0	0	8	2	0	3
@@ -6262,6 +6377,8 @@ fel-tainted rock	247000	1	0	60	12	0
 fel-touched flower	239006	1	0	60	12	0
 felblood soul bag	279271	4	0	65	1	0	60
 felbough arm	273037	3	0	34	2	0	29
+felbrand	278985	4	0	70	2	0	60
+felclaw gauntlets	278655	4	0	72	4	0	60
 felcloth	14256	1	0	50	7	0
 felcloth bag	21341	3	0	57	1	0
 felcloth boots	14108	2	0	57	4	0	52
@@ -6395,6 +6512,7 @@ festive black pant suit	21541	1	0	1	4	0
 festive blue pant suit	21544	1	0	1	4	0
 festive gift	21363	1	0	1	15	0
 festive green dress	21157	1	0	1	4	0
+festive mystery gift	286203	2	0	1	15	0
 festive pink dress	21538	1	0	1	4	0
 festive purple dress	21539	1	0	1	4	0
 festive teal pant suit	21543	1	0	1	4	0
@@ -6562,6 +6680,7 @@ filled vial labeled #3	10693	1	0	1	12	0
 filled vial labeled #4	10694	1	0	1	12	0
 filled writhing haunt bottle	13192	1	0	1	12	0
 fillet of frenzy	5476	1	0	15	0	0	5
+final bloom spaulders	278481	4	0	72	4	0	60
 final clue to sander's treasure	1362	1	0	1	12	0
 final message to the wildhammer	19036	1	0	1	12	0
 fine aged cheddar	3927	1	0	45	0	0	35
@@ -6828,6 +6947,7 @@ flesh piercer	3336	2	0	29	2	0	24
 flesheater's scales	282004	2	0	45	4	0	40
 fleshhide shoulders	10774	3	0	42	4	0	37
 fletcher's gloves	7348	2	0	25	4	0	20
+flickerstep treads	278937	4	0	70	4	0	60
 flight log	258526	1	0	1	7	0
 flightblade throwing axe	13173	3	0	60	2	0	55
 flimsy chain belt	2649	0	0	2	4	0
@@ -6884,7 +7004,12 @@ footman's pocketknife	287059	2	0	10	2	0
 footpad's pants	48	0	0	1	4	0
 footpad's shirt	49	1	0	1	4	0
 footpad's shoes	47	1	0	1	4	0
+footpads of final judgment	278976	4	0	72	4	0	60
+footpads of secret trysts	278966	4	0	70	4	0	60
 footpads of the fang	10411	3	0	22	4	0	17
+footpads of the sisterhood	278522	4	0	70	4	0	60
+footwraps of serenity	278455	4	0	70	4	0	60
+footwraps of the fallen watch	278254	4	0	68	4	0	60
 footwraps of the oracle	21349	4	0	78	4	0	60
 for the light!	20009	1	0	1	12	0
 force imbued gauntlets	18383	3	0	61	4	0	56
@@ -6934,6 +7059,7 @@ forest tracker epaulets	2278	3	0	31	4	0	26
 forest troll leggings	270111	2	0	51	4	0
 forest's embrace	22272	3	0	52	4	0
 forester's axe	790	2	0	23	2	0	18
+foreststalker treads	278480	4	0	68	4	0	60
 forever-lovely rose	49715	2	-3	1	4	0
 forged delivery receipt	262902	1	0	1	15	0
 forged seal of ascension	12324	1	0	1	12	0
@@ -7210,6 +7336,7 @@ frog leg stew	6807	1	0	35	0	0
 from the desk of lord victor nefarius	21142	1	0	1	15	0
 frontier britches	1436	2	0	17	4	0
 frost bracers	1216	2	254	33	4	0	28
+frost giant belt	279517	4	0	65	4	0	60
 frost leather cloak	7377	2	0	36	4	0	31
 frost mantle of the dawn	18170	2	0	60	12	0
 frost metal pauldrons	4123	2	0	37	4	0
@@ -7254,6 +7381,7 @@ frostsaber gloves	15070	2	0	59	4	0	54
 frostsaber leather	15422	1	0	50	7	0
 frostsaber leggings	15069	2	0	57	4	0	52
 frostsaber tunic	15068	2	0	62	4	0	57
+froststride sabatons	278316	4	0	68	4	0	60
 frostweave gloves	13870	2	0	53	4	0	47
 frostweave pants	13871	2	0	56	4	0	51
 frostweave robe	13868	2	0	51	4	0	46
@@ -7297,6 +7425,7 @@ frozen ectoplasm	21936	1	0	1	12	0
 frozen eggs	13761	1	0	1	0	0
 frozen heart of the mountain	249469	3	0	55	4	0	50
 frozen rune	22682	3	0	80	7	0	60
+frozen shoulderpads	278312	4	0	68	4	0	60
 frozen steel vambraces	19112	3	254	63	4	0	58
 fruit platter	278120	1	0	35	0	0	25
 frying pan	280317	1	0	5	2	0
@@ -7363,6 +7492,7 @@ galgann's firehammer	9419	3	0	47	2	0	42
 gallan cuffs	2032	2	0	36	4	0
 gallant flamberge	15255	2	0	57	2	0	52
 gallant's wristguards	18459	2	0	60	4	0	55
+gallowsbough	278664	4	0	70	2	0	60
 gallywix's head	8074	1	0	1	12	0
 galvanized horn	6840	1	0	1	12	0
 galvinquam's belongings	275998	1	0	60	12	0
@@ -7372,6 +7502,8 @@ gamemaster's robe	2586	1	0	1	4	0
 gamemaster's slippers	11508	1	0	1	4	0
 gan'zulah's head	3904	1	0	1	12	0
 gandling's signet ring	285962	1	0	1	12	0
+garb of conviction	280919	4	0	72	4	0	60
+garb of endless gleam	278662	4	0	65	4	0	60
 garb of fallen felbark	273038	3	0	34	4	0	29
 garb of florid feathers	273026	3	0	31	4	0	26
 garb of revelation	239565	4	0	98	4	0	60
@@ -7403,9 +7535,11 @@ gauntlets of deftness	22410	3	0	63	4	0	58
 gauntlets of divinity	7724	3	0	44	4	0	39
 gauntlets of elements	16672	3	0	59	4	0	54
 gauntlets of glory	273945	4	0	60	4	0	60
+gauntlets of glory	280899	4	0	70	4	0	60
 gauntlets of heroism	21998	4	0	55	4	0
 gauntlets of heroism	226861	4	0	55	4	0
 gauntlets of kalimdor	21624	4	0	78	4	0	60
+gauntlets of lunar resolve	278310	4	0	65	4	0	60
 gauntlets of might	16863	4	254	66	4	0	60
 gauntlets of might	288889	4	0	30	4	0
 gauntlets of new life	21458	4	254	72	4	0	60
@@ -7444,6 +7578,7 @@ gem of the third khan	17763	1	0	1	12	0
 gem of trapped innocents	23057	4	0	92	4	0	60
 gem-studded leather belt	4262	3	0	37	4	0	32
 gemburst circlet	10751	3	0	54	4	0
+gemcutter's grips	278918	4	0	65	4	0	60
 gemmed copper boots	250620	3	0	15	4	0	10
 gemmed copper gauntlets	3474	2	0	15	4	0	10
 gemmed gloves	4121	2	0	35	4	0
@@ -7562,6 +7697,7 @@ geomancy for curious young wizards	248003	1	0	1	12	0
 gerenzo's mechanical arm	5736	1	0	1	12	0
 ghamoo-ra's bind	6908	3	0	27	4	0	22
 ghansurok hide tunic	275708	3	0	61	4	0
+gharalis' nightmare	278504	4	0	75	4	0	60
 ghastly bow	281264	2	0	29	2	0
 ghastly cloth	275894	0	0	1	15	0
 ghastly trousers	15449	2	0	18	4	0
@@ -7635,6 +7771,7 @@ gift of adoration: stormwind	21981	1	0	1	15	0
 gift of adoration: thunder bluff	22165	1	0	1	15	0
 gift of adoration: undercity	22166	1	0	1	15	0
 gift of arthas	9088	1	0	48	0	0	38
+gift of cenarius	279519	4	0	65	4	0	60
 gift of friendship: darnassus	22167	1	0	1	15	0
 gift of friendship: ironforge	22168	1	0	1	15	0
 gift of friendship: orgrimmar	22169	1	0	1	15	0
@@ -7671,13 +7808,16 @@ girdle of elemental fury	23663	4	254	85	4	0	60
 girdle of extracted answers	276742	3	0	53	4	0	48
 girdle of golem strength	9405	3	0	33	4	0	28
 girdle of insight	18504	3	0	62	4	0	57
+girdle of living granite	278268	4	0	68	4	0	60
 girdle of nobility	5967	2	0	20	4	0	15
 girdle of prophecy	16817	4	254	66	4	0	60
 girdle of prophecy	288845	4	0	30	4	0
 girdle of reprisal	11861	2	0	46	4	0
 girdle of revelation	239582	4	0	98	4	0	60
+girdle of soothing winds	278295	4	0	70	4	0	60
 girdle of the blindwatcher	6319	3	0	26	4	0	21
 girdle of the dawn	19051	3	0	58	4	0	53
+girdle of the drowned	278424	4	0	65	4	0	60
 girdle of the fallen crusader	19392	4	0	77	4	0	60
 girdle of the five thunders	227018	3	0	65	4	0
 girdle of the mentor	23219	4	254	85	4	0	60
@@ -7732,7 +7872,9 @@ glommus's head	3552	1	0	1	12	0
 gloom reaper	863	2	0	37	2	0	32
 gloom wand	5209	1	0	21	2	0	16
 gloom weed	12737	1	0	1	12	0
+gloomhide chestguard	278422	4	0	65	4	0	60
 gloomrise toxin sample	273001	1	0	1	12	0
+gloomrunner's ring	278426	4	0	65	4	0	60
 gloomshroud armor	1489	3	0	25	4	0	20
 glorious belt	14968	2	0	55	4	0	50
 glorious bindings	14974	2	0	55	4	0	50
@@ -7744,14 +7886,18 @@ glorious sabatons	14972	2	0	56	4	0	51
 glorious shield	14973	2	0	60	4	0	55
 glorious shoulder pads	14971	2	0	57	4	0	52
 glorious shoulders	4833	2	0	28	4	0	23
+gloves of bitter service	278464	4	0	72	4	0	60
 gloves of brawn	2230	2	0	24	4	0
 gloves of conviction	273921	4	0	60	4	0	60
+gloves of conviction	280920	4	0	70	4	0	60
 gloves of dark wisdom	21462	4	254	72	4	0	60
 gloves of delusional power	20618	4	254	72	4	0	60
+gloves of distant self	278971	4	0	70	4	0	60
 gloves of earthen power	21178	3	0	62	4	0
 gloves of ebru	21689	4	254	75	4	0	60
 gloves of enforcement	21672	4	0	76	4	0	60
 gloves of faith	22517	4	0	88	4	0	60
+gloves of flourishing grace	278407	4	0	70	4	0	60
 gloves of heroism	226878	4	0	55	4	0
 gloves of holy might	867	4	0	42	4	0	37
 gloves of insight	9698	2	0	33	4	0
@@ -7765,6 +7911,7 @@ gloves of restoration	18309	3	0	59	4	0	54
 gloves of revelation	239584	4	0	98	4	0	60
 gloves of shadowy mist	18306	3	0	58	4	0	53
 gloves of spell mastery	14146	4	0	62	4	0	57
+gloves of stolen divinity	280209	4	0	72	4	0	60
 gloves of the atal'ai prophet	10808	3	0	55	4	0	50
 gloves of the dawn	19057	3	0	61	4	0	56
 gloves of the fallen prophet	21890	4	0	75	4	0	60
@@ -7780,6 +7927,7 @@ gloves of the pathfinder	21319	2	0	58	4	0
 gloves of the redeemed prophecy	21889	4	254	75	4	0	60
 gloves of the swarm	21486	4	254	68	4	0	60
 gloves of the tormented	22715	3	254	68	4	0	60
+gloves of unbound thought	279485	4	0	65	4	0	60
 gloves of undead cleansing	23084	3	0	63	4	0
 glowing black orb	20694	2	254	60	4	0	55
 glowing brightwood staff	812	4	0	54	2	0	49
@@ -7934,6 +8082,7 @@ goblin screwdriver	1936	3	0	18	2	0	13
 goblin smasher	4964	2	0	12	2	0
 goblin switchblade	287071	2	0	41	2	0
 goblin transponder	9173	1	0	1	12	0
+godhunter grips	278390	4	0	70	4	0	60
 goggles of gem hunting	4491	1	0	1	12	0
 gold bar	3577	2	0	30	7	0
 gold coast water sample	254551	1	0	1	12	0
@@ -8028,6 +8177,7 @@ goretusk liver	723	1	0	12	7	0
 goretusk liver pie	724	1	0	15	0	0	5
 goretusk snout	731	1	0	12	7	0
 gorewood bow	16996	3	0	62	2	0
+gorget of remorse	278475	4	0	72	4	0	60
 gorilla fang	2799	1	0	1	12	0
 gorishi queen brain	11835	1	0	1	12	0
 gorishi queen lure	11833	1	0	1	12	0
@@ -8136,6 +8286,7 @@ grave scepter	15863	2	0	54	2	0
 grave shroud	279865	2	0	23	4	0
 graverobber's shovel	273817	3	0	28	2	0	23
 graverot cape	11677	3	0	55	4	0	50
+gravesilk mantle	278942	4	0	68	4	0	60
 gravespike repeater	273033	3	0	31	2	0	26
 gravestone scepter	7001	3	0	29	2	0
 gravestone war axe	13983	3	0	62	2	0	57
@@ -8157,12 +8308,15 @@ graystone bracers	6061	1	0	8	4	0
 greasy tinker's pants	5327	2	0	18	4	0
 great axe	2531	1	0	44	2	0	39
 great bear claw	260213	2	0	60	2	0
+great bear's mark	278323	4	0	68	4	0	60
 great brown kodo	18794	4	0	60	15	0	60
 great goretusk snout	2296	1	0	16	7	0
 great gray kodo	18795	4	0	60	15	0	60
 great horned owl	8500	1	0	30	15	0
 great rage potion	5633	1	0	35	0	0	25
 great white kodo	18793	4	0	60	15	0	60
+great-horn gauntlets	278537	4	0	70	4	0	60
+greatbear legguards	278958	4	0	65	4	0	60
 greater adept's robe	6264	2	0	23	4	0	18
 greater arcane elixir	13454	1	0	57	0	0	47
 greater arcane protection potion	13461	1	0	58	0	0	48
@@ -8205,9 +8359,12 @@ greater spellstone	13602	1	0	48	4	0
 greater stoneshield potion	13455	1	0	56	0	0	46
 greatfather's winter ale	17402	1	0	35	0	0
 greatflank flayer	281587	3	0	60	2	0
+greathelm of glory	280910	4	0	70	4	0	60
+greathelm of the colossus	278258	4	0	68	4	0	60
 greatstaff of the necrokhans	271803	3	0	42	2	0	35
 greatsword of great pasts	272179	2	0	43	2	0
 greaves of glory	273947	4	0	60	4	0	60
+greaves of glory	280900	4	0	70	4	0	60
 greaves of mourning	275438	2	0	58	4	0
 greaves of ten storms	16949	4	254	76	4	0	60
 greaves of the five thunders	227015	4	0	60	4	0
@@ -8402,9 +8559,15 @@ grimoire of torment (rank 5)	16349	1	0	50	9	0	50
 grimoire of torment (rank 6)	16350	1	0	60	9	0	60
 grimsteel cape	4643	2	0	35	4	0
 grimstitch boots	273931	4	0	60	4	0	60
+grimstitch boots	280878	4	0	70	4	0	60
+grimstitch chestpiece	280879	4	0	72	4	0	60
 grimstitch gloves	273929	4	0	60	4	0	60
+grimstitch gloves	280875	4	0	70	4	0	60
+grimstitch mask	280877	4	0	70	4	0	60
 grimstitch pants	273928	4	0	60	4	0	60
+grimstitch pants	280872	4	0	72	4	0	60
 grimstitch spaulders	273930	4	0	60	4	0	60
+grimstitch spaulders	280876	4	0	70	4	0	60
 grimtoll wristguards	15459	2	0	28	4	0
 grimtotem horn	9460	1	0	1	12	0
 grimtotem naturalist's tunic	277221	2	0	45	4	0
@@ -8415,6 +8578,9 @@ grimy rune	231313	2	0	77	0	0
 grinning axe	1639	2	0	49	2	0	44
 grip of fear	271208	3	0	22	4	0	17
 grips of control	276733	3	0	52	4	0	47
+grips of fading life	278239	4	0	65	4	0	60
+grips of influence	278552	4	0	68	4	0	60
+grips of tortured worlds	278923	4	0	72	4	0	60
 gripsteel wristguards	16794	2	0	38	4	0
 gritroot staff	9603	2	0	10	2	0
 grizzle's skinner	11702	3	0	55	2	0	50
@@ -8444,23 +8610,49 @@ grove scoundrel's boots	271673	1	0	1	4	0
 grove scoundrel's pants	271674	0	0	1	4	0
 grove scoundrel's shirt	271675	1	0	1	4	0
 grove subjugator's blade	287034	3	0	60	2	0	55
+grovekeeper antlers	280992	4	0	70	4	0	60
+grovekeeper armor	280988	4	0	72	4	0	60
 grovekeeper boots	273895	4	0	60	4	0	60
+grovekeeper boots	280967	4	0	70	4	0	60
+grovekeeper chestguard	280974	4	0	72	4	0	60
+grovekeeper cover	280977	4	0	70	4	0	60
+grovekeeper cowl	280998	4	0	70	4	0	60
 grovekeeper gauntlets	273897	4	0	60	4	0	60
+grovekeeper gauntlets	280991	4	0	70	4	0	60
 grovekeeper grips	273885	4	0	60	4	0	60
+grovekeeper grips	281003	4	0	70	4	0	60
 grovekeeper handguards	273893	4	0	60	4	0	60
+grovekeeper handguards	280965	4	0	70	4	0	60
+grovekeeper headdress	280986	4	0	70	4	0	60
 grovekeeper kilt	273888	4	0	60	4	0	60
+grovekeeper kilt	280995	4	0	72	4	0	60
+grovekeeper leathers	280994	4	0	72	4	0	60
 grovekeeper leggings	273896	4	0	60	4	0	60
+grovekeeper leggings	280989	4	0	72	4	0	60
 grovekeeper legguards	273892	4	0	60	4	0	60
+grovekeeper legguards	280971	4	0	72	4	0	60
 grovekeeper mantle	273890	4	0	60	4	0	60
+grovekeeper mantle	280993	4	0	70	4	0	60
 grovekeeper mitts	273889	4	0	60	4	0	60
+grovekeeper mitts	280997	4	0	70	4	0	60
 grovekeeper pauldrons	273894	4	0	60	4	0	60
+grovekeeper pauldrons	280976	4	0	70	4	0	60
 grovekeeper sandals	273891	4	0	60	4	0	60
+grovekeeper sandals	280996	4	0	70	4	0	60
 grovekeeper shoulderpads	273886	4	0	60	4	0	60
+grovekeeper shoulderpads	280999	4	0	70	4	0	60
 grovekeeper spaulders	273898	4	0	60	4	0	60
+grovekeeper spaulders	280987	4	0	70	4	0	60
 grovekeeper stompers	273887	4	0	60	4	0	60
+grovekeeper stompers	281002	4	0	70	4	0	60
 grovekeeper treads	273899	4	0	60	4	0	60
+grovekeeper treads	280990	4	0	70	4	0	60
 grovekeeper trousers	273884	4	0	60	4	0	60
+grovekeeper trousers	281001	4	0	72	4	0	60
+grovekeeper vest	281000	4	0	72	4	0	60
 grovekeeper's drape	17739	3	0	52	4	0	47
+grovemender's cinch	278392	4	0	70	4	0	60
+grovewalker treads	278211	4	0	65	4	0	60
 grubbis paws	9445	3	0	34	4	0	29
 gruff's tough tongue	286614	3	0	59	4	0	54
 gruklash's basher	282070	2	0	61	2	0	56
@@ -8581,6 +8773,7 @@ hakkari loa cloak	19870	3	254	71	4	0	60
 hakkari shroud	10782	2	0	51	4	0
 hakkari summoning token	234728	3	0	60	15	0	58
 hakkari urn	10773	2	0	1	15	0
+halberd of regret	278228	4	0	70	2	0	60
 halberd of smiting	19874	4	254	66	2	0	60
 half pendant of aquatic agility	15883	1	0	1	12	0
 half pendant of aquatic endurance	15882	1	0	1	12	0
@@ -8604,6 +8797,7 @@ hallowed wand - pirate	20397	1	0	1	0	0
 hallowed wand - random	20413	1	0	1	0	0
 hallowed wand - skeleton	20411	1	0	1	0	0
 hallowed wand - wisp	20414	1	0	1	0	0
+halo of conviction	280918	4	0	70	4	0	60
 halo of transcendence	16921	4	254	76	4	0	60
 halycon's muzzle	13961	3	0	60	4	0
 halycon's spiked collar	13212	3	0	60	4	0	55
@@ -8658,7 +8852,9 @@ handful of oats	1528	1	0	1	12	0
 handful of rose petals	22218	1	0	1	15	0
 handful of stardust	5494	1	0	1	12	0
 handguards of conviction	273925	4	0	60	4	0	60
+handguards of conviction	280913	4	0	70	4	0	60
 handguards of glory	273949	4	0	60	4	0	60
+handguards of glory	280905	4	0	70	4	0	60
 handguards of heroism	226870	4	0	55	4	0
 handguards of savagery	22343	3	0	63	4	0	58
 handguards of transcendence	16920	4	254	76	4	0	60
@@ -8668,6 +8864,7 @@ handmade woodcraft	21960	1	0	1	15	0
 hands of darkness	7047	2	0	29	4	0	24
 hands of power	13253	3	0	60	4	0	55
 hands of revelation	239574	4	0	98	4	0	60
+hands of the ancestors	278947	4	0	65	4	0	60
 hands of the exalted herald	12554	3	0	59	4	0	54
 hands of thero-shan	7951	2	0	32	4	0
 handsewn cloak	4944	1	0	12	4	0
@@ -8809,6 +9006,7 @@ head scratcher's scratchers	251781	1	0	1	12	0
 head-harvest crossbow	275040	2	0	45	2	0
 headbasher	1264	3	0	29	2	0
 headchopper	1680	2	0	46	2	0	41
+headdress of enduring faith	278318	4	0	68	4	0	60
 headdress of the damned	260195	2	0	55	4	0
 headhunter's armor	15356	2	0	36	4	0	31
 headhunter's bands	15351	2	0	30	4	0	25
@@ -9003,6 +9201,7 @@ helm of domination	21460	4	254	72	4	0	60
 helm of endless rage	19372	4	254	74	4	0	60
 helm of exile	11124	3	0	55	4	0
 helm of fire	8348	3	0	50	4	0	45
+helm of glory	280904	4	0	70	4	0	60
 helm of heroism	21999	4	0	60	4	0
 helm of heroism	226877	4	0	60	4	0
 helm of latent power	18807	3	0	62	4	0
@@ -9010,14 +9209,17 @@ helm of might	16866	4	254	66	4	0	60
 helm of might	288892	4	0	30	4	0
 helm of narv	2245	4	0	59	4	0	54
 helm of regrowth	21484	3	254	73	4	0	60
+helm of the empty vessel	278432	4	0	68	4	0	60
 helm of the executioner	22411	3	0	63	4	0	58
 helm of the five thunders	227037	4	0	60	4	0
 helm of the great chief	12636	3	0	61	4	0	56
 helm of the holy avenger	21803	3	254	68	4	0	60
 helm of the lifegiver	18870	4	254	62	4	0	57
 helm of the mountain	17734	3	0	53	4	0	48
+helm of the murkwatch	278417	4	0	65	4	0	60
 helm of the new moon	22407	3	0	61	4	0	56
 helm of the pathfinder	21317	2	0	55	4	0
+helm of the unbreakable	278315	4	0	68	4	0	60
 helm of valor	16731	3	0	62	4	0	57
 helm of wrath	16963	4	254	76	4	0	60
 helm splitter	286755	2	0	13	2	0	8
@@ -9082,6 +9284,7 @@ hetaera's beaten head	10599	1	0	1	12	0
 hetaera's blood	10610	1	0	1	12	0
 hetaera's bloodied head	10598	1	0	1	12	0
 hetaera's bruised head	10600	1	0	1	12	0
+hexcalibur	278661	4	0	70	2	0	60
 hexed bracers	6665	2	0	26	4	0
 hexed pendant	275724	2	0	10	7	0
 hexx's key	9472	1	0	1	12	0
@@ -9361,6 +9564,8 @@ honor guard's plate	260178	2	0	52	4	0
 honorary picks	16311	1	0	1	12	0
 honorbound cloak	286426	2	0	15	4	0
 honorguard chestpiece	9650	2	0	55	4	0
+hood of fractured halls	278972	4	0	72	4	0	60
+hood of twisted renewal	278247	4	0	65	4	0	60
 hooded cowl	3732	1	0	30	4	0
 hoodoo hex	19788	3	0	60	15	0	60
 hoodoo hunting bow	19993	3	254	68	2	0	60
@@ -9426,6 +9631,7 @@ howlhide vest	281284	2	0	11	4	0
 howling blade	6331	3	0	38	2	0	33
 howling hide	284262	2	0	57	4	0	52
 howling idol	272427	3	0	65	4	0	60
+howling peak helm	279515	4	0	65	4	0	60
 huge brown sack	4499	1	0	35	1	0
 huge emerald	12364	2	0	60	7	0
 huge feather	254780	1	0	60	12	0
@@ -9462,6 +9668,7 @@ hunter's cord	263335	2	0	13	4	0
 hunter's insignia medal	15704	2	0	60	4	0
 hunter's muzzle loader	3040	2	0	19	2	0	14
 hunter's simple cloak	257943	2	0	8	4	0
+hunter's trophy	278980	4	0	72	4	0	60
 hunting ammo sack	3574	1	0	15	11	0
 hunting belt	4690	1	0	13	4	0	8
 hunting boots	2975	1	0	14	4	0	9
@@ -9479,6 +9686,7 @@ hunting rifle	8181	1	0	9	2	0	4
 hunting satchel	270017	2	0	20	1	0
 hunting spear	20083	3	0	52	2	0
 hunting tunic	2973	2	0	17	4	0	12
+huntmaster's gauntlets	278277	4	0	70	4	0	60
 huntress' kite shield	257135	0	0	1	4	0
 huntsman malkhor's bones	19070	1	0	1	12	0
 huntsman malkhor's skull	19069	1	0	1	12	0
@@ -9581,6 +9789,7 @@ idol of health	22399	4	0	78	4	0	60
 idol of life	20879	3	0	61	12	0
 idol of longevity	23004	4	0	83	4	0	60
 idol of night	20875	3	0	61	12	0
+idol of primal attraction	278969	4	0	70	4	0	60
 idol of rebirth	20878	3	0	61	12	0
 idol of rejuvenation	22398	3	0	62	4	0	57
 idol of shifting tides	263411	2	0	16	4	0
@@ -9592,6 +9801,7 @@ idol of the moon	23197	3	0	65	4	0	60
 idol of the sage	20877	3	0	61	12	0
 idol of the sun	20874	3	0	61	12	0
 idol of the ursine twins	279251	4	0	65	4	0	60
+idol of the wild court	278460	4	0	70	4	0	60
 idol of war	20882	3	0	61	12	0
 igleggings	286752	2	0	14	4	0	9
 ignition key	5050	1	0	1	13	0
@@ -9878,6 +10088,7 @@ invader's scourgestone	12841	1	0	1	12	0
 invading marine's shield	284322	2	0	11	4	0	6
 inventor's focal sword	17719	3	0	53	2	0	48
 inventor's league ring	15467	2	0	31	4	0
+inverted stopwatch	278975	4	0	70	4	0	60
 invisibility liquor	1257	1	0	1	12	0
 invisibility potion	9172	1	0	47	0	0	37
 invisible dagger	280304	4	0	1	2	0
@@ -9947,6 +10158,7 @@ ironhide helmet	15645	2	0	55	4	0	50
 ironhide legguards	15646	2	0	55	4	0	50
 ironhide pauldrons	15647	2	0	53	4	0	48
 ironhide shield	15648	2	0	56	4	0	51
+ironoak breastplate	278207	4	0	65	4	0	60
 ironpatch blade	12976	3	0	20	2	0	15
 ironplate buckler	3160	2	0	15	4	0
 ironshod bludgeon	9408	3	0	42	2	0	37
@@ -10173,20 +10385,39 @@ justicar's pauldrons	250580	3	0	47	4	0	42
 justicar's sabatons	250565	3	0	52	4	0	47
 justicar's waistguard	250575	3	0	55	4	0	50
 justicar's wristguards	250585	3	0	50	4	0	45
+justice breastplate	280928	4	0	72	4	0	60
+justice chestguard	280941	4	0	72	4	0	60
+justice crown	280930	4	0	70	4	0	60
 justice epaulets	273914	4	0	60	4	0	60
+justice epaulets	280935	4	0	70	4	0	60
 justice gauntlets	273909	4	0	60	4	0	60
+justice gauntlets	280925	4	0	70	4	0	60
 justice gloves	273913	4	0	60	4	0	60
+justice gloves	280931	4	0	70	4	0	60
+justice greathelm	280937	4	0	70	4	0	60
 justice greaves	273911	4	0	60	4	0	60
+justice greaves	280926	4	0	70	4	0	60
 justice handguards	273917	4	0	60	4	0	60
+justice handguards	280938	4	0	70	4	0	60
+justice headpiece	280936	4	0	70	4	0	60
 justice leggings	273908	4	0	60	4	0	60
+justice leggings	280927	4	0	72	4	0	60
 justice legguards	273916	4	0	60	4	0	60
+justice legguards	280940	4	0	72	4	0	60
 justice legplates	273912	4	0	60	4	0	60
+justice legplates	280933	4	0	72	4	0	60
 justice pauldrons	273918	4	0	60	4	0	60
+justice pauldrons	280942	4	0	70	4	0	60
 justice sabatons	273919	4	0	60	4	0	60
+justice sabatons	280939	4	0	70	4	0	60
 justice spaulders	273910	4	0	60	4	0	60
+justice spaulders	280929	4	0	70	4	0	60
 justice treads	273915	4	0	60	4	0	60
+justice treads	280932	4	0	70	4	0	60
+justice tunic	280934	4	0	72	4	0	60
 jutebraid gloves	10654	2	0	30	4	0
 kadrak's flag	10622	1	0	1	12	0
+kaldorei resistance leggings	278511	4	0	65	4	0	60
 kaldorei spider kabob	5472	1	0	10	0	0
 kaleidoscope chain	13084	3	0	35	4	0	30
 kalimdor's revenge	21679	4	254	81	2	0	60
@@ -10234,6 +10465,7 @@ ketharas' note	272925	1	0	1	12	0
 key to salem's chest	17242	1	0	1	13	0
 key to searing gorge	5396	1	0	1	13	0
 key to the city	12382	2	0	1	13	0
+key to the kingdom	228166	4	0	70	2	0	60
 keystone fragment	281350	2	0	1	13	0
 keystone fragment	284092	3	0	1	15	0
 keystone fragment	284093	4	0	1	15	0
@@ -10265,6 +10497,7 @@ khoo's point	13058	3	0	44	2	0	39
 kilgar's head	265837	1	0	1	12	0
 killmaim	13016	3	0	26	2	0	21
 kilt of elements	16668	3	0	61	4	0	56
+kilt of eternal devotion	278967	4	0	70	4	0	60
 kilt of the atal'ai prophet	10807	3	0	55	4	0	50
 kilt of the five thunders	22100	3	0	66	4	0
 kilt of the five thunders	227005	3	0	66	4	0
@@ -10275,8 +10508,10 @@ kim'jael's wizzlegoober	10718	1	0	1	12	0
 kimbra boots	6191	2	0	24	4	0
 kindlegem girdle	270230	3	0	18	4	0	13
 kindling stave	11750	3	0	53	2	0	48
+kindred bands	278499	4	0	75	4	0	60
 king mosh's tooth	286613	3	0	62	2	0	57
 king terenas menethil's silver coin	286272	0	0	1	15	0
+king's covenant	278495	4	0	72	4	0	60
 king's square postbox key	13306	1	0	1	13	0
 kingsblood	3356	1	0	24	7	0
 kingsfall	22802	4	254	89	2	0	60
@@ -10680,6 +10915,7 @@ lasher root	18224	0	0	1	15	0
 lashwater salve	286069	1	0	1	12	0
 last month's mutton	19292	1	0	34	2	0	29
 last scrawlings of edward heartweaver	251520	1	0	5	12	0	15
+last seer's handwraps	278508	4	0	65	4	0	60
 last week's ration	277518	1	0	1	2	0
 last year's mutton	19293	1	0	55	2	0	50
 latched belt	2690	1	0	5	4	0
@@ -10726,6 +10962,7 @@ leatherworking sign	270882	2	0	1	15	0
 lecraft rabbit pelt	19482	1	0	1	12	0
 leech pants	6910	3	0	29	4	0	24
 left piece of lord valthalak's amulet	21984	1	0	1	12	0
+left tusk of umbrinoth	278990	4	0	72	4	0	60
 left-handed blades	15909	1	0	35	2	0	30
 left-handed brass knuckles	15906	1	0	15	2	0	10
 left-handed claw	15907	1	0	25	2	0	20
@@ -10738,17 +10975,22 @@ legal documents	11942	0	0	1	15	0
 legashi firewater	235472	1	0	1	12	0
 legashi firewater recipe	235645	1	0	1	12	0
 legends of the gurubashi, volume 3	3899	0	0	1	15	0
+leggings of ancient council	278443	4	0	70	4	0	60
 leggings of apocalypse	23071	4	254	83	4	0	60
-leggings of arcana	12756	4	254	62	4	0
+leggings of arcana	12756	4	0	62	4	0
 leggings of arcane supremacy	18545	4	254	69	4	0	60
+leggings of borrowed flesh	278436	4	0	68	4	0	60
 leggings of conviction	273924	4	0	60	4	0	60
+leggings of conviction	280915	4	0	72	4	0	60
 leggings of curation	280025	3	0	63	4	0	58
 leggings of destruction	18524	3	0	63	4	0	58
 leggings of elemental fury	23665	4	254	85	4	0	60
 leggings of faith	22513	4	0	88	4	0	60
+leggings of forgotten duty	278248	4	0	65	4	0	60
 leggings of freedom and sorrow	270115	3	0	55	4	0
 leggings of frenzied magic	22271	3	0	57	4	0	52
 leggings of immersion	21698	4	254	73	4	0	60
+leggings of overwhelming power	279495	4	0	75	4	0	60
 leggings of polarity	23070	4	254	85	4	0	60
 leggings of revelation	239587	4	0	98	4	0	60
 leggings of the black blizzard	21461	4	254	72	4	0	60
@@ -10760,16 +11002,22 @@ leggings of the grand crusader	23668	4	254	85	4	0	60
 leggings of the people's militia	12295	2	0	15	4	0
 leggings of the plague hunter	22690	3	0	66	4	0
 leggings of the ursa	21316	2	0	55	4	0
+leggings of the white summit	278319	4	0	68	4	0	60
 leggings of thero-shan	7949	2	0	36	4	0
 leggings of torment	22342	3	0	63	4	0	58
 leggings of transcendence	16922	4	254	76	4	0	60
+legguards of bitter cold	278611	4	0	65	4	0	60
 legguards of glory	273948	4	0	60	4	0	60
+legguards of glory	280907	4	0	72	4	0	60
 legguards of heroism	226868	3	0	66	4	0
 legguards of the chromatic defier	12903	4	0	62	4	0
 legguards of the fallen crusader	19402	4	254	75	4	0	60
+legguards of the last stand	278267	4	0	68	4	0	60
 legguards of the vault	9396	3	0	39	4	0	34
+legion commander mantle	278922	4	0	72	4	0	60
 legionite bar	251290	2	0	60	7	0
 legionite glaive	250619	3	0	63	2	0	58
+legionmaster's handgrips	278988	4	0	72	4	0	60
 legionnaire's band	19510	3	0	63	4	0	58
 legionnaire's band	19511	3	0	53	4	0	48
 legionnaire's band	19512	3	0	43	4	0	38
@@ -10852,13 +11100,17 @@ legionnaire's sword	19552	3	0	43	2	0	38
 legionnaire's sword	19553	3	0	33	2	0	28
 legionnaire's sword	20430	3	0	23	2	0	18
 legionnaire's sword	212586	3	0	30	2	0	25
+legionstriders	278266	4	0	68	4	0	60
 legplates of blazing light	21667	4	0	76	4	0	60
 legplates of carnage	23068	4	254	83	4	0	60
 legplates of glory	273944	4	0	60	4	0	60
+legplates of glory	280901	4	0	72	4	0	60
 legplates of heroism	22000	3	0	66	4	0
 legplates of heroism	226859	3	0	66	4	0
 legplates of might	16867	4	254	66	4	0	60
 legplates of might	288893	4	0	30	4	0
+legplates of mourning	278474	4	0	70	4	0	60
+legplates of predatory instinct	278411	4	0	70	4	0	60
 legplates of reinforced crystal	280024	3	0	63	4	0	58
 legplates of ten storms	16946	4	254	76	4	0	60
 legplates of the chromatic defier	12945	4	0	62	4	0
@@ -10871,6 +11123,7 @@ legplates of vigilance	22328	3	0	63	4	0	58
 legplates of wrath	16962	4	254	76	4	0	60
 legs of heroism	226876	3	0	66	4	0
 legs of the five thunders	227036	3	0	66	4	0
+legwraps of gathering flame	278970	4	0	72	4	0	60
 lei of lilies	1315	4	0	51	4	0	46
 lei of the lifegiver	19312	4	0	60	4	0	55
 leopard's head	268559	1	0	7	12	0	7
@@ -10995,6 +11248,7 @@ libram of rapidity	18332	2	0	50	9	0	50
 libram of resilience	11736	2	0	50	9	0	50
 libram of rumination	11732	2	0	50	9	0	50
 libram of tenacity	11734	2	0	50	9	0	50
+libram of the wild sky	278278	4	0	70	4	0	60
 libram of truth	22400	3	0	57	4	0	52
 libram of voracity	11737	2	0	50	9	0	50
 libram: blessing of might vii	21289	3	0	60	9	0	60
@@ -11204,6 +11458,7 @@ loch croc hide vest	6197	2	0	24	4	0	19
 loch frenzy delight	6316	1	0	15	0	0	5
 loch walkers	270019	2	0	24	4	0
 locked gift	5046	1	0	30	0	0
+locket of forbidden love	279498	4	0	75	4	0	60
 lodestone	279960	1	0	4	0	0
 lodestone hoop	11999	2	0	46	4	0	41
 lodestone necklace	12031	2	0	44	4	0	39
@@ -11269,11 +11524,13 @@ longjaw mud snapper	4592	1	0	15	0	0	5
 longshore murloc gill	254548	1	0	1	12	0
 longsword	923	1	0	26	2	0	21
 longwalker malah's report	286104	1	0	1	12	0
+longwatch handguards	278205	4	0	65	4	0	60
 lookie's spyglass	273298	3	0	23	4	0	18
 lookout's spyglass	18960	1	0	1	12	0
 loom	279959	1	0	60	0	0
 loomguard armbraces	13969	3	0	61	4	0	56
 looming gavel	13048	3	0	31	2	0	26
+loop of lingering echoes	278433	4	0	68	4	0	60
 loop of sacrifice	281673	2	0	28	4	0
 loose chain belt	2635	0	0	8	4	0	3
 loose chain boots	2642	0	0	9	4	0	4
@@ -11337,10 +11594,12 @@ lovely black dress	22279	1	0	1	4	0
 lovely blue dress	22278	1	0	1	4	0
 lovely purple dress	22280	1	0	1	4	0
 lovely red dress	22276	1	0	1	4	0
+lover's guile	278965	4	0	70	4	0	60
 lovingly composed letter	22265	1	0	1	15	0
 lovingly crafted boomstick	4372	2	0	24	2	0	19
 lower map fragment	9252	1	0	1	12	0
 lowlands galestrider tenderloin	253597	1	0	1	12	0
+lucid slumber leggings	278448	4	0	72	4	0	60
 lucine longsword	3400	2	0	27	2	0
 lucius's lockbox	7869	1	0	16	15	0
 lucky charm	5373	1	0	1	15	0
@@ -11538,9 +11797,16 @@ mana-siphoning wand	247238	1	0	1	12	0
 mana-warped chain shirt	273035	3	0	32	4	0	27
 manacle cuffs	11962	3	0	55	4	0
 manaflare boots	273907	4	0	60	4	0	60
+manaflare boots	280452	4	0	70	4	0	60
+manaflare crown	280455	4	0	70	4	0	60
 manaflare gloves	273905	4	0	60	4	0	60
+manaflare gloves	280451	4	0	70	4	0	60
 manaflare mantle	273906	4	0	60	4	0	60
+manaflare mantle	280454	4	0	70	4	0	60
 manaflare pants	273904	4	0	60	4	0	60
+manaflare pants	280453	4	0	72	4	0	60
+manaflare robes	280450	4	0	72	4	0	60
+manaflow bracers	278928	4	0	68	4	0	60
 manascale treads	273042	3	0	33	4	0	28
 manastorm leggings	18872	4	254	63	4	0	58
 manaweave robe	7509	2	0	20	4	0
@@ -11551,10 +11817,13 @@ manslayer	10570	3	0	39	2	0	34
 manslayer of the qiraji	21492	4	254	66	2	0	60
 mantis boots	3764	2	0	40	4	0
 mantle of conviction	273922	4	0	60	4	0	60
+mantle of conviction	280923	4	0	70	4	0	60
+mantle of desire	278968	4	0	70	4	0	60
 mantle of doan	7712	2	0	39	4	0	34
 mantle of honor	3560	2	0	35	4	0
 mantle of lady falther'ess	23178	3	254	41	4	0	36
 mantle of lost hope	22234	3	0	53	4	0	48
+mantle of malignant ascension	279482	4	0	72	4	0	60
 mantle of maz'nadir	21468	3	254	74	4	0	60
 mantle of phrenic power	21686	4	254	76	4	0	60
 mantle of prophecy	16816	4	254	66	4	0	60
@@ -11567,6 +11836,7 @@ mantle of the desert's fury	21684	4	254	76	4	0	60
 mantle of the fire festival	23324	1	0	1	4	0
 mantle of the five thunders	227011	3	0	65	4	0
 mantle of the grand crusader	285872	1	0	1	12	0
+mantle of the greatstag	278212	4	0	65	4	0	60
 mantle of the horusath	21453	4	254	72	4	0	60
 mantle of the oracle	21350	4	0	78	4	0	60
 mantle of the scarlet crusade	22405	3	0	61	4	0	56
@@ -11741,6 +12011,8 @@ martyr's armor	263401	2	0	11	4	0
 martyr's chain	3416	3	0	28	4	0	23
 martyr's legplates	250600	4	0	61	4	0	56
 mary's looking glass	1946	1	0	1	12	0
+mask of festering madness	278237	4	0	65	4	0	60
+mask of the dreadmother	278936	4	0	68	4	0	60
 mask of the unforgiven	13404	3	0	57	4	0	52
 mask of thero-shan	7953	2	0	42	4	0
 mason's copper coin	286316	0	0	1	15	0
@@ -11806,6 +12078,7 @@ mathystral amulet fragment	279276	1	0	1	0	0
 matriarch quiver	274926	2	0	40	11	0	35
 matriarch's mantle	281538	2	0	59	4	0
 matriarch's prowlers	286616	2	0	52	4	0	47
+matron's call	278551	4	0	70	2	0	60
 mature black dragon sinew	18705	4	0	71	12	0	60
 mature blue dragon sinew	18704	4	0	71	12	0	60
 mature fel moss	281023	1	0	1	12	0
@@ -12033,6 +12306,7 @@ mirage mirror	278744	2	0	40	12	0	35
 mirah's song	15806	3	0	61	2	0
 mire lord fungus	6081	1	0	1	12	0
 mirefin head	5847	1	0	1	12	0
+mirewoven mitts	278413	4	0	65	4	0	60
 mirkweed pods	278201	1	0	1	12	0	20
 mirror lake water sample	7206	1	0	1	12	0
 mirror of rath'mael	271213	3	0	24	4	0	19
@@ -12060,6 +12334,7 @@ mistscape sash	4736	2	0	42	4	0	37
 mistscape stave	7611	2	0	46	4	0	41
 mistscape wizard hat	6429	2	0	44	4	0	39
 mistspray kilt	4976	2	0	41	4	0
+miststalker leggings	278414	4	0	65	4	0	60
 mistvale giblets	3919	1	0	1	12	0
 mistwalker boots	10629	3	0	50	4	0	45
 misty reed mahi mahi	16970	1	0	1	12	0
@@ -12126,6 +12401,7 @@ monk's staff	866	2	0	42	2	0	37
 monkey ring	6748	2	0	32	4	0
 monogrammed sash	3985	2	0	40	4	0	35
 monogrammed silver hair clip	278051	1	0	1	12	0
+monolith sabatons	278439	4	0	68	4	0	60
 monolithic bow	9426	3	0	41	2	0	36
 monster omelet	12218	1	0	45	0	0	35
 monster weapon	271993	0	0	1	2	0
@@ -12136,6 +12412,7 @@ monstrous glaive	18502	3	0	62	2	0	57
 monstrous war axe	1640	2	0	42	2	0	37
 mood ring	7338	1	0	10	4	0
 moon cleaver	15236	2	0	52	2	0	47
+moon guard warhelm	278524	4	0	65	4	0	60
 moon harvest pumpkin	4602	1	0	45	0	0	35
 moon robes of elune	16604	2	0	10	4	0
 moonbeam wand	5818	2	0	30	2	0
@@ -12152,23 +12429,30 @@ mooncloth reagent bag	254133	1	0	60	1	0
 mooncloth robe	18486	3	0	61	4	0	56
 mooncloth shoulders	14139	3	0	61	4	0	56
 mooncloth vest	14138	3	0	60	4	0	55
+mooncrusher handguards	278924	4	0	72	4	0	60
 moongazer's wand	284193	2	0	19	2	0	14
 moonglow	21721	1	0	1	0	0
 moonglow boots	252427	3	0	15	4	0	10
 moonglow vest	6709	2	0	18	4	0	13
 moonlit amice	11884	2	0	33	4	0
+moonmist mask	278929	4	0	68	4	0	60
 moonpetal lily	10641	1	0	1	12	0
+moonscribe trousers	278520	4	0	68	4	0	60
 moonshadow hood	22273	3	0	52	4	0
 moonshadow stave	22458	3	0	52	2	0
 moonsight rifle	4383	2	0	29	2	0	24
 moonsilver blade	268484	2	0	31	2	0
+moonsplitter cord	278308	4	0	65	4	0	60
 moonstalker fang	5413	1	0	1	12	0
 moonsteel broadsword	3853	2	0	36	2	0	31
+moonstep slippers	278306	4	0	65	4	0	60
 moonstone wand	15204	2	0	18	2	0
 moontouched feather	12383	1	0	1	12	0
 moonveil moss	262802	1	0	1	12	0
+moonwake bands	278210	4	0	65	4	0	60
 moonwell remnants	279331	1	0	1	12	0
 moonwell water tube	14339	1	0	1	12	0
+moonwoven leggings	278203	4	0	65	4	0	60
 mor'ladim's skull	3514	1	0	1	12	0
 mor'zul's instructions	18818	1	0	1	12	0
 morbent's bane	7297	1	0	33	4	0
@@ -12179,6 +12463,7 @@ morning glory dew	287964	1	0	55	0	0
 morning glory dew	8766	1	0	55	0	0	45
 morning star	2532	1	0	46	2	0	41
 morrowgrain	11040	1	0	50	12	0
+mortal king legguards	278486	4	0	72	4	0	60
 mortar and pestle	15454	1	0	1	12	0
 moss agate	1206	2	0	25	7	0
 moss cinch	6911	3	0	30	4	0	25
@@ -12187,6 +12472,7 @@ moss-twined heart	5179	1	0	5	12	0	5
 mossflayer warlord's girdle	284158	2	0	60	4	0	55
 mossflayer witchdoctor's robe	284162	2	0	61	4	0	56
 mosshoof hide	238463	1	0	1	12	0
+mossmane groverunner	280603	4	0	60	15	0	60
 mossy tumor	5170	1	0	1	12	0
 mostly dry firewood	286339	1	0	1	12	0
 mote of corruption	285963	1	0	1	12	0
@@ -12476,10 +12762,12 @@ nightfall drape	12465	3	0	53	4	0	48
 nightfall gloves	12114	2	0	56	4	0
 nightfin soup	13931	1	0	45	0	0	35
 nightglow concoction	3451	2	0	18	4	0
+nighthunt signet	278547	4	0	70	4	0	60
 nightmare blade	20577	4	254	71	2	0	60
 nightmare engulfed object	20644	4	0	63	12	0	60
 nightmare shard	10649	1	0	1	12	0
 nightsaber fang	3409	1	0	1	12	0
+nightsaber leggings	279488	4	0	70	4	0	60
 nightscale girdle	10706	2	0	47	4	0
 nightscape boots	8197	2	0	47	4	0	42
 nightscape cloak	8195	2	0	46	4	0	41
@@ -12526,6 +12814,7 @@ nightslayer shoulder pads	16823	4	254	66	4	0	60
 nightslayer shoulder pads	288850	4	0	30	4	0
 nightstalker bow	6696	3	0	34	2	0	29
 nightwalker armor	2234	2	0	30	4	0	25
+nightwarden bindings	278977	4	0	72	4	0	60
 nightwind belt	4828	2	0	27	4	0	22
 nimar's tribal headdress	2622	2	0	39	4	0	34
 nimble buckler	18303	2	0	58	4	0	53
@@ -12574,6 +12863,7 @@ nord'el	279915	1	0	1	12	0
 nord'el	279924	1	0	1	12	0
 nordic longshank	9401	3	0	43	2	0	38
 nordrassil root cap	250773	1	0	1	12	0
+nordrassil's ward	279518	4	0	65	4	0	60
 nori's mug	10440	1	0	1	12	0
 northern shortsword	2078	2	0	18	2	0	13
 northridge crowbar	16308	1	0	1	13	0
@@ -12608,6 +12898,7 @@ nutritious slime sludge	278265	1	0	5	0	0
 oak mallet	3193	2	0	21	2	0	16
 oaken war staff	1831	0	0	28	2	0	23
 oakthrush staff	15397	2	0	14	2	0
+oath of elune	278538	4	0	65	4	0	60
 oathbound bracers	274599	3	0	39	4	0	34
 oathstone of ysera's dragonflight	10589	1	0	48	12	0	48
 oblivion orb	11870	2	0	54	4	0
@@ -12625,6 +12916,8 @@ obsidian mail tunic	22191	4	0	72	4	0	60
 obsidian pendant	12035	2	0	57	4	0	52
 obsidian power source	8053	1	0	1	12	0
 obsidian scaled leggings	21476	3	254	74	4	0	60
+occult poison i	226374	1	0	54	0	0	54
+occult poison ii	234444	1	0	60	0	0	60
 ocean's breeze	18399	3	0	63	4	0
 ochre skeletal warhorse	274799	4	0	60	15	0	60
 octoclaw chain boots	280017	3	0	63	4	0	58
@@ -12678,6 +12971,7 @@ olaf's all purpose shield	9404	3	0	42	4	0	37
 old blanchy's blanket	2165	1	0	10	4	0
 old blanchy's feed pouch	1537	1	0	1	1	0
 old blunderbuss	2508	1	0	2	2	0
+old gloomlurker eye	278419	4	0	65	4	0	60
 old greatsword	1513	0	0	14	2	0	9
 old guard retaliator	208222	3	0	57	2	0
 old key	287992	1	0	1	13	0	35
@@ -12695,6 +12989,7 @@ olvek's guide to tinctures, tonics, and toxins	273168	1	0	1	12	0
 omarion's handbook	22719	1	0	60	15	0	60
 ombassa's hide	281052	1	0	1	12	0
 omega orb	7749	3	0	40	4	0
+omenfur pelt	278962	4	0	65	4	0	60
 omnicast boots	11822	3	0	59	4	0	54
 omnuron's spear	268998	1	0	60	12	0
 omokk's girth restrainer	13959	3	0	60	4	0
@@ -12861,6 +13156,7 @@ outrunner's shield	15504	2	0	22	4	0	17
 outrunner's slippers	15498	2	0	20	4	0	15
 overdue package	11724	1	0	1	12	0
 overgrown cuffs	272186	3	0	43	4	0
+overgrowth leggings	279516	4	0	65	4	0	60
 overlinked chain armor	4007	0	0	45	4	0	40
 overlinked chain belt	4000	0	0	44	4	0	39
 overlinked chain boots	4001	0	0	46	4	0	41
@@ -12957,12 +13253,15 @@ panther cage key	12942	1	0	1	12	0
 panther hide sack	19914	3	0	55	1	0
 panther hunter leggings	4108	2	0	40	4	0
 pants of conviction	273920	4	0	60	4	0	60
+pants of conviction	280922	4	0	72	4	0	60
 pants of prophecy	16814	4	254	66	4	0	60
 pants of prophecy	288842	4	0	30	4	0
 pants of revelation	239577	4	0	98	4	0	60
 papal fez	9431	3	0	43	4	0	38
 parachute cloak	10518	2	0	45	4	0
 parachute-priest pager	274761	3	0	55	4	0	50
+paradox band	279499	4	0	75	4	0	60
+parallax	278671	4	0	70	2	0	60
 parcel of cards	22287	1	0	1	15	0
 parcel of mail	257808	1	0	60	12	0
 parcel of mail	257809	1	0	60	12	0
@@ -13015,6 +13314,7 @@ pathfinder pants	15344	2	0	31	4	0	26
 pathfinder shoulder pads	15345	2	0	31	4	0	26
 pathfinder vest	15346	2	0	32	4	0	27
 pathfinder's clearway	277288	2	0	23	2	0
+patient terror pauldrons	278425	4	0	65	4	0	60
 patrol orders	281629	1	0	1	12	0
 pattern: admiral's hat	10318	1	0	48	9	0
 pattern: argent boots	19216	1	0	58	9	0
@@ -13806,20 +14106,25 @@ pattern: woolen reagent bag	253668	2	0	10	9	0
 patterned bronze bracers	2868	2	0	25	4	0	20
 pauldron of order	275036	2	0	45	4	0
 pauldrons of conviction	273926	4	0	60	4	0	60
+pauldrons of conviction	280917	4	0	70	4	0	60
 pauldrons of elemental fury	23664	4	254	85	4	0	60
 pauldrons of elements	16669	3	0	60	4	0	55
 pauldrons of glory	273950	4	0	60	4	0	60
+pauldrons of glory	280909	4	0	70	4	0	60
 pauldrons of heroism	226867	3	0	65	4	0
 pauldrons of might	16868	4	254	66	4	0	60
 pauldrons of might	288894	4	0	30	4	0
 pauldrons of scaleslaying	281276	2	0	50	4	0
+pauldrons of shattered summits	278915	4	0	72	4	0	60
 pauldrons of the five thunders	22101	3	0	65	4	0
 pauldrons of the five thunders	227003	3	0	65	4	0
+pauldrons of the hollow god	278431	4	0	68	4	0	60
 pauldrons of the stone guardian	287042	3	0	61	4	0	56
 pauldrons of the unrelenting	21639	4	0	77	4	0	60
 pauldrons of transcendence	16924	4	254	76	4	0	60
 pauldrons of vindication	277236	3	0	45	4	0
 pauldrons of wrath	16961	4	254	76	4	0	60
+pauldrons of zin-azshari	278526	4	0	68	4	0	60
 paw of sin'dall	3879	1	0	1	12	0
 pawprint tracing	267223	1	0	1	12	0
 peace tea	249865	1	0	5	0	0
@@ -13926,7 +14231,10 @@ phantasmal cloak	18689	3	0	62	4	0	57
 phantasmal shiv	272181	2	0	43	2	0
 phantom armor	6642	3	0	27	4	0	22
 phantom blade	7961	3	0	49	2	0	44
+phantom commander cloak	278259	4	0	68	4	0	60
+phantomspeaker mask	278450	4	0	70	4	0	60
 phase blade	13182	3	0	57	2	0	52
+phasewalkers	278301	4	0	65	4	0	60
 phasing boots	18295	3	0	55	4	0	50
 phial of scrying	5251	1	0	1	12	0
 philanthropist's ring	281635	3	0	35	4	0
@@ -13977,6 +14285,7 @@ pip's skinner	12709	3	0	63	2	0	58
 pirate's eye patch	19986	3	0	52	4	0
 pirate's footlocker	9276	1	0	45	15	0
 pit fighter's shield	4507	2	0	42	4	0
+pit lord pauldrons	278613	4	0	72	4	0	60
 pitchblende	249426	2	0	60	7	0
 pitchfork	1485	0	0	25	2	0	20
 pitchfork of madness	19963	3	254	68	2	0	60
@@ -14545,21 +14854,21 @@ premier beasthide gloves	272709	3	0	60	4	0	55
 premier beasthide leggings	272731	3	0	60	4	0	55
 premier beasthide shroud	272733	3	0	60	4	0	55
 premier beasthide tunic	272730	3	0	60	4	0	55
-premier centurion's chain sabatons	272534	4	0	65	4	0	60
-premier centurion's dragonhide boots	272519	4	0	65	4	0	60
-premier centurion's felweave boots	272554	4	0	65	4	0	60
-premier centurion's kodohide boots	273418	4	0	65	4	0	60
-premier centurion's lamellar boots	274251	4	0	65	4	0	60
-premier centurion's linked boots	272538	4	0	65	4	0	60
-premier centurion's magus boots	272504	4	0	65	4	0	60
-premier centurion's mail boots	273336	4	0	65	4	0	60
-premier centurion's mortarplate boots	272510	4	0	65	4	0	60
-premier centurion's ringmail boots	273344	4	0	65	4	0	60
-premier centurion's satin boots	272570	4	0	65	4	0	60
-premier centurion's scaled boots	274237	4	0	65	4	0	60
-premier centurion's shadowhide treads	272523	4	0	65	4	0	60
-premier centurion's silken boots	273429	4	0	65	4	0	60
-premier centurion's wyrmhide boots	273410	4	0	65	4	0	60
+premier centurion's chain sabatons	272534	4	0	68	4	0	60
+premier centurion's dragonhide boots	272519	4	0	68	4	0	60
+premier centurion's felweave boots	272554	4	0	68	4	0	60
+premier centurion's kodohide boots	273418	4	0	68	4	0	60
+premier centurion's lamellar boots	274251	4	0	68	4	0	60
+premier centurion's linked boots	272538	4	0	68	4	0	60
+premier centurion's magus boots	272504	4	0	68	4	0	60
+premier centurion's mail boots	273336	4	0	68	4	0	60
+premier centurion's mortarplate boots	272510	4	0	68	4	0	60
+premier centurion's ringmail boots	273344	4	0	68	4	0	60
+premier centurion's satin boots	272570	4	0	68	4	0	60
+premier centurion's scaled boots	274237	4	0	68	4	0	60
+premier centurion's shadowhide treads	272523	4	0	68	4	0	60
+premier centurion's silken boots	273429	4	0	68	4	0	60
+premier centurion's wyrmhide boots	273410	4	0	68	4	0	60
 premier chain boots	272496	3	0	60	4	0	55
 premier chain bracers	272483	3	0	60	4	0	55
 premier chain breastplate	272490	3	0	60	4	0	55
@@ -14576,21 +14885,21 @@ premier chainmail hauberk	272734	3	0	60	4	0	55
 premier chainmail helmet	272737	3	0	60	4	0	55
 premier chainmail leggings	272735	3	0	60	4	0	55
 premier chainmail pauldrons	272736	3	0	60	4	0	55
-premier champion's chain gloves	272536	4	0	65	4	0	60
-premier champion's dragonhide gloves	272520	4	0	65	4	0	60
-premier champion's felweave gloves	272556	4	0	65	4	0	60
-premier champion's kodohide gloves	273419	4	0	65	4	0	60
-premier champion's lamellar gloves	274250	4	0	65	4	0	60
-premier champion's linked gauntlets	272539	4	0	65	4	0	60
-premier champion's magus handguards	272505	4	0	65	4	0	60
-premier champion's mail gauntlets	273337	4	0	65	4	0	60
-premier champion's mortarplate gauntlets	272513	4	0	65	4	0	60
-premier champion's ringmail gauntlets	273345	4	0	65	4	0	60
-premier champion's satin gloves	272572	4	0	65	4	0	60
-premier champion's scaled gloves	274236	4	0	65	4	0	60
-premier champion's shadowhide mitts	272525	4	0	65	4	0	60
-premier champion's silken gloves	273431	4	0	65	4	0	60
-premier champion's wyrmhide gloves	273411	4	0	65	4	0	60
+premier champion's chain gloves	272536	4	0	68	4	0	60
+premier champion's dragonhide gloves	272520	4	0	68	4	0	60
+premier champion's felweave gloves	272556	4	0	68	4	0	60
+premier champion's kodohide gloves	273419	4	0	68	4	0	60
+premier champion's lamellar gloves	274250	4	0	68	4	0	60
+premier champion's linked gauntlets	272539	4	0	68	4	0	60
+premier champion's magus handguards	272505	4	0	68	4	0	60
+premier champion's mail gauntlets	273337	4	0	68	4	0	60
+premier champion's mortarplate gauntlets	272513	4	0	68	4	0	60
+premier champion's ringmail gauntlets	273345	4	0	68	4	0	60
+premier champion's satin gloves	272572	4	0	68	4	0	60
+premier champion's scaled gloves	274236	4	0	68	4	0	60
+premier champion's shadowhide mitts	272525	4	0	68	4	0	60
+premier champion's silken gloves	273431	4	0	68	4	0	60
+premier champion's wyrmhide gloves	273411	4	0	68	4	0	60
 premier chevalier armsplints	272721	3	0	60	4	0	55
 premier chevalier breastplate	272742	3	0	60	4	0	55
 premier chevalier cinch	272720	3	0	60	4	0	55
@@ -14623,14 +14932,14 @@ premier dreamhide headguard	273374	3	0	60	4	0	55
 premier dreamhide leggings	273373	3	0	60	4	0	55
 premier dreamhide shoulders	273375	3	0	60	4	0	55
 premier dreamhide tunic	273380	3	0	60	4	0	55
-premier emboldened belt seal	275244	4	0	65	4	0	60
-premier emboldened chest seal	275238	4	0	65	4	0	60
-premier emboldened feet seal	275243	4	0	65	4	0	60
-premier emboldened hands seal	275239	4	0	65	4	0	60
-premier emboldened head seal	275241	4	0	65	4	0	60
-premier emboldened legs seal	275242	4	0	65	4	0	60
-premier emboldened shoulder seal	275229	4	0	65	4	0	60
-premier emboldened wrist seal	275240	4	0	65	4	0	60
+premier emboldened belt seal	275244	4	0	68	4	0	60
+premier emboldened chest seal	275238	4	0	68	4	0	60
+premier emboldened feet seal	275243	4	0	68	4	0	60
+premier emboldened hands seal	275239	4	0	68	4	0	60
+premier emboldened head seal	275241	4	0	68	4	0	60
+premier emboldened legs seal	275242	4	0	68	4	0	60
+premier emboldened shoulder seal	275229	4	0	68	4	0	60
+premier emboldened wrist seal	275240	4	0	68	4	0	60
 premier felweave belt	272550	3	0	60	4	0	55
 premier felweave boots	272552	3	0	60	4	0	55
 premier felweave bracers	272551	3	0	60	4	0	55
@@ -14639,36 +14948,36 @@ premier felweave gloves	272553	3	0	60	4	0	55
 premier felweave legguards	272630	3	0	60	4	0	55
 premier felweave robe	272548	3	0	60	4	0	55
 premier felweave shoulders	272549	3	0	60	4	0	55
-premier field marshal's beasthide breastplate	272761	4	0	65	4	0	60
-premier field marshal's beasthide helmet	272760	4	0	65	4	0	60
-premier field marshal's chainmail breastplate	272775	4	0	65	4	0	60
-premier field marshal's chainmail helm	272774	4	0	65	4	0	60
-premier field marshal's chevalier chestplate	272782	4	0	65	4	0	60
-premier field marshal's chevalier faceguard	272783	4	0	65	4	0	60
-premier field marshal's dreadweave coronal	272802	4	0	65	4	0	60
-premier field marshal's dreadweave robe	272805	4	0	65	4	0	60
-premier field marshal's dreamhide breastplate	273403	4	0	65	4	0	60
-premier field marshal's dreamhide helmet	273402	4	0	65	4	0	60
-premier field marshal's flatmail armor	274187	4	0	65	4	0	60
-premier field marshal's flatmail helm	274188	4	0	65	4	0	60
-premier field marshal's leather chestpiece	272762	4	0	65	4	0	60
-premier field marshal's leather mask	272764	4	0	65	4	0	60
-premier field marshal's linkmail armor	274210	4	0	65	4	0	60
-premier field marshal's linkmail helm	274211	4	0	65	4	0	60
-premier field marshal's luminous chestplate	273331	4	0	65	4	0	60
-premier field marshal's luminous faceguard	273332	4	0	65	4	0	60
-premier field marshal's lunarhide breastplate	273395	4	0	65	4	0	60
-premier field marshal's lunarhide helmet	273394	4	0	65	4	0	60
-premier field marshal's mooncloth headdress	273421	4	0	65	4	0	60
-premier field marshal's mooncloth vestments	273424	4	0	65	4	0	60
-premier field marshal's plate armor	272786	4	0	65	4	0	60
-premier field marshal's plate helm	272787	4	0	65	4	0	60
-premier field marshal's scalemail armor	274202	4	0	65	4	0	60
-premier field marshal's scalemail helm	274203	4	0	65	4	0	60
-premier field marshal's silk coronet	272750	4	0	65	4	0	60
-premier field marshal's silk vestments	272752	4	0	65	4	0	60
-premier field marshal's voidcloth headdress	272818	4	0	65	4	0	60
-premier field marshal's voidcloth vestments	272821	4	0	65	4	0	60
+premier field marshal's beasthide breastplate	272761	4	0	70	4	0	60
+premier field marshal's beasthide helmet	272760	4	0	68	4	0	60
+premier field marshal's chainmail breastplate	272775	4	0	70	4	0	60
+premier field marshal's chainmail helm	272774	4	0	68	4	0	60
+premier field marshal's chevalier chestplate	272782	4	0	70	4	0	60
+premier field marshal's chevalier faceguard	272783	4	0	68	4	0	60
+premier field marshal's dreadweave coronal	272802	4	0	68	4	0	60
+premier field marshal's dreadweave robe	272805	4	0	70	4	0	60
+premier field marshal's dreamhide breastplate	273403	4	0	70	4	0	60
+premier field marshal's dreamhide helmet	273402	4	0	68	4	0	60
+premier field marshal's flatmail armor	274187	4	0	70	4	0	60
+premier field marshal's flatmail helm	274188	4	0	68	4	0	60
+premier field marshal's leather chestpiece	272762	4	0	70	4	0	60
+premier field marshal's leather mask	272764	4	0	68	4	0	60
+premier field marshal's linkmail armor	274210	4	0	70	4	0	60
+premier field marshal's linkmail helm	274211	4	0	68	4	0	60
+premier field marshal's luminous chestplate	273331	4	0	70	4	0	60
+premier field marshal's luminous faceguard	273332	4	0	68	4	0	60
+premier field marshal's lunarhide breastplate	273395	4	0	70	4	0	60
+premier field marshal's lunarhide helmet	273394	4	0	68	4	0	60
+premier field marshal's mooncloth headdress	273421	4	0	68	4	0	60
+premier field marshal's mooncloth vestments	273424	4	0	70	4	0	60
+premier field marshal's plate armor	272786	4	0	70	4	0	60
+premier field marshal's plate helm	272787	4	0	68	4	0	60
+premier field marshal's scalemail armor	274202	4	0	70	4	0	60
+premier field marshal's scalemail helm	274203	4	0	68	4	0	60
+premier field marshal's silk coronet	272750	4	0	68	4	0	60
+premier field marshal's silk vestments	272752	4	0	70	4	0	60
+premier field marshal's voidcloth headdress	272818	4	0	68	4	0	60
+premier field marshal's voidcloth vestments	272821	4	0	70	4	0	60
 premier flatmail girdle	274214	3	0	60	4	0	55
 premier flatmail greaves	274192	3	0	60	4	0	55
 premier flatmail grips	274177	3	0	60	4	0	55
@@ -14677,125 +14986,125 @@ premier flatmail headguard	274196	3	0	60	4	0	55
 premier flatmail leggings	274180	3	0	60	4	0	55
 premier flatmail shoulders	274181	3	0	60	4	0	55
 premier flatmail wristguards	274182	3	0	60	4	0	55
-premier general's chain legguards	272532	4	0	65	4	0	60
-premier general's chain shoulders	272533	4	0	65	4	0	60
-premier general's dragonhide epaulets	272516	4	0	65	4	0	60
-premier general's dragonhide leggings	272517	4	0	65	4	0	60
-premier general's felweave mantle	272558	4	0	65	4	0	60
-premier general's felweave pants	272561	4	0	65	4	0	60
-premier general's kodohide epaulets	273415	4	0	65	4	0	60
-premier general's kodohide leggings	273416	4	0	65	4	0	60
-premier general's lamellar legplates	274254	4	0	65	4	0	60
-premier general's lamellar pauldrons	274255	4	0	65	4	0	60
-premier general's linked leggings	272544	4	0	65	4	0	60
-premier general's linked spaulders	272545	4	0	65	4	0	60
-premier general's magus amice	272501	4	0	65	4	0	60
-premier general's magus trousers	272499	4	0	65	4	0	60
-premier general's mail leggings	273342	4	0	65	4	0	60
-premier general's mail spaulders	273343	4	0	65	4	0	60
-premier general's mortarplate leggings	272508	4	0	65	4	0	60
-premier general's mortarplate shoulders	272509	4	0	65	4	0	60
-premier general's ringmail leggings	273350	4	0	65	4	0	60
-premier general's ringmail spaulders	273351	4	0	65	4	0	60
-premier general's satin leggings	272577	4	0	65	4	0	60
-premier general's satin mantle	272574	4	0	65	4	0	60
-premier general's scaled legplates	274240	4	0	65	4	0	60
-premier general's scaled pauldrons	274241	4	0	65	4	0	60
-premier general's shadowhide legguards	272529	4	0	65	4	0	60
-premier general's shadowhide spaulders	272527	4	0	65	4	0	60
-premier general's silken leggings	273436	4	0	65	4	0	60
-premier general's silken mantle	273433	4	0	65	4	0	60
-premier general's wyrmhide epaulets	273407	4	0	65	4	0	60
-premier general's wyrmhide leggings	273408	4	0	65	4	0	60
-premier grand marshal's aegis	272838	4	0	65	4	0	60
-premier grand marshal's barricade	278468	4	0	65	4	0	60
-premier grand marshal's battle hammer	272848	4	0	65	2	0	60
-premier grand marshal's bullseye	272841	4	0	65	2	0	60
-premier grand marshal's claymore	272851	4	0	65	2	0	60
-premier grand marshal's demolisher	272858	4	0	65	2	0	60
-premier grand marshal's dirk	272843	4	0	65	2	0	60
-premier grand marshal's glaive	272849	4	0	65	2	0	60
-premier grand marshal's hand cannon	272846	4	0	65	2	0	60
-premier grand marshal's handaxe	272839	4	0	65	2	0	60
-premier grand marshal's left hand blade	272845	4	0	65	2	0	60
-premier grand marshal's longsword	272693	4	0	65	2	0	60
-premier grand marshal's mageblade	272856	4	0	65	2	0	60
-premier grand marshal's punisher	272847	4	0	65	2	0	60
-premier grand marshal's repeater	272842	4	0	65	2	0	60
-premier grand marshal's right hand blade	272844	4	0	65	2	0	60
-premier grand marshal's stave	272850	4	0	65	2	0	60
-premier grand marshal's sunderer	272840	4	0	65	2	0	60
-premier grand marshal's swiftblade	272859	4	0	65	2	0	60
-premier grand marshal's tome of power	278158	4	0	65	4	0	60
-premier grand marshal's tome of restoration	278157	4	0	65	4	0	60
-premier grand marshal's warhammer	272857	4	0	65	2	0	60
-premier high warlord's barricade	278469	4	0	65	4	0	60
-premier high warlord's battle axe	272593	4	0	65	2	0	60
-premier high warlord's battle mace	272681	4	0	65	2	0	60
-premier high warlord's blade	272452	4	0	65	2	0	60
-premier high warlord's bludgeon	272600	4	0	65	2	0	60
-premier high warlord's cleaver	272592	4	0	65	2	0	60
-premier high warlord's crossbow	272595	4	0	65	2	0	60
-premier high warlord's destroyer	272682	4	0	65	2	0	60
-premier high warlord's greatsword	272604	4	0	65	2	0	60
-premier high warlord's left claw	272598	4	0	65	2	0	60
-premier high warlord's pig sticker	272602	4	0	65	2	0	60
-premier high warlord's pulverizer	272601	4	0	65	2	0	60
-premier high warlord's quickblade	272684	4	0	65	2	0	60
-premier high warlord's razor	272596	4	0	65	2	0	60
-premier high warlord's recurve	272594	4	0	65	2	0	60
-premier high warlord's right claw	272597	4	0	65	2	0	60
-premier high warlord's shield wall	272591	4	0	65	4	0	60
-premier high warlord's spellblade	272683	4	0	65	2	0	60
-premier high warlord's street sweeper	272599	4	0	65	2	0	60
-premier high warlord's tome of destruction	272685	4	0	65	4	0	60
-premier high warlord's tome of mending	272686	4	0	65	4	0	60
-premier high warlord's war staff	272603	4	0	65	2	0	60
-premier knight-captain's beasthide bracers	272754	4	0	65	4	0	60
-premier knight-captain's beasthide waistguard	272756	4	0	65	4	0	60
-premier knight-captain's chainmail bracers	272770	4	0	65	4	0	60
-premier knight-captain's chainmail girdle	272773	4	0	65	4	0	60
-premier knight-captain's chevalier armguards	272778	4	0	65	4	0	60
-premier knight-captain's chevalier belt	272779	4	0	65	4	0	60
-premier knight-captain's dreadweave cuffs	272806	4	0	65	4	0	60
-premier knight-captain's dreadweave sash	272809	4	0	65	4	0	60
-premier knight-captain's dreamhide bracers	273397	4	0	65	4	0	60
-premier knight-captain's dreamhide waistguard	273398	4	0	65	4	0	60
-premier knight-captain's flatmail bracers	274186	4	0	65	4	0	60
-premier knight-captain's flatmail waistband	274185	4	0	65	4	0	60
-premier knight-captain's leather armsplints	272769	4	0	65	4	0	60
-premier knight-captain's leather cinch	272767	4	0	65	4	0	60
-premier knight-captain's linkmail bracers	274209	4	0	65	4	0	60
-premier knight-captain's linkmail waistband	274208	4	0	65	4	0	60
-premier knight-captain's luminous armguards	273327	4	0	65	4	0	60
-premier knight-captain's luminous belt	273328	4	0	65	4	0	60
-premier knight-captain's lunarhide bracers	273389	4	0	65	4	0	60
-premier knight-captain's lunarhide waistguard	273390	4	0	65	4	0	60
-premier knight-captain's mooncloth bracers	273425	4	0	65	4	0	60
-premier knight-captain's mooncloth sash	273428	4	0	65	4	0	60
-premier knight-captain's plate bracers	272790	4	0	65	4	0	60
-premier knight-captain's plate girdle	272791	4	0	65	4	0	60
-premier knight-captain's scalemail bracers	274201	4	0	65	4	0	60
-premier knight-captain's scalemail waistband	274200	4	0	65	4	0	60
-premier knight-captain's silk bracers	272747	4	0	65	4	0	60
-premier knight-captain's silk sash	272748	4	0	65	4	0	60
-premier knight-captain's voidcloth bracers	272822	4	0	65	4	0	60
-premier knight-captain's voidcloth sash	272825	4	0	65	4	0	60
-premier knight-champion's beasthide boots	272768	4	0	65	4	0	60
-premier knight-champion's chainmail boots	272771	4	0	65	4	0	60
-premier knight-champion's chevalier boots	272781	4	0	65	4	0	60
-premier knight-champion's dreadweave boots	272807	4	0	65	4	0	60
-premier knight-champion's dreamhide boots	273404	4	0	65	4	0	60
-premier knight-champion's flatmail boots	274183	4	0	65	4	0	60
-premier knight-champion's leather footguards	272755	4	0	65	4	0	60
-premier knight-champion's linkmail boots	274206	4	0	65	4	0	60
-premier knight-champion's luminous boots	273330	4	0	65	4	0	60
-premier knight-champion's lunarhide boots	273396	4	0	65	4	0	60
-premier knight-champion's mooncloth sandals	273426	4	0	65	4	0	60
-premier knight-champion's plate boots	272792	4	0	65	4	0	60
-premier knight-champion's scalemail boots	274198	4	0	65	4	0	60
-premier knight-champion's silk footwraps	272746	4	0	65	4	0	60
-premier knight-champion's voidcloth sandals	272823	4	0	65	4	0	60
+premier general's chain legguards	272532	4	0	70	4	0	60
+premier general's chain shoulders	272533	4	0	68	4	0	60
+premier general's dragonhide epaulets	272516	4	0	68	4	0	60
+premier general's dragonhide leggings	272517	4	0	70	4	0	60
+premier general's felweave mantle	272558	4	0	68	4	0	60
+premier general's felweave pants	272561	4	0	70	4	0	60
+premier general's kodohide epaulets	273415	4	0	68	4	0	60
+premier general's kodohide leggings	273416	4	0	70	4	0	60
+premier general's lamellar legplates	274254	4	0	70	4	0	60
+premier general's lamellar pauldrons	274255	4	0	68	4	0	60
+premier general's linked leggings	272544	4	0	70	4	0	60
+premier general's linked spaulders	272545	4	0	68	4	0	60
+premier general's magus amice	272501	4	0	68	4	0	60
+premier general's magus trousers	272499	4	0	70	4	0	60
+premier general's mail leggings	273342	4	0	70	4	0	60
+premier general's mail spaulders	273343	4	0	68	4	0	60
+premier general's mortarplate leggings	272508	4	0	70	4	0	60
+premier general's mortarplate shoulders	272509	4	0	68	4	0	60
+premier general's ringmail leggings	273350	4	0	70	4	0	60
+premier general's ringmail spaulders	273351	4	0	68	4	0	60
+premier general's satin leggings	272577	4	0	70	4	0	60
+premier general's satin mantle	272574	4	0	68	4	0	60
+premier general's scaled legplates	274240	4	0	70	4	0	60
+premier general's scaled pauldrons	274241	4	0	68	4	0	60
+premier general's shadowhide legguards	272529	4	0	70	4	0	60
+premier general's shadowhide spaulders	272527	4	0	68	4	0	60
+premier general's silken leggings	273436	4	0	70	4	0	60
+premier general's silken mantle	273433	4	0	68	4	0	60
+premier general's wyrmhide epaulets	273407	4	0	68	4	0	60
+premier general's wyrmhide leggings	273408	4	0	70	4	0	60
+premier grand marshal's aegis	272838	4	0	68	4	0	60
+premier grand marshal's barricade	278468	4	0	68	4	0	60
+premier grand marshal's battle hammer	272848	4	0	68	2	0	60
+premier grand marshal's bullseye	272841	4	0	68	2	0	60
+premier grand marshal's claymore	272851	4	0	68	2	0	60
+premier grand marshal's demolisher	272858	4	0	68	2	0	60
+premier grand marshal's dirk	272843	4	0	68	2	0	60
+premier grand marshal's glaive	272849	4	0	68	2	0	60
+premier grand marshal's hand cannon	272846	4	0	68	2	0	60
+premier grand marshal's handaxe	272839	4	0	68	2	0	60
+premier grand marshal's left hand blade	272845	4	0	68	2	0	60
+premier grand marshal's longsword	272693	4	0	68	2	0	60
+premier grand marshal's mageblade	272856	4	0	68	2	0	60
+premier grand marshal's punisher	272847	4	0	68	2	0	60
+premier grand marshal's repeater	272842	4	0	68	2	0	60
+premier grand marshal's right hand blade	272844	4	0	68	2	0	60
+premier grand marshal's stave	272850	4	0	68	2	0	60
+premier grand marshal's sunderer	272840	4	0	68	2	0	60
+premier grand marshal's swiftblade	272859	4	0	68	2	0	60
+premier grand marshal's tome of power	278158	4	0	68	4	0	60
+premier grand marshal's tome of restoration	278157	4	0	68	4	0	60
+premier grand marshal's warhammer	272857	4	0	68	2	0	60
+premier high warlord's barricade	278469	4	0	68	4	0	60
+premier high warlord's battle axe	272593	4	0	68	2	0	60
+premier high warlord's battle mace	272681	4	0	68	2	0	60
+premier high warlord's blade	272452	4	0	68	2	0	60
+premier high warlord's bludgeon	272600	4	0	68	2	0	60
+premier high warlord's cleaver	272592	4	0	68	2	0	60
+premier high warlord's crossbow	272595	4	0	68	2	0	60
+premier high warlord's destroyer	272682	4	0	68	2	0	60
+premier high warlord's greatsword	272604	4	0	68	2	0	60
+premier high warlord's left claw	272598	4	0	68	2	0	60
+premier high warlord's pig sticker	272602	4	0	68	2	0	60
+premier high warlord's pulverizer	272601	4	0	68	2	0	60
+premier high warlord's quickblade	272684	4	0	68	2	0	60
+premier high warlord's razor	272596	4	0	68	2	0	60
+premier high warlord's recurve	272594	4	0	68	2	0	60
+premier high warlord's right claw	272597	4	0	68	2	0	60
+premier high warlord's shield wall	272591	4	0	68	4	0	60
+premier high warlord's spellblade	272683	4	0	68	2	0	60
+premier high warlord's street sweeper	272599	4	0	68	2	0	60
+premier high warlord's tome of destruction	272685	4	0	68	4	0	60
+premier high warlord's tome of mending	272686	4	0	68	4	0	60
+premier high warlord's war staff	272603	4	0	68	2	0	60
+premier knight-captain's beasthide bracers	272754	4	0	68	4	0	60
+premier knight-captain's beasthide waistguard	272756	4	0	68	4	0	60
+premier knight-captain's chainmail bracers	272770	4	0	68	4	0	60
+premier knight-captain's chainmail girdle	272773	4	0	68	4	0	60
+premier knight-captain's chevalier armguards	272778	4	0	68	4	0	60
+premier knight-captain's chevalier belt	272779	4	0	68	4	0	60
+premier knight-captain's dreadweave cuffs	272806	4	0	68	4	0	60
+premier knight-captain's dreadweave sash	272809	4	0	68	4	0	60
+premier knight-captain's dreamhide bracers	273397	4	0	68	4	0	60
+premier knight-captain's dreamhide waistguard	273398	4	0	68	4	0	60
+premier knight-captain's flatmail bracers	274186	4	0	68	4	0	60
+premier knight-captain's flatmail waistband	274185	4	0	68	4	0	60
+premier knight-captain's leather armsplints	272769	4	0	68	4	0	60
+premier knight-captain's leather cinch	272767	4	0	68	4	0	60
+premier knight-captain's linkmail bracers	274209	4	0	68	4	0	60
+premier knight-captain's linkmail waistband	274208	4	0	68	4	0	60
+premier knight-captain's luminous armguards	273327	4	0	68	4	0	60
+premier knight-captain's luminous belt	273328	4	0	68	4	0	60
+premier knight-captain's lunarhide bracers	273389	4	0	68	4	0	60
+premier knight-captain's lunarhide waistguard	273390	4	0	68	4	0	60
+premier knight-captain's mooncloth bracers	273425	4	0	68	4	0	60
+premier knight-captain's mooncloth sash	273428	4	0	68	4	0	60
+premier knight-captain's plate bracers	272790	4	0	68	4	0	60
+premier knight-captain's plate girdle	272791	4	0	68	4	0	60
+premier knight-captain's scalemail bracers	274201	4	0	68	4	0	60
+premier knight-captain's scalemail waistband	274200	4	0	68	4	0	60
+premier knight-captain's silk bracers	272747	4	0	68	4	0	60
+premier knight-captain's silk sash	272748	4	0	68	4	0	60
+premier knight-captain's voidcloth bracers	272822	4	0	68	4	0	60
+premier knight-captain's voidcloth sash	272825	4	0	68	4	0	60
+premier knight-champion's beasthide boots	272768	4	0	68	4	0	60
+premier knight-champion's chainmail boots	272771	4	0	68	4	0	60
+premier knight-champion's chevalier boots	272781	4	0	68	4	0	60
+premier knight-champion's dreadweave boots	272807	4	0	68	4	0	60
+premier knight-champion's dreamhide boots	273404	4	0	68	4	0	60
+premier knight-champion's flatmail boots	274183	4	0	68	4	0	60
+premier knight-champion's leather footguards	272755	4	0	68	4	0	60
+premier knight-champion's linkmail boots	274206	4	0	68	4	0	60
+premier knight-champion's luminous boots	273330	4	0	68	4	0	60
+premier knight-champion's lunarhide boots	273396	4	0	68	4	0	60
+premier knight-champion's mooncloth sandals	273426	4	0	68	4	0	60
+premier knight-champion's plate boots	272792	4	0	68	4	0	60
+premier knight-champion's scalemail boots	274198	4	0	68	4	0	60
+premier knight-champion's silk footwraps	272746	4	0	68	4	0	60
+premier knight-champion's voidcloth sandals	272823	4	0	68	4	0	60
 premier kodohide armguards	272461	3	0	60	4	0	55
 premier kodohide chestpiece	272626	3	0	60	4	0	55
 premier kodohide gauntlets	272464	3	0	60	4	0	55
@@ -14820,51 +15129,51 @@ premier leather gauntlets	272708	3	0	60	4	0	55
 premier leather legguards	272728	3	0	60	4	0	55
 premier leather spaulders	272729	3	0	60	4	0	55
 premier leather veil	272727	3	0	60	4	0	55
-premier legionnaire's chain girdle	272537	4	0	65	4	0	60
-premier legionnaire's chain wristguards	272535	4	0	65	4	0	60
-premier legionnaire's dragonhide belt	272521	4	0	65	4	0	60
-premier legionnaire's dragonhide bracers	272518	4	0	65	4	0	60
-premier legionnaire's felweave belt	272557	4	0	65	4	0	60
-premier legionnaire's felweave bracers	272555	4	0	65	4	0	60
-premier legionnaire's kodohide belt	273420	4	0	65	4	0	60
-premier legionnaire's kodohide bracers	273417	4	0	65	4	0	60
-premier legionnaire's lamellar armguards	274248	4	0	65	4	0	60
-premier legionnaire's lamellar belt	274249	4	0	65	4	0	60
-premier legionnaire's linked bracers	272541	4	0	65	4	0	60
-premier legionnaire's linked waistband	272540	4	0	65	4	0	60
-premier legionnaire's magus cuffs	272503	4	0	65	4	0	60
-premier legionnaire's magus sash	272502	4	0	65	4	0	60
-premier legionnaire's mail bracers	273339	4	0	65	4	0	60
-premier legionnaire's mail waistband	273338	4	0	65	4	0	60
-premier legionnaire's mortarplate armguards	272511	4	0	65	4	0	60
-premier legionnaire's mortarplate girdle	272512	4	0	65	4	0	60
-premier legionnaire's ringmail bracers	273347	4	0	65	4	0	60
-premier legionnaire's ringmail waistband	273346	4	0	65	4	0	60
-premier legionnaire's satin bracers	272571	4	0	65	4	0	60
-premier legionnaire's satin cinch	272573	4	0	65	4	0	60
-premier legionnaire's scaled armguards	274234	4	0	65	4	0	60
-premier legionnaire's scaled belt	274235	4	0	65	4	0	60
-premier legionnaire's shadowhide armsplints	272524	4	0	65	4	0	60
-premier legionnaire's shadowhide girdle	272522	4	0	65	4	0	60
-premier legionnaire's silken bracers	273430	4	0	65	4	0	60
-premier legionnaire's silken cinch	273432	4	0	65	4	0	60
-premier legionnaire's wyrmhide belt	273412	4	0	65	4	0	60
-premier legionnaire's wyrmhide bracers	273409	4	0	65	4	0	60
-premier lieutenant commander's beasthide gauntlets	272757	4	0	65	4	0	60
-premier lieutenant commander's chainmail grips	272772	4	0	65	4	0	60
-premier lieutenant commander's chevalier gloves	272780	4	0	65	4	0	60
-premier lieutenant commander's dreadweave gloves	272808	4	0	65	4	0	60
-premier lieutenant commander's dreamhide gauntlets	273399	4	0	65	4	0	60
-premier lieutenant commander's flatmail gauntlets	274184	4	0	65	4	0	60
-premier lieutenant commander's leather handgrips	272763	4	0	65	4	0	60
-premier lieutenant commander's linkmail gauntlets	274207	4	0	65	4	0	60
-premier lieutenant commander's luminous gloves	273329	4	0	65	4	0	60
-premier lieutenant commander's lunarhide gauntlets	273391	4	0	65	4	0	60
-premier lieutenant commander's mooncloth gloves	273427	4	0	65	4	0	60
-premier lieutenant commander's plate gauntlets	272793	4	0	65	4	0	60
-premier lieutenant commander's scalemail gauntlets	274199	4	0	65	4	0	60
-premier lieutenant commander's silk gloves	272749	4	0	65	4	0	60
-premier lieutenant commander's voidcloth gloves	272824	4	0	65	4	0	60
+premier legionnaire's chain girdle	272537	4	0	68	4	0	60
+premier legionnaire's chain wristguards	272535	4	0	68	4	0	60
+premier legionnaire's dragonhide belt	272521	4	0	68	4	0	60
+premier legionnaire's dragonhide bracers	272518	4	0	68	4	0	60
+premier legionnaire's felweave belt	272557	4	0	68	4	0	60
+premier legionnaire's felweave bracers	272555	4	0	68	4	0	60
+premier legionnaire's kodohide belt	273420	4	0	68	4	0	60
+premier legionnaire's kodohide bracers	273417	4	0	68	4	0	60
+premier legionnaire's lamellar armguards	274248	4	0	68	4	0	60
+premier legionnaire's lamellar belt	274249	4	0	68	4	0	60
+premier legionnaire's linked bracers	272541	4	0	68	4	0	60
+premier legionnaire's linked waistband	272540	4	0	68	4	0	60
+premier legionnaire's magus cuffs	272503	4	0	68	4	0	60
+premier legionnaire's magus sash	272502	4	0	68	4	0	60
+premier legionnaire's mail bracers	273339	4	0	68	4	0	60
+premier legionnaire's mail waistband	273338	4	0	68	4	0	60
+premier legionnaire's mortarplate armguards	272511	4	0	68	4	0	60
+premier legionnaire's mortarplate girdle	272512	4	0	68	4	0	60
+premier legionnaire's ringmail bracers	273347	4	0	68	4	0	60
+premier legionnaire's ringmail waistband	273346	4	0	68	4	0	60
+premier legionnaire's satin bracers	272571	4	0	68	4	0	60
+premier legionnaire's satin cinch	272573	4	0	68	4	0	60
+premier legionnaire's scaled armguards	274234	4	0	68	4	0	60
+premier legionnaire's scaled belt	274235	4	0	68	4	0	60
+premier legionnaire's shadowhide armsplints	272524	4	0	68	4	0	60
+premier legionnaire's shadowhide girdle	272522	4	0	68	4	0	60
+premier legionnaire's silken bracers	273430	4	0	68	4	0	60
+premier legionnaire's silken cinch	273432	4	0	68	4	0	60
+premier legionnaire's wyrmhide belt	273412	4	0	68	4	0	60
+premier legionnaire's wyrmhide bracers	273409	4	0	68	4	0	60
+premier lieutenant commander's beasthide gauntlets	272757	4	0	68	4	0	60
+premier lieutenant commander's chainmail grips	272772	4	0	68	4	0	60
+premier lieutenant commander's chevalier gloves	272780	4	0	68	4	0	60
+premier lieutenant commander's dreadweave gloves	272808	4	0	68	4	0	60
+premier lieutenant commander's dreamhide gauntlets	273399	4	0	68	4	0	60
+premier lieutenant commander's flatmail gauntlets	274184	4	0	68	4	0	60
+premier lieutenant commander's leather handgrips	272763	4	0	68	4	0	60
+premier lieutenant commander's linkmail gauntlets	274207	4	0	68	4	0	60
+premier lieutenant commander's luminous gloves	273329	4	0	68	4	0	60
+premier lieutenant commander's lunarhide gauntlets	273391	4	0	68	4	0	60
+premier lieutenant commander's mooncloth gloves	273427	4	0	68	4	0	60
+premier lieutenant commander's plate gauntlets	272793	4	0	68	4	0	60
+premier lieutenant commander's scalemail gauntlets	274199	4	0	68	4	0	60
+premier lieutenant commander's silk gloves	272749	4	0	68	4	0	60
+premier lieutenant commander's voidcloth gloves	272824	4	0	68	4	0	60
 premier linked girdle	273352	3	0	60	4	0	55
 premier linked greaves	272609	3	0	60	4	0	55
 premier linked grips	272485	3	0	60	4	0	55
@@ -14913,36 +15222,36 @@ premier mail pauldrons	272648	3	0	60	4	0	55
 premier mail vices	272617	3	0	60	4	0	55
 premier mail walkers	272484	3	0	60	4	0	55
 premier mail wristguards	273353	3	0	60	4	0	55
-premier marshal's beasthide legguards	272759	4	0	65	4	0	60
-premier marshal's beasthide spaulders	272758	4	0	65	4	0	60
-premier marshal's chainmail legguards	272776	4	0	65	4	0	60
-premier marshal's chainmail spaulders	272777	4	0	65	4	0	60
-premier marshal's chevalier legplates	272784	4	0	65	4	0	60
-premier marshal's chevalier pauldrons	272785	4	0	65	4	0	60
-premier marshal's dreadweave leggings	272803	4	0	65	4	0	60
-premier marshal's dreadweave shoulders	272804	4	0	65	4	0	60
-premier marshal's dreamhide legguards	273401	4	0	65	4	0	60
-premier marshal's dreamhide spaulders	273400	4	0	65	4	0	60
-premier marshal's flatmail leggings	274189	4	0	65	4	0	60
-premier marshal's flatmail spaulders	274190	4	0	65	4	0	60
-premier marshal's leather epaulets	272766	4	0	65	4	0	60
-premier marshal's leather leggings	272765	4	0	65	4	0	60
-premier marshal's linkmail leggings	274212	4	0	65	4	0	60
-premier marshal's linkmail spaulders	274213	4	0	65	4	0	60
-premier marshal's luminous legplates	273333	4	0	65	4	0	60
-premier marshal's luminous pauldrons	273334	4	0	65	4	0	60
-premier marshal's lunarhide legguards	273393	4	0	65	4	0	60
-premier marshal's lunarhide spaulders	273392	4	0	65	4	0	60
-premier marshal's mooncloth mantle	273423	4	0	65	4	0	60
-premier marshal's mooncloth pants	273422	4	0	65	4	0	60
-premier marshal's plate legguards	272788	4	0	65	4	0	60
-premier marshal's plate shoulderguards	272789	4	0	65	4	0	60
-premier marshal's scalemail leggings	274204	4	0	65	4	0	60
-premier marshal's scalemail spaulders	274205	4	0	65	4	0	60
-premier marshal's silk leggings	272751	4	0	65	4	0	60
-premier marshal's silk spaulders	272753	4	0	65	4	0	60
-premier marshal's voidcloth mantle	272820	4	0	65	4	0	60
-premier marshal's voidcloth pants	272819	4	0	65	4	0	60
+premier marshal's beasthide legguards	272759	4	0	70	4	0	60
+premier marshal's beasthide spaulders	272758	4	0	68	4	0	60
+premier marshal's chainmail legguards	272776	4	0	70	4	0	60
+premier marshal's chainmail spaulders	272777	4	0	68	4	0	60
+premier marshal's chevalier legplates	272784	4	0	70	4	0	60
+premier marshal's chevalier pauldrons	272785	4	0	68	4	0	60
+premier marshal's dreadweave leggings	272803	4	0	70	4	0	60
+premier marshal's dreadweave shoulders	272804	4	0	68	4	0	60
+premier marshal's dreamhide legguards	273401	4	0	70	4	0	60
+premier marshal's dreamhide spaulders	273400	4	0	68	4	0	60
+premier marshal's flatmail leggings	274189	4	0	70	4	0	60
+premier marshal's flatmail spaulders	274190	4	0	68	4	0	60
+premier marshal's leather epaulets	272766	4	0	68	4	0	60
+premier marshal's leather leggings	272765	4	0	70	4	0	60
+premier marshal's linkmail leggings	274212	4	0	70	4	0	60
+premier marshal's linkmail spaulders	274213	4	0	68	4	0	60
+premier marshal's luminous legplates	273333	4	0	70	4	0	60
+premier marshal's luminous pauldrons	273334	4	0	68	4	0	60
+premier marshal's lunarhide legguards	273393	4	0	70	4	0	60
+premier marshal's lunarhide spaulders	273392	4	0	68	4	0	60
+premier marshal's mooncloth mantle	273423	4	0	68	4	0	60
+premier marshal's mooncloth pants	273422	4	0	70	4	0	60
+premier marshal's plate legguards	272788	4	0	70	4	0	60
+premier marshal's plate shoulderguards	272789	4	0	68	4	0	60
+premier marshal's scalemail leggings	274204	4	0	70	4	0	60
+premier marshal's scalemail spaulders	274205	4	0	68	4	0	60
+premier marshal's silk leggings	272751	4	0	70	4	0	60
+premier marshal's silk spaulders	272753	4	0	68	4	0	60
+premier marshal's voidcloth mantle	272820	4	0	68	4	0	60
+premier marshal's voidcloth pants	272819	4	0	70	4	0	60
 premier master sergeant's insignia	274969	3	0	60	4	0	55
 premier mooncloth boots	273443	3	0	60	4	0	55
 premier mooncloth cord	273449	3	0	60	4	0	55
@@ -15037,36 +15346,36 @@ premier voidcloth diadem	272814	3	0	60	4	0	55
 premier voidcloth gloves	272812	3	0	60	4	0	55
 premier voidcloth leggings	272815	3	0	60	4	0	55
 premier voidcloth robes	272816	3	0	60	4	0	55
-premier warlord's chain chestpiece	272530	4	0	65	4	0	60
-premier warlord's chain helmet	272531	4	0	65	4	0	60
-premier warlord's dragonhide hauberk	272514	4	0	65	4	0	60
-premier warlord's dragonhide helmet	272515	4	0	65	4	0	60
-premier warlord's felweave hood	272559	4	0	65	4	0	60
-premier warlord's felweave robe	272560	4	0	65	4	0	60
-premier warlord's kodohide hauberk	273413	4	0	65	4	0	60
-premier warlord's kodohide helmet	273414	4	0	65	4	0	60
-premier warlord's lamellar chestplate	274252	4	0	65	4	0	60
-premier warlord's lamellar faceguard	274253	4	0	65	4	0	60
-premier warlord's linked armor	272542	4	0	65	4	0	60
-premier warlord's linked helm	272543	4	0	65	4	0	60
-premier warlord's magus cowl	272498	4	0	65	4	0	60
-premier warlord's magus raiment	272500	4	0	65	4	0	60
-premier warlord's mail armor	273340	4	0	65	4	0	60
-premier warlord's mail helm	273341	4	0	65	4	0	60
-premier warlord's mortarplate armor	272506	4	0	65	4	0	60
-premier warlord's mortarplate headpiece	272507	4	0	65	4	0	60
-premier warlord's ringmail armor	273348	4	0	65	4	0	60
-premier warlord's ringmail helm	273349	4	0	65	4	0	60
-premier warlord's satin cowl	272575	4	0	65	4	0	60
-premier warlord's satin robes	272576	4	0	65	4	0	60
-premier warlord's scaled chestplate	274238	4	0	65	4	0	60
-premier warlord's scaled faceguard	274239	4	0	65	4	0	60
-premier warlord's shadowhide breastplate	272528	4	0	65	4	0	60
-premier warlord's shadowhide helm	272526	4	0	65	4	0	60
-premier warlord's silken cowl	273434	4	0	65	4	0	60
-premier warlord's silken robes	273435	4	0	65	4	0	60
-premier warlord's wyrmhide hauberk	273405	4	0	65	4	0	60
-premier warlord's wyrmhide helmet	273406	4	0	65	4	0	60
+premier warlord's chain chestpiece	272530	4	0	70	4	0	60
+premier warlord's chain helmet	272531	4	0	68	4	0	60
+premier warlord's dragonhide hauberk	272514	4	0	70	4	0	60
+premier warlord's dragonhide helmet	272515	4	0	68	4	0	60
+premier warlord's felweave hood	272559	4	0	68	4	0	60
+premier warlord's felweave robe	272560	4	0	70	4	0	60
+premier warlord's kodohide hauberk	273413	4	0	70	4	0	60
+premier warlord's kodohide helmet	273414	4	0	68	4	0	60
+premier warlord's lamellar chestplate	274252	4	0	70	4	0	60
+premier warlord's lamellar faceguard	274253	4	0	68	4	0	60
+premier warlord's linked armor	272542	4	0	70	4	0	60
+premier warlord's linked helm	272543	4	0	68	4	0	60
+premier warlord's magus cowl	272498	4	0	68	4	0	60
+premier warlord's magus raiment	272500	4	0	70	4	0	60
+premier warlord's mail armor	273340	4	0	70	4	0	60
+premier warlord's mail helm	273341	4	0	68	4	0	60
+premier warlord's mortarplate armor	272506	4	0	70	4	0	60
+premier warlord's mortarplate headpiece	272507	4	0	68	4	0	60
+premier warlord's ringmail armor	273348	4	0	70	4	0	60
+premier warlord's ringmail helm	273349	4	0	68	4	0	60
+premier warlord's satin cowl	272575	4	0	68	4	0	60
+premier warlord's satin robes	272576	4	0	70	4	0	60
+premier warlord's scaled chestplate	274238	4	0	70	4	0	60
+premier warlord's scaled faceguard	274239	4	0	68	4	0	60
+premier warlord's shadowhide breastplate	272528	4	0	70	4	0	60
+premier warlord's shadowhide helm	272526	4	0	68	4	0	60
+premier warlord's silken cowl	273434	4	0	68	4	0	60
+premier warlord's silken robes	273435	4	0	70	4	0	60
+premier warlord's wyrmhide hauberk	273405	4	0	70	4	0	60
+premier warlord's wyrmhide helmet	273406	4	0	68	4	0	60
 premier wyrmhide armguards	273381	3	0	60	4	0	55
 premier wyrmhide chestpiece	273384	3	0	60	4	0	55
 premier wyrmhide gauntlets	273382	3	0	60	4	0	55
@@ -15084,6 +15393,7 @@ preserved holly	21213	2	0	40	15	0	40
 preserved pheromone mixture	11570	1	0	1	12	0
 preserved threshadon meat	11569	1	0	1	12	0
 pressed felt robe	1997	2	0	34	4	0	29
+prestor's stride	278553	4	0	68	4	0	60
 prestor's talisman of connivery	19377	4	0	83	4	0	60
 prickly pear fruit	275718	1	0	1	12	0
 prickly pinecone	273304	1	0	1	12	0
@@ -15130,6 +15440,7 @@ primalist's linked legguards	19401	4	254	75	4	0	60
 primalist's linked waistguard	19393	4	254	77	4	0	60
 primalist's seal	19863	3	254	71	4	0	60
 primed musket	13825	0	0	57	2	0	52
+primeval beast girdle	278393	4	0	70	4	0	60
 primitive bow	12449	1	0	5	2	0
 primitive club	4924	1	0	5	2	0
 primitive fishing pole	276203	3	0	45	2	0	40
@@ -15144,6 +15455,7 @@ primitive rock tool	5367	0	0	1	15	0
 primitive walking stick	5778	1	0	5	2	0
 prince magni bronzebeard's silver coin	286275	0	0	1	15	0
 princess theradras' scepter	17766	3	0	54	2	0	49
+prism of duality	278304	4	0	65	4	0	60
 prismatic band	12017	2	0	65	4	0	60
 prismatic basilisk scale	4092	0	0	1	15	0
 prismatic pendant	12048	2	0	65	4	0	60
@@ -15166,7 +15478,7 @@ pristine fel-slime crystal	274414	1	0	1	12	0
 pristine gloves	253913	3	0	20	4	0	15
 pristine gown	253961	3	0	27	4	0	22
 pristine hide	249428	2	0	45	7	0
-pristine hide of the beast	12731	4	254	1	12	0
+pristine hide of the beast	12731	4	0	1	12	0
 pristine leather	249427	2	0	25	7	0
 pristine leggings	253987	3	0	30	4	0	25
 pristine leopard pelt	267414	1	0	1	12	0
@@ -15261,6 +15573,7 @@ puissant cape	18541	4	254	70	4	0	60
 puk's friendship bracelet	281271	2	0	10	4	0
 pulsating crystalline shard	4743	2	0	50	4	0
 pulsating hydra heart	5183	3	0	22	4	0	17
+pulsewalker boots	278919	4	0	65	4	0	60
 pulsing blue shard	3911	1	0	1	12	0
 pumpkin bag	20400	2	0	1	1	0
 punchy's punchers	275669	2	0	59	4	0
@@ -15284,6 +15597,7 @@ purification potion	13462	1	0	57	0	0	47
 purified gnarlybark staff	275648	2	0	59	2	0
 purified kor gem	272448	1	0	1	12	0
 purified kor gem	7083	1	0	1	12	0
+purified loop	278927	4	0	68	4	0	60
 purified moonwell water	12906	1	0	1	12	0
 purified ring	270081	3	0	44	4	0
 purple dinner suit	22282	1	0	1	4	0
@@ -15356,8 +15670,9 @@ queen guard's royal seal	284282	3	0	50	4	0	45
 quel'dorai channeling rod	18311	3	0	58	2	0	53
 quel'dorai guard	18342	3	254	59	4	0	54
 quel'dorai sash	18341	2	254	59	4	0	54
-quel'serrar	18348	4	0	65	2	0	60
+quel'serrar	18348	4	0	70	2	0	60
 quel'serrar	289302	4	0	40	2	0
+quel'shalla, the perfect darkness	276786	4	0	70	2	0	60
 quel'thalas registry	15847	1	0	1	12	0
 quick strike ring	18821	4	0	67	4	0	60
 quick strike ring	288927	4	0	30	4	0
@@ -15560,6 +15875,7 @@ raven hill tome	281046	1	0	1	12	0
 raven's claws	6628	2	0	24	4	0	19
 ravencrest's legacy	21520	4	0	76	2	0	60
 ravenholdt slicer	22378	3	0	65	2	0
+ravenlock's war horn	286014	4	0	65	4	0	60
 ravenwood bow	4474	2	0	34	2	0	29
 raw black truffle	4608	1	0	45	0	0	35
 raw brilliant smallfish	6291	1	0	5	7	0
@@ -15995,6 +16311,7 @@ regal star	7555	2	0	45	4	0	40
 regal wizard hat	7470	2	0	42	4	0	37
 regenerating belt of vek'nilash	21609	4	0	81	4	0	60
 regent's cloak	5969	2	0	24	4	0	19
+regent's veil	278550	4	0	68	4	0	60
 regurgitated seed pod	249900	1	0	1	15	0
 reinforced bow	3026	1	0	21	2	0	16
 reinforced buckler	3817	0	0	33	4	0	28
@@ -16057,7 +16374,7 @@ relic of the silent shadow	280680	1	0	1	12	0
 reliquary mantle	273028	3	0	33	4	0	28
 reliquary of purity	18539	1	0	1	12	0
 reliquary of purity	22201	1	0	1	12	0
-reliquary of tyr	286415	4	0	1	12	0
+reliquary of tyr	286415	3	0	1	12	0
 reloading assist armbands	270103	2	0	51	4	0
 remaining drops of purest water	7811	1	0	1	12	0
 remains of trey lightforge	13562	1	0	1	0	0
@@ -16231,8 +16548,10 @@ riding gloves	1304	2	0	20	4	0
 riding gryphon reins	21736	3	0	60	15	0	60
 riding turtle	23720	1	0	20	15	0	20
 rift bracers	5943	2	0	25	4	0	20
+riftbite	278665	4	0	70	2	0	60
 rig blueprints	9153	1	0	1	12	0
 right piece of lord valthalak's amulet	22046	1	0	1	12	0
+right tusk of umbrinoth	280573	4	0	72	4	0	60
 right-handed blades	15904	1	0	35	2	0	30
 right-handed brass knuckles	15905	1	0	15	2	0	10
 right-handed claw	15903	1	0	25	2	0	20
@@ -16259,7 +16578,7 @@ rime covered mantle	22983	4	254	83	4	0	60
 rime-encrusted boots	279268	4	0	65	4	0	60
 rin'ji's secret	8724	1	0	1	12	0
 ring of awareness	272409	3	0	65	4	0	60
-ring of binding	18813	4	254	73	4	0	60
+ring of binding	18813	4	0	68	4	0	60
 ring of blackrock	19397	4	0	75	4	0	60
 ring of calm	6790	2	0	32	4	0
 ring of critical testing	18968	4	0	60	4	0
@@ -16273,11 +16592,13 @@ ring of emperor vek'lor	21601	4	0	81	4	0	60
 ring of entropy	18543	4	0	66	4	0	60
 ring of eternal justice	21396	4	0	65	4	0	60
 ring of faith	23061	4	0	92	4	0	60
+ring of feral hunger	279512	4	0	65	4	0	60
 ring of forlorn spirits	2043	2	0	35	4	0
 ring of fortitude	10739	2	0	53	4	0
 ring of fury	21477	3	0	74	4	0	60
 ring of infinite wisdom	21411	4	0	65	4	0	60
 ring of iron will	1319	2	0	25	4	0
+ring of last light	278311	4	0	65	4	0	60
 ring of living stone	18400	2	0	57	4	0
 ring of nature's cycles	275740	3	0	61	4	0
 ring of power regulation	273030	3	0	33	4	0	28
@@ -16285,6 +16606,7 @@ ring of precision	1491	3	0	27	4	0	22
 ring of protection	15855	3	0	60	4	0
 ring of pure silver	1116	2	0	31	4	0
 ring of redemption	23066	4	0	92	4	0	60
+ring of root and star	278506	4	0	75	4	0	60
 ring of ruin	270053	2	0	35	4	0
 ring of saviors	1447	4	0	46	4	0	41
 ring of scorn	3235	2	0	20	4	0
@@ -16315,6 +16637,7 @@ ring of the shadow	1462	2	0	25	4	0	20
 ring of the underwood	2951	3	0	36	4	0	31
 ring of the unliving	20624	4	0	72	4	0	60
 ring of unspoken names	21417	4	0	65	4	0	60
+ring of violet diamonds	278921	4	0	65	4	0	60
 ring of zoram	5445	1	0	1	12	0
 ringed buckler	17188	1	0	19	4	0	14
 ringed helm	3392	2	0	31	4	0	26
@@ -16334,6 +16657,7 @@ ripscaled cuffs	285093	2	0	41	4	0	36
 riptear's cleaver	286742	2	0	13	2	0
 riptear's heart	286326	1	0	1	12	0
 riptear's spare arm	286743	2	0	13	2	0
+riptide pendant	278933	4	0	68	4	0	60
 riptide shoes	18307	3	0	58	4	0	53
 risen sentry's links	287002	3	0	40	4	0	35
 ritssyn's ring of chaos	21836	4	0	71	4	0	60
@@ -16352,6 +16676,7 @@ ritual shroud	14127	2	0	24	4	0	19
 ritual stein	15972	2	0	24	4	0	19
 ritual tunic	14133	2	0	24	4	0	19
 ritual-binder's gloves	274610	3	0	42	4	0	37
+ritualforged breastplate	280210	4	0	72	4	0	60
 ritualistic legguards	19899	3	254	68	4	0	60
 rituals of power	7274	1	0	1	12	0
 rivenspike	13286	3	0	58	2	0	53
@@ -16387,11 +16712,15 @@ robe of the magi	1716	3	0	40	4	0	35
 robe of the moccasin	6465	3	0	22	4	0	17
 robe of the void	14153	4	0	62	4	0	57
 robe of undead cleansing	23085	3	254	63	4	0	58
+robe of unseen whispers	278420	4	0	65	4	0	55
+robe of veiled stars	278299	4	0	65	4	0	60
 robe of volatile power	19145	4	254	66	4	0	60
 robe of winter night	14136	3	0	57	4	0	52
+robe of withered boughs	278236	4	0	65	4	0	60
 robes of antiquity	5812	2	0	25	4	0
 robes of arcana	5770	2	0	30	4	0	25
 robes of arugal	6324	3	0	28	4	0	23
+robes of conviction	280912	4	0	72	4	0	60
 robes of dark summons	280057	3	0	59	4	0	54
 robes of fiery devastation	279266	4	0	65	4	0	60
 robes of insight	940	4	0	47	4	0	42
@@ -16467,9 +16796,14 @@ rondel	2534	1	0	44	2	0	39
 roofing hammer	263314	2	0	10	2	0
 roogug's severed head	274152	3	0	30	4	0	25
 roon's kodo horn	14546	1	0	1	12	0
+roostkeeper's visage	278273	4	0	70	4	0	60
 root sample	5056	1	0	1	12	0
 root tea	249867	1	0	25	0	0	15
+rootbinder's boots	278456	4	0	70	4	0	60
+rootbound girdle	278240	4	0	65	4	0	60
+rootbreaker boots	278214	4	0	65	4	0	60
 roots within stone	234817	1	0	60	12	0
+rootsilk cuffs	279511	4	0	65	4	0	60
 rose colored goggles	10503	2	0	46	4	0
 rose mantle	5274	2	0	27	4	0
 rosecap	249424	2	0	45	7	0
@@ -16482,6 +16816,7 @@ rot-fused greaves	285101	2	0	45	4	0	40
 rotflesh mushroom	268664	1	0	1	12	0
 rotgrip mantle	17732	3	0	53	4	0	48
 rotheap innards	279537	1	0	1	15	0
+rothide handguards	278430	4	0	68	4	0	60
 rotmender's garb	286978	3	0	23	4	0	18
 rotmender's gloves	286979	3	0	22	4	0	17
 rotmender's leggings	271207	3	0	22	4	0	17
@@ -16602,6 +16937,7 @@ ruined pelt	4865	0	0	1	15	0
 ruined tome	15696	1	0	1	12	0
 rumbleshot's ammo	13850	1	0	1	12	0
 rumbling essence	212723	1	0	1	12	0
+rumination	278218	4	0	70	2	0	60
 rumpled kilt	274741	2	0	25	4	0	20
 rumsey rum	17048	1	0	1	0	0
 rumsey rum black label	21151	1	0	1	0	0
@@ -16733,6 +17069,7 @@ ryedol's lucky pick	4616	1	0	1	2	0
 ryson's beacon	17362	1	0	1	12	0
 ryson's beacon	17363	1	0	1	12	0
 sabatons of glory	273951	4	0	60	4	0	60
+sabatons of glory	280906	4	0	70	4	0	60
 sabatons of heroism	226871	4	0	60	4	0
 sabatons of might	16862	4	254	66	4	0	60
 sabatons of might	288888	4	0	30	4	0
@@ -16760,6 +17097,7 @@ sacred candle	17029	1	0	60	15	0
 sacred cloth leggings	18745	3	0	57	4	0	52
 sacred cord	19883	1	0	1	12	0
 sacred frostsaber meat	12733	1	0	1	12	0
+sacred glade talwar	278447	4	0	70	2	0	60
 sacred highborne writings	13313	1	0	1	12	0
 sacred mallet	9241	1	0	1	12	0
 sacred protector	16998	3	0	62	4	0
@@ -16888,7 +17226,7 @@ sanguine trousers	14379	2	0	29	4	0	24
 sapper's gloves	2274	2	0	17	4	0	12
 sapphire of aku'mai	16784	1	0	1	12	0
 sapphire of sky	3407	1	0	1	12	0
-sapphiron drape	17078	4	254	72	4	0	60
+sapphiron drape	17078	4	0	68	4	0	60
 sapphiron's left eye	23049	4	254	90	4	0	60
 sapphiron's right eye	23048	4	254	90	4	0	60
 sapphiron's scale boots	13070	3	0	58	4	0	53
@@ -16904,6 +17242,7 @@ sarltooth's talon	3638	1	0	1	12	0
 sartura's might	21666	4	254	76	4	0	60
 sash of mercy	14553	4	0	61	4	0	56
 sash of sorrow	263402	2	0	11	4	0
+sash of the broodmother	278548	4	0	68	4	0	60
 sash of the burning heart	11807	3	0	58	4	0	53
 sash of the five thunders	227010	3	0	65	4	0
 sash of the grand hunt	22207	3	0	60	4	0	55
@@ -16964,6 +17303,7 @@ sawtooth snapper claw	6168	1	0	1	12	0
 sawyer family ledger	276099	1	0	60	12	0
 sawyer family seal	276333	2	0	57	4	0
 sayaad charm	284231	3	0	63	4	0	58
+sayaadstep sandals	278556	4	0	70	4	0	60
 sayge's fortune #1	19229	1	0	1	15	0
 sayge's fortune #10	19245	1	0	1	15	0
 sayge's fortune #11	19246	1	0	1	15	0
@@ -17050,12 +17390,13 @@ scarlet hearthstone	284163	1	0	1	15	0
 scarlet hearthstone	284164	3	0	35	15	0
 scarlet initiate robes	3260	1	0	4	4	0
 scarlet insignia ring	2875	1	0	1	12	0
-scarlet judge's mace	284072	0	0	62	2	0	57
+scarlet judge's mace	284072	3	0	62	2	0	57
 scarlet keyring	281630	1	0	1	12	0
 scarlet kris	5267	3	0	63	2	0	58
 scarlet leggings	10330	3	0	44	4	0	39
 scarlet malice	276398	3	0	60	2	0	55
 scarlet wristguards	10333	3	0	36	4	0	31
+scarletfang vest	278935	4	0	68	4	0	60
 scavenged goods	11127	1	0	1	12	0
 scavenged magram armament	271800	3	0	42	2	0	35
 scavenger paw	3265	1	0	1	12	0
@@ -17509,6 +17850,7 @@ seasoned wolf kabob	1017	1	0	25	0	0	15
 seaspray bracers	15796	2	0	59	4	0
 seaweed	5569	0	0	20	15	0
 seawolf gloves	4509	2	0	40	4	0
+secare'alas, edge of shattering skies	278461	4	0	70	2	0	60
 second mosh'aru tablet	10661	1	0	1	12	0
 second relic fragment	12897	1	0	1	12	0
 second wind	11819	3	0	59	4	0	54
@@ -17523,9 +17865,11 @@ security delta data access card	9327	2	0	1	12	0
 sedge boots	18424	3	0	63	4	0
 sedgeweed britches	10655	1	0	5	4	0
 seed hybridizer	279947	1	0	60	0	0
+seed of eternity	278208	4	0	65	4	0	60
 seed of life	17760	1	0	1	12	0
 seed of renewal	219326	3	0	50	4	0
 seed of the ancients	248975	1	0	60	12	0
+seed of unreason	278271	4	0	65	4	0	60
 seed voucher	11103	1	0	1	12	0
 seedcloud buckler	6630	3	0	24	4	0	19
 seedtime hoop	9655	2	0	50	4	0
@@ -17720,6 +18064,7 @@ shabby spaulders	277220	2	0	45	4	0
 shackle key	19064	1	0	1	12	0
 shackle key	4103	1	0	1	13	0
 shackled girdle	5592	1	0	11	4	0
+shackles of lost sisters	278505	4	0	75	4	0	60
 shackles of the unscarred	21464	4	254	72	4	0	60
 shadecaster's leggings	274999	3	0	45	4	0	40
 shadefiend boots	11675	3	0	55	4	0	50
@@ -17791,6 +18136,7 @@ shadowskin gloves	18238	3	0	40	4	0	35
 shadowskin spaulders	15822	2	0	55	4	0
 shadowsong family signet	263418	1	0	1	12	0
 shadowsong family signet	263491	1	0	1	12	0
+shadowsong prowler	280579	4	0	60	15	0	60
 shadowsong's sorrow	21522	4	0	76	2	0	60
 shadowstalker scalp	6441	1	0	1	12	0
 shadowstrike	17074	4	0	63	2	0	58
@@ -17820,7 +18166,7 @@ shard of the defiler	17142	5	0	70	2	0	60
 shard of the fallen star	21891	4	0	75	4	0	60
 shard of the flame	17082	4	254	74	4	0	60
 shard of the green flame	18762	3	0	54	4	0
-shard of the scale	17064	4	254	71	4	0	60
+shard of the scale	17064	4	0	68	4	0	60
 shard of the splithooves	10659	2	0	57	4	0
 shard of water	7813	1	0	1	12	0
 shardtooth e'ko	12432	1	0	1	12	0
@@ -17850,7 +18196,9 @@ shattered necklace sapphire	7670	1	0	1	12	0
 shattered necklace topaz	7671	1	0	1	12	0
 shattered pauldron of rivendare	285873	1	0	1	12	0
 shattered sword of marduk	12957	1	0	1	12	0
+shattering star girdle	278303	4	0	65	4	0	60
 shaw's report	1353	1	0	1	12	0
+shawl of the seventh vision	279484	4	0	65	4	0	60
 shawn's super special swami hat	12904	2	0	61	4	0	61
 shay's bell	9189	1	0	1	12	0
 sheaf of cards	22299	1	0	1	15	0
@@ -17891,6 +18239,7 @@ shen'dorei skyseer's robe	271749	1	0	1	4	0
 shen'dorei skyseer's vest	271753	1	0	1	4	0
 shen'dorei tabard	280729	1	0	1	4	0
 shen'dorei windwell	280740	1	0	1	15	0
+shen'dorei wisp	282291	1	0	30	15	0
 shen'dralar relic	277559	3	0	60	4	0	55
 shepherd's girdle	3753	2	0	34	4	0
 shepherd's gloves	3754	2	0	33	4	0
@@ -17967,6 +18316,7 @@ shivsprocket's shiv	22379	3	0	65	2	0
 shizzle's drizzle blocker	11915	2	0	55	4	0
 shizzle's muzzle	11916	2	0	55	4	0
 shizzle's nozzle wiper	11917	2	0	55	4	0
+shockseed amulet	278546	4	0	70	4	0	60
 shoddy blunderbuss	2783	0	0	22	2	0	17
 shoni's disarming tool	9608	2	0	32	2	0
 short ash bow	3039	2	0	23	2	0	18
@@ -17984,8 +18334,10 @@ shoulderpads of faith	22515	4	0	86	4	0	60
 shoulderpads of revelation	239586	4	0	98	4	0	60
 shoulderplates of scaleslaying	281278	2	0	50	4	0
 shoulders of glory	273946	4	0	60	4	0	60
+shoulders of glory	280903	4	0	70	4	0	60
 shoulders of heroism	226875	3	0	65	4	0
 shoulders of scaleslaying	281277	2	0	50	4	0
+shoulders of the first priestess	279487	4	0	65	4	0	60
 shoulders of the five thunders	227035	3	0	65	4	0
 shovelphlange's mining axe	9378	3	0	40	2	0	35
 shrapnel blaster	4127	2	0	40	2	0
@@ -18008,10 +18360,12 @@ shredder operating manual - page 9	16653	1	0	1	12	0
 shredder operation instructions	281035	1	0	1	12	0
 shriekling matriarch's head	257107	1	0	1	12	0
 shriekling talons	254378	1	0	1	12	0
+shriekstep slippers	278463	4	0	70	4	0	60
 shrike bat fang	7679	1	0	1	12	0
 shrine bauble	15877	1	0	1	12	0
 shriveled heart	9243	2	0	45	4	0	40
 shroud of arcane mastery	22330	3	0	61	4	0	56
+shroud of bygone thrones	278514	4	0	65	4	0	60
 shroud of domination	22337	3	0	63	4	0	58
 shroud of dominion	23045	4	254	90	4	0	60
 shroud of infinite wisdom	21412	4	0	67	4	0	60
@@ -18019,6 +18373,7 @@ shroud of pure thought	19430	4	254	75	4	0	60
 shroud of the exile	15421	3	0	63	4	0
 shroud of the nathrezim	18720	3	0	63	4	0	58
 shroud of unspoken names	21418	4	0	67	4	0	60
+shroud of vitality	278317	4	0	68	4	0	60
 shrunken head	1532	1	0	1	12	0
 shucking gloves	15405	2	0	17	4	0
 si:7 disguise kit	269000	1	0	1	15	0
@@ -18048,6 +18403,7 @@ signet of beckoning: fire	20432	1	0	1	12	0
 signet of beckoning: stone	20435	1	0	1	12	0
 signet of beckoning: thunder	20433	1	0	1	12	0
 signet of beckoning: water	20436	1	0	1	12	0
+signet of darkhallow	278981	4	0	72	4	0	60
 signet of expertise	8703	2	0	45	12	0
 signet of the fallen defender	23018	4	0	83	4	0	60
 signet of the soulless rider	284102	3	0	62	4	0	57
@@ -18321,6 +18677,7 @@ skullcrusher mace	1608	2	0	47	2	0	42
 skullduggery belt	274042	3	0	34	4	0	29
 skullflame shield	1168	4	0	59	4	0	54
 skullforge reaver	13361	3	0	63	2	0	58
+skullforged pauldrons	278925	4	0	72	4	0	60
 skullplate bracers	9432	3	0	42	4	0	40
 skullsmoke pants	14577	3	0	61	4	0	56
 skullspell orb	10708	2	0	52	4	0
@@ -18332,6 +18689,7 @@ skullsplitter tusk	1524	1	0	1	12	0
 skullstone hammer	17003	2	0	61	2	0
 skullthumper	246164	2	0	13	2	0
 skum's bucket	273137	3	0	22	4	0	17
+sky-shorn bracers	278473	4	0	72	4	0	60
 skyborne tabard	280449	1	0	20	4	0
 skybreaker bulwark	263993	1	0	1	12	0
 skycaller	12984	3	0	21	2	0	16
@@ -18352,6 +18710,7 @@ skycaller's mail shoulders	252567	3	0	47	4	0	42
 skychain belt	257272	1	0	5	4	0
 skyfury gauntlets	20133	4	0	62	4	0
 skyfury helm	20134	4	0	62	4	0
+skyhowl spaulder	278959	4	0	65	4	0	60
 skylord plume	19025	1	0	1	12	0
 skypierce javelin	287070	3	0	45	2	0	40
 skyseeker's greatstaff	263937	2	0	15	2	0	10
@@ -18364,6 +18723,7 @@ skyshroud leggings	13170	3	0	60	4	0	55
 skysilk wristguards	257339	1	0	10	4	0
 skystriker bow	13020	3	0	39	2	0	34
 skywall souffle	263509	1	0	15	0	0	5
+skywarden pendant	278298	4	0	70	4	0	60
 skywatcher's vestments	257344	2	0	13	4	0
 slab of carrion worm meat	13853	1	0	1	12	0
 slaghammer	1976	3	0	29	2	0	24
@@ -18560,8 +18920,10 @@ sniper scope	10548	1	0	48	0	0	40
 snow boots	6173	1	0	5	4	0
 snowball	17202	1	0	5	15	0
 snowblind shoes	19131	4	254	69	4	0	60
+snowdrift bindings	278321	4	0	68	4	0	60
 snowman kit	21309	1	0	1	15	0
 snowmaster 9000	17716	1	0	38	0	0
+snowrunners	278656	4	0	65	4	0	60
 snowy robe	2114	1	0	8	4	0	3
 snowy wolf pup	269830	1	0	20	15	0
 snuff	3910	1	0	1	12	0
@@ -18625,7 +18987,9 @@ songbird blouse	13378	3	0	58	4	0	53
 songblade stabilizer	271768	2	0	33	4	0
 songflower seed	233200	3	0	55	15	0	50
 songstone of ironforge	12543	3	0	60	4	0
+songwood grasps	278941	4	0	70	4	0	60
 sonya darkhallow's gold coin	286300	0	0	1	15	0
+sonya's darkened glaive	269027	4	0	70	2	0	60
 soot encrusted footwear	22245	3	0	56	4	0	51
 sootfur's pelt	265738	1	0	1	12	0
 soothing spices	3713	1	0	30	7	0
@@ -18671,6 +19035,8 @@ sorcerer's waist	226938	3	0	65	4	0
 sorcerer's wrists	226937	3	0	65	4	0
 sorcerous dagger	18878	4	254	65	2	0	60
 sorcerous dagger	288910	4	0	30	2	0
+sorlandris, branch of a thousand shapes	278477	4	0	70	2	0	60
+sorrow's reflection	278667	4	0	70	2	0	60
 sorrow's shroud	284401	3	0	29	4	0	24
 sorrowsong gloves	263310	2	0	11	4	0
 soul ashes of the banished	22229	1	0	1	12	0
@@ -18761,12 +19127,14 @@ soulforge wristguards	226985	3	0	65	4	0
 soulforge wrists	226993	3	0	65	4	0
 soulkeeper	1607	3	0	54	2	0	49
 soulrender	20675	3	254	62	2	0	57
+soulrip staff	278229	4	0	70	2	0	60
 soulseeker	22799	4	254	89	2	0	60
 soulsplatter mace	271804	3	0	42	2	0	35
 soulstaff	249393	3	0	30	2	0	25
 soulstealer mantle	13374	3	0	60	4	0	55
 soulstone	16893	1	0	40	0	0
 soulstring	22811	4	254	83	2	0	60
+soulwake gauntlets	278438	4	0	68	4	0	60
 soulwoven drape	276072	3	0	61	4	0	56
 soulwoven epaulets	277212	2	0	45	4	0	40
 south seas shroud	279884	2	0	42	4	0
@@ -18806,8 +19174,10 @@ spaulders of a lost age	9430	3	0	45	4	0	40
 spaulders of containment	287022	3	0	52	4	0	47
 spaulders of heroism	22001	3	0	65	4	0
 spaulders of heroism	226858	3	0	65	4	0
+spaulders of lost paths	278421	4	0	65	4	0	60
 spaulders of the five thunders	227019	3	0	65	4	0
 spaulders of the grand crusader	23667	4	254	85	4	0	60
+spaulders of the king's hunt	278410	4	0	70	4	0	60
 spaulders of the unseen	13116	3	0	61	4	0	56
 spaulders of valor	16733	3	0	60	4	0	55
 spawn of grubthor	286604	2	0	60	15	0	50
@@ -18818,6 +19188,7 @@ speck of dream dust	5803	1	0	1	12	0
 speckled shell fragment	4556	0	0	1	15	0
 speckled tastyfish	19807	1	0	45	15	0
 specter's blade	18758	3	0	62	2	0	57
+specterskin bracers	278434	4	0	68	4	0	60
 spectral bear cub	277714	3	0	1	15	0
 spectral bear tabard	277717	3	0	1	4	0
 spectral comb	1453	1	0	1	12	0
@@ -18912,18 +19283,37 @@ spirit of silverpine log	4490	1	0	1	12	0
 spirit of the faerie dragon	9686	2	0	51	2	0
 spirit of zanza	20079	2	0	65	0	0	55
 spirit-buckle belt	281323	2	0	27	4	0
+spiritbound wristguards	278257	4	0	68	4	0	60
+spiritcaller armor	280955	4	0	72	4	0	60
 spiritcaller boots	276541	4	0	60	4	0	60
+spiritcaller boots	280959	4	0	70	4	0	60
+spiritcaller breastplate	280950	4	0	72	4	0	60
+spiritcaller crown	280957	4	0	70	4	0	60
+spiritcaller embrace	280961	4	0	72	4	0	60
 spiritcaller epaulets	273938	4	0	60	4	0	60
+spiritcaller epaulets	280944	4	0	70	4	0	60
 spiritcaller gauntlets	273937	4	0	60	4	0	60
+spiritcaller gauntlets	280949	4	0	70	4	0	60
 spiritcaller gloves	276539	4	0	60	4	0	60
+spiritcaller gloves	280958	4	0	70	4	0	60
 spiritcaller greaves	273939	4	0	60	4	0	60
+spiritcaller greaves	280945	4	0	70	4	0	60
 spiritcaller grips	273933	4	0	60	4	0	60
+spiritcaller grips	280952	4	0	70	4	0	60
+spiritcaller headdress	280963	4	0	70	4	0	60
+spiritcaller helmet	280951	4	0	70	4	0	60
 spiritcaller kilt	276538	4	0	60	4	0	60
+spiritcaller kilt	280960	4	0	72	4	0	60
 spiritcaller leggings	273932	4	0	60	4	0	60
+spiritcaller leggings	280954	4	0	72	4	0	60
 spiritcaller mantle	276540	4	0	60	4	0	60
+spiritcaller mantle	280962	4	0	70	4	0	60
 spiritcaller pants	273936	4	0	60	4	0	60
+spiritcaller pants	280947	4	0	72	4	0	60
 spiritcaller spaulders	273934	4	0	60	4	0	60
+spiritcaller spaulders	280956	4	0	70	4	0	60
 spiritcaller treads	273935	4	0	60	4	0	60
+spiritcaller treads	280953	4	0	70	4	0	60
 spiritchaser staff	1613	2	0	44	2	0	39
 spiritshroud leggings	12965	3	0	63	4	0	58
 spiritwraith drape	271097	3	0	18	4	0	13
@@ -18943,6 +19333,7 @@ splitting hatchet	15231	2	0	31	2	0	26
 spongy morel	4606	1	0	25	0	0	15
 spool of light chartreuse silk thread	8431	1	0	1	12	0
 spore-covered tunic	5341	2	0	15	4	0
+sporebloom bracers	278250	4	0	65	4	0	60
 sporid cape	6629	3	0	22	4	0	17
 spotted hyena pelt	11507	1	0	1	12	0
 spotted sunfish	1467	1	0	1	12	0
@@ -18955,10 +19346,12 @@ spring/summer afternoon	13847	1	0	25	15	0
 spring/summer evening	13848	1	0	25	15	0
 spring/summer morning	13846	1	0	25	15	0
 spring/summer night	13849	1	0	25	15	0
+springtide sash	279514	4	0	65	4	0	60
 sprinter's sword	18410	2	0	57	2	0
 sprite darter egg	11474	1	0	47	15	0
 spritecaster cape	11623	3	0	52	4	0	47
 spritekin cloak	16990	2	0	27	4	0
+spritewing mantle	278263	4	0	68	4	0	60
 sprouted frond	5205	1	0	15	0	0	5
 spry boots	18411	2	0	57	4	0
 spy's report	5917	1	0	1	12	0
@@ -19018,6 +19411,7 @@ stag lord's bauble	277973	1	0	1	12	0
 stag meat	5471	1	0	23	7	0
 staghide armguards	270021	2	0	26	4	0
 staghide drape	274035	2	0	57	4	0
+stagspeaker sash	279491	4	0	68	4	0	60
 stained ritual dagger	257332	1	0	10	2	0
 stalker claws	4801	1	0	1	12	0
 stalker's leather belt	252521	3	0	35	4	0	30
@@ -19044,12 +19438,18 @@ star of mystaria	12103	3	0	63	4	0	58
 star of xil'yeh	4646	1	0	1	12	0
 star ruby	7910	2	0	50	7	0
 star wood	11291	1	0	30	7	0
+starbreaker gauntlets	278496	4	0	75	4	0	60
 starbreeze village relic	22227	1	0	1	12	0
+starcaller cord	279489	4	0	68	4	0	60
 stardust band	12055	2	0	52	4	0	47
+starfall leggings	278309	4	0	65	4	0	60
 starfaller	13063	3	0	34	2	0	29
 starfire tiara	12604	3	0	60	4	0	55
 stargazer cloak	9660	2	0	43	4	0
+starlight throwing knives	278540	4	0	70	2	0	60
+starshaper vestments	278307	4	0	65	4	0	60
 starsight tunic	12988	3	0	22	4	0	17
+starsong circlet	278457	4	0	70	4	0	60
 staunch hammer	4569	2	0	14	2	0	9
 stave of equinex	9306	1	0	1	12	0
 steadfast bracelets	15590	2	0	37	4	0	32
@@ -19108,7 +19508,9 @@ sticky spider webbing	5602	0	0	1	15	0
 stiff recurve bow	2785	0	0	28	2	0	23
 stiletto	2494	1	0	8	2	0	3
 still water band	284699	2	0	29	4	0	24
+stillwater striders	278930	4	0	68	4	0	60
 stillwind string	254679	0	0	69	2	0	60
+stillwind's bindings	278502	4	0	75	4	0	60
 stinger of ayamiss	21466	4	254	69	2	0	60
 stinging bow	10624	3	0	47	2	0	42
 stinging mace	4948	2	0	11	2	0
@@ -19290,6 +19692,7 @@ stormrider's leather hood	252506	3	0	25	4	0	20
 stormrider's leather kilt	252518	3	0	30	4	0	25
 stormrider's leather pants	252502	3	0	25	4	0	20
 stormrider's leather tunic	252510	3	0	27	4	0	22
+stormroot bindings	278213	4	0	65	4	0	60
 stormseeker's girdle	272399	4	0	60	4	0	60
 stormshroud armor	15056	3	0	57	4	0	52
 stormshroud gloves	21278	3	0	62	4	0	57
@@ -19312,6 +19715,7 @@ stormwind medallion	12585	1	0	65	15	0
 stormwind nougat	20492	1	0	1	12	0
 stormwind pledge collection	22285	1	0	1	15	0
 stormwind seasoning herbs	2665	1	254	1	7	0
+stormwraith's talon	278220	4	0	70	2	0	60
 stormy galestrider	269683	3	0	40	15	0	40
 stout battlehammer	789	2	0	22	2	0	17
 stout war staff	13823	0	0	51	2	0	46
@@ -19333,6 +19737,7 @@ strapped cloak	3980	0	0	62	4	0	57
 strapped gloves	3981	0	0	68	4	0	63
 strapped pants	3982	0	0	66	4	0	61
 strapped shoulderpads	3983	0	0	65	4	0	60
+strataspike	278614	4	0	70	2	0	60
 stratholme courier's pouch	13223	1	0	1	12	0
 stratholme holy water	13180	1	0	1	12	0
 stratholme militia shoulderguard	18742	3	0	60	4	0	55
@@ -19429,6 +19834,7 @@ substandard belt chain	274757	2	0	55	4	0	50
 subterranean cape	14149	3	0	18	4	0	13
 succubus summoning scroll	6623	1	0	1	12	0
 succulent pork ribs	2685	1	0	25	0	0	15
+suffocating gauntlets	278418	4	0	65	4	0	60
 suffused bindings	286993	3	0	32	4	0	27
 sul'thraze the lasher	9372	4	0	55	2	0	50
 sulfuras, hand of ragnaros	17182	5	0	80	2	0	60
@@ -19440,6 +19846,7 @@ sully balloo's letter	4432	1	0	1	12	0
 summer gift package	23224	1	0	1	0	0
 summit drape	275668	2	0	59	4	0
 summit guardian polearm	250101	0	0	1	2	0
+summitrider footpads	278274	4	0	70	4	0	60
 summoner's salt	209778	1	0	1	12	0
 summoner's wand	5245	2	0	34	2	0	29
 sun shades	208424	2	0	100	4	0
@@ -19453,6 +19860,7 @@ sunderseer mantle	13185	3	0	61	4	0	56
 sundried driftwood	6146	1	0	1	12	0
 sungrass	8838	1	0	46	7	0
 sunhammer's rifle	286359	1	0	1	12	0
+sunken spaulders	278442	4	0	68	4	0	60
 sunny tea	249869	1	0	45	0	0	35
 sunprism pendant	20649	2	0	60	4	0
 sunscale belt	14847	2	0	49	4	0	44
@@ -19725,8 +20133,10 @@ talon of furious concentration	21471	4	254	69	4	0	60
 talon of tethis	3877	1	0	1	12	0
 talon of tor'rel	280012	3	0	63	2	0	58
 talon of vultros	4454	3	0	28	2	0	23
+talons of the iron raven	279503	4	0	75	4	0	60
 talons of wrath	249441	3	0	45	4	0	40
 talonstrike	3462	2	0	24	2	0
+talusguard legplates	278920	4	0	65	4	0	60
 talvash's enhancing necklace	7673	3	0	46	4	0
 talvash's gold ring	9538	3	0	37	4	0
 talvash's phial of scrying	7667	1	0	1	12	0
@@ -19837,9 +20247,11 @@ tel'abim banana	4537	1	0	15	0	0	5
 telescopic lens	5077	1	0	1	12	0
 tellurium band	11988	2	0	47	4	0	42
 tellurium necklace	12023	2	0	45	4	0	40
+temerabor, greatsword of reckoning	278478	4	0	70	2	0	60
 tempered bracers	6675	2	0	27	4	0
 tempest talisman	18317	3	0	58	4	0	53
 tempestria's frozen necklace	18678	3	0	62	4	0	57
+tempestwing circlet	278280	4	0	70	4	0	60
 templar boots	10167	2	0	55	4	0	50
 templar bracers	10171	2	0	54	4	0	49
 templar chestplate	10164	2	0	58	4	0	53
@@ -19868,6 +20280,7 @@ testament of hope	13315	2	0	61	4	0
 thaelemaches' talisman	276337	2	0	59	4	0
 thallium choker	12020	2	0	36	4	0	31
 thallium hoop	11986	2	0	39	4	0	34
+thaloruun, crown of the wild king	278488	4	0	75	4	0	60
 thane's hammer	270088	2	0	45	2	0
 tharg's disk	9706	2	0	43	4	0
 tharg's shoelace	9705	2	0	43	4	0
@@ -19933,6 +20346,7 @@ the greatest race of hunters	18361	3	0	60	12	0	54
 the green tower	1204	4	0	41	4	0	36
 the hammer of grace	11923	3	0	57	2	0	52
 the hand of antu'sul	9639	3	0	50	2	0	45
+the hanging thread	278939	4	0	68	4	0	60
 the heart of the mountain	11309	1	0	1	12	0
 the hexxer's cover	19886	3	254	71	4	0	60
 the hexxer's head	19882	1	0	1	12	0
@@ -19991,11 +20405,13 @@ the state of lakeshire	1293	1	0	1	12	0
 the stitcher	279874	2	0	24	2	0
 the story of morgan ladimore	2154	0	0	1	15	0
 the story with no conclusion	13152	1	0	1	0	0
+the tangleclaw	278668	4	0	70	2	0	60
 the third tablet of i'lalai	270310	1	0	1	12	0
 the third troll legend	2007	1	0	1	12	0
 the thunderwood poker	22377	3	0	65	2	0
 the traitor's heart	18719	1	0	1	12	0
 the twin blades of azzinoth	18582	6	0	100	2	0	70
+the uncertain circle	278945	4	0	70	4	0	60
 the unstoppable force	19323	4	0	60	2	0	55
 the untamed blade	19334	4	254	73	2	0	60
 the velvet hammer	2056	0	0	10	2	0	5
@@ -20180,6 +20596,7 @@ thornflinger	16622	2	0	57	2	0
 thornling seed	18297	1	0	60	0	0	55
 thornplated cord	272187	3	0	43	4	0
 thornroot club	5587	2	0	13	2	0
+thornrot treads	278238	4	0	65	4	0	60
 thornspike	6681	3	0	32	2	0	27
 thornstone sledgehammer	1722	3	0	42	2	0	37
 thornweaver drape	274149	3	0	30	4	0	25
@@ -20228,6 +20645,7 @@ thunder lizard horn	4895	1	0	1	12	0
 thunder lizard tail	5470	1	0	22	7	0
 thunderbrew's boot flask	744	2	0	44	4	0
 thunderbrow ring	13097	3	0	29	4	0	24
+thundercrest pauldrons	278297	4	0	70	4	0	60
 thunderfury, blessed blade of the windseeker	19019	5	0	80	2	0	60
 thunderfury, blessed blade of the windseeker	289294	5	0	45	2	0
 thunderhawk saliva gland	4897	1	0	1	12	0
@@ -20239,6 +20657,7 @@ thundering charm	4480	1	0	35	0	0	25
 thundering key	4485	1	0	1	13	0
 thunderstomp's horn	286537	2	0	26	2	0	21
 thunderstrike	17223	4	0	63	2	0	58
+thunderwake handguards	278510	4	0	65	4	0	60
 thunderwood	13062	3	0	27	2	0	22
 thundris' letter	279045	1	0	1	12	0
 thurman's letter	2837	1	0	1	12	0
@@ -20409,14 +20828,16 @@ torturing poker	7682	3	0	34	2	0	29
 torwa's pouch	11568	1	0	48	15	0
 totem of ancestral protection	249443	3	0	45	4	0	40
 totem of charged flames	263412	2	0	10	4	0
+totem of elders	278963	4	0	65	4	0	60
 totem of flowing water	23005	4	0	83	4	0	60
 totem of hawkwind	4783	1	0	1	12	0
 totem of infliction	1131	2	0	25	4	0
 totem of life	22396	4	0	78	4	0	60
 totem of rage	22395	3	0	57	4	0	52
 totem of sustaining	23200	3	0	65	4	0	60
+totem of the maelstrom	272432	3	0	65	4	0	60
 totem of the storm	23199	3	0	65	4	0	60
-totem of the storm	272432	3	0	65	4	0	60
+totem of the undergrove	278440	4	0	68	4	0	60
 totem of thunder	228176	3	0	65	4	0	60
 totem of tides	22345	3	0	62	4	0	57
 totem of urgency	279249	4	0	65	4	0	60
@@ -20536,6 +20957,7 @@ traveler's spaulders	8301	2	0	59	4	0	54
 traveler's wraps	263414	1	0	8	4	0
 treacherous treads	273842	3	0	28	4	0	23
 treads of conviction	273923	4	0	60	4	0	60
+treads of conviction	280921	4	0	70	4	0	60
 treads of rotting flesh	284161	2	0	59	4	0	54
 treads of the five thunders	227023	4	0	60	4	0
 treads of the protector golem	270229	3	0	18	4	0	13
@@ -20661,6 +21083,7 @@ tundra necklace	12039	2	0	33	4	0	28
 tundra ring	12009	2	0	33	4	0	28
 tunic of the crescent moon	22409	3	0	63	4	0	58
 tunic of the five thunders	227016	4	0	60	4	0
+tunic of the restless	278449	4	0	70	4	0	60
 tunic of undead slaying	23089	3	254	63	4	0	58
 tunic of westfall	2041	3	0	24	4	0
 tunnel pick	756	2	0	29	2	0	24
@@ -20748,6 +21171,7 @@ twill gloves	3948	0	0	58	4	0	53
 twill pants	3949	0	0	59	4	0	54
 twill shoulderpads	3950	0	0	56	4	0	51
 twill vest	3951	0	0	57	4	0	52
+twin fang mantle	278660	4	0	68	4	0	60
 twin's pact	254680	0	0	1	2	0
 twin-bladed axe	15268	2	0	16	2	0	11
 twisted air totem	274047	1	0	1	12	0
@@ -20800,6 +21224,7 @@ umbral scaled belt	286658	3	0	40	4	0	35
 umbral sword	6984	2	0	15	2	0
 umbral wand	5216	2	0	45	2	0	40
 umbrinoth's gold coin	286298	0	0	1	15	0
+umbrinoth's heart	278913	4	0	72	4	0	60
 umi's mechanical yeti	12928	1	0	1	12	0
 un'goro ash	11829	1	0	1	12	0
 un'goro etherfruit	12763	1	0	55	0	0	45
@@ -20836,6 +21261,7 @@ undercity reservist's cap	20643	2	0	47	4	0
 undermine clam chowder	16766	1	0	45	0	0	35
 undermine satchel	271994	1	0	1	15	0
 undertow legguards	270077	2	0	40	4	0
+undertow legplates	278932	4	0	68	4	0	60
 underworld band	1980	4	0	43	4	0	38
 undying headdress	274644	3	0	48	4	0	43
 unearthed bands	9428	3	0	35	4	0	30
@@ -20910,6 +21336,7 @@ uther's tribute	19850	1	0	1	12	0
 uthil's cudgel	270048	2	0	32	2	0
 vacant heart	274163	1	0	1	12	0
 vaelan's gift	12339	1	0	1	12	0
+vaelorian's clutches	278264	4	0	68	4	0	60
 vagabond leggings	5617	2	0	13	4	0
 valanaar chain gloves	257338	1	0	10	4	0
 valconian sash	12083	2	0	58	4	0
@@ -20931,6 +21358,8 @@ valorous pauldrons	8281	2	0	48	4	0	43
 valorous shield	8282	2	0	51	4	0	46
 valorous wristguards	8273	2	0	46	4	0	41
 valory family crest	281328	0	0	1	15	0
+vambraces of bound spirit	278445	4	0	70	4	0	60
+vambraces of echoing stone	279494	4	0	75	4	0	60
 vambraces of prophecy	16819	4	254	66	4	0	60
 vambraces of prophecy	288846	4	0	30	4	0
 vambraces of the sadist	13400	3	0	60	4	0	55
@@ -20940,6 +21369,7 @@ vancleef's boots	7187	2	254	25	4	0	20
 vanguard breastplate	14854	2	0	59	4	0	54
 vanguard gauntlets	14855	2	0	55	4	0	50
 vanguard girdle	14856	2	0	54	4	0	49
+vanguard greathelm	279490	4	0	70	4	0	60
 vanguard headdress	14858	2	0	58	4	0	53
 vanguard legplates	14859	2	0	57	4	0	52
 vanguard pauldrons	14860	2	0	56	4	0	51
@@ -20967,6 +21397,7 @@ venom bottle	9321	1	0	1	12	0
 venom fern extract	2634	1	0	1	12	0
 venom web fang	899	2	0	19	2	0	14
 venom-dripping heart	274162	1	0	1	12	0
+venomclasp gauntlets	278938	4	0	68	4	0	60
 venomhide hatchling	46362	1	0	1	12	0
 venomous smoothie	249871	1	0	5	0	0
 venomous totem	19342	4	0	76	4	0	60
@@ -21025,6 +21456,8 @@ vest of swift execution	21680	4	254	78	4	0	60
 vest of the den watcher	21320	2	0	58	4	0
 vest of the five thunders	22102	4	0	60	4	0
 vest of the five thunders	227004	4	0	60	4	0
+vest of the lightless sky	278509	4	0	65	4	0	60
+vest of unshackled beasts	278541	4	0	68	4	0	60
 vestments of the atal'ai prophet	10806	3	0	55	4	0	50
 vestments of the oracle	21351	4	0	88	4	0	60
 vestments of the shifting sands	21499	4	254	66	4	0	60
@@ -21092,7 +21525,7 @@ vile protector	7747	3	0	40	4	0
 vileblood scimitar	271218	3	0	22	2	0	17
 vilebranch coin	19702	2	0	1	12	0
 vilebranch totem	279225	1	0	1	12	0
-vilerend slicer	11603	3	254	51	2	0	46
+vilerend slicer	11603	3	0	51	2	0	46
 vilewalkers	271211	3	0	22	4	0	17
 vimes's report	6075	1	0	1	12	0
 vindael's spectral pickaxe	259229	1	0	1	12	0
@@ -21150,7 +21583,7 @@ virtuous waist	226962	3	0	65	4	0
 virtuous wraps	226953	3	0	65	4	0
 virtuous wrists	226961	3	0	65	4	0
 virulent blood of agamaggan	260237	1	0	1	12	0
-vis'kag the bloodletter	17075	4	254	74	2	0	60
+vis'kag the bloodletter	17075	4	0	70	2	0	60
 viscera spaulders	274607	3	0	41	4	0	36
 viscous hammer	13045	3	0	35	2	0	30
 vision dust	11137	1	0	35	7	0
@@ -21194,6 +21627,7 @@ vorrel's boots	7751	2	0	35	4	0
 vorrel's wedding ring	5538	1	0	1	12	0
 vosh'gajin's snakestone	13352	1	0	1	12	0
 vosh'gajin's strand	13962	3	0	60	4	0
+votive ring	278519	4	0	65	4	0	60
 vuldren hide bracers	257280	1	0	5	4	0
 vulgara's head	257942	1	0	1	12	0
 vulture gizzard	8396	1	0	1	12	0
@@ -21205,9 +21639,12 @@ wailing essence	6464	1	0	1	0	0
 wailing nightbane pauldrons	13405	3	0	57	4	0	52
 waist of heroism	226874	3	0	65	4	0
 waist of the five thunders	227034	3	0	65	4	0
+waistband of ala'ro	278320	4	0	68	4	0	60
 waistband of balzaphon	23126	3	254	60	4	0	55
 waistband of wrath	16960	4	254	76	4	0	60
 waistguard of heroism	226866	3	0	65	4	0
+waistguard of hidden splendor	278916	4	0	70	4	0	60
+waistguard of the inexorable	278944	4	0	72	4	0	60
 walking boots	4660	2	0	20	4	0	15
 walking stick	2495	1	0	8	2	0	3
 wall of the dead	1979	4	0	50	4	0	45
@@ -21221,8 +21658,10 @@ wand of decay	5252	2	0	21	2	0
 wand of eternal light	22254	3	0	57	2	0	52
 wand of eventide	5214	2	0	32	2	0	27
 wand of fates	22820	4	254	83	2	0	60
+wand of forgotten wails	278226	4	0	70	2	0	60
 wand of holiday cheer	21328	1	0	1	15	0
 wand of mana concentration	273043	3	0	32	2	0	27
+wand of pale light	278305	4	0	70	2	0	60
 wand of qiraji nobility	21603	4	254	78	2	0	60
 wand of the whispering dead	23009	4	254	83	2	0	60
 wanderer's armor	10105	2	0	60	4	0	55
@@ -21268,6 +21707,7 @@ warbear harness	15064	3	0	55	4	0	50
 warbear helm	252485	4	0	61	4	0	56
 warbear leather	15419	1	0	50	7	0
 warbear woolies	15065	3	0	57	4	0	52
+warbelt of the wildlord	279497	4	0	75	4	0	60
 warblade of caer darrow	13982	3	0	63	2	0
 warblade of the hakkari	19865	4	254	68	2	0	60
 warblade of the hakkari	19866	4	254	66	2	0	60
@@ -21301,10 +21741,11 @@ warden's leather shoes	252466	3	0	45	4	0	40
 warden's leather shoulders	252536	3	0	47	4	0	42
 warden's leather waistguard	252475	3	0	55	4	0	50
 warden's mantle	14603	2	0	41	4	0	36
-warden's signet of brilliance	275982	4	0	65	4	0	60
-warden's signet of ferocity	275981	4	0	65	4	0	60
-warden's signet of resolve	275983	4	0	65	4	0	60
-warden's signet of vigilance	275984	4	0	65	4	0	60
+warden's resolve	278979	4	0	72	4	0	60
+warden's signet of brilliance	275982	4	0	70	4	0	60
+warden's signet of ferocity	275981	4	0	70	4	0	60
+warden's signet of resolve	275983	4	0	70	4	0	60
+warden's signet of vigilance	275984	4	0	70	4	0	60
 warden's waistband	14598	2	0	40	4	0	35
 warden's wizard hat	14604	2	0	45	4	0	40
 warden's woolies	14605	2	0	43	4	0	38
@@ -21322,13 +21763,14 @@ warding candle	274918	1	0	38	0	0
 warforged chestplate	11195	2	0	57	4	0
 warglaive of azzinoth (left)	18584	6	0	100	2	0	70
 warglaive of azzinoth (right)	18583	6	0	100	2	0	70
+warhide vest	278973	4	0	72	4	0	60
 warleader's belt	14864	2	0	59	4	0	54
 warleader's bracers	14869	2	0	58	4	0	53
 warleader's breastplate	14862	2	0	63	4	0	58
 warleader's crown	14866	2	0	62	4	0	57
 warleader's gauntlets	14863	2	0	60	4	0	55
 warleader's greaves	14865	2	0	60	4	0	55
-warleader's leggings	14867	2	254	62	4	0	57
+warleader's leggings	14867	2	0	62	4	0	57
 warleader's shield	15991	2	0	63	4	0	58
 warleader's shoulders	14868	2	0	61	4	0	56
 warleader's signet	286554	3	0	47	4	0	42
@@ -21429,6 +21871,7 @@ warped leather gloves	1506	0	0	13	4	0	8
 warped leather pants	1507	0	0	14	4	0	9
 warped leather vest	1509	0	0	11	4	0	6
 warped metal scrap	269246	1	0	60	12	0
+warplate of burden	278452	4	0	72	4	0	60
 warpwood binding	18393	3	0	61	4	0	56
 warpwood bracers	270124	3	0	57	4	0
 warrior's boots	2967	1	0	10	4	0	5
@@ -21606,6 +22049,7 @@ webwood ichor	10640	1	0	1	12	0
 webwood slicer	282284	2	0	10	2	0
 webwood spider silk	3412	1	0	1	12	0
 webwood venom sac	5166	1	0	1	12	0
+webwoven sash	278659	4	0	68	4	0	60
 weed whacker	274270	2	0	57	2	0
 weegli's barrel	8493	1	0	1	0	0
 weevil k. neevil	280456	1	0	1	15	0
@@ -21650,6 +22094,7 @@ whirlwind sword	6977	3	0	40	2	0
 whirlwind warhammer	6976	3	0	40	2	0
 whirring bronze gizmo	4375	1	0	25	7	0
 whisker of shalla'kal	268423	1	0	60	12	0
+whisperchain amulet	278453	4	0	70	4	0	60
 whispering horror residue	268812	1	0	1	12	0	7
 whispering vest	4781	2	0	20	4	0	15
 whispersilk leggings	12107	2	0	60	4	0
@@ -21733,6 +22178,8 @@ widow's remorse	22806	4	254	81	2	0	60
 widowmaker	4091	3	0	47	2	0	42
 wild berries	17021	1	0	50	15	0
 wild chicken egg	274956	1	0	1	15	0
+wild god's blessing	291869	4	0	72	4	0	60
+wild god's favor	278487	4	0	72	4	0	60
 wild growth spaulders	18810	4	254	71	4	0	60
 wild harvest	247841	1	0	1	0	0
 wild headdress	270067	2	0	39	4	0
@@ -21751,6 +22198,7 @@ wild root	17024	1	0	50	15	0
 wild steelbloom	3355	1	0	22	7	0
 wild thornroot	17026	1	0	60	15	0
 wild wristguards	275739	3	0	61	4	0
+wildfang chainmail	278544	4	0	68	4	0	60
 wildfire cape	12905	3	0	61	4	0	56
 wildflower	271823	1	0	1	12	0
 wildgore greatsword	269717	2	0	18	2	0
@@ -21765,6 +22213,7 @@ wildheart spaulders	16718	3	0	60	4	0	55
 wildheart vest	16706	3	0	63	4	0	58
 wildhunter cloak	16658	2	0	32	4	0
 wildkeeper leggings	15202	2	0	18	4	0
+wildkeeper's cord	278204	4	0	65	4	0	60
 wildkin e'ko	12433	1	0	1	12	0
 wildkin feather	10819	1	0	1	12	0
 wildkin muisek	9594	1	0	1	12	0
@@ -21772,13 +22221,20 @@ wildkin muisek vessel	9618	1	0	1	12	0
 wildmane cleansing totem	5416	1	0	1	12	0
 wildmane well water	4749	1	0	1	12	0
 wildstaff	20556	3	0	52	2	0
+wildstalker's breastplate	280896	4	0	72	4	0	60
 wildstalker's gauntlets	273901	4	0	60	4	0	60
+wildstalker's gauntlets	280893	4	0	70	4	0	60
 wildstalker's greaves	273903	4	0	60	4	0	60
+wildstalker's greaves	280894	4	0	70	4	0	60
+wildstalker's helm	280898	4	0	70	4	0	60
 wildstalker's legguards	273900	4	0	60	4	0	60
+wildstalker's legguards	280895	4	0	72	4	0	60
 wildstalker's spaulders	273902	4	0	60	4	0	60
+wildstalker's spaulders	280897	4	0	70	4	0	60
 wildthorn mail	12624	3	0	54	4	0	49
 wildvine	8153	1	0	40	7	0
 wildvine potion	9144	1	0	45	0	0	35
+wildweave pants	278389	4	0	70	4	0	60
 wildwood chain	7336	2	0	24	4	0
 wiley's note	1327	1	0	1	12	0
 will of arlokk	19909	4	254	65	2	0	60
@@ -21865,7 +22321,7 @@ winna's kitten carrier	12565	1	0	5	15	0
 winter boots	34086	1	-3	1	4	0
 winter kimchi	22324	1	0	55	0	0	45
 winter veil cookie	21254	1	0	55	0	0
-winter veil disguise kit	17712	1	254	1	15	0
+winter veil disguise kit	17712	1	0	1	15	0
 winter veil eggnog	21241	1	0	55	0	0
 winter veil roast	21235	1	0	55	0	0
 winter's bite	10623	3	0	48	2	0	43
@@ -21875,6 +22331,7 @@ winterfall e'ko	12431	1	0	1	12	0
 winterfall firewater	12820	1	0	50	0	0	45
 winterfall ritual totem	20742	1	0	50	15	0	50
 winterfall spirit beads	21383	1	0	1	12	0
+winterhide cinch	278616	4	0	65	4	0	60
 winterhoof cleansing totem	5411	1	0	1	4	0
 wintersaber hide lined gloves	284266	2	0	59	4	0	54
 wintersbite	3819	1	0	39	7	0
@@ -21995,6 +22452,8 @@ worgenbane talisman	273643	3	0	26	4	0	21
 worgpelt leggings	273647	3	0	26	4	0	21
 workshop key	6893	1	0	1	13	0
 world enlarger	18660	2	0	50	0	0
+worldbreaker belt	278989	4	0	72	4	0	60
+worldspine maul	278427	4	0	70	2	0	60
 wormhide boots	21613	4	0	81	4	0	60
 wormhide protector	21614	4	0	81	4	0	60
 wormscale blocker	21610	4	0	81	4	0	60
@@ -22053,6 +22512,7 @@ woven vest	2364	1	0	10	4	0	5
 woven wand	3425	1	0	1	12	0
 wraith blade	22807	4	254	83	2	0	60
 wraith scythe	11920	3	0	56	2	0	51
+wraithfang knives	278260	4	0	70	2	0	60
 wraithplate leggings	18690	3	0	62	4	0	57
 wrangler's belt	15329	2	0	24	4	0	19
 wrangler's boots	15330	2	0	25	4	0	20
@@ -22091,6 +22551,7 @@ wushoolay's charm of nature	19955	4	0	65	4	0	60
 wushoolay's charm of spirits	19956	4	0	65	4	0	60
 wushoolay's mane	19941	2	0	1	12	0
 wushoolay's poker	19965	3	254	68	2	0	60
+wyr'raendor, the rotcleaver	278217	4	0	70	2	0	60
 wyrmak's cuirass	282008	3	0	47	4	0	42
 wyrmhide spaulders	12082	2	0	58	4	0
 wyrmslayer spaulders	13066	3	0	51	4	0	46
@@ -22128,6 +22589,7 @@ yeti fur cloak	2805	2	0	34	4	0
 yeti hide bracers	19113	3	254	63	4	0	58
 yeti hide stompers	285047	2	0	50	4	0	45
 yeti skinner	287069	2	0	34	2	0
+yjn'raathma, sword of the still wind	278224	4	0	70	2	0	60
 yngwe's axe	251960	2	0	10	2	0	5
 yorgen bracers	13012	3	0	27	4	0	22
 young crocolisk skin	3397	1	0	1	12	0
