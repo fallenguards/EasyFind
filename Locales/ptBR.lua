@@ -321,7 +321,9 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clique para abrir, clique de novo par
 L["SHOWME_SAY_REMOVE"]                  = "Arraste aqui para remover"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovidades|r\n" ..
-    "    |cff999999-|r Clique com Shift em uma criatura nos resultados da busca para ver o que ela larga e com que frequência, além do que se obtém ao esfolá-la ou bater sua carteira (WoW Forever, Classic Era e TBC Anniversary)\n"
+    "    |cff999999-|r Adicione uma faixa de níveis a uma busca para encontrar itens que exigem esses níveis, como sword 30-35 para as espadas que exigem nível 30 a 35, ou @items 30-35 para os seus próprios itens desses níveis e os melhores de todos os outros\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffCorrigido|r\n" ..
+    "    |cff999999-|r 462 itens mais recentes do WoW Forever, a maioria equipamento épico de nível 60, agora aparecem na busca de itens\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Adicionar apelido"

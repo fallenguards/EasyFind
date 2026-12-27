@@ -352,7 +352,9 @@ L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Shift-click a creature in search results to see what it drops and how often, along with what skinning it and picking its pocket give (WoW Forever, Classic Era and TBC Anniversary)\n"
+    "    |cff999999-|r Add a level range to a search to find items that require those levels, like sword 30-35 for swords that require level 30 to 35, or @items 30-35 for your own items of those levels and the best of all others\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
+    "    |cff999999-|r 462 newer items on WoW Forever, most of them level 60 epic gear, now show in item search\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

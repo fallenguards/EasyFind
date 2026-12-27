@@ -323,7 +323,9 @@ L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließ
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Klicke mit Shift auf eine Kreatur in den Suchergebnissen, um zu sehen, was sie fallen lässt und wie oft, dazu was Kürschnern und Taschendiebstahl bei ihr einbringen (WoW Forever, Classic Era und TBC Anniversary)\n"
+    "    |cff999999-|r Füge einer Suche einen Stufenbereich hinzu, um Gegenstände zu finden, die diese Stufen erfordern, etwa sword 30-35 für Schwerter, die Stufe 30 bis 35 erfordern, oder @items 30-35 für deine eigenen Gegenstände dieser Stufen und die besten aller anderen\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
+    "    |cff999999-|r 462 neuere Gegenstände in WoW Forever, die meisten davon epische Ausrüstung der Stufe 60, erscheinen jetzt in der Gegenstandssuche\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

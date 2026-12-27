@@ -321,7 +321,9 @@ L["SHOWME_SAY_TOGGLE"]                  = "클릭하면 열리고 다시 클릭�
 L["SHOWME_SAY_REMOVE"]                  = "여기로 드래그하면 제거됩니다"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff새 기능|r\n" ..
-    "    |cff999999-|r 검색 결과의 생물을 Shift+클릭하면 무엇을 얼마나 자주 떨어뜨리는지, 무두질과 소매치기로 무엇을 얻는지 볼 수 있습니다 (WoW Forever, Classic Era, TBC Anniversary)\n"
+    "    |cff999999-|r 검색어에 레벨 범위를 더하면 그 레벨을 요구하는 아이템을 찾습니다. 예를 들어 sword 30-35는 30~35레벨이 필요한 검을 찾고, @items 30-35는 그 레벨의 내 아이템과 나머지 중 가장 좋은 아이템을 보여 줍니다\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff수정|r\n" ..
+    "    |cff999999-|r WoW Forever에 새로 추가된 아이템 462개(대부분 60레벨 영웅 장비)가 이제 아이템 검색에 나옵니다\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "별칭 추가"

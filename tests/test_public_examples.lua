@@ -1,6 +1,7 @@
 -- A search printed for players as an example (`raptor 30-35` in the newest
--- changelog entry, raptor 30-35 in What's New) lists real creatures: at
--- least three on every client whose catalog has levels.
+-- changelog entry, raptor 30-35 in What's New) lists real creatures, or
+-- real items requiring those levels: at least three on every client whose
+-- catalog has levels.
 local H = require("Harness")
 
 local MIN_ROWS = 3
@@ -42,6 +43,30 @@ local function Count(client, word, low, high)
     return n
 end
 
+-- A client's items requiring a level as { name, level }, lowercase names.
+local ITEM_LISTS = { forever = "Apps/Items/Data_Forever.lua", era = "Apps/Items/Data_Era.lua", tbc = "Apps/Items/Data_TBC.lua" }
+local items = {}
+local function Items(client)
+    if items[client] then return items[client] end
+    local src = Read(ITEM_LISTS[client])
+    local from = assert(src:find("ns.ITEM_SEARCH_BLOB = [[\n", 1, true), client .. ": the item list") + 25
+    local list = {}
+    for line in src:sub(from, assert(src:find("\n]]", from, true)) - 1):gmatch("[^\n]+") do
+        local name, level = line:match("^([^\t]*)\t[^\t]*\t[^\t]*\t[^\t]*\t[^\t]*\t[^\t]*\t[^\t]*\t(%d+)$")
+        if name then list[#list + 1] = { name = name, level = tonumber(level) } end
+    end
+    items[client] = list
+    return list
+end
+
+local function CountItems(client, word, low, high)
+    local n = 0
+    for _, item in ipairs(Items(client)) do
+        if item.level >= low and item.level <= high and item.name:find(word, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
 -- The examples in a text: a lowercase word and a range, "raptor 30-35".
 -- A scope's example (@quest 30-35) is its extension's to answer.
 local function Examples(text, out)
@@ -72,14 +97,16 @@ function tests.everyPrintedExample_listsCreaturesOnEachClient()
     local thin = {}
     for _, example in ipairs(Examples(body, Examples(entry, {}))) do
         for client in pairs(CATALOGS) do
-            local n = Count(client, example.word, example.low, example.high)
+            local n = math.max(Count(client, example.word, example.low, example.high),
+                CountItems(client, example.word, example.low, example.high))
             if n < MIN_ROWS then
                 thin[#thin + 1] = ("%s %d-%d lists %d on %s"):format(example.word, example.low, example.high, n, client)
             end
         end
     end
     table.sort(thin)
-    H.assertEq(#thin, 0, "an example that lists too few creatures to show anything:\n  " .. table.concat(thin, "\n  "))
+    H.assertEq(#thin, 0, "an example that lists too few creatures or items to show anything:\n  "
+        .. table.concat(thin, "\n  "))
 end
 
 local pass, fail, failures = H.runSuite("PublicExamples", tests)

@@ -95,6 +95,7 @@ Configure:
 - `@snip` lists your snippets; `\greet` in chat expands the snippet with that keyword.
 - `nexus` can find map results and show them on the world map.
 - `raptor 30-35` finds raptors that are level 30 to 35 (WoW Forever, Classic Era and TBC Anniversary).
+- `sword 30-35` finds swords that require level 30 to 35, and `@items 30-35` lists your own items of those levels, then the best of all others.
 
 ## Commands
 

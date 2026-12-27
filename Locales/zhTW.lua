@@ -321,7 +321,9 @@ L["SHOWME_SAY_TOGGLE"]                  = "點擊開啟，再點關閉"
 L["SHOWME_SAY_REMOVE"]                  = "拖到這裡即可移除"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffff新功能|r\n" ..
-    "    |cff999999-|r 按住 Shift 點擊搜尋結果中的生物，即可查看它掉落什麼以及掉落機率，還有剝皮和偷竊能得到什麼（WoW Forever、Classic Era 和 TBC Anniversary）\n"
+    "    |cff999999-|r 在搜尋中加上等級範圍即可找到需要這些等級的物品，例如 sword 30-35 可找到需要 30 到 35 級的劍，@items 30-35 則列出你自己這些等級的物品以及其餘物品中最好的\n" ..
+    "|cffFFD100\226\128\162|r |cffffffff修正|r\n" ..
+    "    |cff999999-|r WoW Forever 新增的 462 件物品（大多為 60 級史詩裝備）現在可以在物品搜尋中找到\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "新增別名"

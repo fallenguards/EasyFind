@@ -321,7 +321,9 @@ L["SHOWME_SAY_TOGGLE"]                  = "Clic per aprire, di nuovo per chiuder
 L["SHOWME_SAY_REMOVE"]                  = "Trascina qui per rimuovere"
 L["WHATSNEW_BODY"]                      =
     "|cffFFD100\226\128\162|r |cffffffffNovità|r\n" ..
-    "    |cff999999-|r Fai Shift+clic su una creatura nei risultati di ricerca per vedere cosa lascia cadere e con quale frequenza, oltre a ciò che danno la scuoiatura e il borseggio (WoW Forever, Classic Era e TBC Anniversary)\n"
+    "    |cff999999-|r Aggiungi un intervallo di livelli a una ricerca per trovare gli oggetti che richiedono quei livelli, ad esempio sword 30-35 per le spade che richiedono il livello da 30 a 35, oppure @items 30-35 per i tuoi oggetti di quei livelli e i migliori di tutti gli altri\n" ..
+    "|cffFFD100\226\128\162|r |cffffffffCorretto|r\n" ..
+    "    |cff999999-|r 462 oggetti più recenti di WoW Forever, in gran parte equipaggiamento epico di livello 60, ora compaiono nella ricerca oggetti\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Aggiungi alias"

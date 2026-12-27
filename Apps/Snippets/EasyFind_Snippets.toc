@@ -2,7 +2,7 @@
 ## Title: EasyFind [Snippets]
 ## Notes: Reusable text snippets companion for EasyFind
 ## Author: justawower
-## Version: 5.18.0
+## Version: 5.19.0
 ## IconTexture: Interface\AddOns\EasyFind\textures\SpyglassMinimap
 ## Group: EasyFind
 ## Category: UI
