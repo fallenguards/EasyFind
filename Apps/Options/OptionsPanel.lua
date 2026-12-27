@@ -238,6 +238,29 @@ local PaintRoundedFill = ns.SetRoundedRectFill
 -- The options window's colors: its own look in the theme, else the shared
 -- one. Fills name the shared roles; the fill wears this window's (OwnFill).
 local function Look() return ns.ThemeSet("options") end
+-- The extensions menu's button glyph beside a label naming the menu:
+-- light as on the bar, the theme's glyph color on a light theme.
+local MenuGlyphs = { list = {} }
+function MenuGlyphs.Tint()
+    local theme = Look().theme
+    local c = theme and theme.lightTheme and theme.chromeGlyph
+    for i = 1, #MenuGlyphs.list do
+        if c then
+            MenuGlyphs.list[i]:SetVertexColor(c[1], c[2], c[3], 1)
+        else
+            MenuGlyphs.list[i]:SetVertexColor(1, 1, 1, 1)
+        end
+    end
+end
+function MenuGlyphs.New(parent)
+    local glyph = parent:CreateTexture(nil, "OVERLAY")
+    glyph:SetSize(MenuGlyphs.SIZE, MenuGlyphs.SIZE)
+    glyph:SetTexture(ns.EXTENSIONS_ICON_TEX)
+    MenuGlyphs.list[#MenuGlyphs.list + 1] = glyph
+    MenuGlyphs.Tint()
+    return glyph
+end
+MenuGlyphs.SIZE, MenuGlyphs.GAP = 13, 5
 -- One fill for the panel's table/section backdrops (alias+shortkey table,
 -- keybinding and map setting groups) so they read as a single surface.
 local SECTION_TABLE_FILL = ns.SECTION_TABLE_FILL
@@ -710,6 +733,8 @@ end
 -- A last row under the choices, apart from them and never scrolled away:
 -- an action, not a choice (the picker's Find more).
 local function AddFlyoutFooter(flyout, label, onClick)
+    -- A list that scrolls keeps its more-below chevron over the line.
+    local chevronRoom = flyout._efScroll and 10 or 0
     local line = flyout.ringInset:CreateTexture(nil, "ARTWORK")
     line:SetHeight(1)
     line:SetPoint("BOTTOMLEFT", flyout, "BOTTOMLEFT", 8, 3 + FLYOUT_ROW + 3)
@@ -729,7 +754,7 @@ local function AddFlyoutFooter(flyout, label, onClick)
     local text = row:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontHighlightSmall)
     text:SetPoint("LEFT", row, "LEFT", 6, 0)
     text:SetPoint("RIGHT", row, "RIGHT", -6, 0)
-    text:SetJustifyH("LEFT")
+    text:SetJustifyH("CENTER")
     text:SetText(label)
     local link = ns.LINK_COLOR or { 0.44, 0.84, 1.0 }
     text:SetTextColor(link[1], link[2], link[3], 1)
@@ -740,7 +765,7 @@ local function AddFlyoutFooter(flyout, label, onClick)
         flyout:Hide()
         onClick()
     end)
-    flyout:SetHeight(flyout:GetHeight() + FLYOUT_ROW + 7)
+    flyout:SetHeight(flyout:GetHeight() + FLYOUT_ROW + 7 + chevronRoom)
     flyout:SetWidth(mmax(flyout:GetWidth(), mfloor(text:GetUnboundedStringWidth() + 18 + 0.5)))
     return row
 end
@@ -1123,6 +1148,9 @@ local function ApplyRowLabelColor(label, enabled, host)
     end
 end
 
+-- A dropdown's button, and the two-way pill over a column of them.
+Options.SELECTOR_BTN_W = 204
+
 local function CreateSegmentedPresetRow(parent, labelText, choices, getter, setter, tooltipText, width)
     local row = CreateFrame("Frame", nil, parent)
     row:SetSize(width or 396, 30)
@@ -1131,16 +1159,15 @@ local function CreateSegmentedPresetRow(parent, labelText, choices, getter, sett
 
     local label = row:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontNormalSmall)
     label:SetPoint("LEFT", row, "LEFT", 8, 0)
-    label:SetPoint("RIGHT", row, "RIGHT", -188, 0)
+    label:SetPoint("RIGHT", row, "RIGHT", -Options.SELECTOR_BTN_W - 18, 0)
     label:SetJustifyH("LEFT")
     ApplyRowLabelColor(label, true, row)
     ns.MakeEllipsisLabel(label, labelText)
     row.label = label
     row.RefreshVisual = function(self) ApplyRowLabelColor(label, self.enabled, self) end
 
-    -- Sized and right-anchored to line up exactly with the flyout selector
-    -- buttons (SELECTOR_BTN_W x 22 at RIGHT -8) used by the dropdown rows.
-    local trackW, trackH = 170, 22
+    -- As wide as the dropdowns' buttons, at their right edge (RIGHT -8).
+    local trackW, trackH = Options.SELECTOR_BTN_W, 22
     local track = CreateFrame("Frame", nil, row, "BackdropTemplate")
     track:SetSize(trackW, trackH)
     track:SetPoint("RIGHT", row, "RIGHT", -8, 0)
@@ -1596,7 +1623,7 @@ local function BuildGeneralBindsTab(ctx)
     end)
     optionsFrame.minimapBtnCheckbox = minimapBtnCheckbox
 
-    local extTipsCheckbox = CreateCheckbox(sec3, "HideExtTips", L["OPT_HIDE_EXT_TIPS"])
+    local extTipsCheckbox = CreateCheckbox(sec3, "HideExtTips", L["OPT_HIDE_EXT_TIPS"], L["OPT_HIDE_EXT_TIPS_TT"])
     extTipsCheckbox:SetPoint("TOPLEFT", minimapBtnCheckbox, "BOTTOMLEFT", 0, -2)
     extTipsCheckbox:SetChecked(EasyFind.db.hideExtensionTips == true)
     extTipsCheckbox:SetScript("OnClick", function(self)
@@ -4946,6 +4973,7 @@ local function BuildExtensionsMenuPage(ctx, page)
     local shownTitle = page:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontNormal)
     shownTitle:SetPoint("TOPLEFT", sortBtn, "BOTTOMLEFT", -8, -16)
     shownTitle:SetText(L["OPT_EXT_SHOWN"])
+    MenuGlyphs.New(page):SetPoint("LEFT", shownTitle, "RIGHT", MenuGlyphs.GAP, 0)
     local shownHint = page:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontHighlightSmall)
     shownHint:SetPoint("TOPLEFT", shownTitle, "BOTTOMLEFT", 0, -4)
     shownHint:SetPoint("RIGHT", page, "RIGHT", -10, 0)
@@ -4990,7 +5018,8 @@ end
 local function ExtensionPageDefs()
     local defs = {}
     if ns.AppsMenu then
-        defs[#defs + 1] = { id = "menu", name = L["OPT_EXT_MENU_PAGE"], core = true, build = BuildExtensionsMenuPage,
+        defs[#defs + 1] = { id = "menu", name = L["OPT_EXT_MENU_PAGE"], menuGlyph = true, core = true,
+            build = BuildExtensionsMenuPage,
             reset = function()
                 local s = ns.AppsMenu.Settings()
                 s.rows, s.labels, s.labelSize, s.iconSize, s.order, s.hidden = nil, nil, nil, nil, nil, nil
@@ -5281,10 +5310,11 @@ local function LayoutExtensionPicker()
     end
     extensionHint:SetShown(#ordered == 0)
     if #ordered == 0 then return end
-    local values, names = {}, { [Browse.id] = L["EXT_BROWSE_MORE"] }
+    local values, names, glyphed = {}, { [Browse.id] = L["EXT_BROWSE_MORE"] }, {}
     for _, entry in ipairs(ordered) do
         values[#values + 1] = entry.def.id
         names[entry.def.id] = entry.def.name or entry.def.id
+        glyphed[entry.def.id] = entry.def.menuGlyph
     end
     local found = extensionCurrent == Browse.id
     for _, entry in ipairs(ordered) do
@@ -5296,9 +5326,10 @@ local function LayoutExtensionPicker()
     -- The button wears "Browse more" while that page shows.
     measure:SetText(names[Browse.id])
     local widest = measure:GetStringWidth() or 0
+    local glyphW = MenuGlyphs.SIZE + MenuGlyphs.GAP
     for _, id in ipairs(values) do
         measure:SetText(LabelFor(id))
-        widest = mmax(widest, measure:GetStringWidth() or 0)
+        widest = mmax(widest, (measure:GetStringWidth() or 0) + (glyphed[id] and glyphW or 0))
     end
     local width = math.ceil(widest) + 8 + 18 + 6     -- text pad, arrow, slack
     pickerSerial = pickerSerial + 1
@@ -5311,11 +5342,24 @@ local function LayoutExtensionPicker()
     local flyout = CreateFlyoutPanel(btnFrame, prefix, width, #values)
     AddFlyoutOptions(flyout, values, width - 6, function(id)
         SelectExtensionPage(id)
-    end, LabelFor)
+    end, LabelFor, function(flyoutBtn, id, label)
+        if not glyphed[id] then return end
+        local textW = (label.GetUnboundedStringWidth or label.GetStringWidth)(label)
+        MenuGlyphs.New(flyoutBtn):SetPoint("LEFT", label, "LEFT", textW + MenuGlyphs.GAP, 0)
+        flyoutBtn._rightIconW = glyphW
+    end)
     AddFlyoutFooter(flyout, L["EXT_BROWSE_MORE"], function() SelectExtensionPage(Browse.id) end)
+    -- After the button's centered name, as the indicator's own icon sits.
+    local btnGlyph = MenuGlyphs.New(btnFrame)
+    optionsFrame.TintMenuGlyphs = MenuGlyphs.Tint
     extensionsTab.picker = {
         button = btnFrame, flyout = flyout,
-        Refresh = function() btnText:SetText(LabelFor(extensionCurrent)) end,
+        Refresh = function()
+            btnText:SetText(LabelFor(extensionCurrent))
+            btnGlyph:SetShown(glyphed[extensionCurrent] == true)
+            btnGlyph:ClearAllPoints()
+            btnGlyph:SetPoint("LEFT", btnText, "CENTER", btnText:GetStringWidth() / 2 + MenuGlyphs.GAP, 0)
+        end,
     }
     SelectExtensionPage(extensionCurrent)
 end
@@ -5831,6 +5875,24 @@ local function BuildFeedbackTab(ctx)
         return L["OPT_REQUEST_FEATURE"], L["OPT_REQUEST_FEATURE_TT_DESC"], L["OPT_REQUEST_FEATURE_TT_CMD"]
     end)
     ns.FitButtonRow({ bugBtn, featureBtn }, ctx.FRAME_W - 24, 12, RESET_BTN_W)
+
+    local donateHead = feedbackTab:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontNormal)
+    donateHead:SetPoint("TOPLEFT", bugBtn, "BOTTOMLEFT", 0, -24)
+    donateHead:SetText(L["OPT_DONATE_HEAD"])
+    local donateDesc = feedbackTab:CreateFontString(nil, "OVERLAY", OPT_FONTS.GameFontHighlightSmall)
+    donateDesc:SetPoint("TOPLEFT", donateHead, "BOTTOMLEFT", 0, -6)
+    donateDesc:SetPoint("RIGHT", feedbackTab, "RIGHT", -12, 0)
+    donateDesc:SetJustifyH("LEFT")
+    donateDesc:SetSpacing(3)
+    donateDesc:SetText(L["OPT_DONATE_DESC"]:format("EasyFind"))
+    local donateBtn = CreateModernButton(feedbackTab)
+    donateBtn:SetSize(RESET_BTN_W, 20)
+    donateBtn:SetPoint("TOPLEFT", donateDesc, "BOTTOMLEFT", 0, -12)
+    donateBtn:SetText(L["OPT_DONATE_BUTTON"])
+    donateBtn:SetScript("OnClick", function()
+        EasyFind:OpenDonate()
+    end)
+    ns.FitButtonRow({ donateBtn }, ctx.FRAME_W - 24, 12, RESET_BTN_W)
 end
 
 -- ==== Profiles tab =========================================================
@@ -6227,6 +6289,7 @@ function Options:Initialize()
         if ns.RetintPanelText then ns.RetintPanelText(self) end
         if self.RepaintTabs then pcall(self.RepaintTabs) end
         if self.UpdateAltHintExample then pcall(self.UpdateAltHintExample) end
+        if self.TintMenuGlyphs then pcall(self.TintMenuGlyphs) end
         if self.RestyleSidebar then pcall(self.RestyleSidebar) end
         if self.UpdateShortcutColors then pcall(self.UpdateShortcutColors) end
         if self.RestyleTutorialLink then pcall(self.RestyleTutorialLink) end
@@ -6611,7 +6674,7 @@ function Options:Initialize()
     end
 
     local SELECTOR_ROW_W = FRAME_W - 16
-    local SELECTOR_BTN_W = 204
+    local SELECTOR_BTN_W = Options.SELECTOR_BTN_W
 
     -- Flyout-dropdown version of a preset row: same {label,value} choices and
     -- getter/setter as CreatePresetRow, but a single dropdown (like the indicator

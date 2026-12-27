@@ -367,7 +367,7 @@ local function GeneralRows()
                 db.showMinimapButton = on and true or false
                 EasyFind:UpdateMinimapButton()
             end),
-        Check(L["OPT_HIDE_EXT_TIPS"], nil,
+        Check(L["OPT_HIDE_EXT_TIPS"], L["OPT_HIDE_EXT_TIPS_TT"],
             function() return db.hideExtensionTips == true end,
             function(on)
                 db.hideExtensionTips = on or nil

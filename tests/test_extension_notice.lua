@@ -305,9 +305,9 @@ end
 
 function tests.theRecommendationSettingIsInTheWindowAndSearch()
     local opts, rows = Read("Apps/Options/OptionsPanel.lua"), Read("Core/SettingsRows.lua")
-    H.assertTrue(opts:find('CreateCheckbox(sec3, "HideExtTips", L["OPT_HIDE_EXT_TIPS"])', 1, true) ~= nil, "in General")
+    H.assertTrue(opts:find('CreateCheckbox(sec3, "HideExtTips", L["OPT_HIDE_EXT_TIPS"], L["OPT_HIDE_EXT_TIPS_TT"])', 1, true) ~= nil, "in General")
     H.assertTrue(opts:find("optionsFrame.extTipsCheckbox:SetChecked(EasyFind.db.hideExtensionTips == true)", 1, true) ~= nil, "kept in step")
-    H.assertTrue(rows:find('Check(L["OPT_HIDE_EXT_TIPS"], nil,', 1, true) ~= nil, "found from the search bar")
+    H.assertTrue(rows:find('Check(L["OPT_HIDE_EXT_TIPS"], L["OPT_HIDE_EXT_TIPS_TT"],', 1, true) ~= nil, "found from the search bar")
 end
 
 local pass, fail, failures = H.runSuite("ExtensionNotice", tests)

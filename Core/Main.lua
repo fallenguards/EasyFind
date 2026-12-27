@@ -680,6 +680,11 @@ function EasyFind:OpenRouteReport(code, step)
 end
 function EasyFind:OpenFeatureRequest() OpenFeatureRequest() end
 
+-- The Feedback tab's support button: the page's address to copy.
+function EasyFind:OpenDonate()
+    ShowFeedbackURL("https://buymeacoffee.com/easyfind", L["OPT_DONATE_BUTTON"] .. "\n" .. L["EXT_PAGE_COPY"])
+end
+
 -- Account-wide binds a brand-new install starts with; seeded once at login.
 local SUGGESTED_KEYBINDS = {
     EASYFIND_TOGGLE_FOCUS = "CTRL-SPACE",
