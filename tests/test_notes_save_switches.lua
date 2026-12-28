@@ -185,5 +185,25 @@ function tests.inASection_theSwitchesComeAfterTheDropdowns()
     end
 end
 
+-- Reset to default on the notes page: every switch kept here, the click
+-- and the price source back as a new install has them.
+function tests.theReset_putsEverySwitchBack()
+    local ns, _, _, _, db = Load()
+    for _, row in ipairs(ns.NotesSaveSwitchRows()) do
+        if row.control.kind == "check" then row.control.set(false) end
+    end
+    db.notesClick, db.notesPriceSource, db.kept = "ALT", "auctionator", "not a notes switch"
+    ns.NotesResetSwitches()
+    for _, row in ipairs(ns.NotesSaveSwitchRows()) do
+        if row.control.kind == "check" then H.assertEq(row.control.get(), true, row.name) end
+    end
+    H.assertNil(db.notesClick, "the click")
+    H.assertNil(db.notesPriceSource, "the price source")
+    H.assertEq(db.kept, "not a notes switch", "nothing else touched")
+    local src = Read("Core/Extensions.lua")
+    H.assertTrue(src:find('settings = BuildNotesSettings, resetSettings = ns.NotesResetSwitches', 1, true) ~= nil,
+        "the page's Reset to default button is wired to it")
+end
+
 local pass, fail, failures = H.runSuite("NotesSaveSwitches", tests)
 return { pass = pass, fail = fail, failures = failures }

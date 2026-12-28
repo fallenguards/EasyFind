@@ -39,6 +39,14 @@ local function NotesSwitchChanged()
     if ns.Notes and ns.Notes.PricesChanged then ns.Notes.PricesChanged() end
 end
 
+-- These settings as a new install has them: the notes page's reset.
+function ns.NotesResetSwitches()
+    local db = EasyFind.db
+    for _, o in ipairs(NOTES_SAVE_SWITCHES) do db[o[1]] = nil end
+    db.notesClick, db.notesPriceSource = nil, nil
+    NotesSwitchChanged()
+end
+
 local function NotesSwitchGet(key)
     return function() return EasyFind.db[key] ~= false end
 end
@@ -176,7 +184,7 @@ API.RegisterExtension({
     id = "notes", addon = "EasyFind_Notes", loadInCombat = true,
     name = L["APP_NOTES"], description = L["APP_DESC_NOTES"],
     icon = ns.NOTES_ICON_TEX, iconCoords = ns.NOTES_ICON_COORDS, experimental = L["NOTES_EXP_TT"],
-    keywords = { "notes" }, settings = BuildNotesSettings,
+    keywords = { "notes" }, settings = BuildNotesSettings, resetSettings = ns.NotesResetSwitches,
 })
 
 -- Their search results, the same way: the rows come with the addon.
