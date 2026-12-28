@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 23 }
+local API = { VERSION = 1, MINOR = 24 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -704,6 +704,7 @@ local PROVIDER_FIELDS = {
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
     place = "function", places = "function", link = "table", menu = "function", pages = "function",
     compare = "any", catalog = "boolean", areas = "function", children = "function", areaColor = "function",
+    typed = "function",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end
@@ -771,6 +772,25 @@ local function Populate(key, database)
     return database:ReplaceCategoryEntries(p.category, rows, scopedName)
 end
 
+-- A provider's rows for the words typed in its @scope (MINOR 24): a name
+-- looked up where it keeps no row. They lead the list, in the order given.
+local TYPED_SCORE = 1e6
+function Extensions.AddTyped(quickFilter, text, results)
+    local p = Providers.byKey[quickFilter.key]
+    if not (p and p.typed) or text == "" then return end
+    local ok, rows = Run(p.typed, text)
+    if not (ok and type(rows) == "table") then return end
+    for i = #rows, 1, -1 do
+        local row = rows[i]
+        if type(row) == "table" and type(row.name) == "string" then
+            row.category = p.category
+            row.nameLower = row.nameLower or slower(row.name)
+            row.noPin, row.noLearn = true, true
+            table.insert(results, 1, { data = row, score = TYPED_SCORE + #rows - i })
+        end
+    end
+end
+
 -- An option row on an EasyFind.db switch that is on unless set false.
 function Extensions.DbOption(key, label, tooltip, onChange)
     return {
@@ -818,7 +838,8 @@ end
 -- it filled it, leave(row), loadOnSearch (true or a function: load its
 -- extension's addon for search), hint (what a row's gestures do, under its name on hover: a
 -- sentence, { click, alt, ctrl, shift }, or a function of the row giving
--- either; a row's own hint wins), browse(row) -> whether the row is in
+-- either; a row's own hint wins), typed(text) -> rows for the words typed
+-- in its scope (MINOR 24), browse(row) -> whether the row is in
 -- the scope's list when nothing is typed (every row without it),
 -- place(row) -> { name, mapID, x, y, step, icon } where the row is now: its
 -- rows are then found from the map search and the GPS too (a row's

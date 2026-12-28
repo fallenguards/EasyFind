@@ -1137,6 +1137,8 @@ function Search:OnSearchTextChangedNow(text, force)
             early = false
         end
         results = ns.Database:SearchUI(text, skipCategories, quickFilter and quickFilter.categories)
+        -- A name looked up in its scope: the provider's own rows lead.
+        if quickFilter then ns.Extensions.AddTyped(quickFilter, text, results) end
         -- Achievement rows come from Blizzard's search string API, which
         -- answers through ACHIEVEMENT_SEARCH_UPDATED about a frame later
         -- (12-15 ms measured). Ask before the paint decision so a pending
@@ -1172,6 +1174,7 @@ function Search:OnSearchTextChangedNow(text, force)
         syncPhase = false
         if syncChanged then
             results = ns.Database:SearchUI(text, skipCategories, quickFilter and quickFilter.categories)
+            if quickFilter then ns.Extensions.AddTyped(quickFilter, text, results) end
             timings.searchedAgain = true
         end
         Mark("providers")
