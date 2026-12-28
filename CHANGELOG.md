@@ -4,6 +4,20 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.19.1] - 2026-12-28
+
+### Changed
+- **Map search lists**: something found in several zones, like a fish from EasyFind: Fishing Extension, now lists as one bar that counts its zones, with the zones under it and each zone's continent beside its name. Two things of one name each get a bar of their own (EasyFind: Map Search Tab and Utilities Extension)
+- **Notes settings**: "Reset to default" on the Notes settings page now puts EasyFind's own note switches back
+
+### Fixed
+- **Settings labels**: switch labels that were cut off in the settings window now fit, in English ("Click only selects") and in German, Spanish, French, Italian and Russian
+
+### Technical Notes
+- **For extensions**: an extension can answer what is typed in its own @ search with rows of its own
+
+---
+
 ## [5.19.0] - 2026-12-27
 
 ### Added
