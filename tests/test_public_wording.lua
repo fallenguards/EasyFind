@@ -88,5 +88,86 @@ function tests.addonsNeverHyphened_extensionsNeverCalledFree()
     H.assertEq(#bad, 0, table.concat(bad, "\n"))
 end
 
+-- A setting named in a sentence is in quotes, in every language: a bare
+-- label reads as part of the sentence. A bold or colored label is set apart.
+local LOCALES = { "enUS", "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }
+local OPENERS = { '"', "*", "\194\171", "\226\128\158", "\226\128\156", "\227\128\140" }
+
+local function Strings(locale)
+    local L = {}
+    local env = setmetatable({ GetLocale = function() return locale end }, { __index = _G })
+    local chunk = assert(loadfile(H.ADDON_ROOT .. "/Locales/" .. locale .. ".lua", "t", env))
+    chunk("EasyFind", { L = L })
+    return L
+end
+
+-- A settings label by its English: two words or more, capitalized, no sentence.
+local function LabelKeys(english)
+    local keys = {}
+    for key, value in pairs(english) do
+        if key:find("^OPT_") and value:find(" ", 1, true) and value:match("^%u") and not value:find("[%%\n]")
+            and not value:match("[%.%?!:]$") and not key:match("_TIP$") and not key:match("_TT$")
+            and not key:match("_DESC$") then
+            keys[#keys + 1] = key
+        end
+    end
+    table.sort(keys)
+    return keys
+end
+
+local function BareLabel(text, label)
+    local from = 1
+    while true do
+        local first, last = text:find(label, from, true)
+        if not first then return nil end
+        local apart = text:sub(math.max(1, first - 10), first - 1):match("|c%x%x%x%x%x%x%x%x$") ~= nil
+        for _, mark in ipairs(OPENERS) do
+            if first > #mark and text:sub(first - #mark, first - 1) == mark then apart = true end
+        end
+        if not apart then return text:sub(math.max(1, first - 20), math.min(#text, last + 10)) end
+        from = last + 1
+    end
+end
+
+local function BareSetting(strings, keys, text)
+    for _, key in ipairs(keys) do
+        local label = strings[key]
+        local bare = label and #label >= 6 and BareLabel(text, label)
+        if bare then return key .. " in \"" .. bare .. "\"" end
+    end
+    return text:match("[Tt]oggle o[nf]f? %u[^\n]*")
+end
+
+-- The labels the English names are the ones looked for in each language: a
+-- short label can be ordinary words in another.
+function tests.aSettingNamed_isInQuotes_inEveryLanguage()
+    local english = Strings("enUS")
+    local keys = LabelKeys(english)
+    H.assertTrue(#keys > 60, "the settings' labels")
+    local bad = {}
+    for _, locale in ipairs(LOCALES) do
+        local strings = locale == "enUS" and english or Strings(locale)
+        for textKey in pairs(Texts()) do
+            local named = {}
+            for _, key in ipairs(keys) do
+                if english[textKey]:find(english[key], 1, true) then named[#named + 1] = key end
+            end
+            local found = strings[textKey] and BareSetting(strings, named, strings[textKey])
+            if found then bad[#bad + 1] = locale .. " " .. textKey .. ": " .. found end
+        end
+    end
+    table.sort(bad)
+    H.assertEq(table.concat(bad, "\n"), "", "a setting named without quotes")
+end
+
+function tests.aSettingNamedInTheNewestChangelogEntry_too()
+    local f = assert(io.open(H.ADDON_ROOT .. "/CHANGELOG.md", "rb"))
+    local src = f:read("*a")
+    f:close()
+    local entry = assert(src:match("\n(## %[%d+%.%d+%.%d+%].-)\n%-%-%-"), "the newest entry")
+    local english = Strings("enUS")
+    H.assertEq(BareSetting(english, LabelKeys(english), entry) or "", "", "a setting named without quotes")
+end
+
 local pass, fail, failures = H.runSuite("PublicWording", tests)
 return { pass = pass, fail = fail, failures = failures }

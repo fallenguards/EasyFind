@@ -7,11 +7,11 @@ All notable changes to EasyFind will be documented in this file.
 ## [5.19.0] - 2026-12-27
 
 ### Added
-- **Items in a level range**: a level range in a search now finds items by the level they require. `sword 30-35` finds swords that require level 30 to 35, and `@items 30-35` lists your own items of those levels, then the best of all others. Each shows Requires Level under its name
-- **Support the addon**: the Feedback tab in settings has a Buy Me a Coffee button for anyone who would like to support EasyFind
+- **Items in a level range**: a level range in a search now finds items by the level they require. `sword 30-35` finds swords that require level 30 to 35, and `@items 30-35` lists your own items of those levels, then the best of all others. Each shows "Requires Level" under its name
+- **Support the addon**: the "Feedback" tab in settings has a "Buy Me a Coffee" button for anyone who would like to support EasyFind
 
 ### Changed
-- **Settings window**: the extensions menu's icon now shows beside the settings that name the menu, the Results direction switch is as wide as the dropdowns under it, Browse more is centered in the Extensions page list, and Hide extension recommendations says on hover what it hides
+- **Settings window**: the extensions menu's icon now shows beside the settings that name the menu, the "Results direction" switch is as wide as the dropdowns under it, "Browse more" is centered in the "Extensions" page list, and "Hide extension recommendations" says on hover what it hides
 
 ### Fixed
 - **Newer items on WoW Forever**: 462 items the game added since late November, most of them level 60 epic gear, were missing from item search and are now found
