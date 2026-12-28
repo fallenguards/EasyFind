@@ -808,14 +808,27 @@ local function CreateGroupHeader(list)
     return hdr
 end
 
--- The GPS button before a header's name, on a zone it can navigate to.
-local function PlaceHeaderRoute(list, hdr, data)
+-- Before a header's name: the GPS button on a zone it can navigate to,
+-- then a kind's own icon, sized and centered as a row's.
+local function PlaceHeaderRoute(list, hdr, data, icon)
     local had = hdr.gpsBtn
     local size = list:Scaled(ROW_ICON_SIZE)
     local gps = data and list.host.routeButton and EasyFind.API.CallAction("gps", "rowButton", hdr, data, size)
+    local first = hdr.label
+    if icon ~= nil then
+        first = hdr.kindIcon or hdr:CreateTexture(nil, "ARTWORK")
+        hdr.kindIcon = first
+        first:SetSize(size, size)
+        Utils.SetIconTexture(first, icon)
+        first:ClearAllPoints()
+        first:Show()
+        hdr.label:SetPoint("LEFT", first, "RIGHT", 4, 0)
+    elseif hdr.kindIcon then
+        hdr.kindIcon:Hide()
+    end
     if not gps then
         if had then had:Hide() end
-        hdr.label:SetPoint("LEFT", hdr, "LEFT", 10, 0)
+        first:SetPoint("LEFT", hdr, "LEFT", 10, 0)
         return
     end
     if not had then
@@ -828,12 +841,12 @@ local function PlaceHeaderRoute(list, hdr, data)
     end
     gps:ClearAllPoints()
     gps:SetPoint("LEFT", hdr, "LEFT", 8, 0)
-    hdr.label:SetPoint("LEFT", gps, "RIGHT", 4, 0)
+    first:SetPoint("LEFT", gps, "RIGHT", 4, 0)
 end
 
 -- onToggle defaults to flipping the query's own fold state for groupKey;
 -- pinned parents pass one that flips the pin's stored `collapsed` flag.
-function List:AcquireGroupHeader(labelText, groupKey, collapsed, navigateData, hasChildren, onToggle, onRightClick)
+function List:AcquireGroupHeader(labelText, groupKey, collapsed, navigateData, hasChildren, onToggle, onRightClick, icon)
     local hdr = self.headers[self.headerAt]
     if not hdr then
         hdr = CreateGroupHeader(self)
@@ -866,7 +879,7 @@ function List:AcquireGroupHeader(labelText, groupKey, collapsed, navigateData, h
     hdr.groupKey = groupKey
     hdr.navigateData = navigateData
     hdr._matchColor = navigateData ~= nil
-    PlaceHeaderRoute(self, hdr, navigateData)
+    PlaceHeaderRoute(self, hdr, navigateData, icon)
     hdr.label:SetTextColor(skin.color(hdr, false))
     local list = self
     hdr.toggleBtn:SetScript("OnClick", function()
@@ -1033,8 +1046,8 @@ function List:Render(args)
         placeAt(list:AcquireSectionLabel(text), 0, SECTION_HEADER_H)
     end
 
-    local function placeGroupHeader(name, groupKey, collapsed, navigateData, hasChildren, onToggle, onRightClick, indent)
-        local hdr = list:AcquireGroupHeader(name, groupKey, collapsed, navigateData, hasChildren, onToggle, onRightClick)
+    local function placeGroupHeader(name, groupKey, collapsed, navigateData, hasChildren, onToggle, onRightClick, indent, icon)
+        local hdr = list:AcquireGroupHeader(name, groupKey, collapsed, navigateData, hasChildren, onToggle, onRightClick, icon)
         if hdr.hoverOverlay then hdr.hoverOverlay:Hide() end
         navRows[#navRows + 1] = hdr
         placeAt(hdr, indent, GROUP_HEADER_H)
@@ -1068,9 +1081,8 @@ function List:Render(args)
                     host.refresh()
                 end
                 local nav = e.navigateData
-                local icon = e.kind.icon
-                local label = (type(icon) == "number" or type(icon) == "string") and ("|T" .. icon .. ":0|t " .. e.name) or e.name
-                placeCountedHeader(label, groupKey, collapsed, nav, true, onToggle, headerMenu(nav, capturedCollapsed))
+                placeCountedHeader(e.name, groupKey, collapsed, nav, true, onToggle, headerMenu(nav, capturedCollapsed), nil,
+                    e.kind.icon)
                 if not collapsed then
                     for _, item in ipairs(e.items) do placePlace(item, 18, nil) end
                 end

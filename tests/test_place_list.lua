@@ -14,6 +14,13 @@ local function Frame()
         if k == "SetShown" then return function(self, v) self.shown = v and true or false end end
         if k == "EnableMouse" then return function(self, v) self.mouse = v end end
         if k == "SetText" then return function(self, v) self.text = v end end
+        if k == "SetPoint" then
+            return function(self, point, rel, relPoint, x, y)
+                self.points = self.points or {}
+                self.points[point] = { rel, relPoint, x, y }
+            end
+        end
+        if k == "ClearAllPoints" then return function(self) self.points = nil end end
         if k == "GetText" then return function(self) return self.text end end
         if k == "SetHeight" then return function(self, v) self.height = v end end
         if k == "SetScript" then return function(self, name, fn) self[name] = fn end end
@@ -34,7 +41,7 @@ local function Load(cMap, api)
     local ns = {
         Utils = {
             tinsert = table.insert, tsort = table.sort, mmin = math.min, mmax = math.max,
-            RGB = function() return 1, 1, 1 end, SetIconTexture = function() end,
+            RGB = function() return 1, 1, 1 end, SetIconTexture = function(tex, icon) tex.icon = icon end,
             CreateClearButton = function() return Frame() end,
         },
         L = setmetatable({ MAP_SHOW_MORE_FMT = "Show %d more", MAP_KIND_ZONES_FMT = "%d zones" },
@@ -256,12 +263,26 @@ function tests.aKindIsOneBar_itsZonesUnderIt()
     H.assertEq(chest.note, "Lockpicking 175", "the kind itself untouched")
     H.assertEq(entries[2].name, "Continent12", "a place keeps its continent's bar")
     list:Render({ query = "solid chest", globalEntries = entries })
-    H.assertEq(list.headers[1].label.text, "|T132594:0|t Solid Chest", "its icon on the bar")
+    -- Its icon is a texture of the bar's own, centered on it as a row's is:
+    -- one set inside the name's text sat on the text's line, above the middle.
+    local bar = list.headers[1]
+    H.assertEq(bar.label.text, "Solid Chest", "the name alone in the text")
+    H.assertEq(bar.kindIcon.icon, 132594, "its icon on the bar")
+    H.assertTrue(bar.kindIcon.shown, "shown")
+    H.assertEq(bar.kindIcon.points.LEFT[1], bar, "the icon on the bar's middle line")
+    H.assertEq(bar.kindIcon.points.LEFT[2], "LEFT")
+    H.assertEq(bar.label.points.LEFT[1], bar.kindIcon, "the name after the icon")
     H.assertEq(list.headers[1].note.text, "Lockpicking 175, 2 zones")
     H.assertEq(list.rows[1].text.text, "Azshara  |cff808080Continent10|r")
     H.assertFalse(list.rows[1].sideNote.shown, "the kind's note is on the bar, not on every zone")
     H.assertEq(list.rows[2].text.text, "Ashenvale  |cff808080Continent11|r")
     H.assertEq(list.rows[2].sideNote.text, "50%", "a zone's own note stays")
+    -- The bar's frame used again for a group with no icon wears none.
+    list:Clear()
+    local again = list:AcquireGroupHeader("Continent12", "zone", false, nil, true)
+    H.assertEq(again, bar, "the same frame")
+    H.assertFalse(bar.kindIcon.shown, "no icon left over")
+    H.assertEq(bar.label.points.LEFT[1], bar, "the name back at the bar's own edge")
 end
 
 function tests.twoKindsOfOneName_areTwoBars_theSectionsCountApart()
