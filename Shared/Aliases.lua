@@ -259,8 +259,12 @@ end
 -- For the dev memory audit.
 function Aliases._DebugPeek() return { keyMemo = keyMemo, keyIndex = keyIndex } end
 
+-- Counts the row changes: a build paused across one is made again.
+local keyGen = 0
+
 function Aliases:InvalidateKeyIndex()
     keyIndex = nil
+    keyGen = keyGen + 1
     WarmKeys()
 end
 
@@ -270,16 +274,27 @@ function Aliases:WarmKeys()
     Utils.SafeAfter(0, WarmKeys)
 end
 
-local function EntryKeyIndex(data)
+local KEY_PASSES = 3
+
+-- pauses: the caller is a sliced run with no protected call above it.
+local function EntryKeyIndex(data, pauses)
     if keyIndex and keyIndexLen == #data then return keyIndex end
-    local idx = {}
-    for i = 1, #data do
-        local entry = data[i]
-        local k = MemoKey(entry)
-        if k and idx[k] == nil then idx[k] = entry end
+    local idx
+    for _ = 1, KEY_PASSES do
+        local gen = keyGen
+        idx = {}
+        for i = 1, #data do
+            local entry = data[i]
+            local k = entry and MemoKey(entry)
+            if k and idx[k] == nil then idx[k] = entry end
+            if pauses and i % 64 == 0 then Utils.SliceCheckpoint() end
+        end
+        if gen == keyGen then
+            keyIndex = idx
+            keyIndexLen = #data
+            break
+        end
     end
-    keyIndex = idx
-    keyIndexLen = #data
     return idx
 end
 
@@ -293,6 +308,12 @@ local keyResolvers = {}
 
 function Aliases:RegisterKeyResolver(prefix, resolver)
     keyResolvers[prefix] = resolver
+end
+
+-- The key index made ahead, pausing between a sliced run's slices.
+function Aliases:BuildKeyIndexSliced()
+    local data = ns.Database and ns.Database.uiSearchData
+    if data then EntryKeyIndex(data, true) end
 end
 
 -- The search's own row under a key, or nil: never a copy rebuilt from it.
@@ -840,6 +861,8 @@ function Learned:GetBoost(queryLower)
     if type(store) ~= "table" then return nil end
     local rec, _, typedPast = ResolveRecord(store, queryLower)
     if not rec then return nil end
+    -- The search run asks: a first keying of every row spreads over slices.
+    Aliases:BuildKeyIndexSliced()
     local entry = SavedEntry(rec.key, rec.snapshot)
     if entry and typedPast and not LearnedStillMatches(entry, queryLower) then
         return nil
