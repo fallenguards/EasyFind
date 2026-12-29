@@ -13,6 +13,7 @@ local mfloor, mmin, mmax, mceil = math.floor, math.min, math.max, math.ceil
 local tsort, tconcat = table.sort, table.concat
 local band, bor, lshift = bit.band, bit.bor, bit.lshift
 local ZONE_ABBREVIATIONS = ns.MapUtils and ns.MapUtils.ZONE_ABBREVIATIONS or {}
+local SpreadBattlegrounds = ns.MapUtils and ns.MapUtils.SpreadBattlegrounds or function(low) return low end
 local PreparePOI = Search.PreparePOI
 local SliceCheckpoint = ns.Utils and ns.Utils.SliceCheckpoint or function() end
 
@@ -1335,12 +1336,29 @@ local function TitleWord(word)
     return false
 end
 
+-- One title holding every word (alterac valley battlemaster): its
+-- creatures are meant wherever they stand, though some words name a place.
+local function TitledByAll()
+    local words, titleLow, titleLowEnglish = N.words, N.titleLow, N.titleLowEnglish
+    for t = 1, #titleLow do
+        local low, en, all = titleLow[t], titleLowEnglish[t], true
+        for w = 1, #words do
+            if not (WordStarts(low, words[w]) or (en and WordStarts(en, words[w]))) then
+                all = false
+                break
+            end
+        end
+        if all then return true end
+    end
+    return false
+end
+
 -- Whether every word of query names a service or starts a word of a title
 -- (repair, inn, hunter trainer): a kind of creature asked for, not one.
 function N.KindQuery(query)
     if not Ready() then return false end
     local any, sellerAsked, needsSeller = false, false, false
-    for word in sgmatch(slower(query), "%S+") do
+    for word in sgmatch(SpreadBattlegrounds(slower(query)), "%S+") do
         if #word < MIN_QUERY then return false end
         local kind = TitleWord(word)
         local plain, beside = false, false
@@ -1677,13 +1695,14 @@ end
 -- those along a route, each at its spot least out of the way. True when
 -- more matched than were handed over.
 function N.Append(out, nameSet, query, onlyMap, nearMap, along, levelLow, levelHigh)
-    if not query or #query < MIN_QUERY then return false end
+    local spelled = query and SpreadBattlegrounds(slower(query))
+    if not spelled or #spelled < MIN_QUERY then return false end
     -- A route's along-the-way search waits for the catalog; typing never.
     if along then Load() end
     if not Ready() then return false end
     local words, wordBits, wordRole, wordPlace = N.words, N.wordBits, N.wordRole, N.wordPlace
     for w = #words, 1, -1 do words[w], wordRole[w], wordPlace[w] = nil, nil, nil end
-    for word in sgmatch(slower(query), "%S+") do words[#words + 1] = word end
+    for word in sgmatch(spelled, "%S+") do words[#words + 1] = word end
     if #words == 0 then return false end
     -- A word naming a service: only creatures that will serve the player.
     local service, allService, sellerAsked = false, true, false
@@ -1729,7 +1748,7 @@ function N.Append(out, nameSet, query, onlyMap, nearMap, along, levelLow, levelH
         -- item named by every word, the place's too (greater dusk is the
         -- Greater Duskbat, not the vendors of greater goods in Duskwood;
         -- simple wood the item, not a town): no place meant.
-        local plain = NamedByAll() or ItemNamedByAll()
+        local plain = NamedByAll() or ItemNamedByAll() or TitledByAll()
         for w = 1, #words do
             if plain or not (wordPlace[w] or wordRole[w] or goods) then
                 placed, town = false, nil

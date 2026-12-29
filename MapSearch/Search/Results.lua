@@ -883,7 +883,8 @@ end
 -- false: none). Also the matched category.
 local mapSteer = {}
 function MapSearch:SearchPOIs(pois, query, fresh, cacheKey)
-    query = slower(query)
+    -- av, ab, wsg score as the names the rows hold.
+    query = ns.MapUtils.SpreadBattlegrounds(slower(query))
     if ns.Database and ns.Database.NormalizeSearchQuery then
         query = ns.Database:NormalizeSearchQuery(query)
     end
