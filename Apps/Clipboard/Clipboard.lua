@@ -799,12 +799,21 @@ local function BuildSettings(page, kit)
     Put(kit.Checkbox(page, rows.last.name, last.get, last.set, last.tooltip))
 end
 
+-- The page's settings as a new install has them; the key stays bound.
+local function ResetSettings()
+    local db, defaults = EasyFind.db, ns.DB_DEFAULTS or {}
+    for _, s in ipairs(SOURCES) do db[s[1]] = defaults[s[1]] end
+    db.clipboardLastCopiedRow = defaults.clipboardLastCopiedRow
+    db.clipboardMaxEntries, db.clipboardMaxDays = nil, nil
+    Clipboard:PruneNow()
+end
+
 -- The extension: its list is the @clipboard scope in the results.
 EasyFind.API.RegisterExtension({
     id = "clipboard", name = L["FILTER_CLIPBOARD"], description = L["APP_DESC_CLIPBOARD"],
     icon = ns.CLIPBOARD_ICON_TEX, iconCoords = ns.CLIPBOARD_ICON_COORDS,
     keywords = { "clipboard", "clipboard history", "history" },
-    scope = "clipboard", settings = BuildSettings, settingsRows = SettingRows,
+    scope = "clipboard", settings = BuildSettings, settingsRows = SettingRows, resetSettings = ResetSettings,
 })
 
 -- The history a search lists: in plain results from the first keystroke

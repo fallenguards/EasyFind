@@ -27,15 +27,18 @@ local function Build()
         Checkbox = function(_, label) return Row("check", label) end,
         Button = function(_, label) return Row("button", label) end,
     }
-    local db = {}
+    local db, pruned = {}, { n = 0 }
     local env = setmetatable({
         L = setmetatable({}, { __index = function(_, k) return k end }),
         Utils = { sformat = string.format }, EasyFind = { db = db },
-        Clipboard = { PruneNow = function() end }, CreateFrame = function() return Row("frame") end,
+        ns = { DB_DEFAULTS = { clipboardCopied = true, clipboardPasted = true, clipboardChat = false,
+                               clipboardWhispers = false, clipboardSent = false, clipboardLastCopiedRow = false } },
+        Clipboard = { PruneNow = function() pruned.n = pruned.n + 1 end }, CreateFrame = function() return Row("frame") end,
     }, { __index = _G })
-    local build, rows = assert(load(src:sub(s, e - 1) .. "\nreturn BuildSettings, SettingRows", "=Clipboard.lua settings", "t", env))()
+    local build, rows, reset = assert(load(src:sub(s, e - 1) .. "\nreturn BuildSettings, SettingRows, ResetSettings",
+        "=Clipboard.lua settings", "t", env))()
     build({}, kit)
-    return made, rows(), db
+    return made, rows(), db, reset, pruned, src
 end
 
 local tests = {}
@@ -74,6 +77,27 @@ function tests.aTick_isNamedUnderItsRow_andWritesItsSwitch()
     end
     H.assertEq(db.clipboardCopied, false)
     H.assertEq(rows.last.name, "CLIP_OPT_LAST_ROW", "the empty bar's row keeps its own")
+end
+
+function tests.theReset_putsThePagesSettingsBack_andLeavesTheRest()
+    local _, rows, db, reset, pruned = Build()
+    db.clipboardCopied, db.clipboardChat, db.clipboardLastCopiedRow = false, true, true
+    db.clipboardMaxEntries, db.clipboardMaxDays = 1000, 0
+    db.clipboardKindUrl, db.uiTheme = false, "Black"
+    reset()
+    H.assertEq(db.clipboardCopied, true, "copies recorded again")
+    H.assertEq(db.clipboardChat, false, "chat links off again")
+    H.assertEq(db.clipboardLastCopiedRow, false)
+    H.assertEq(rows.keepCount.control.get(), 200)
+    H.assertEq(rows.keepDays.control.get(), 30)
+    H.assertEq(db.clipboardKindUrl, false, "the list's view switches are the filter menu's")
+    H.assertEq(db.uiTheme, "Black")
+    H.assertEq(pruned.n, 1, "the list follows the limits, as a pick in the dropdown does")
+end
+
+function tests.theReset_isThePagesResetToDefault()
+    local _, _, _, _, _, src = Build()
+    H.assertTrue(src:find("settings = BuildSettings, settingsRows = SettingRows, resetSettings = ResetSettings", 1, true) ~= nil)
 end
 
 local pass, fail, failures = H.runSuite("ClipboardSettingsPage", tests)
