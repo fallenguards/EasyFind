@@ -4,6 +4,13 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.19.2] - 2026-12-29
+
+### Fixed
+- **Map search lists**: the icon on a bar that groups several zones now sits centered on its bar
+
+---
+
 ## [5.19.1] - 2026-12-28
 
 ### Changed
