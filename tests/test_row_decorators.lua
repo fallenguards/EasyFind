@@ -564,7 +564,7 @@ function tests.theScopePathsAskIt()
     H.assertTrue(filters:find("return ns.Extensions.DecoratorTakes(def.decorator, data)", 1, true) ~= nil)
     H.assertTrue(filters:find("if Filters.quickFilterByAlias[slower(def.canonical)] then return false end", 1, true) ~= nil)
     local query = Read("Search/Query.lua")
-    H.assertTrue(query:find("listed = ns.Extensions.DecoratorBrowses(decorator, d)", 1, true) ~= nil)
+    H.assertTrue(filters:find("listed = Extensions.DecoratorBrowses(decorator, d)", 1, true) ~= nil)
     H.assertTrue(query:find('(quickFilter.key == "map" or quickFilter.decorator)', 1, true) ~= nil, "the map pass runs under it")
     H.assertTrue(query:find("or (decorated and not self:QuickFilterAllowsData(r.data, decorated))", 1, true) ~= nil,
         "keeping the map rows it takes")
@@ -658,8 +658,9 @@ function tests.sortKeyGivesAScopesOrder()
     H.assertEq(ns.Extensions.DecoratorSortKey(def, {}), 0, "no number: no weight")
     H.assertEq(ns.Extensions.DecoratorSortKey(def, { gain = 0 / 0 }), 0, "nor a number that is none")
     H.assertEq(ns.Extensions.DecoratorSortKey(def, { gain = -5 }), -5, "a loss keeps its place")
-    local query = H.readFile and H.readFile("Search/Query.lua") or io.open(H.ADDON_ROOT .. "/Search/Query.lua", "rb"):read("*a")
-    H.assertTrue(query:find("score = sortKey and sortKey(decorator, d) or 0", 1, true) ~= nil, "the browse list asks it")
+    local path = "Search/Filters/QuickFilter.lua"
+    local walk = H.readFile and H.readFile(path) or io.open(H.ADDON_ROOT .. "/" .. path, "rb"):read("*a")
+    H.assertTrue(walk:find("score = sortKey and sortKey(decorator, d) or 0", 1, true) ~= nil, "the browse list asks it")
 end
 
 local pass, fail, failures = H.runSuite("RowDecorators", tests)

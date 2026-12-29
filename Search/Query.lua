@@ -1098,34 +1098,7 @@ function Search:OnSearchTextChangedNow(text, force)
         SCRATCH.browseResults = SCRATCH.browseResults or {}
         results = SCRATCH.browseResults
         wipe(results)
-        local data = ns.Database.uiSearchData
-        local ProviderOf = ns.Extensions and ns.Extensions.ProviderOf
-        local decorator = quickFilter.decorator
-        -- A decorator's sortKey orders its scope's list, the highest first.
-        local sortKey = decorator and decorator.sortKey and ns.Extensions.DecoratorSortKey
-        for i = 1, #data do
-            local d = data[i]
-            if self:QuickFilterAllowsData(d, quickFilter) then
-                -- A provider's browse says which of its rows an empty scope
-                -- lists (the quest log, not every quest); every row without it.
-                -- A decorator's scope asks the decorator's browse instead.
-                local listed
-                if levelLow then
-                    -- A range alone: every row of those levels, past what browse lists.
-                    listed = ns.LevelRange.Stays(d, levelLow, levelHigh, levelWord)
-                elseif decorator and not (quickFilter.joined and quickFilter.categoryLookup[d.category]) then
-                    listed = ns.Extensions.DecoratorBrowses(decorator, d)
-                else
-                    local provider = ProviderOf and ProviderOf(d)
-                    local browse = provider and provider.browse
-                    listed = not browse or browse(d)
-                end
-                if listed then
-                    results[#results + 1] = { data = d, score = sortKey and sortKey(decorator, d) or 0,
-                                              keyed = sortKey and true or nil }
-                end
-            end
-        end
+        Filters:BrowseQuickFilter(quickFilter, results, levelLow, levelHigh, levelWord)
     else
         -- The early providers (housing) are asked before the scan: landed at
         -- once, the scan has their rows; later, their arrival reruns it.

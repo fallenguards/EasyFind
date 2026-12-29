@@ -60,7 +60,11 @@ function tests.theSearchTakesItAndKeepsTheRows()
     H.assertTrue(src:find("ns.LevelRange.Keep(combined, levelLow, levelHigh, levelWord)", 1, true) ~= nil, "kept before the cut")
     H.assertTrue(src:find("if low and (quickFilter or not self:EvaluateCalculatorExpression(text)) then", 1, true) ~= nil,
         "a sum holding a range stays the calculator's")
-    H.assertTrue(src:find("listed = ns.LevelRange.Stays(d, levelLow, levelHigh, levelWord)", 1, true) ~= nil,
+    local browse = assert(io.open(H.ADDON_ROOT .. "/Search/Filters/QuickFilter.lua", "rb"))
+    local walk = browse:read("*a")
+    browse:close()
+    H.assertTrue(src:find("Filters:BrowseQuickFilter(quickFilter, results, levelLow, levelHigh, levelWord)", 1, true) ~= nil
+        and walk:find("listed = ns.LevelRange.Stays(d, levelLow, levelHigh, levelWord)", 1, true) ~= nil,
         "a range alone under a scope lists every row of those levels, past what browse lists")
     H.assertTrue(src:find("mapResults = MapPass(text, rowsOnly, levelLow, levelHigh)", 1, true) ~= nil,
         "the creature search hears the range before its own cut")

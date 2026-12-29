@@ -188,6 +188,105 @@ function tests.decoratorScope_mapRowsItTakes_joinedProviderRows()
     ns.Extensions.DecoratorTakes = was
 end
 
+-- An empty scope's list. Rows: 604, 600 of other kinds around a scope's own.
+local function BrowseRows()
+    local rows = {}
+    for i = 1, 300 do rows[#rows + 1] = { name = "Spell " .. i, category = "Ability" } end
+    rows[#rows + 1] = { name = "Swift Wolf", category = "Mount", mountID = 1 }
+    rows[#rows + 1] = { name = "Task One", category = "BrowseHome" }
+    rows[#rows + 1] = { name = "Task Two", category = "BrowseHome", unlisted = true }
+    for i = 1, 300 do rows[#rows + 1] = { name = "Chair " .. i, category = "Housing", decor = i % 100 == 0 } end
+    rows[#rows + 1] = { name = "No Kind" }
+    return rows
+end
+
+local function Browsed(def, low, high)
+    local out = {}
+    Filters:BrowseQuickFilter(def, out, low, high)
+    local names = {}
+    for i = 1, #out do names[i] = out[i].data.name end
+    return names, out
+end
+
+local function BrowseSetup(rows)
+    env.EasyFind.db = env.EasyFind.db or {}
+    ns.Database.uiSearchData = rows
+    ns.Extensions = ns.Extensions or {}
+    local E = ns.Extensions
+    local was = { E.DecoratorTakes, E.DecoratorBrowses, E.DecoratorSortKey, E.ProviderOf, ns.Utils.SliceCheckpoint,
+                  Filters.QuickFilterAllowsData }
+    local asked = { takes = 0, allows = 0, pauses = 0 }
+    E.DecoratorTakes = function(_, row) asked.takes = asked.takes + 1 return row.decor == true end
+    E.DecoratorBrowses = function(def, row) return not def.browse or def.browse(row) end
+    E.DecoratorSortKey = function(def, row) return def.sortKey(row) end
+    E.ProviderOf = function(row)
+        return row.category == "BrowseHome" and { browse = function(r) return not r.unlisted end } or nil
+    end
+    ns.Utils.SliceCheckpoint = function() asked.pauses = asked.pauses + 1 end
+    local Allows = was[6]
+    Filters.QuickFilterAllowsData = function(self, row, def)
+        asked.allows = asked.allows + 1
+        return Allows(self, row, def)
+    end
+    return asked, function()
+        E.DecoratorTakes, E.DecoratorBrowses, E.DecoratorSortKey, E.ProviderOf = was[1], was[2], was[3], was[4]
+        ns.Utils.SliceCheckpoint, Filters.QuickFilterAllowsData = was[5], was[6]
+    end
+end
+
+function tests.browse_aCategoryScope_readsOnlyItsOwnRows()
+    local asked, Undo = BrowseSetup(BrowseRows())
+    local scope = { key = "browsehome", canonical = "browsehome", aliases = { "browsehome" }, categories = { "BrowseHome" } }
+    H.assertTrue(Filters:AddQuickFilter(scope))
+    local names = Browsed(scope)
+    H.assertEq(table.concat(names, ","), "Task One", "its rows, the ones its provider lists")
+    H.assertEq(asked.allows, 3, "604 rows: its two asked about, and the one with no kind")
+    H.assertTrue(asked.pauses >= 2, "the walk stops for the frame: " .. asked.pauses)
+    H.assertTrue(Filters.QuickFilterShutsCategory(scope, "Ability"))
+    H.assertFalse(Filters.QuickFilterShutsCategory(scope, "BrowseHome"))
+    Undo()
+end
+
+function tests.browse_aKeyedScope_asksEveryRow()
+    local asked, Undo = BrowseSetup(BrowseRows())
+    local mounts = Filters:ResolveQuickFilterToken("mounts")
+    H.assertEq(table.concat(Browsed(mounts), ","), "Swift Wolf")
+    H.assertEq(asked.allows, 604, "a scope told by a row's field asks each row")
+    H.assertFalse(Filters.QuickFilterShutsCategory(mounts, "Ability"))
+    Undo()
+end
+
+function tests.browse_aDecoratorScope_dropsUntakenRowsFirst()
+    local asked, Undo = BrowseSetup(BrowseRows())
+    local decorator = { browse = function(row) return row.name ~= "Chair 200" end, sortKey = function(row) return #row.name end }
+    local scope = { key = "browsedecor", canonical = "browsedecor", aliases = { "browsedecor" }, decorator = decorator }
+    H.assertTrue(Filters:AddQuickFilter(scope))
+    Filters:JoinQuickFilter(scope, { "BrowseHome" })
+    local names, out = Browsed(scope)
+    H.assertEq(table.concat(names, ","), "Task One,Chair 100,Chair 300", "its provider's listed rows and the taken rows it lists")
+    H.assertEq(out[2].score, 9, "ordered by its sort key")
+    H.assertTrue(out[2].keyed)
+    H.assertEq(asked.allows, 5, "asked about its provider's two rows and the three it takes")
+    local hadRange = ns.LevelRange
+    ns.LevelRange = { Stays = function(row) return row.name == "Chair 200" end }
+    H.assertEq(table.concat(Browsed(scope, 1, 60), ","), "Chair 200", "a level range alone: rows of those levels")
+    ns.LevelRange = hadRange
+    Undo()
+end
+
+function tests.browse_stopsWhereTheRowsEnd()
+    local rows = BrowseRows()
+    local asked, Undo = BrowseSetup(rows)
+    ns.Utils.SliceCheckpoint = function()
+        asked.pauses = asked.pauses + 1
+        for i = #rows, 301, -1 do rows[i] = nil end
+    end
+    local scope = { key = "browsecut", canonical = "browsecut", aliases = { "browsecut" }, categories = { "BrowseHome" } }
+    H.assertTrue(Filters:AddQuickFilter(scope))
+    H.assertEq(#Browsed(scope), 0, "the rows went while the walk waited")
+    Undo()
+end
+
 -- A tag opens on Tab or Enter alone: never as it is typed, never on Space
 -- (2026-12-09: "maybe we should stop allowing spaces to do this and only allow tabbing").
 function tests.aTag_opensOnTab_neverAsTypedOrOnSpace()

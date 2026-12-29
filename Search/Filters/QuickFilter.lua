@@ -372,6 +372,72 @@ function Filters:QuickFilterAllowsData(data, quickFilter)
     return (bucket and def.bucketLookup[bucket]) or false
 end
 
+-- A scope of categories and buckets alone (no decorator, no row field
+-- asked) lets no row of another category through: decided once a category.
+local ROW_KEYED = { map = true, mounts = true, toys = true, pets = true, outfits = true, heirlooms = true,
+                    appearanceItems = true, appearanceSets = true, collections = true, loot = true }
+local bare = {}
+local function ShutsCategory(def, category)
+    if def.decorator or ROW_KEYED[def.key] then return false end
+    if def.categoryLookup and def.categoryLookup[category] then return false end
+    bare.category = category
+    local bucket = GetUIBucket(bare)
+    return not (bucket and def.bucketLookup[bucket])
+end
+Filters.QuickFilterShutsCategory = ShutsCategory
+
+-- An empty scope's list into results: the rows it allows that its provider
+-- or decorator lists. A provider's browse says which of its rows show (the
+-- quest log, not every quest), a decorator's which of the rows it takes;
+-- a level range alone lists every row of those levels.
+local shut = {}
+function Filters:BrowseQuickFilter(def, results, levelLow, levelHigh, levelWord)
+    local data = ns.Database.uiSearchData
+    local Extensions = ns.Extensions
+    local ProviderOf = Extensions and Extensions.ProviderOf
+    local decorator = def.decorator
+    -- A decorator's sortKey orders its scope's list, the highest first.
+    local sortKey = decorator and decorator.sortKey and Extensions.DecoratorSortKey
+    local lookup, joined = def.categoryLookup, def.joined
+    wipe(shut)
+    local n = 0
+    for i = 1, #data do
+        if i % 256 == 0 then Utils.SliceCheckpoint() end
+        local d = data[i]
+        -- Fewer rows than when the walk began: their arrival runs it again.
+        if not d then break end
+        local category = d.category
+        local own = decorator and joined and lookup[category]
+        local out
+        if decorator then
+            -- A row it does not take is out before another field is read.
+            out = not own and not Extensions.DecoratorTakes(decorator, d)
+        elseif category then
+            out = shut[category]
+            if out == nil then
+                out = ShutsCategory(def, category)
+                shut[category] = out
+            end
+        end
+        if not out and self:QuickFilterAllowsData(d, def) then
+            local listed
+            if levelLow then
+                listed = ns.LevelRange.Stays(d, levelLow, levelHigh, levelWord)
+            elseif decorator and not own then
+                listed = Extensions.DecoratorBrowses(decorator, d)
+            else
+                local provider = ProviderOf and ProviderOf(d)
+                local browse = provider and provider.browse
+                listed = not browse or browse(d)
+            end
+            if listed then
+                n = n + 1
+                results[n] = { data = d, score = sortKey and sortKey(decorator, d) or 0, keyed = sortKey and true or nil }
+            end
+        end
+    end
+end
+
 function Filters:SetQuickFilterPillFill(frame, r, g, b, a)
     ns.SetRoundedRectFill(frame, r, g, b, a, true)
 end
