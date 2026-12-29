@@ -780,7 +780,9 @@ end
 -- invariant is "every entry at or below it has postings", so re-derive it
 -- as the longest fully-indexed prefix. Compactions are per-populate, not
 -- per-keystroke, so the O(n) serial-lookup walk is off the hot path.
-function SearchIndex:NoteCompacted(n)
+function SearchIndex:NoteCompacted(n, floorsKept)
+    -- A site that did not move the category floors itself: they start over.
+    if not floorsKept and Database.RowsMoved then Database.RowsMoved() end
     if n < builtCount then builtCount = n end
     local dataArr = Database.uiSearchData
     for i = 1, builtCount do
@@ -795,6 +797,7 @@ end
 -- entry's serial and index the replacement immediately.
 function SearchIndex:NoteReplaced(oldEntry, newEntry)
     if oldEntry then self:NoteRemoved(oldEntry) end
+    if newEntry and Database.RowPlaced then Database.RowPlaced(newEntry.category) end
     if newEntry then IndexEntry(newEntry) end
 end
 

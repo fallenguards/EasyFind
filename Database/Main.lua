@@ -48,29 +48,65 @@ local Corpora = { packedLive = {} }
 -- extension's rows between queries until then (MapSearch/Search/Results.lua).
 Database.rowsGen = {}
 
+-- floors[category]: no row of it sits below this index (rows join at the
+-- end). newFloor: the same for a category with no rows; nil = list unread.
+Corpora.floors = {}
+
+-- Rows from `first` up moved down; with no index, any row may have.
+function Database.RowsMoved(first)
+    local floors = Corpora.floors
+    if not first then
+        Corpora.newFloor = nil
+        for category in pairs(floors) do floors[category] = nil end
+        return
+    end
+    for category, floor in pairs(floors) do
+        if floor > first then floors[category] = first end
+    end
+    if Corpora.newFloor and Corpora.newFloor > first then Corpora.newFloor = first end
+end
+
+-- A row of the category went into a slot that was there already.
+function Database.RowPlaced(category)
+    if category then Corpora.floors[category] = 1 end
+end
+
 local function RemoveEntriesByCategory(category)
     Corpora.packedLive[category] = nil
     Database.rowsGen[category] = (Database.rowsGen[category] or 0) + 1
     local before = #uiSearchData
-    local writeIdx = 0
-    for i = 1, before do
+    local floors, census = Corpora.floors, not Corpora.newFloor
+    local from = census and 1 or floors[category] or Corpora.newFloor
+    if from > before + 1 then from = before + 1 end
+    local writeIdx, firstGone = from - 1, nil
+    local index = ns.SearchIndex
+    for i = from, before do
         local entry = uiSearchData[i]
-        if entry.category ~= category then
+        local held = entry.category
+        if held ~= category then
             writeIdx = writeIdx + 1
             uiSearchData[writeIdx] = entry
-        elseif ns.SearchIndex and ns.SearchIndex.NoteRemoved then
-            ns.SearchIndex:NoteRemoved(entry)
+            if census and held and not floors[held] then floors[held] = writeIdx end
+        else
+            firstGone = firstGone or i
+            if index and index.NoteRemoved then index:NoteRemoved(entry) end
         end
     end
     for i = before, writeIdx + 1, -1 do
         uiSearchData[i] = nil
     end
-    if ns.SearchIndex and ns.SearchIndex.NoteCompacted then
-        ns.SearchIndex:NoteCompacted(writeIdx)
+    if census then
+        Corpora.newFloor = writeIdx + 1
+    elseif firstGone then
+        Database.RowsMoved(firstGone)
+    end
+    floors[category] = writeIdx + 1
+    if index and index.NoteCompacted then
+        index:NoteCompacted(writeIdx, true)
     end
     -- Every populate calls this before adding, so its start is noted here
     -- (Database/Dynamic.lua): a first load only appends.
-    if Database.NotePopulateStart then Database:NotePopulateStart(category, writeIdx < before) end
+    if Database.NotePopulateStart then Database:NotePopulateStart(category, firstGone ~= nil) end
     -- Ref-keyed index: NoteRemoved (above, per dropped entry) already
     -- retired the removed entries from candidacy; no rebuild needed here.
 end
@@ -79,21 +115,23 @@ Database.RemoveEntriesByCategory = RemoveEntriesByCategory
 
 local function RemoveEntriesWithField(field)
     local before = #uiSearchData
-    local writeIdx = 0
+    local writeIdx, firstGone = 0, nil
     for i = 1, before do
         local entry = uiSearchData[i]
         if not entry[field] then
             writeIdx = writeIdx + 1
             uiSearchData[writeIdx] = entry
-        elseif ns.SearchIndex and ns.SearchIndex.NoteRemoved then
-            ns.SearchIndex:NoteRemoved(entry)
+        else
+            firstGone = firstGone or i
+            if ns.SearchIndex and ns.SearchIndex.NoteRemoved then ns.SearchIndex:NoteRemoved(entry) end
         end
     end
     for i = before, writeIdx + 1, -1 do
         uiSearchData[i] = nil
     end
+    if firstGone then Database.RowsMoved(firstGone) end
     if ns.SearchIndex and ns.SearchIndex.NoteCompacted then
-        ns.SearchIndex:NoteCompacted(writeIdx)
+        ns.SearchIndex:NoteCompacted(writeIdx, true)
     end
 end
 
@@ -1539,21 +1577,23 @@ local function RebuildLootSearchData()
     -- from the index (re-added stubs revive via IndexEntry idempotence);
     -- the compaction notice keeps the append watermark honest when the
     -- re-add restores the same array length before any query runs.
-    local writeIdx = 0
+    local writeIdx, firstGone = 0, nil
     for i = 1, #uiSearchData do
         local entry = uiSearchData[i]
         if entry.category ~= "Loot" then
             writeIdx = writeIdx + 1
             uiSearchData[writeIdx] = entry
-        elseif ns.SearchIndex and ns.SearchIndex.NoteRemoved then
-            ns.SearchIndex:NoteRemoved(entry)
+        else
+            firstGone = firstGone or i
+            if ns.SearchIndex and ns.SearchIndex.NoteRemoved then ns.SearchIndex:NoteRemoved(entry) end
         end
     end
     for i = #uiSearchData, writeIdx + 1, -1 do
         uiSearchData[i] = nil
     end
+    if firstGone then Database.RowsMoved(firstGone) end
     if ns.SearchIndex and ns.SearchIndex.NoteCompacted then
-        ns.SearchIndex:NoteCompacted(writeIdx)
+        ns.SearchIndex:NoteCompacted(writeIdx, true)
     end
     wipe(lootEntries)
 

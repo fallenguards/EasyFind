@@ -60,7 +60,7 @@ local function Session(db, asTables, source)
         table.sort(ids)
     end
     local src = read("Database/Main.lua")
-    local chunk = cut(src, "local Corpora = { packedLive = {} }", "\nend\r?\n")
+    local chunk = cut(src, "local Corpora = { packedLive = {} }", "\nDatabase%.RemoveEntriesByCategory = RemoveEntriesByCategory\r?\n")
         .. cut(src, "local HOUSING_PROTO = {", "\n}\r?\n")
         .. cut(src, "local HOUSING_ROW_SPEC = {", "\nfunction Database:FinishHousingResults.-\nend\r?\n")
         .. "\nreturn Corpora, HydratePersistedHousingCache, RemoveEntriesByCategory"

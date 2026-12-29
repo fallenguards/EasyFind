@@ -300,6 +300,26 @@ end
 
 -- Each clock read advances 1 ms, so a 2 ms query allowance indexes one or
 -- two entries and leaves the rest of the tail unindexed.
+-- The category floors (Database/Main.lua) follow the index's two notes.
+function tests.aCompactionNote_startsTheFloorsOverUnlessItsSiteKeptThem()
+    local Database, calls = ns.Database, {}
+    Database.RowsMoved = function(first) calls[#calls + 1] = first == nil and "all" or first end
+    SearchIndex:NoteCompacted(#Database.uiSearchData)
+    H.assertEq(calls[1], "all", "a site that only reports its length")
+    SearchIndex:NoteCompacted(#Database.uiSearchData, true)
+    H.assertEq(#calls, 1, "a site that moved the floors itself")
+    Database.RowsMoved = nil
+end
+
+function tests.aReplacementNote_namesTheNewRowsCategory()
+    local Database, placed = ns.Database, {}
+    Database.RowPlaced = function(category) placed[#placed + 1] = category end
+    local fresh = { name = "floor swap quorl", nameLower = "floor swap quorl", keywordsLower = {}, category = "Swapped" }
+    SearchIndex:NoteReplaced(nil, fresh)
+    H.assertEq(placed[1], "Swapped")
+    Database.RowPlaced = nil
+end
+
 local function withSlowClock(fn)
     local t = 0
     env.debugprofilestop = function() t = t + 1; return t end
