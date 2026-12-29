@@ -570,7 +570,7 @@ local function KeywordCouldMatch(kw, queryWord, queryWordLen)
     local allowed = 0
     if queryWordLen >= FUZZY_EDIT2_LEN then
         allowed = 2
-    elseif queryWordLen >= FUZZY_EDIT1_LEN then
+    elseif queryWordLen >= FUZZY_EDIT1_LEN or sbyte(queryWord, queryWordLen) == 115 then
         allowed = 1
     end
     if allowed == 0 then return false end
@@ -991,6 +991,12 @@ local function KeywordAsScore(kw, query, queryLen, plain)
         local kf = Database:ScoreFuzzy(kw, query, queryLen)
         if kf > 0 then kwScore = mmax(kwScore, kf) end
     end
+    -- The keyword typed with its plural s ("endeavors" for "endeavor"): no
+    -- typo, so a tag takes it too, and a word too short for the typo tier.
+    if kwScore < 85 and queryLen == #kw + 1 and queryLen >= 4 and sbyte(query, queryLen) == 115
+       and sfind(query, kw, 1, true) == 1 then
+        kwScore = 85
+    end
     if kwScore < 50 and queryLen >= 3 and not tag then
         local kwWords = GetWords(kw)
         for kwi = 1, #kwWords do
@@ -1034,6 +1040,11 @@ local function KeywordWordScore(kw, queryWord, queryWordLen)
     if kwScore < 40 and queryWordLen >= FUZZY_EDIT1_LEN and not tag then
         local kf = Database:ScoreFuzzy(kw, queryWord, queryWordLen)
         if kf > 0 then kwScore = mmax(kwScore, kf) end
+    end
+    -- Its plural s typed: under the word typed whole (80).
+    if kwScore < 75 and queryWordLen == #kw + 1 and queryWordLen >= 4 and sbyte(queryWord, queryWordLen) == 115
+       and sfind(queryWord, kw, 1, true) == 1 then
+        kwScore = 75
     end
     return kwScore
 end

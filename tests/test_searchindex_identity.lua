@@ -52,6 +52,12 @@ Add("Feathers Collected", nil, "Statistic")
 Add("Weathered Relics", nil, "Achievement Category")
 Add("Sandfury Executioner", nil, "Boss")
 Add("Brandished Banner", { "standard" })
+-- Plurals typed: a scope's own word as a keyword, and a short word.
+Add("Smell Sensation", { "endeavor", "endeavors", "neighborhood" }, "Home")
+Add("Home: Pollinate Flowers", { "endeavor", "task", "tasks" }, "Home")
+Add("Snail Mail", { "endeavor", "task", "tasks" }, "Home")
+Add("Stable Master", { "pet" })
+Add("Red Carpet", { "rug" })
 
 ns.Database.uiSearchData = corpus
 ns.Database.IsLootStatSearchWord = function() return false end
@@ -59,6 +65,8 @@ ns.Database.IsLootSlotSearchWord = function() return false end
 H.loadModule("Shared/SearchText.lua", env, ns)
 local Database = H.loadModule("Database/Search.lua", env, ns)
 H.loadModule("Database/SearchIndex.lua", env, ns)
+ns.SearchSteer.Add("Home", "endeavor")
+ns.SearchSteer.Add("Home", "endeavors")
 
 local QUERIES = {
     "shadwo", "hsadow", "shdw", "gldtr", "gladiaotr", "sbr", "srb", "sb", "rj", "pvprated", "pvp rated",
@@ -70,6 +78,7 @@ local QUERIES = {
     "shbo", "shabo", "stdr", "frwo", "sibo", "glbu", "thdr", "twdr", "ebwo", "crdr", "raba",
     -- Bare stop words and the words they lead.
     "in", "inn", "on", "ony", "the", "of", "an", "anc", "and", "at", "for", "with", "to", "or", "orn", "a",
+    "endeavors", "endeavor", "tasks", "pets", "endeavors snail", "pets stable",
 }
 
 local function Run(gated, q)
@@ -96,6 +105,23 @@ function tests.everyQuery_findsTheSameThroughTheIndex()
     Database._disableSearchGate = nil
     H.assertTrue(found > #QUERIES / 2, "most queries find something: " .. found)
     H.assertTrue(#bad == 0, table.concat(bad, "\n"))
+end
+
+-- A scope's word carried as a keyword answers to its plural typed.
+function tests.aScopeWordsPlural_findsTheRowsCarryingIt()
+    local function Names(q)
+        local names = {}
+        for _, r in ipairs(Run(true, q)) do names[r.data.name] = r.score end
+        return names
+    end
+    local found = Names("endeavors")
+    H.assertEq(found["Smell Sensation"], 100, "the row carrying the plural itself")
+    H.assertEq(found["Home: Pollinate Flowers"], 85, "a row carrying the word")
+    H.assertEq(found["Snail Mail"], 85)
+    found = Names("pets")
+    H.assertEq(found["Stable Master"], 85, "a short word's plural")
+    H.assertNil(found["Red Carpet"], "not a word that only ends in it")
+    Database._disableSearchGate = nil
 end
 
 -- A query typed a letter at a time finds what the same query pasted finds:

@@ -74,6 +74,23 @@ function tests.tagKeywords_neverMatchByTypo()
     H.assertEq(Database:ScoreKeywords(tags, "auto potion", 11, { "auto", "potion" }), 0, "two words: the tag typo counts for nothing")
 end
 
+-- A plural s is no typo: a tag typed with one finds its rows, and so does a
+-- word too short for the typo tier.
+function tests.keywords_answerToTheirPlural()
+    ns.SearchSteer.Add("Game Settings", "option")
+    local tags = { "setting", "option" }
+    H.assertEq(Database:ScoreKeywords(tags, "options", 7, { "options" }), 85, "a tag's plural")
+    H.assertEq(Database:ScoreKeywords(tags, "potions", 7, { "potions" }), 0, "a typo's plural stays out")
+    H.assertEq(Database:ScoreKeywords(tags, "optionz", 7, { "optionz" }), 0, "another last letter is a typo")
+    H.assertEq(Database:ScoreKeywords({ "pet" }, "pets", 4, { "pets" }), 85, "a short word's plural")
+    H.assertEq(Database:ScoreKeywords({ "carpet" }, "pets", 4, { "pets" }), 0, "the word itself, not its tail")
+    H.assertEq(Database:ScoreKeywords({ "pe" }, "pes", 3, { "pes" }), 0, "three letters typed are no plural")
+    H.assertEq(Database:ScoreKeywords({ "mount" }, "mounts", 6, { "mounts" }), 85, "a long word's, as before")
+    H.assertEq(Database:ScoreKeywords({ "show", "option" }, "show options", 12, { "show", "options" }), 155,
+        "among several words: under the word typed whole")
+    H.assertEq(Database:ScoreKeywords({ "show", "option" }, "show option", 11, { "show", "option" }), 160)
+end
+
 -- A macro's body words answer to the row plainly: a short one typed
 -- exactly ("imp", the Era audit's "impact" hunt 2026-11-01) is no
 -- abbreviation, so a name starting with it still wins.
