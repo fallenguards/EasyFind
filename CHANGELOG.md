@@ -4,6 +4,18 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.19.3] - 2026-12-29
+
+### Changed
+- **Friends and guild updates**: EasyFind uses less processor time when your friends list or guild roster changes while the search bar is open
+- **First search**: EasyFind does less work to draw the first results after you log in or reload
+- **Remembered picks**: the first search that brings up a result you picked before no longer does all its work in one frame
+
+### Fixed
+- **Clipboard History settings**: "Reset to default" on the Clipboard History settings page now puts its settings back
+
+---
+
 ## [5.19.2] - 2026-12-29
 
 ### Fixed
