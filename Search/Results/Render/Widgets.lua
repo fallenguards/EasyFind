@@ -19,6 +19,12 @@ function Render.SettingsWidget(resultRow, data, entry)
     local isKeybindEntry = data and data.settingType == "keybind" and data.bindingAction
     local blizzSearch = ns.BlizzOptionsSearch
     Render.HideValueBox(resultRow, data)
+    -- A row's controls are made the first time it shows a setting.
+    if not resultRow.settingState then
+        if entry.isPathNode or not (isKeybindEntry or (data and data.settingVariable)) then return end
+        ns.ResultRows.CreateSettingWidgets(resultRow)
+        ns.Results:SetScaledFont(resultRow.settingSliderValue, "GameFontNormalSmall")
+    end
     if isKeybindEntry and not entry.isPathNode and not data.accountKeybind
        and blizzSearch and blizzSearch:IsPerformableBinding(data.bindingAction) then
         -- Merged toggle row: clicking performs the binding, so no inline

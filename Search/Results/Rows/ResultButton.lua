@@ -164,7 +164,6 @@ function Rows:CreateResultButton(index)
     resultRow.decorText = decorText
 
     Rows.CreateCalculatorWidgets(resultRow, index)
-    Rows.CreateSettingWidgets(resultRow)
     -- Right-aligned reputation standing bar
     local repBarBackdrop = {
         bgFile = "Interface\\BUTTONS\\WHITE8X8",
