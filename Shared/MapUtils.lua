@@ -15,15 +15,15 @@ local GetMapInfoAtPosition = C_Map and C_Map.GetMapInfoAtPosition
 local GetMapRectOnMap = C_Map and C_Map.GetMapRectOnMap
 local GetWorldPosFromMapPos = C_Map and C_Map.GetWorldPosFromMapPos
 
--- The battlegrounds by their letters and bm, spelled as their battlemasters' titles are.
-local BATTLEGROUND_WORDS = { av = "alterac valley", ab = "arathi basin", wsg = "warsong gulch", bm = "battlemaster" }
+-- The battlegrounds by their letters, spelled as their battlemasters' titles are.
+local BATTLEGROUND_WORDS = { av = "alterac valley", ab = "arathi basin", wsg = "warsong gulch" }
 
 -- A lowercase query with those letters spelled out; itself when it holds none.
 function MapUtils.SpreadBattlegrounds(low)
-    if not (low:find("av", 1, true) or low:find("ab", 1, true) or low:find("wsg", 1, true) or low:find("bm", 1, true)) then
+    if not (low:find("av", 1, true) or low:find("ab", 1, true) or low:find("wsg", 1, true)) then
         return low
     end
-    return (low:gsub("%a+", BATTLEGROUND_WORDS))
+    return (low:gsub("%S+", BATTLEGROUND_WORDS))
 end
 
 local PARENT_OVERRIDES = {

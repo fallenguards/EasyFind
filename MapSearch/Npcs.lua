@@ -7,7 +7,8 @@ local MapSearch = ns.MapSearch
 local Search = ns.MapSearchSearch
 if not (MapSearch and Search and Search.PreparePOI) then return end
 
-local sbyte, schar, sfind, slower, sgmatch, ssub = string.byte, string.char, string.find, string.lower, string.gmatch, string.sub
+local sbyte, schar, sfind, slower, ssub = string.byte, string.char, string.find, string.lower, string.sub
+local sgmatch, sgsub = string.gmatch, string.gsub
 local sformat = string.format
 local mfloor, mmin, mmax, mceil = math.floor, math.min, math.max, math.ceil
 local tsort, tconcat = table.sort, table.concat
@@ -69,9 +70,17 @@ local function Craftsman(word)
     end
     return nil
 end
+-- Short words as players type them, each for the title words it stands for.
+-- A row whose title holds those answers to the short word as typed (Row).
+local SHORT_WORDS = {
+    bm = "battlemaster", bs = "blacksmith", lw = "leatherwork", wm = "weapon master", pally = "paladin",
+}
+-- These start other words and names too: short only beside "trainer".
+local SHORT_BESIDE_TRAINER = { fa = "first aid", war = "warrior" }
 -- A trainer titled with a class's name (Hunter Trainer): no catalog role,
 -- its title marked as shipped (classTitle, dev/tools/npc_plain.py).
 local CLASS_TRAINER = 4096
+local TRAINER = 4
 -- "salt vendor", "buy salt": the word asks for who sells, it names no item.
 local VENDOR = 2
 local FAR = math.huge
@@ -360,6 +369,23 @@ end
 local function ServiceWordMatch(s, word)
     if s.whole then return s.word == word end
     return #word >= MIN_QUERY and sfind(s.word, word, 1, true) == 1
+end
+
+-- A lowercase query with its short words spelled out as the titles are.
+local function SpellOut(low)
+    low = sgsub(SpreadBattlegrounds(low), "%S+", SHORT_WORDS)
+    local short, trainer = false, false
+    for word in sgmatch(low, "%S+") do
+        if SHORT_BESIDE_TRAINER[word] then
+            short = true
+        else
+            for _, s in ipairs(ServiceWords()) do
+                if s.bits == TRAINER and ServiceWordMatch(s, word) then trainer = true break end
+            end
+        end
+    end
+    if short and trainer then low = sgsub(low, "%S+", SHORT_BESIDE_TRAINER) end
+    return low
 end
 
 local function Unpack(s)
@@ -1165,6 +1191,14 @@ local function Row(i, k)
                     break
                 end
             end
+            for short, title in pairs(SHORT_WORDS) do
+                if sfind(low, title, 1, true) then keywords[#keywords + 1] = short end
+            end
+            if band(roles, TRAINER) ~= 0 then
+                for short, title in pairs(SHORT_BESIDE_TRAINER) do
+                    if sfind(low, title, 1, true) then keywords[#keywords + 1] = short end
+                end
+            end
         end
         local title = N.titleName[t]
         title = title and title ~= "" and title or nil
@@ -1358,7 +1392,7 @@ end
 function N.KindQuery(query)
     if not Ready() then return false end
     local any, sellerAsked, needsSeller = false, false, false
-    for word in sgmatch(SpreadBattlegrounds(slower(query)), "%S+") do
+    for word in sgmatch(SpellOut(slower(query)), "%S+") do
         if #word < MIN_QUERY then return false end
         local kind = TitleWord(word)
         local plain, beside = false, false
@@ -1695,7 +1729,7 @@ end
 -- those along a route, each at its spot least out of the way. True when
 -- more matched than were handed over.
 function N.Append(out, nameSet, query, onlyMap, nearMap, along, levelLow, levelHigh)
-    local spelled = query and SpreadBattlegrounds(slower(query))
+    local spelled = query and SpellOut(slower(query))
     if not spelled or #spelled < MIN_QUERY then return false end
     -- A route's along-the-way search waits for the catalog; typing never.
     if along then Load() end
