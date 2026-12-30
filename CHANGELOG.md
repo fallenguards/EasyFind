@@ -4,6 +4,21 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.19.4] - 2026-12-30
+
+### Changed
+- **Battlemasters**: a battleground's name or its letters now find its battlemasters, like `alterac valley battlemaster` or `wsg bm`
+- **Trainers by short words**: `bs trainer` and `lw trainer` now find blacksmithing and leatherworking trainers. On WoW Forever, Classic Era and TBC Anniversary, `fa trainer`, `war trainer` and `pally trainer` find first aid, warrior and paladin trainers, and `wm` finds weapon masters
+- **Lists from an @ search**: opening one with nothing typed after it, like `@mounts`, no longer makes the game stutter while the list fills
+
+### Fixed
+- **Plurals**: a word typed with an s on the end now finds what the word itself finds. `pets` brings up stable masters, as `pet` does
+
+### Technical Notes
+- **For extensions**: an extension can answer a character's name and realm typed without its @ word
+
+---
+
 ## [5.19.3] - 2026-12-29
 
 ### Changed
