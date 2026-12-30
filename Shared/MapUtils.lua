@@ -71,6 +71,7 @@ local ZONE_ABBREVIATIONS = {
     epl = "eastern plaguelands",
     wpl = "western plaguelands",
     stv = "stranglethorn vale",
+    brm = "blackrock mountain",
     ungoro = "un'goro crater",
     hfp = "hellfire peninsula",
     bem = "blade's edge mountains",

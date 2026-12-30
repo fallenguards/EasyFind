@@ -93,7 +93,8 @@ end
 
 local function BuildDungeonEntranceKeywords(name, category)
     local keywords = { category, "instance", "entrance" }
-    local abbrs = ns.INSTANCE_ABBRS and ns.INSTANCE_ABBRS[slower(name)]
+    local InstanceAbbrs = ns.Database and ns.Database.InstanceAbbrs
+    local abbrs = InstanceAbbrs and InstanceAbbrs(slower(name))
     if abbrs then
         for i = 1, #abbrs do
             keywords[#keywords + 1] = abbrs[i]

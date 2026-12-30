@@ -128,5 +128,25 @@ function tests.aQueryForTheirCategoryTakesEveryPlace()
     H.assertEq(#out, 2, "no query: every place")
 end
 
+-- The Crossroads by "xr", Blackrock Mountain by "brm": no initials give them.
+function tests.aPlacesOwnShortWord_findsItAlone()
+    local MapSearch, AppendSubzones = loadSubzones({ [1429] = { 380, 0.5, 0.3, 254, 0.3, 0.3, 2, 0.4, 0.6 } },
+        { [380] = "The Crossroads", [254] = "Blackrock Mountain", [2] = "Goldshire" }, ELWYNN, CHILDREN)
+    local function Found(query)
+        local out = {}
+        AppendSubzones(MapSearch, out, nil, nil, query)
+        local names = {}
+        for i, poi in ipairs(out) do names[i] = poi.name end
+        return table.concat(names, ","), out[1]
+    end
+    local names, poi = Found("xr")
+    H.assertEq(names, "The Crossroads")
+    H.assertEq(poi.keywords[1], "xr")
+    H.assertEq(poi.kwLower, poi.keywords)
+    H.assertEq(Found("brm"), "Blackrock Mountain")
+    local _, plain = Found("goldshire")
+    H.assertEq(#plain.keywords, 2, "others keep the shared list")
+end
+
 local pass, fail, failures = H.runSuite("SubzoneNames", tests)
 return { pass = pass, fail = fail, failures = failures }

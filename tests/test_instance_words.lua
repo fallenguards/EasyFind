@@ -174,5 +174,30 @@ function tests.lootForClass_wearsAndWields()
     H.assertTrue(D.LootForClass(21, WARRIOR))
 end
 
+-- An entrance's row on the map answers to the short names too, a leading
+-- "The" or not (MapSearch/Search/Sources.lua).
+function tests.entranceRows_takeTheShortNames()
+    local D = Load()
+    local f = assert(io.open(H.ADDON_ROOT .. "/MapSearch/Search/Sources.lua", "rb"))
+    local src = f:read("*a")
+    f:close()
+    local s = assert(src:find("local function BuildDungeonEntranceKeywords", 1, true))
+    local e = select(2, assert(src:find("\nend\n", s, true)))
+    local env = setmetatable({ ns = { Database = D }, slower = string.lower }, { __index = _G })
+    local Keywords = assert(load(src:sub(s, e) .. "return BuildDungeonEntranceKeywords", "=Sources.lua", "t", env))()
+    local function Has(name, word)
+        for _, k in ipairs(Keywords(name, "dungeon")) do if k == word then return true end end
+        return false
+    end
+    H.assertTrue(Has("The Deadmines", "vc"))
+    H.assertTrue(Has("The Stockade", "stocks"))
+    H.assertTrue(Has("The Temple of Atal'Hakkar", "st"))
+    H.assertTrue(Has("Shadowfang Keep", "sfk"))
+    H.assertTrue(Has("Lower Blackrock Spire", "lbrs"))
+    H.assertTrue(Has("Upper Blackrock Spire", "ubrs"))
+    H.assertFalse(Has("Upper Blackrock Spire", "lbrs"), "each half by its own")
+    H.assertEq(#Keywords("Uncharted Cave", "dungeon"), 3)
+end
+
 local pass, fail, failures = H.runSuite("InstanceWords", tests)
 return { pass = pass, fail = fail, failures = failures }

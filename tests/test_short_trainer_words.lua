@@ -94,6 +94,22 @@ function tests.wmAndBm_theRowCarriesTheWord()
     Check("TBC", "Horde", "wsg bm", "warsong gulch battlemaster")
 end
 
+-- Every First Aid place carries "fa" beside its own words, on each client.
+function tests.firstAidPlaces_carryFa()
+    for _, name in ipairs({ "StaticLocations", "StaticLocations_Era", "StaticLocations_Forever", "StaticLocations_TBC" }) do
+        local f = assert(io.open(H.ADDON_ROOT .. "/Database/" .. name .. ".lua", "rb"))
+        local places = 0
+        for line in f:lines() do
+            if line:find('category = "prof_firstaid"', 1, true) then
+                places = places + 1
+                H.assertTrue(line:find('"fa"', 1, true) ~= nil, name .. ": " .. line)
+            end
+        end
+        f:close()
+        H.assertTrue(places > 0, name)
+    end
+end
+
 -- "war" and "fa" start other words: spelled out only beside "trainer".
 function tests.warAndFa_alone_stayTheStartOfAName()
     local append, ns = Catalog("Forever", "Horde")

@@ -224,6 +224,9 @@ local function TownTable()
     return ns.GPSData and ns.GPSData.binds
 end
 
+-- Short words a sub-zone's initials do not give, by its area id.
+local AREA_WORDS = { [380] = "xr", [254] = "brm" }
+
 function MapSearch:GetSubzones()
     if subzones then return subzones end
     -- at: the place's first slot in its map's area list (id, x, y).
@@ -259,7 +262,8 @@ function MapSearch:GetSubzones()
             local n = packed.n + 1
             packed.n = n
             packed.lower[n], packed.map[n], packed.at[n], packed.src[n] = lower, mapID, at, src
-            packed.mask[n] = bor(LetterMask(lower), kwMask)
+            local word = AREA_WORDS[area]
+            packed.mask[n] = bor(LetterMask(lower), kwMask, word and LetterMask(word) or 0)
         end
     end
     -- Built once a session; a sliced search (the map tab's, the bar's)
@@ -297,11 +301,13 @@ function MapSearch:SubzonePOI(i)
     local mapID, at = s.map[i], s.at[i]
     local list = s.src[i] or s.areas[mapID]
     local info = GetMapInfo(mapID)
+    local word = AREA_WORDS[list[at]]
+    local keywords = word and { word, SUBZONE_KEYWORDS[1], SUBZONE_KEYWORDS[2] } or SUBZONE_KEYWORDS
     poi = PreparePOI({
         name = C_Map.GetAreaInfo(list[at]) or s.lower[i], nameLower = s.lower[i],
         category = "subzone", isStatic = true,
         mapID = mapID, coordMapID = mapID, zoneName = info and info.name,
-        x = list[at + 1], y = list[at + 2], keywords = SUBZONE_KEYWORDS, kwLower = SUBZONE_KEYWORDS,
+        x = list[at + 1], y = list[at + 2], keywords = keywords, kwLower = keywords,
         searchMask = s.mask[i],
     })
     subzonePOIs[i] = poi
