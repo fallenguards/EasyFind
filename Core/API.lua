@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 24 }
+local API = { VERSION = 1, MINOR = 25 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -614,7 +614,7 @@ end
 
 -- ==== search providers ========================================================
 
-local Providers = { byKey = {}, byCategory = {}, byExtension = {} }
+local Providers = { byKey = {}, byCategory = {}, byExtension = {}, players = {} }
 Extensions.Providers = Providers
 
 -- The filter menu's Extensions flyout: one row per extension, its name
@@ -704,7 +704,7 @@ local PROVIDER_FIELDS = {
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
     place = "function", places = "function", link = "table", menu = "function", pages = "function",
     compare = "any", catalog = "boolean", areas = "function", children = "function", areaColor = "function",
-    typed = "function",
+    typed = "function", player = "function",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end
@@ -791,6 +791,34 @@ function Extensions.AddTyped(quickFilter, text, results)
     end
 end
 
+-- A character named in the plain bar ("Name Realm", "Name-Realm"): the row
+-- of each provider with a player(name, realm) (MINOR 25). A row found by
+-- both words scores 95 or more and stays above it, unless a dash was typed.
+local PLAYER_SCORE = 90
+function Extensions.AddPlayers(text, skipCategories, results)
+    local name, realm
+    for i = 1, #Providers.players do
+        local p = Providers.players[i]
+        if not (skipCategories and skipCategories[p.category]) then
+            if not name then
+                name, realm = ns.Realms.Split(text)
+                if not name then return end
+            end
+            local ok, row = Run(p.player, name, realm)
+            if ok and type(row) == "table" and type(row.name) == "string" then
+                row.category = p.category
+                row.nameLower = row.nameLower or slower(row.name)
+                row.noPin, row.noLearn = true, true
+                for r = #results, 1, -1 do
+                    local d = results[r].data
+                    if d and d.category == row.category and d.nameLower == row.nameLower then table.remove(results, r) end
+                end
+                results[#results + 1] = { data = row, score = sfind(text, "-", 1, true) and TYPED_SCORE or PLAYER_SCORE }
+            end
+        end
+    end
+end
+
 -- An option row on an EasyFind.db switch that is on unless set false.
 function Extensions.DbOption(key, label, tooltip, onChange)
     return {
@@ -839,7 +867,8 @@ end
 -- extension's addon for search), hint (what a row's gestures do, under its name on hover: a
 -- sentence, { click, alt, ctrl, shift }, or a function of the row giving
 -- either; a row's own hint wins), typed(text) -> rows for the words typed
--- in its scope (MINOR 24), browse(row) -> whether the row is in
+-- in its scope (MINOR 24), player(name, realm) -> the row of a character
+-- named with its realm in the plain bar (MINOR 25), browse(row) -> whether the row is in
 -- the scope's list when nothing is typed (every row without it),
 -- place(row) -> { name, mapID, x, y, step, icon } where the row is now: its
 -- rows are then found from the map search and the GPS too (a row's
@@ -897,6 +926,7 @@ function API.RegisterSearchProvider(def)
         if p.icon == nil then p.icon, p.iconCoords = owner.icon, owner.iconCoords end
         p.category = category
         Providers.byKey[key], Providers.byCategory[category] = p, p
+        if p.player then Providers.players[#Providers.players + 1] = p end
         p.categoryEntry = { key = key, parent = "extensions", categories = { category } }
         ns.CategoryMap.Add(p.categoryEntry)
         ns.Database:AddDynamicProvider({
@@ -1622,6 +1652,9 @@ end
 -- The rows changed: rebuilt now, and an open search shows them.
 function API.RefreshSearchProvider(key)
     if ns.Database and ns.Database.RefreshDynamicCategory then ns.Database:RefreshDynamicCategory(key) end
+    -- A name looked up may be known now: the open search asks again.
+    local p = Providers.byKey[key]
+    if p and (p.typed or p.player) and ns.Search and ns.Search.RefreshActiveSearch then ns.Search:RefreshActiveSearch(true) end
 end
 
 -- Opens the search bar on an @scope's list (its pill in), text typed after

@@ -204,6 +204,7 @@ Search/Aliases.lua
 Search/History.lua
 Search/Keys.lua
 Search/Answers.lua
+Search/Realms.lua
 Search/AppsMenu.lua
 Search/NoteMenus.lua
 Search/ExtensionButtons.lua

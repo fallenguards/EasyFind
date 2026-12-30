@@ -48,7 +48,7 @@ read_globals = {
     "GetNumQuestLogRewards", "GetQuestLogRewardInfo", "GetNumQuestLogChoices", "GetQuestLogChoiceInfo",
     "GetQuestLogItemLink", "GetQuestLogRewardMoney", "GetQuestLogRewardXP", "GetCoinTextureString",
     "LOCALIZED_CLASS_NAMES_MALE", "LOCALIZED_CLASS_NAMES_FEMALE", "GetSubZoneText", "GetInventoryItemID",
-    "GetCurrentRegion", "GetFactionInfoByID", "GetQuestResetTime",
+    "GetCurrentRegion", "GetAutoCompleteRealms", "GetFactionInfoByID", "GetQuestResetTime",
 
     -- Menus
     "MenuUtil",
