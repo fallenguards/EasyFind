@@ -94,6 +94,24 @@ function tests.wmAndBm_theRowCarriesTheWord()
     Check("TBC", "Horde", "wsg bm", "warsong gulch battlemaster")
 end
 
+-- The two letters alone, though a search takes three: every row a flight master.
+function tests.flightMasters_byTwoLetters()
+    for _, flavor in ipairs({ "Forever", "Era", "TBC", "Retail" }) do
+        local append, ns = Catalog(flavor, "Horde")
+        local score = Scorer()
+        for _, query in ipairs({ "fp", "fm" }) do
+            local rows = Rows(append, query)
+            H.assertTrue(#rows >= 20, flavor .. ": " .. query .. " finds " .. #rows)
+            for _, row in ipairs(rows) do
+                H.assertTrue(score(row, query) >= 50, flavor .. ": " .. query .. ": " .. row.name)
+            end
+            H.assertTrue(ns.Npcs.KindQuery(query), flavor .. ": " .. query .. " asks for a kind")
+        end
+        H.assertEq(#Rows(append, "fx"), 0, "any other two letters stay too short")
+        H.assertFalse(ns.Npcs.KindQuery("fx"))
+    end
+end
+
 -- Every First Aid place carries "fa" beside its own words, on each client.
 function tests.firstAidPlaces_carryFa()
     for _, name in ipairs({ "StaticLocations", "StaticLocations_Era", "StaticLocations_Forever", "StaticLocations_TBC" }) do

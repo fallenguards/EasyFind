@@ -371,6 +371,15 @@ local function ServiceWordMatch(s, word)
     return #word >= MIN_QUERY and sfind(s.word, word, 1, true) == 1
 end
 
+-- A word too short to look up, unless it is a service's own (fp).
+local function TooShort(word)
+    if #word >= MIN_QUERY then return false end
+    for _, s in ipairs(ServiceWords()) do
+        if s.whole and s.word == word then return false end
+    end
+    return true
+end
+
 -- A lowercase query with its short words spelled out as the titles are.
 local function SpellOut(low)
     low = sgsub(SpreadBattlegrounds(low), "%S+", SHORT_WORDS)
@@ -1393,7 +1402,7 @@ function N.KindQuery(query)
     if not Ready() then return false end
     local any, sellerAsked, needsSeller = false, false, false
     for word in sgmatch(SpellOut(slower(query)), "%S+") do
-        if #word < MIN_QUERY then return false end
+        if TooShort(word) then return false end
         local kind = TitleWord(word)
         local plain, beside = false, false
         for _, s in ipairs(ServiceWords()) do
@@ -1730,7 +1739,7 @@ end
 -- more matched than were handed over.
 function N.Append(out, nameSet, query, onlyMap, nearMap, along, levelLow, levelHigh)
     local spelled = query and SpellOut(slower(query))
-    if not spelled or #spelled < MIN_QUERY then return false end
+    if not spelled or TooShort(spelled) then return false end
     -- A route's along-the-way search waits for the catalog; typing never.
     if along then Load() end
     if not Ready() then return false end
