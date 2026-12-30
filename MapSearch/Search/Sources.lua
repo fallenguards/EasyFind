@@ -826,26 +826,17 @@ local function AppendAlwaysFindableLocations(self, out, nameSet, excludeMapID)
     end
 end
 
-function MapSearch:BuildGlobalSearchCaches()
-    self:BuildWorldZoneCache()
-    self:RequestGlobalInstanceCache()
-    local mapID = GetBestMapForUnit("player") or (WorldMapFrame and WorldMapFrame:GetMapID())
-    if mapID and WorldMapFrame then
-        GetLocalScans(self, mapID)
-        self:GetStaticLocations(mapID)
-    end
-end
-
 function MapSearch:WarmUISearchCaches()
     self:BuildWorldZoneCache()
     self:RequestGlobalInstanceCache()
     local mapID = GetBestMapForUnit("player") or (WorldMapFrame and WorldMapFrame:GetMapID())
-    if mapID and WorldMapFrame then
+    if not (mapID and WorldMapFrame) then return end
+    Utils.RunSliced(function()
         GetLocalScans(self, mapID)
+        Utils.SliceCheckpoint()
         self:GetStaticLocations(mapID)
-    end
+    end, nil, 4, "mapWarm")
 end
-
 
 function Search.ClearLocalCaches()
     localScanCache = nil
