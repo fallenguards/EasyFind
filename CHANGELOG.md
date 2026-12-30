@@ -4,6 +4,17 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.19.5] - 2026-12-30
+
+### Changed
+- **Short place names**: `vc`, `stocks`, `st`, `lbrs` and `ubrs` now find The Deadmines, The Stockade, Sunken Temple and Blackrock Spire. `xr` finds The Crossroads and `brm` finds Blackrock Mountain
+
+### Fixed
+- **Flight masters by `fp`**: on WoW Forever, `fp` now finds flight masters
+- **Stutter after login**: the game no longer stutters just after you log in or reload while EasyFind reads the places in your zone
+
+---
+
 ## [5.19.4] - 2026-12-30
 
 ### Changed
