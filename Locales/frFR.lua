@@ -321,10 +321,10 @@ L["SHOWME_SAY_MICRO"]                   = "S'accroche au micro-menu"
 L["SHOWME_SAY_TOGGLE"]                  = "Clic pour ouvrir, re-clic pour fermer"
 L["SHOWME_SAY_REMOVE"]                  = "Glisser ici pour retirer"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffModifié|r\n" ..
+    "    |cff999999-|r Les boutons de vos extensions qui agissent sur toute une liste de résultats, comme \"Enregistrer comme liste de tâches\", se trouvent désormais sur une ligne sous les résultats au lieu d'être au-dessus, à côté du nombre de résultats\n" ..
     "|cffFFD100\226\128\162|r |cffffffffNouveautés|r\n" ..
-    "    |cff999999-|r Ajoutez une plage de niveaux à une recherche pour trouver les objets qui requièrent ces niveaux, par exemple sword 30-35 pour les épées qui requièrent le niveau 30 à 35, ou @items 30-35 pour vos propres objets de ces niveaux et les meilleurs de tous les autres\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffCorrections|r\n" ..
-    "    |cff999999-|r 462 objets plus récents de WoW Forever, pour la plupart de l'équipement épique de niveau 60, apparaissent désormais dans la recherche d'objets\n"
+    "    |cff999999-|r Activez \"Masquer les actions sous les résultats\" dans les paramètres \"Général et touches\" pour ne jamais afficher cette ligne\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Ajouter un alias"

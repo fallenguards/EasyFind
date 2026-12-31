@@ -352,10 +352,10 @@ L["SHOWME_SAY_MICRO"]                   = "Snaps to the micro menu"
 L["SHOWME_SAY_TOGGLE"]                  = "Click to open, click again to close"
 L["SHOWME_SAY_REMOVE"]                  = "Drag here to remove"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffChanged|r\n" ..
+    "    |cff999999-|r Buttons from your extensions that act on a whole list of results, like \"Save as checklist\", are now on one line under the results instead of above them, beside the number of results\n" ..
     "|cffFFD100\226\128\162|r |cffffffffNew|r\n" ..
-    "    |cff999999-|r Add a level range to a search to find items that require those levels, like sword 30-35 for swords that require level 30 to 35, or @items 30-35 for your own items of those levels and the best of all others\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffFixed|r\n" ..
-    "    |cff999999-|r 462 newer items on WoW Forever, most of them level 60 epic gear, now show in item search\n"
+    "    |cff999999-|r Toggle on \"Hide actions under results\" in the \"General & binds\" settings to never show that line\n"
 
 -- =============================================================================
 -- Shared/Utils.lua  --  context menu labels

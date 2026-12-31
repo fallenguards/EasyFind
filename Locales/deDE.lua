@@ -323,10 +323,10 @@ L["SHOWME_SAY_MICRO"]                   = "Rastet im Mikromenü ein"
 L["SHOWME_SAY_TOGGLE"]                  = "Klick öffnet, nochmal Klick schließt"
 L["SHOWME_SAY_REMOVE"]                  = "Hierher ziehen zum Entfernen"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffGeändert|r\n" ..
+    "    |cff999999-|r Schaltflächen deiner Erweiterungen für eine ganze Ergebnisliste, etwa \"Als Checkliste speichern\", stehen jetzt in einer Zeile unter den Ergebnissen statt darüber, neben der Anzahl der Ergebnisse\n" ..
     "|cffFFD100\226\128\162|r |cffffffffNeu|r\n" ..
-    "    |cff999999-|r Füge einer Suche einen Stufenbereich hinzu, um Gegenstände zu finden, die diese Stufen erfordern, etwa sword 30-35 für Schwerter, die Stufe 30 bis 35 erfordern, oder @items 30-35 für deine eigenen Gegenstände dieser Stufen und die besten aller anderen\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffBehoben|r\n" ..
-    "    |cff999999-|r 462 neuere Gegenstände in WoW Forever, die meisten davon epische Ausrüstung der Stufe 60, erscheinen jetzt in der Gegenstandssuche\n"
+    "    |cff999999-|r Schalte \"Aktionen unter Ergebnissen ausblenden\" in den Einstellungen unter \"Allgemein & Tasten\" ein, um diese Zeile nie anzuzeigen\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Alias hinzufügen"

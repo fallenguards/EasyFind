@@ -4,6 +4,22 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.20.0] - 2026-12-31
+
+### Added
+- **Hide actions under results**: toggle on "Hide actions under results" in the "General & binds" settings to never show the new line under your results
+- **Extension updates**: What's New now has a row that opens to show what changed in each of the extensions you have
+
+### Changed
+- **Actions for a whole list**: buttons from your extensions that act on a whole list of results, like "Save as checklist", are now on one line under the results instead of above them, beside the number of results
+- **Buttons for extensions you do not have**: "Save as checklist" and the route buttons now show without EasyFind: Notes Extension or EasyFind: GPS Navigation Extension, and a click gives you the link to get it. Toggle on "Hide extension recommendations" in the "General & binds" settings to hide them
+
+### Technical Notes
+- **For extensions**: a list action can say what kind it is and how many rows it takes, and two that save the same list as a checklist show as one
+- **For extensions**: a new function says whether EasyFind recommends one of its own extensions to this player
+
+---
+
 ## [5.19.5] - 2026-12-30
 
 ### Changed

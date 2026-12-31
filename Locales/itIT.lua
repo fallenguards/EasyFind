@@ -321,10 +321,10 @@ L["SHOWME_SAY_MICRO"]                   = "Si aggancia al micromenu"
 L["SHOWME_SAY_TOGGLE"]                  = "Clic per aprire, di nuovo per chiudere"
 L["SHOWME_SAY_REMOVE"]                  = "Trascina qui per rimuovere"
 L["WHATSNEW_BODY"]                      =
+    "|cffFFD100\226\128\162|r |cffffffffModificato|r\n" ..
+    "    |cff999999-|r I pulsanti delle tue estensioni che agiscono su un intero elenco di risultati, come \"Salva come lista di controllo\", sono ora su una riga sotto i risultati invece che sopra, accanto al numero di risultati\n" ..
     "|cffFFD100\226\128\162|r |cffffffffNovità|r\n" ..
-    "    |cff999999-|r Aggiungi un intervallo di livelli a una ricerca per trovare gli oggetti che richiedono quei livelli, ad esempio sword 30-35 per le spade che richiedono il livello da 30 a 35, oppure @items 30-35 per i tuoi oggetti di quei livelli e i migliori di tutti gli altri\n" ..
-    "|cffFFD100\226\128\162|r |cffffffffCorretto|r\n" ..
-    "    |cff999999-|r 462 oggetti più recenti di WoW Forever, in gran parte equipaggiamento epico di livello 60, ora compaiono nella ricerca oggetti\n"
+    "    |cff999999-|r Attiva \"Nascondi le azioni sotto i risultati\" nelle impostazioni \"Generale e tasti\" per non mostrare mai quella riga\n"
 
 -- Context menu
 L["CTX_ADD_ALIAS"]                      = "Aggiungi alias"
