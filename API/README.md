@@ -250,6 +250,7 @@ A row is a table:
 | `note` | Its note in the map search, a chance or a level, kept whole at the row's right; a name too long is cut instead, and its tooltip has it whole (MINOR 17). A row heading its zone's group wears it on the group's bar. |
 | `wholeZone` | `true`: the row stands for its whole map (`mapID`), as a zone's fishing does (MINOR 17). It heads that zone's group in the map search, and when its `children` are listed, your other rows in that zone drop. |
 | `noteState` | `"good"`, `"warn"` or `"bad"`: its `note` painted green, yellow or red in the map search, as a profession skill against what the row asks (MINOR 18): within reach, nearly, not yet. Without it the note is gray. |
+| `slashCommand` | Lines a click or Enter runs as if you had typed them in chat, so a row can cast a spell or use an item: `"/cast Hearthstone"`, `"/use item:6948"`, several lines with `\n`. The game runs it as the player's own click, never from your code. Your provider's `select` is called after it, so let that do nothing for such a row. Set it when the row is built: a row keeps its command through a fight. |
 | `cvar` | The game's console variable the row stands for. Where EasyFind's own row for the game's setting of it is in the same results, yours is left out (MINOR 16). |
 | anything else | Kept on the row: `select` and `tooltip` get it back. |
 

@@ -111,6 +111,7 @@
 ---@field scopedName? boolean Its name is searched only under the provider's @scope; elsewhere only its keywords find it (MINOR 7).
 ---@field kind? string What the row is in a word or two ("Rare", "Skyriding Glyphs"): typed, it finds the row as a name starting with it would (MINOR 20).
 ---@field control? EasyFindSettingsControl Drawn on the row and changed where it stands; Alt-click calls select (MINOR 16).
+---@field slashCommand? string Lines a click or Enter runs as if typed in chat: "/cast Hearthstone", "/use item:6948". The provider's select is called after it.
 ---@field cvar? string The game's console variable the row is: it drops beside EasyFind's own row for that setting (MINOR 16).
 ---@field level? number The level it is for (MINOR 17): in the map search a number typed with its words keeps the rows at the highest level not above it ("fishing 150"), a range those inside it, lowest first ("fishing 50-100"); in the search bar a range ("wolf 30-35") keeps the rows inside it and drops a row with no level unless its name holds the range (MINOR 21).
 ---@field note? string Its note in the map search (a chance, a level), kept whole at the row's right: a long name is cut instead (MINOR 17).

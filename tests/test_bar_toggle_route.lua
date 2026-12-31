@@ -52,6 +52,16 @@ function tests.barRows_neverWriteTheSettingFromOurCode()
     H.assertEq(#seen.toggled, 0, "no inline toggle from code")
 end
 
+function tests.extensionRow_castsOrUsesThroughItsCommand()
+    local ns = Load()
+    local button, attrs = Row()
+    ns.ResultSecureAttributes.Apply(button, { category = "myrows", name = "Home", slashCommand = "/use item:6948" })
+    H.assertEq(attrs.type, "macro")
+    H.assertEq(attrs.macrotext, "/use item:6948")
+    ns.ResultSecureAttributes.Apply(button, { category = "myrows", name = "Plain" })
+    H.assertEq(attrs.type, nil, "the next row in its place runs nothing")
+end
+
 function tests.press_flipsOnlyThatBarInTheGamesMask()
     local ns, seen = Load()
     H.assertEq(ns.ResultSecureAttributes.FlipBarAtPress({ settingVariable = "PROXY_SHOW_ACTIONBAR_3" }), true)
