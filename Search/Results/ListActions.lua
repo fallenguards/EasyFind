@@ -1,7 +1,7 @@
--- The strip above a result list's first row: a button for each action an
--- extension registered for whole lists (API.RegisterListAction) that has
--- words for this list, its extension's icon before it. No action, no
--- strip and no height.
+-- The line along the results' bottom: how many rows the list has, and at
+-- its right the actions extensions registered for whole lists
+-- (API.RegisterListAction) that have words for this one. No action, no
+-- line and no height.
 local _, ns = ...
 
 local Utils = ns.Utils
@@ -9,19 +9,50 @@ local L = ns.L
 local mmin, mmax, mceil = Utils.mmin, Utils.mmax, math.ceil
 local sformat, tconcat = Utils.sformat, Utils.tconcat
 
-local Strip = { rows = {}, defs = {}, texts = {}, cells = {}, names = {}, n = 0, gen = 0, scoped = false }
+local Strip = { rows = {}, defs = {}, texts = {}, cells = {}, names = {}, lineOf = {}, lineW = {},
+                n = 0, gen = 0, total = 0, height = 0, scoped = false }
 ns.ListActionStrip = Strip
 
-local INSET, GAP, BUTTON_H, ICON, ICON_GAP, LABEL_PAD = 12, 6, 20, 14, 4, 20
+local FONT = "GameFontNormalSmall"
+local SIDE = 8                        -- window edge to the last action's box
+local ICON, ICON_GAP = 14, 4
+local PAD_X, PAD_Y = 7, 5             -- the box around an action's icon and words
+local BETWEEN, LINE_GAP = 10, 2
+local RULE_INSET, RULE_GAP = 3, 4     -- the dividing line's ends, the space above and under it
+local UNDER = 4
 local TIP_NAMES = 10
 
+-- What an action does, where EasyFind has its icon (def.kind).
+local KIND_ICONS = { checklist = ns.NOTES_ICON_TEX, route = ns.GPS_ICON_TEX }
+
+-- Two that save the same checklist: the list's own extension shows, else
+-- the one that takes more of it.
+local function Better(def, takes, held, heldTakes, owner)
+    if owner and (def.extension == owner) ~= (held.extension == owner) then return def.extension == owner end
+    return (takes or 0) > (heldTakes or 0)
+end
+
+-- A count that repeats the line's own is left out of an action's words.
+local function Words(def, text, takes, total)
+    if def.kind == "checklist" then
+        text = L["LIST_SAVE_CHECKLIST"]
+        if takes and takes ~= total then text = text .. " (" .. takes .. ")" end
+        return text
+    end
+    if total < 2 then return text end
+    text = text:gsub("%s*%(" .. total .. "%)$", "")
+    text = text:gsub("（" .. total .. "）$", "")
+    return text
+end
+
 -- The list's rows and each action's words for them. Returns a number that
--- changes when the buttons do: the render's skip check reads it.
+-- changes when the line does: the render's skip check reads it.
+local newDefs, newTexts = {}, {}
 function Strip.Collect(hierarchical)
     local Extensions = ns.Extensions
     local actions = Extensions and Extensions.ListActions
     local rows, defs, texts = Strip.rows, Strip.defs, Strip.texts
-    local n, changed = 0, false
+    local n, total = 0, 0
     if actions and #actions > 0 then
         local count = 0
         for i = 1, #hierarchical do
@@ -29,25 +60,44 @@ function Strip.Collect(hierarchical)
             if entry.data and not entry.isPinned then
                 count = count + 1
                 rows[count] = entry.data
+                if not entry.isSectionHeader then total = total + 1 end
             end
         end
         for i = #rows, count + 1, -1 do rows[i] = nil end
         -- A scope's list or a page's, as against a plain search.
-        local scoped = ns.Filters:GetQuickFilter() ~= nil
-        Strip.scoped = scoped
+        local scope = ns.Filters:GetQuickFilter()
+        local owner = scope and scope.extension
+        Strip.scoped = scope ~= nil
+        local listAt, listTakes
         for i = 1, #actions do
             local def = actions[i]
-            local ok, text = Extensions.Run(def.label, rows, scoped)
+            local ok, text, takes = Extensions.Run(def.label, rows, Strip.scoped)
             if ok and type(text) == "string" and text ~= "" then
-                n = n + 1
-                if defs[n] ~= def or texts[n] ~= text then changed = true end
-                defs[n], texts[n] = def, text
+                if type(takes) ~= "number" then takes = nil end
+                local at = n + 1
+                if def.kind == "checklist" then
+                    if listAt and not Better(def, takes, newDefs[listAt], listTakes, owner) then
+                        at = nil
+                    else
+                        at = listAt or at
+                        listAt, listTakes = at, takes
+                    end
+                end
+                if at then
+                    n = mmax(n, at)
+                    newDefs[at], newTexts[at] = def, Words(def, text, takes, total)
+                end
             end
         end
     end
+    local changed = n ~= Strip.n or (n > 0 and total ~= Strip.total)
+    for i = 1, n do
+        if defs[i] ~= newDefs[i] or texts[i] ~= newTexts[i] then changed = true end
+        defs[i], texts[i], newDefs[i], newTexts[i] = newDefs[i], newTexts[i], nil, nil
+    end
     for i = n + 1, Strip.n do defs[i], texts[i] = nil, nil end
-    if changed or n ~= Strip.n then Strip.gen = Strip.gen + 1 end
-    Strip.n = n
+    if changed then Strip.gen = Strip.gen + 1 end
+    Strip.n, Strip.total = n, total
     return Strip.gen
 end
 
@@ -79,71 +129,172 @@ function Strip.Tip(button)
     return text, tconcat(names, "\n"), n > TIP_NAMES and sformat(L["IMPORT_PREVIEW_MORE_FMT"], n - TIP_NAMES) or nil
 end
 
+-- An action's look: a row's subtext at rest, a row's hover under the mouse.
+local function Paint(button)
+    local theme = ns.Results:GetActiveTheme()
+    local c = button.efOver and theme.pathColorHover or theme.pathColor
+    button._label:SetTextColor(c[1], c[2], c[3], 1)
+    if button.efOver then
+        local r, g, b, a = ns.RowHighlight()
+        if not r then r, g, b, a = unpack(theme.selectionColor) end
+        ns.SetRoundedRectFill(button.wash, r, g, b, a, true)
+    end
+    button.wash:SetShown(button.efOver)
+end
+
+local function Enter(button)
+    button.efOver = true
+    Paint(button)
+end
+
+local function Leave(button)
+    button.efOver = false
+    Paint(button)
+end
+
+local function Text(parent)
+    local text = parent:CreateFontString(nil, "OVERLAY", FONT)
+    text:SetWordWrap(false)
+    text:SetJustifyH("LEFT")
+    text._efOwnColor = true
+    return text
+end
+
 local function Cell(frame, i)
     local cell = Strip.cells[i]
     if cell then return cell end
-    local button = ns.CreateModernButton(frame, "", 80, BUTTON_H)
-    button.efIndex = i
-    button:SetScript("OnClick", Strip.Click)
-    Utils.AttachDelayedTooltip(button, "ANCHOR_TOP", Strip.Tip)
-    local icon = frame:CreateTexture(nil, "ARTWORK")
+    local wash = CreateFrame("Frame", nil, frame)
+    ns.CreateRoundedRectBorder(wash)
+    ns.SetRoundedRectBorderShown(wash, true)
+    ns.SetRoundedRectRingShown(wash, false)
+    ns.SetRoundedRectBarHeight(wash, 10)
+    wash:Hide()
+    local button = CreateFrame("Button", nil, frame)
+    button:SetFrameLevel(wash:GetFrameLevel() + 1)
+    wash:SetAllPoints(button)
+    button.efIndex, button.wash, button.efOver = i, wash, false
+    local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetSize(ICON, ICON)
+    icon:SetPoint("LEFT", button, "LEFT", PAD_X, 0)
+    -- Held by the box on both sides: a window too narrow cuts the words.
+    local label = Text(button)
+    label:SetPoint("LEFT", icon, "RIGHT", ICON_GAP, 0)
+    label:SetPoint("RIGHT", button, "RIGHT", 1 - PAD_X, 0)
+    button._label = label
+    button:SetScript("OnClick", Strip.Click)
+    button:SetScript("OnEnter", Enter)
+    button:SetScript("OnLeave", Leave)
+    button:SetScript("OnHide", Leave)
+    Utils.AttachDelayedTooltip(button, "ANCHOR_BOTTOM", Strip.Tip)
     cell = { button = button, icon = icon }
     Strip.cells[i] = cell
     return cell
 end
 
+local function Line(resultsFrame)
+    local frame = CreateFrame("Frame", nil, resultsFrame)
+    frame.rule = frame:CreateTexture(nil, "ARTWORK")
+    frame.rule:SetHeight(1)
+    frame.rule:SetPoint("TOPLEFT", frame, "TOPLEFT", RULE_INSET, -RULE_GAP)
+    frame.rule:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -RULE_INSET, -RULE_GAP)
+    frame.count = Text(frame)
+    Strip.frame = frame
+    return frame
+end
+
 function Strip.Hide()
+    Strip.height = 0
     if Strip.frame then Strip.frame:Hide() end
 end
 
--- Lays the buttons out from `top` down the results frame, a new line when
--- one does not fit; returns the height the rows start under.
-function Strip.Layout(resultsFrame, top)
+local function PaintIcon(icon, def, theme)
+    local own = KIND_ICONS[def.kind]
+    if own then
+        local c = theme.chromeGlyph or theme.pathColor
+        Utils.SetIconTexture(icon, own)
+        icon:SetVertexColor(c[1], c[2], c[3], 1)
+        return
+    end
+    local owner = ns.Extensions.Get(def.extension)
+    Utils.SetIconTexture(icon, owner and owner.icon)
+    if owner and owner.iconCoords then icon:SetTexCoord(unpack(owner.iconCoords)) end
+    icon:SetVertexColor(1, 1, 1, 1)
+end
+
+-- Sizes the line for this list, its actions against the right edge and on
+-- another line when one does not fit. Returns the height it takes.
+function Strip.Layout(resultsFrame)
     local n = Strip.n
     if n == 0 then
         Strip.Hide()
         return 0
     end
-    local frame = Strip.frame
-    if not frame then
-        frame = CreateFrame("Frame", nil, resultsFrame)
-        Strip.frame = frame
-    end
-    local room = mmax(1, ns.ResultRender:ResultsWidth(resultsFrame) - INSET * 2)
-    local x, line = 0, 0
+    local frame = Strip.frame or Line(resultsFrame)
+    local theme = ns.Results:GetActiveTheme()
+    local room = mmax(1, ns.ResultRender:ResultsWidth(resultsFrame) - SIDE * 2)
+    local lineOf, lineW = Strip.lineOf, Strip.lineW
+    local lead = PAD_X * 2 + ICON + ICON_GAP
+    local lines, boxH = 1, ICON + PAD_Y
+    lineW[1] = 0
     for i = 1, n do
         local cell = Cell(frame, i)
-        local button, icon = cell.button, cell.icon
-        local owner = ns.Extensions.Get(Strip.defs[i].extension)
-        Utils.SetIconTexture(icon, owner and owner.icon)
-        if owner and owner.iconCoords then icon:SetTexCoord(unpack(owner.iconCoords)) end
-        -- Measured on the whole words; the button cuts them when the
-        -- window is narrower.
-        button._label:SetText(Strip.texts[i])
-        local lead = ICON + ICON_GAP
-        local width = mmin(room - lead, mceil(button._label:GetStringWidth() or 0) + LABEL_PAD)
-        if x > 0 and x + lead + width > room then x, line = 0, line + 1 end
-        local y = -line * (BUTTON_H + GAP)
-        icon:ClearAllPoints()
-        icon:SetPoint("LEFT", frame, "TOPLEFT", x, y - BUTTON_H / 2)
+        local button, label = cell.button, cell.button._label
+        PaintIcon(cell.icon, Strip.defs[i], theme)
+        ns.Results:SetScaledFont(label, FONT)
+        label:SetText(Strip.texts[i])
+        boxH = mmax(boxH, mceil(label:GetStringHeight() or 0) + PAD_Y * 2)
+        -- Whole words: a cut label measures only what it shows.
+        local width = mceil((label.GetUnboundedStringWidth or label.GetStringWidth)(label) or 0)
+        width = mmin(room, width + lead)
+        local gap = lineW[lines] > 0 and BETWEEN or 0
+        if gap > 0 and lineW[lines] + gap + width > room then
+            lines, gap = lines + 1, 0
+            lineW[lines] = 0
+        end
+        lineW[lines] = lineW[lines] + gap + width
+        lineOf[i], button.efWidth = lines, width
+    end
+    local count = frame.count
+    ns.Results:SetScaledFont(count, FONT)
+    count:SetText(sformat(L["LIST_COUNT_FMT"], Strip.total))
+    local faint = theme.textFaint or theme.pathColor
+    count:SetTextColor(faint[1], faint[2], faint[3], 1)
+    count:SetShown(Strip.total > 1 and PAD_X + mceil(count:GetStringWidth() or 0) + BETWEEN + lineW[1] <= room)
+
+    local top = RULE_GAP * 2 + 1
+    count:ClearAllPoints()
+    count:SetPoint("LEFT", frame, "TOPLEFT", SIDE + PAD_X, -(top + boxH / 2))
+    local line, x = 0, 0
+    for i = 1, n do
+        local button = Strip.cells[i].button
+        if lineOf[i] ~= line then
+            line = lineOf[i]
+            x = SIDE + room - lineW[line]
+        end
         button:ClearAllPoints()
-        button:SetPoint("TOPLEFT", frame, "TOPLEFT", x + lead, y)
-        button:SetSize(width, BUTTON_H)
-        button:SetText(Strip.texts[i])
-        icon:Show()
+        button:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -(top + (line - 1) * (boxH + LINE_GAP)))
+        button:SetSize(button.efWidth, boxH)
+        Paint(button)
         button:Show()
-        x = x + lead + width + GAP * 2
+        x = x + button.efWidth + BETWEEN
     end
-    for i = n + 1, #Strip.cells do
-        Strip.cells[i].button:Hide()
-        Strip.cells[i].icon:Hide()
-    end
-    local height = (line + 1) * BUTTON_H + line * GAP
-    frame:ClearAllPoints()
-    frame:SetPoint("TOPLEFT", resultsFrame, "TOPLEFT", INSET, -top)
-    frame:SetPoint("TOPRIGHT", resultsFrame, "TOPRIGHT", -INSET, -top)
-    frame:SetHeight(height)
+    for i = n + 1, #Strip.cells do Strip.cells[i].button:Hide() end
+    local rule = theme.separatorColor
+    frame.rule:SetColorTexture(rule[1], rule[2], rule[3], rule[4] or 1)
+    ns.ShadeText(frame)
+    Strip.height = top + lines * boxH + (lines - 1) * LINE_GAP + UNDER
+    frame:SetHeight(Strip.height)
     frame:Show()
-    return height + GAP
+    return Strip.height
+end
+
+-- Along the window's bottom, over the notice there when one shows (under:
+-- its height). Returns the height the line takes.
+function Strip.Place(resultsFrame, under)
+    if Strip.height == 0 then return 0 end
+    local frame = Strip.frame
+    frame:ClearAllPoints()
+    frame:SetPoint("BOTTOMLEFT", resultsFrame, "BOTTOMLEFT", 0, under)
+    frame:SetPoint("BOTTOMRIGHT", resultsFrame, "BOTTOMRIGHT", 0, under)
+    return Strip.height
 end

@@ -77,7 +77,8 @@
 ---@class EasyFindListAction
 ---@field key string Required; registering it again replaces it.
 ---@field extension string Required, registered first: its icon stands before the button.
----@field label fun(rows: EasyFindRow[], scoped: boolean): string|nil Required: the button's words for this list, nil for no button. Asked at each new list: read, never load. scoped (MINOR 22): a scope's list or a page's, false for a plain search.
+---@field kind? "checklist"|"route" What the click does, where EasyFind knows it (MINOR 26). "checklist": it saves a checklist to Notes; EasyFind gives the words and icon and shows one such button a list. "route": it starts a GPS trip, and the button has the GPS's icon.
+---@field label fun(rows: EasyFindRow[], scoped: boolean): string|nil, number|nil Required: the button's words for this list, nil for no button, and how many rows the click takes (MINOR 26). Asked at each new list: read, never load. scoped (MINOR 22): a scope's list or a page's, false for a plain search.
 ---@field onClick fun(rows: EasyFindRow[]) Required. rows is EasyFind's own table: read it, never keep it.
 ---@field tooltip? fun(rows: EasyFindRow[], scoped: boolean): string|EasyFindListTip|nil The button's hover (MINOR 23): what a click does, in a sentence. Asked at each hover.
 
@@ -274,11 +275,11 @@ function API.RegisterSearchProvider(def) end
 ---@param def EasyFindAddTarget
 ---@return boolean
 function API.RegisterAddTarget(def) end
----A button for a whole result list, on a strip above its first row (MINOR 18).
+---A button for a whole result list, on the line along the results' bottom (MINOR 18).
 ---@param def EasyFindListAction
 ---@return boolean
 function API.RegisterListAction(def) end
----Your action's words changed with nothing typed (your window opened): the shown list's strip follows (MINOR 18).
+---Your action's words changed with nothing typed (your window opened): the shown list's line follows (MINOR 18).
 function API.RefreshListActions() end
 ---Your mark on rows another provider owns (MINOR 4): text at an item row's right, lines under its tooltip, entries on its menu wearing your icon, a part after its subtext.
 ---@param def EasyFindRowDecorator

@@ -56,7 +56,7 @@ end
 -- through it.
 function tests.theApisGuardedCalls_runUnsliced()
     local api = Read("Core/API.lua")
-    H.assertTrue(api:find("local ok, result = Utils.Unsliced(xpcall, fn, Report, ...)", 1, true) ~= nil, "Run")
+    H.assertTrue(api:find("local ok, result, second = Utils.Unsliced(xpcall, fn, Report, ...)", 1, true) ~= nil, "Run")
     H.assertTrue(api:find("return Results(Utils.Unsliced(xpcall, own[name], Report, ...))", 1, true) ~= nil, "CallAction")
     local bare = 0
     for line in api:gmatch("[^\n]+") do

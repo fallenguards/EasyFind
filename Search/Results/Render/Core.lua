@@ -256,7 +256,12 @@ function Render:ApplyResultsFrameLayout(resultsFrame, totalContentHeight,
     -- last row and the text): the viewport keeps its height, and the window
     -- grows only by what the text needs beyond the padding it already had.
     local footerBand = Render:LayoutUpdateFooter(resultsFrame)
-    if footerBand > 0 then
+    -- The list's actions stand over the notice, in the padding's place too.
+    local strip = ns.ListActionStrip
+    local actionBand = strip and strip.Place(resultsFrame, footerBand) or 0
+    if actionBand > 0 then
+        padB = actionBand + footerBand
+    elseif footerBand > 0 then
         padB = mmax(padB, footerBand)
     end
 
@@ -667,12 +672,18 @@ function Render:ExtendResults(hierarchical, from)
        or #hierarchical < from or InCombatLockdown() then return end
     local resultsFrame = st.resultsFrame
     if not (resultsFrame and resultsFrame:IsShown()) then return end
-    -- The later rows changed the strip's buttons: the list again, under it.
+    -- The later rows changed the bottom line's words: it is laid out where
+    -- it stands, and the list again only when it takes another height.
     local headSig = self._lastRenderSig
     local strip = ns.ListActionStrip
-    if headSig and strip and strip.Collect(hierarchical) ~= headSig.listActions then
-        self._lastRenderSig = false
-        return self:ShowHierarchicalResults(hierarchical, true)
+    local listActions = headSig and strip and strip.Collect(hierarchical)
+    if listActions and listActions ~= headSig.listActions then
+        local height = strip.height
+        if strip.Layout(resultsFrame) ~= height then
+            self._lastRenderSig = false
+            return self:ShowHierarchicalResults(hierarchical, true)
+        end
+        headSig.listActions = listActions
     end
     local visible = st.visible
     local n2 = CollapseInto(visible, n, hierarchical, from, #hierarchical)
@@ -896,7 +907,7 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
         end
     end
     padT = padT + quickFilterHelpH
-    if ns.ListActionStrip then padT = padT + ns.ListActionStrip.Layout(resultsFrame, padT) end
+    local actionBand = ns.ListActionStrip and ns.ListActionStrip.Layout(resultsFrame) or 0
     -- Scale row icons to match leaf font height so icon top/bottom
     -- align with text top/bottom instead of overflowing the cap line.
     local iconScale = 1.12
@@ -959,9 +970,10 @@ function Render:ShowHierarchicalResults(hierarchical, preserveScroll)
             local frameTop = resultsFrame:GetTop()
             if frameTop then availableLocal = frameTop - SCREEN_MARGIN end
         end
+        local bottom = actionBand > 0 and actionBand or padB
         if availableLocal and availableLocal > 0
-           and (maxVisibleHeight + padT + padB) > availableLocal then
-            local fitRows = mfloor((availableLocal - padT - padB) / (rowH + flatExtraH))
+           and (maxVisibleHeight + padT + bottom) > availableLocal then
+            local fitRows = mfloor((availableLocal - padT - bottom) / (rowH + flatExtraH))
             if fitRows < 1 then fitRows = 1 end
             maxVisibleHeight = fitRows * (rowH + flatExtraH)
         end

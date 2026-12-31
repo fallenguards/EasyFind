@@ -1,7 +1,6 @@
 -- A button for a whole result list (API.RegisterListAction, MINOR 18): the
--- strip above the first row asks each action for its words at every new
--- list, pins left out, and has no height when none answers ("a button ...
--- to scan the ah for the full list of results", 2026-12-10).
+-- line along the results' bottom asks each action for its words at every
+-- new list, pins left out, and has no height when none answers.
 local H = require("Harness")
 
 local function Widget()
@@ -11,6 +10,15 @@ local function Widget()
         if k == "Hide" then return function(self) self.shown = false end end
         if k == "SetText" then return function(self, text) self.text = text end end
         if k == "SetSize" then return function(self, width, height) self.width, self.height = width, height end end
+        if k == "SetShown" then return function(self, on) self.shown = on end end
+        if k == "SetPoint" then
+            return function(self, point, to, rel, x, y) self.at = { point = point, to = to, rel = rel, x = x, y = y } end
+        end
+        if k == "SetTextColor" or k == "SetVertexColor" then return function(self, r, g, b) self.color = { r, g, b } end end
+        if k == "GetStringHeight" then return function() return 10 end end
+        if k == "GetFrameLevel" then return function() return 1 end end
+        if k == "CreateFontString" then return function() return Widget() end end
+        if k == "GetUnboundedStringWidth" then return nil end
         if k == "SetHeight" then return function(self, height) self.height = height end end
         if k == "SetScript" then return function(self, what, fn) self[what] = fn end end
         if k == "GetStringWidth" then return function(self) return #(self.text or "") * 6 end end
@@ -24,14 +32,22 @@ local function World()
     local env = H.newEnv()
     local ns = H.newNs(env)
     env.CreateFrame = function() return Widget() end
-    ns.CreateModernButton = function()
-        local button = Widget()
-        button._label = Widget()
-        return button
+    for _, name in ipairs({ "CreateRoundedRectBorder", "SetRoundedRectBorderShown", "SetRoundedRectRingShown",
+                            "SetRoundedRectBarHeight", "SetRoundedRectFill", "ShadeText" }) do
+        ns[name] = function() end
     end
+    ns.RowHighlight = function() return 0.3, 0.2, 0.1, 0.8 end
+    ns.NOTES_ICON_TEX, ns.GPS_ICON_TEX = "notes-glyph", "gps-glyph"
+    ns.Results = ns.Results or {}
+    ns.Results.GetActiveTheme = function()
+        return { pathColor = { 1, 0.8, 0.2 }, pathColorHover = { 1, 1, 0.7 }, chromeGlyph = { 0.9, 0.7, 0.4 },
+                 textFaint = { 0.6, 0.5, 0.3 }, separatorColor = { 0.5, 0.4, 0.3, 0.4 }, selectionColor = { 1, 1, 1, 0.2 } }
+    end
+    ns.Results.SetScaledFont = function(_, text, base) text.font = base end
     ns.Utils.SetIconTexture = function(tex, icon) tex.icon = icon end
     ns.Utils.AttachDelayedTooltip = function(frame, anchor, resolve) frame.tipAnchor, frame.tip = anchor, resolve end
     ns.L["IMPORT_PREVIEW_MORE_FMT"] = "and %d more"
+    ns.L["LIST_COUNT_FMT"], ns.L["LIST_SAVE_CHECKLIST"] = "%d results", "Save as checklist"
     ns.ResultRender = ns.ResultRender or {}
     ns.ResultRender.ResultsWidth = function(_, frame) return frame:GetWidth() end
     ns.Filters.GetQuickFilter = function() return nil end
@@ -69,7 +85,7 @@ function tests.collect_asksEachAction_pinsLeftOut()
     local gen = Strip.Collect(List({ itemID = 1 }, { itemID = 2, pin = true }, { itemID = 3 }))
     H.assertEq(seen, 2, "the pinned row is not the list's")
     H.assertEq(Strip.n, 1, "the action with no words has no button")
-    H.assertEq(Strip.texts[1], "Search (2)")
+    H.assertEq(Strip.texts[1], "Search", "the line says the 2 at its left")
     H.assertEq(Strip.Collect(List({ itemID = 1 }, { itemID = 3 })), gen, "the same buttons: the render may skip")
     H.assertTrue(Strip.Collect(List({ itemID = 1 }, { itemID = 3 }, { itemID = 4 })) ~= gen, "new words: a new render")
     H.assertTrue(Strip.Collect(List({ itemID = 1 })) ~= gen)
@@ -91,7 +107,77 @@ function tests.collect_saysWhetherTheListIsAScopesOrAPlainSearch()
     active = { key = "mounts" }
     H.assertTrue(Strip.Collect(List({ itemID = 1 }, { itemID = 2 })) ~= gen, "the same rows under a scope: a new render")
     H.assertEq(said, true, "a scope's list")
-    H.assertEq(Strip.texts[1], "Save (2)")
+    H.assertEq(Strip.texts[1], "Save")
+end
+
+-- One that takes fewer rows than the list has says how many.
+function tests.words_aCountStaysWhereItIsNotTheLists()
+    local _, API, Strip = World()
+    local takes = 2
+    API.RegisterListAction({ key = "route", extension = "auctionator", kind = "route",
+        label = function() return "Route to the turn-ins (" .. takes .. ")" end, onClick = function() end })
+    API.RegisterListAction({ key = "zh", extension = "auctionator",
+        label = function() return "\229\173\152（" .. takes .. "）" end, onClick = function() end })
+    Strip.Collect(List({ itemID = 1 }, { itemID = 2 }, { itemID = 3 }))
+    H.assertEq(Strip.total, 3)
+    H.assertEq(Strip.texts[1], "Route to the turn-ins (2)")
+    H.assertEq(Strip.texts[2], "\229\173\152（2）")
+    takes = 3
+    Strip.Collect(List({ itemID = 1 }, { itemID = 2 }, { itemID = 3 }))
+    H.assertEq(Strip.texts[1], "Route to the turn-ins")
+    H.assertEq(Strip.texts[2], "\229\173\152")
+end
+
+-- @quests once had two buttons saving the same quests, one of ALL THE
+-- THINGS' extension and one of Questie's.
+function tests.checklists_oneAList_theListsOwnElseTheFuller()
+    local ns, API, Strip = World()
+    API.RegisterExtension({ id = "att", name = "ATT", icon = 8 })
+    API.RegisterExtension({ id = "questie", name = "Questie", icon = 9 })
+    local scope, att, questie = { key = "quests", extension = "questie" }, 4, 3
+    ns.Filters.GetQuickFilter = function() return scope end
+    local clicked
+    local function Save(id, count)
+        API.RegisterListAction({ key = id, extension = id, kind = "checklist", onClick = function() clicked = id end,
+            label = function() if count() then return "Save as checklist (" .. count() .. " left)", count() end end })
+    end
+    Save("att", function() return att end)
+    API.RegisterListAction({ key = "route", extension = "auctionator", kind = "route", onClick = function() end,
+        label = function() return "Route", 2 end })
+    Save("questie", function() return questie end)
+    local list = List({ name = "a" }, { name = "b" }, { name = "c" }, { name = "d" })
+    local gen = Strip.Collect(list)
+    H.assertEq(Strip.n, 2, "one checklist and the route")
+    H.assertEq(Strip.defs[1].key, "questie", "the list is Questie's")
+    H.assertEq(Strip.texts[1], "Save as checklist (3)", "EasyFind's words, three of the four")
+    H.assertEq(Strip.defs[2].key, "route", "the order they registered in")
+    H.assertEq(Strip.Collect(list), gen, "the same line again: the render may skip")
+    Strip.Click({ efIndex = 1 })
+    H.assertEq(clicked, "questie")
+    scope = { key = "items" }
+    Strip.Collect(list)
+    H.assertEq(Strip.defs[1].key, "att", "nobody's list: the one that takes the most")
+    H.assertEq(Strip.texts[1], "Save as checklist", "all four, as the line says")
+    att = nil
+    Strip.Collect(list)
+    H.assertEq(Strip.defs[2].key, "questie", "the only one with words")
+end
+
+function tests.kind_isOneEasyFindKnows()
+    local _, API = World()
+    local ok = pcall(API.RegisterListAction, { key = "a", extension = "auctionator", label = print, onClick = print,
+        kind = "wishlist" })
+    H.assertFalse(ok)
+    H.assertTrue(API.MINOR >= 26, "the minor an extension asks for")
+end
+
+function tests.count_leavesOutHeadings()
+    local _, API, Strip = World()
+    API.RegisterListAction({ key = "a", extension = "auctionator", label = function() return "Search" end, onClick = print })
+    local list = List({ name = "Head" }, { itemID = 1 }, { itemID = 2 })
+    list[1].isSectionHeader = true
+    Strip.Collect(list)
+    H.assertEq(Strip.total, 2)
 end
 
 function tests.registeringAKeyAgain_replacesIt()
@@ -112,16 +198,57 @@ function tests.layout_aButtonWithItsExtensionsIcon_noHeightWithout()
     local frame = Widget()
     frame.width = 400
     Strip.Collect(List({ itemID = 1 }, { itemID = 2 }))
-    H.assertEq(Strip.Layout(frame, 8), 26, "a button's height and the gap under it")
+    local height = Strip.Layout(frame)
+    H.assertEq(height, 33, "the dividing line, one line of actions, the space under it")
     local cell = Strip.cells[1]
     H.assertEq(cell.icon.icon, 7, "the extension's icon stands before it")
-    H.assertEq(cell.button.text, "Search auction house (2)")
+    H.assertEq(cell.button._label.text, "Search auction house")
+    H.assertEq(cell.button.at.x + cell.button.width, 392, "against the right edge")
+    H.assertEq(Strip.frame.count.text, "2 results")
+    H.assertTrue(Strip.frame.count.shown)
     H.assertTrue(Strip.frame.shown)
     cell.button.OnClick(cell.button)
     H.assertEq(clicked, 2, "the click hands over the list")
+    H.assertEq(Strip.Place(frame, 20), height)
+    H.assertEq(Strip.frame.at.rel, "BOTTOMRIGHT", "along the bottom")
+    H.assertEq(Strip.frame.at.y, 20, "over the notice there")
     Strip.Collect(List())
-    H.assertEq(Strip.Layout(frame, 8), 0)
-    H.assertFalse(Strip.frame.shown, "no action, no strip")
+    H.assertEq(Strip.Layout(frame), 0)
+    H.assertFalse(Strip.frame.shown, "no action, no line")
+    H.assertEq(Strip.Place(frame, 20), 0)
+end
+
+function tests.kinds_haveEasyFindsIcons()
+    local _, API, Strip = World()
+    API.RegisterListAction({ key = "a", extension = "auctionator", kind = "checklist", label = function() return "x", 1 end,
+        onClick = print })
+    API.RegisterListAction({ key = "b", extension = "auctionator", kind = "route", label = function() return "Route" end,
+        onClick = print })
+    local frame = Widget()
+    frame.width = 400
+    Strip.Collect(List({ itemID = 1 }))
+    Strip.Layout(frame)
+    H.assertEq(Strip.cells[1].icon.icon, "notes-glyph")
+    H.assertEq(Strip.cells[1].icon.color[1], 0.9, "in the theme's glyph color")
+    H.assertEq(Strip.cells[2].icon.icon, "gps-glyph")
+    H.assertFalse(Strip.frame.count.shown, "one row: no count")
+end
+
+function tests.hover_paintsTheActionAsARow_andLetsGoWhenHidden()
+    local _, API, Strip = World()
+    API.RegisterListAction({ key = "a", extension = "auctionator", label = function() return "Search" end, onClick = print })
+    local frame = Widget()
+    frame.width = 400
+    Strip.Collect(List({ itemID = 1 }))
+    Strip.Layout(frame)
+    local button = Strip.cells[1].button
+    H.assertFalse(button.wash.shown)
+    button.OnEnter(button)
+    H.assertTrue(button.wash.shown)
+    H.assertEq(button._label.color[3], 0.7)
+    button.OnHide(button)
+    H.assertFalse(button.wash.shown, "a button hidden under the mouse gets no leave")
+    H.assertEq(button._label.color[3], 0.2)
 end
 
 -- A button's hover is its action's own: a sentence and the rows it takes.
@@ -132,7 +259,7 @@ local function Hovered(API, Strip, tooltip, ...)
     local frame = Widget()
     frame.width = 400
     Strip.Collect(List(...))
-    Strip.Layout(frame, 8)
+    Strip.Layout(frame)
     return Strip.cells[1].button
 end
 
@@ -151,7 +278,7 @@ function tests.hover_theSentenceOverTheNamesOfTheRowsItTakes()
         asked = scoped
         return { text = "Saves these as a shopping list.", rows = { rows[1], rows[3] } }
     end, { itemID = 1, name = "Raptor Egg" }, { name = "Booty Bay" }, { itemID = 3, name = "Raptor Hide" })
-    H.assertEq(button.tipAnchor, "ANCHOR_TOP", "above the button, clear of the rows")
+    H.assertEq(button.tipAnchor, "ANCHOR_BOTTOM", "under the button, clear of the rows")
     local title, body, note = button.tip(button)
     H.assertEq(title, "Saves these as a shopping list.")
     H.assertEq(body, "Raptor Egg\nRaptor Hide", "the rows it takes, by name")
@@ -199,8 +326,32 @@ function tests.layout_aNarrowWindow_cutsTheButtonToIt()
     local frame = Widget()
     frame.width = 200
     Strip.Collect(List({ itemID = 1 }))
-    Strip.Layout(frame, 8)
-    H.assertTrue(Strip.cells[1].button.width <= 200 - 24 - 18, "icon and button stay inside the window's insets")
+    Strip.Layout(frame)
+    H.assertEq(Strip.cells[1].button.width, 184, "inside the window's insets")
+    H.assertEq(Strip.cells[1].button.at.x, 8)
+end
+
+-- The count gives way first, then the actions take another line.
+function tests.layout_lessRoom_theCountGoes_thenALineMore()
+    local _, API, Strip = World()
+    for _, key in ipairs({ "one", "two" }) do
+        API.RegisterListAction({ key = key, extension = "auctionator", label = function() return "Save as a list" end,
+            onClick = function() end })
+    end
+    local frame = Widget()
+    Strip.Collect(List({ itemID = 1 }, { itemID = 2 }))
+    frame.width = 400
+    local one = Strip.Layout(frame)
+    H.assertTrue(Strip.frame.count.shown)
+    frame.width = 270
+    H.assertEq(Strip.Layout(frame), one, "still one line")
+    H.assertFalse(Strip.frame.count.shown, "no room for the count")
+    H.assertTrue(Strip.cells[1].button.at.x >= 8)
+    H.assertEq(Strip.cells[1].button.at.y, Strip.cells[2].button.at.y)
+    frame.width = 200
+    H.assertEq(Strip.Layout(frame), one + 22, "a second line")
+    H.assertTrue(Strip.cells[2].button.at.y < Strip.cells[1].button.at.y)
+    H.assertEq(Strip.cells[1].button.at.x, Strip.cells[2].button.at.x, "both against the right edge")
 end
 
 function tests.theRender_countsTheStrip()
@@ -208,10 +359,13 @@ function tests.theRender_countsTheStrip()
     local src = f:read("*a"):gsub("\r\n", "\n")
     f:close()
     H.assertTrue(src:find("last.listActions == listActions", 1, true) ~= nil, "new buttons are a new render")
-    H.assertTrue(src:find("padT = padT + ns.ListActionStrip.Layout(resultsFrame, padT)", 1, true) ~= nil, "rows start under it")
+    H.assertTrue(src:find("strip.Place(resultsFrame, footerBand)", 1, true) ~= nil, "the rows end over it")
+    H.assertTrue(src:find("padT = padT + ns.ListActionStrip", 1, true) == nil, "and start where they always do")
+    H.assertTrue(src:find("local bottom = actionBand > 0 and actionBand or padB", 1, true) ~= nil,
+        "a window near the screen's edge counts it")
     local at = assert(src:find("function Render:ExtendResults", 1, true))
     local extend = src:sub(at)
-    H.assertTrue(extend:find("strip.Collect(hierarchical) ~= headSig.listActions", 1, true) ~= nil,
+    H.assertTrue(extend:find("strip.Collect(hierarchical)", 1, true) ~= nil and extend:find("strip.Layout(resultsFrame) ~= height", 1, true) ~= nil,
         "the later rows are counted too")
 end
 

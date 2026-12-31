@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 25 }
+local API = { VERSION = 1, MINOR = 26 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -43,12 +43,12 @@ local function Fail(fn, msg) error("EasyFind.API." .. fn .. ": " .. msg, 3) end
 local function Report(err) return geterrorhandler()(err) end
 
 -- An extension's own code: its error reaches the error frame, EasyFind
--- goes on. Returns ok and the first result. No checkpoint under the
+-- goes on. Returns ok and the first two results. No checkpoint under the
 -- xpcall pauses (Utils.Unsliced).
 local function Run(fn, ...)
     if type(fn) ~= "function" then return false end
-    local ok, result = Utils.Unsliced(xpcall, fn, Report, ...)
-    return ok, result
+    local ok, result, second = Utils.Unsliced(xpcall, fn, Report, ...)
+    return ok, result, second
 end
 Extensions.Run = Run
 
@@ -1036,11 +1036,14 @@ end
 
 -- ==== list actions ============================================================
 
--- A button for a whole result list, on the strip above its first row
+-- A button for a whole result list, on the line along the results' bottom
 -- (MINOR 18). def: key, extension (required, with its icon: the button
 -- wears it), label(rows, scoped) (the button's words for this list, nil
--- for no button; asked at each new list, so it reads and never loads;
--- scoped, MINOR 22: a scope's list or a page's, false for a plain search),
+-- for no button, and how many rows it takes, MINOR 26; asked at each new
+-- list, so it reads and never loads; scoped, MINOR 22: a scope's list or
+-- a page's, false for a plain search), kind (MINOR 26: "checklist", the
+-- click saves a checklist to Notes, one button a list whoever offers it,
+-- in EasyFind's words; "route", the click starts a GPS trip),
 -- onClick(rows), tooltip(rows, scoped) (MINOR 23: the button's hover, a
 -- sentence or { text, rows = the rows it takes }, their names listed
 -- under it). rows: the list's rows in order, pins left out; EasyFind's
@@ -1055,6 +1058,9 @@ function API.RegisterListAction(def)
     end
     if def.tooltip ~= nil and type(def.tooltip) ~= "function" then
         Fail("RegisterListAction", "tooltip must be a function")
+    end
+    if def.kind ~= nil and def.kind ~= "checklist" and def.kind ~= "route" then
+        Fail("RegisterListAction", "kind must be \"checklist\" or \"route\"")
     end
     local owner = Extensions.Get(def.extension)
     if not (owner and owner.icon) then
@@ -1071,7 +1077,7 @@ function API.RegisterListAction(def)
 end
 
 -- An action's words changed with nothing typed (a window opened, a switch
--- flipped): the shown list's strip follows.
+-- flipped): the shown list's line follows.
 function API.RefreshListActions()
     if ns.Results and ns.Results.RefreshShownResults then ns.Results:RefreshShownResults(true) end
 end
