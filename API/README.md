@@ -293,7 +293,7 @@ API.RegisterAddTarget({
 
 ### RegisterListAction(def)
 
-A button for a whole result list (MINOR 18), on the line along the results' bottom: search every item of the list at the auction house, save them all somewhere. The line shows only while an action has words for the list, and says how many rows the list has at its left.
+A button for a whole result list (MINOR 18), on the line along the results' bottom: search every item of the list at the auction house, save them all somewhere. The line shows only while an action has words for the list, and says how many rows the list has at its left. A player can hide it ("Hide actions under results" in the General options): then no action is asked.
 
 | Field | Type | |
 | --- | --- | --- |

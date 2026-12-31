@@ -373,6 +373,12 @@ local function GeneralRows()
                 db.hideExtensionTips = on or nil
                 if ns.MapTab and ns.MapTab.RefreshExtensionTip then ns.MapTab.RefreshExtensionTip() end
             end),
+        Check(L["OPT_HIDE_LIST_ACTIONS"], L["OPT_HIDE_LIST_ACTIONS_TT"],
+            function() return db.hideListActions == true end,
+            function(on)
+                db.hideListActions = on or nil
+                Soon(EasyFind.API.RefreshListActions)
+            end),
         Choice(L["OPT_UI_THEME"], nil,
             Labeled(ns.UI_THEME_ORDER or { "Midnight" }, function(name)
                 return name == defaultTheme and DefaultTag(name) or name

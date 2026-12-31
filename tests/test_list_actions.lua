@@ -28,6 +28,13 @@ local function Widget()
     end })
 end
 
+local function Read(path)
+    local f = assert(io.open(path, "rb"))
+    local s = f:read("*a")
+    f:close()
+    return s
+end
+
 local function World()
     local env = H.newEnv()
     local ns = H.newNs(env)
@@ -51,10 +58,11 @@ local function World()
     ns.ResultRender = ns.ResultRender or {}
     ns.ResultRender.ResultsWidth = function(_, frame) return frame:GetWidth() end
     ns.Filters.GetQuickFilter = function() return nil end
+    env.EasyFind.db = env.EasyFind.db or {}
     H.loadModule("Search/Results/ListActions.lua", env, ns)
     local API = env.EasyFind.API
     API.RegisterExtension({ id = "auctionator", name = "Auctionator", icon = 7 })
-    return ns, API, ns.ListActionStrip
+    return ns, API, ns.ListActionStrip, env.EasyFind.db
 end
 
 local function List(...)
@@ -161,6 +169,37 @@ function tests.checklists_oneAList_theListsOwnElseTheFuller()
     att = nil
     Strip.Collect(list)
     H.assertEq(Strip.defs[2].key, "questie", "the only one with words")
+end
+
+-- "Hide actions under results" in General.
+function tests.hiddenInTheOptions_noLineAndNoActionAsked()
+    local _, API, Strip, db = World()
+    local asked = 0
+    API.RegisterListAction({ key = "a", extension = "auctionator", onClick = print,
+        label = function() asked = asked + 1 return "Search" end })
+    local frame, list = Widget(), List({ itemID = 1 }, { itemID = 2 })
+    frame.width = 400
+    local shown = Strip.Collect(list)
+    H.assertTrue(Strip.Layout(frame) > 0)
+    db.hideListActions = true
+    asked = 0
+    local hidden = Strip.Collect(list)
+    H.assertTrue(hidden ~= shown, "the list draws again without it")
+    H.assertEq(asked, 0)
+    H.assertEq(Strip.Layout(frame), 0)
+    H.assertFalse(Strip.frame.shown)
+    db.hideListActions = nil
+    H.assertTrue(Strip.Collect(list) ~= hidden, "and back with it")
+    H.assertTrue(Strip.Layout(frame) > 0)
+end
+
+function tests.theSwitchIsInTheWindowAndSearch()
+    local opts, rows = Read("Apps/Options/OptionsPanel.lua"), Read("Core/SettingsRows.lua")
+    H.assertTrue(opts:find('CreateCheckbox(sec3, "HideListActions", L["OPT_HIDE_LIST_ACTIONS"],', 1, true) ~= nil, "in General")
+    H.assertTrue(opts:find("optionsFrame.listActionsCheckbox:SetChecked(EasyFind.db.hideListActions == true)", 1, true) ~= nil,
+        "kept in step")
+    H.assertTrue(rows:find('Check(L["OPT_HIDE_LIST_ACTIONS"], L["OPT_HIDE_LIST_ACTIONS_TT"],', 1, true) ~= nil,
+        "found from the search bar")
 end
 
 function tests.kind_isOneEasyFindKnows()

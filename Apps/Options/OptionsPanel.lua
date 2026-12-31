@@ -200,6 +200,7 @@ local function SyncOptionControls()
     if optionsFrame.minimapBtnCheckbox then optionsFrame.minimapBtnCheckbox:SetChecked(EasyFind.db.showMinimapButton ~= false) end
     if optionsFrame.updateNotifyCheckbox then optionsFrame.updateNotifyCheckbox:SetChecked(EasyFind.db.updateNotify ~= false) end
     if optionsFrame.extTipsCheckbox then optionsFrame.extTipsCheckbox:SetChecked(EasyFind.db.hideExtensionTips == true) end
+    if optionsFrame.listActionsCheckbox then optionsFrame.listActionsCheckbox:SetChecked(EasyFind.db.hideListActions == true) end
     if optionsFrame.PlaceMapNote then optionsFrame.PlaceMapNote() end
 
     if optionsFrame.mapIconPresetRow then optionsFrame.mapIconPresetRow:SetValue(EasyFind.db.iconScale or 0.8) end
@@ -1633,7 +1634,17 @@ local function BuildGeneralBindsTab(ctx)
     end)
     optionsFrame.extTipsCheckbox = extTipsCheckbox
 
-    local themeRow, themeLabel = CreateSelectorRow(extTipsCheckbox, L["OPT_UI_THEME"])
+    local listActionsCheckbox = CreateCheckbox(sec3, "HideListActions", L["OPT_HIDE_LIST_ACTIONS"],
+        L["OPT_HIDE_LIST_ACTIONS_TT"])
+    listActionsCheckbox:SetPoint("TOPLEFT", extTipsCheckbox, "BOTTOMLEFT", 0, -2)
+    listActionsCheckbox:SetChecked(EasyFind.db.hideListActions == true)
+    listActionsCheckbox:SetScript("OnClick", function(self)
+        EasyFind.db.hideListActions = self:GetChecked() or nil
+        RunSoon(EasyFind.API.RefreshListActions)
+    end)
+    optionsFrame.listActionsCheckbox = listActionsCheckbox
+
+    local themeRow, themeLabel = CreateSelectorRow(listActionsCheckbox, L["OPT_UI_THEME"])
     local themeChoices = ns.UI_THEME_ORDER or { "Midnight" }
     local themeBtnFrame, themeBtnText = CreateFlyoutSelector(
         themeRow, "EasyFindTheme", SELECTOR_BTN_W, themeLabel,

@@ -58,6 +58,7 @@ local DB_DEFAULTS = {
     tutorialDone = false,
     updateNotify = true,
     hideExtensionTips = false,
+    hideListActions = false,
     snippets = {},
     snippetChatExpansion = true,
     -- Quicklists: named lists of results on a key (the companion reads these).

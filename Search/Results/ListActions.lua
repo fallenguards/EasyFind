@@ -1,7 +1,7 @@
 -- The line along the results' bottom: how many rows the list has, and at
 -- its right the actions extensions registered for whole lists
--- (API.RegisterListAction) that have words for this one. No action, no
--- line and no height.
+-- (API.RegisterListAction) that have words for this one. No action, or
+-- hidden in the options (hideListActions): no line and no height.
 local _, ns = ...
 
 local Utils = ns.Utils
@@ -53,7 +53,7 @@ function Strip.Collect(hierarchical)
     local actions = Extensions and Extensions.ListActions
     local rows, defs, texts = Strip.rows, Strip.defs, Strip.texts
     local n, total = 0, 0
-    if actions and #actions > 0 then
+    if actions and #actions > 0 and not EasyFind.db.hideListActions then
         local count = 0
         for i = 1, #hierarchical do
             local entry = hierarchical[i]
