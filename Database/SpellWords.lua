@@ -83,7 +83,7 @@ function Database:AddSpellWords(category, providerKey)
             if shared[word] <= limit and not has[word] then kw[#kw + 1] = word end
         end
         row.keywords = kw
-        if rawget(row, "keywordsLower") ~= nil then row.keywordsLower = kw end
+        if row.keywordsLower ~= nil then row.keywordsLower = kw end
     end
     if missing and not retried[providerKey] then
         retried[providerKey] = true

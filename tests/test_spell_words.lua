@@ -36,14 +36,17 @@ local function World(opts)
     local dirty = {}
     ns.Database.MarkDynamicCategoryDirty = function(_, key) dirty[#dirty + 1] = key end
     local shared = { "talent", "talents" }
+    -- A tree's talents hold their common fields once, as Database/Main.lua makes them.
+    local proto = { category = "Talent", keywords = shared, keywordsLower = shared }
+    local tree = { __index = function(_, field) return proto[field] end }
     ns.Database.uiSearchData = {
         { name = "Fireball", category = "Ability", spellID = 1, keywords = { "fireball", "ability" } },
         { name = "Counterspell", category = "Ability", spellID = 2, keywords = { "counterspell", "ability" } },
         { name = "Frost Nova", category = "Ability", spellID = 3, keywords = { "frost nova", "ability" } },
         { name = "Frostbolt", category = "Ability", spellID = 4, keywords = { "frostbolt", "ability" } },
         { name = "Polymorph", category = "Ability", spellID = 5, keywords = { "polymorph", "ability" } },
-        { name = "Hammer", category = "Talent", spellID = 6, keywords = shared, keywordsLower = shared },
-        { name = "Other Talent", category = "Talent", spellID = 9, keywords = shared, keywordsLower = shared },
+        setmetatable({ name = "Hammer", spellID = 6 }, tree),
+        setmetatable({ name = "Other Talent", spellID = 9 }, tree),
         { name = "Linen Cloth", category = "Item", itemID = 5, keywords = { "linen cloth" } },
     }
     H.loadModule("Database/SpellWords.lua", env, ns)
