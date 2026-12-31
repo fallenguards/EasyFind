@@ -25,6 +25,14 @@ local TIP_NAMES = 10
 -- What an action does, where EasyFind has its icon (def.kind).
 local KIND_ICONS = { checklist = ns.NOTES_ICON_TEX, route = ns.GPS_ICON_TEX }
 
+-- The extension such a click needs. A player without it still sees the
+-- action, which opens that extension's page; recommendations off, none.
+local KIND_NEEDS = { checklist = "EasyFind_Notes", route = "EasyFind_GPS" }
+local function Lacked(def)
+    local addon = KIND_NEEDS[def.kind]
+    return addon and not ns.ExtensionInstalled(addon) and addon or nil
+end
+
 -- Two that save the same checklist: the list's own extension shows, else
 -- the one that takes more of it.
 local function Better(def, takes, held, heldTakes, owner)
@@ -71,7 +79,11 @@ function Strip.Collect(hierarchical)
         local listAt, listTakes
         for i = 1, #actions do
             local def = actions[i]
-            local ok, text, takes = Extensions.Run(def.label, rows, Strip.scoped)
+            local lacked = Lacked(def)
+            local ok, text, takes
+            if not lacked or ns.ExtensionOffered(lacked) then
+                ok, text, takes = Extensions.Run(def.label, rows, Strip.scoped)
+            end
             if ok and type(text) == "string" and text ~= "" then
                 if type(takes) ~= "number" then takes = nil end
                 local at = n + 1
@@ -103,7 +115,10 @@ end
 
 function Strip.Click(button)
     local def = Strip.defs[button.efIndex]
-    if def then ns.Extensions.Run(def.onClick, Strip.rows) end
+    if not def then return end
+    local lacked = Lacked(def)
+    if lacked then return ns.ShowExtensionPageOf(lacked) end
+    ns.Extensions.Run(def.onClick, Strip.rows)
 end
 
 -- A hover's words: the action's own sentence over the names of the rows
@@ -116,6 +131,11 @@ function Strip.Tip(button)
     local text, taken = tip, nil
     if type(tip) == "table" then text, taken = tip.text, tip.rows end
     if type(text) ~= "string" or text == "" then text = nil end
+    local offer = Lacked(def) and ns.ExtensionOffered(Lacked(def))
+    if offer then
+        local get = sformat(L["LIST_GET_FMT"], offer.project)
+        text = text and text .. " " .. get or get
+    end
     local names, n = Strip.names, 0
     for i = 1, type(taken) == "table" and #taken or 0 do
         local name = type(taken[i]) == "table" and taken[i].name

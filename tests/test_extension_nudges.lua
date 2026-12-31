@@ -225,6 +225,16 @@ function tests.newsInTheToc_toldOnce_keptTwoWeeks()
     H.assertEq(#fresh.GatherExtensionNews(true) + #fresh.ExtensionNews, 0, "a new install")
 end
 
+function tests.offered_onlyWhatThePlayerLacksAndLetsUsRecommend()
+    local ns, db = Load({ EasyFind_Notes = true })
+    H.assertEq(ns.ExtensionOffered("EasyFind_Notes"), nil, "has it")
+    H.assertEq(ns.ExtensionOffered("EasyFind_GPS").project, "EasyFind: GPS Navigation Extension")
+    ns.DismissExtensionTip("EasyFind_GPS")
+    H.assertEq(ns.ExtensionOffered("EasyFind_GPS"), nil, "closed its line")
+    db.extSuggest, db.hideExtensionTips = nil, true
+    H.assertEq(ns.ExtensionOffered("EasyFind_GPS"), nil, "hides recommendations")
+end
+
 -- The popup: the extension's section under its store name, a line each.
 function tests.thePopup_givesEachExtensionASection()
     local src = Read("Apps/Onboarding/WhatsNew.lua")

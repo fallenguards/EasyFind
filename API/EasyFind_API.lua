@@ -279,6 +279,10 @@ function API.RegisterAddTarget(def) end
 ---@param def EasyFindListAction
 ---@return boolean
 function API.RegisterListAction(def) end
+---Whether EasyFind recommends that extension of its own (its folder, "EasyFind_GPS") to this player: they lack it and keep recommendations on (MINOR 27).
+---@param addon string
+---@return boolean
+function API.ExtensionOffered(addon) end
 ---Your action's words changed with nothing typed (your window opened): the shown list's line follows (MINOR 18).
 function API.RefreshListActions() end
 ---Your mark on rows another provider owns (MINOR 4): text at an item row's right, lines under its tooltip, entries on its menu wearing your icon, a part after its subtext.

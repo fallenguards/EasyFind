@@ -54,10 +54,13 @@ local function World()
     ns.Utils.SetIconTexture = function(tex, icon) tex.icon = icon end
     ns.Utils.AttachDelayedTooltip = function(frame, anchor, resolve) frame.tipAnchor, frame.tip = anchor, resolve end
     ns.L["IMPORT_PREVIEW_MORE_FMT"] = "and %d more"
+    ns.L["LIST_GET_FMT"] = "Click to get %s."
     ns.L["LIST_COUNT_FMT"], ns.L["LIST_SAVE_CHECKLIST"] = "%d results", "Save as checklist"
     ns.ResultRender = ns.ResultRender or {}
     ns.ResultRender.ResultsWidth = function(_, frame) return frame:GetWidth() end
     ns.Filters.GetQuickFilter = function() return nil end
+    ns.ExtensionInstalled = function() return true end
+    ns.ExtensionOffered = function() return nil end
     env.EasyFind.db = env.EasyFind.db or {}
     H.loadModule("Search/Results/ListActions.lua", env, ns)
     local API = env.EasyFind.API
@@ -171,6 +174,44 @@ function tests.checklists_oneAList_theListsOwnElseTheFuller()
     H.assertEq(Strip.defs[2].key, "questie", "the only one with words")
 end
 
+-- No Notes, no GPS: the action says what it would do, names the
+-- extension and opens its page; recommendations off, it is not there.
+function tests.anActionWithoutItsExtension_opensThatExtensionsPage()
+    local ns, API, Strip = World()
+    local clicked, page, offered
+    ns.ExtensionInstalled = function() return false end
+    ns.ExtensionOffered = function(addon) return offered and { addon = addon, project = "store name of " .. addon } or nil end
+    ns.ShowExtensionPageOf = function(addon) page = addon end
+    local function Add(key, kind)
+        API.RegisterListAction({ key = key, extension = "auctionator", kind = kind,
+            label = function() return "Words " .. key, 2 end, onClick = function() clicked = key end,
+            tooltip = function() return { text = "What " .. key .. " does.", rows = { { name = "a" } } } end })
+    end
+    Add("list", "checklist")
+    Add("trip", "route")
+    Add("own")
+    local list = List({ name = "a" }, { name = "b" })
+    Strip.Collect(list)
+    H.assertEq(Strip.n, 1, "recommendations off: only what works")
+    H.assertEq(Strip.defs[1].key, "own")
+    H.assertFalse(API.ExtensionOffered("EasyFind_GPS"))
+    offered = true
+    Strip.Collect(list)
+    H.assertEq(Strip.n, 3)
+    H.assertTrue(API.ExtensionOffered("EasyFind_GPS"))
+    local text, names = Strip.Tip({ efIndex = 1 })
+    H.assertEq(text, "What list does. Click to get store name of EasyFind_Notes.")
+    H.assertEq(names, "a")
+    Strip.Click({ efIndex = 1 })
+    H.assertEq(page, "EasyFind_Notes")
+    Strip.Click({ efIndex = 2 })
+    H.assertEq(page, "EasyFind_GPS")
+    H.assertEq(clicked, nil, "nothing it cannot do is tried")
+    Strip.Click({ efIndex = 3 })
+    H.assertEq(clicked, "own")
+    H.assertEq(Strip.Tip({ efIndex = 3 }), "What own does.")
+end
+
 -- "Hide actions under results" in General.
 function tests.hiddenInTheOptions_noLineAndNoActionAsked()
     local _, API, Strip, db = World()
@@ -207,7 +248,7 @@ function tests.kind_isOneEasyFindKnows()
     local ok = pcall(API.RegisterListAction, { key = "a", extension = "auctionator", label = print, onClick = print,
         kind = "wishlist" })
     H.assertFalse(ok)
-    H.assertTrue(API.MINOR >= 26, "the minor an extension asks for")
+    H.assertTrue(API.MINOR >= 27, "the minor an extension asks for")
 end
 
 function tests.count_leavesOutHeadings()

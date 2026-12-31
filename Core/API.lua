@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 26 }
+local API = { VERSION = 1, MINOR = 27 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -1074,6 +1074,13 @@ function API.RegisterListAction(def)
     end
     ListActions[#ListActions + 1] = def
     return true
+end
+
+-- Whether EasyFind recommends that extension of ours to this player, by
+-- its folder: they lack it and keep recommendations on (MINOR 27). An
+-- action of a kind that needs it then shows, its click the extension's page.
+function API.ExtensionOffered(addon)
+    return ns.ExtensionOffered(addon) ~= nil
 end
 
 -- An action's words changed with nothing typed (a window opened, a switch

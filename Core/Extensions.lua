@@ -435,22 +435,25 @@ function ns.ShowExtensionPage(slug)
     end
 end
 
--- An extension of ours the player lacks, recommended where it would help
--- (2026-11-02): its words in the link blue, a click on them its page's
--- address to copy. Nil when the player has it, hides recommendations or
--- closed that extension's line.
-function ns.ExtensionTipLink(addon, label)
+-- An extension of ours a window may recommend where it would help. Nil
+-- when the player has it, hides recommendations or closed its line.
+function ns.ExtensionOffered(addon)
     local db = EasyFind.db
     if (db and db.hideExtensionTips) or Installed(addon) then return nil end
     local state = db and type(db.extSuggest) == "table" and db.extSuggest[addon]
     if type(state) == "table" and state.hidden then return nil end
     for _, e in ipairs(FIRST_PARTY) do
-        if e.addon == addon and e.slug then
-            local c = ns.LINK_COLOR or { 0.44, 0.84, 1.0 }
-            local function Hex(v) return math.floor(v * 255 + 0.5) end
-            return string.format("|cff%02x%02x%02x|H%s%s|h%s|h|r", Hex(c[1]), Hex(c[2]), Hex(c[3]), PAGE_LINK, e.slug, label)
-        end
+        if e.addon == addon and e.slug then return e end
     end
+end
+
+-- Its words in the link blue, a click on them its page's address to copy.
+function ns.ExtensionTipLink(addon, label)
+    local e = ns.ExtensionOffered(addon)
+    if not e then return nil end
+    local c = ns.LINK_COLOR or { 0.44, 0.84, 1.0 }
+    local function Hex(v) return math.floor(v * 255 + 0.5) end
+    return string.format("|cff%02x%02x%02x|H%s%s|h%s|h|r", Hex(c[1]), Hex(c[2]), Hex(c[3]), PAGE_LINK, e.slug, label)
 end
 
 -- A recommendation line's x: no window of ours recommends that extension again.
