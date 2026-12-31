@@ -42,6 +42,7 @@ local ALLOWED = {
     ["Core/Extensions.lua|ns.CHAT_LOGO .. line"] = { 1, "release" },
     -- Installed extensions' news when EasyFind itself has none (2026-12-05).
     ["Core/Main.lua|WHATSNEW_EXT_CHAT_FMT"] = { 1, "release" },
+    ["Core/Main.lua|WHATSNEW_EXT_MANY_FMT"] = { 1, "release" },
     -- A newer EasyFind or extension heard from a guild or group member, once a session.
     ["Core/VersionCheck.lua|UPDATE_CHAT_CORE"] = { 1, "alert" },
     ["Core/VersionCheck.lua|UPDATE_CHAT_EXT"] = { 1, "alert" },

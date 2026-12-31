@@ -12,7 +12,7 @@ local function English()
     return L
 end
 
-local CHECKED = { "WHATSNEW_BODY", "WHATSNEW_EXT_CHAT_FMT", "EXT_REMIND_FMT", "EXT_NUDGE_FMT",
+local CHECKED = { "WHATSNEW_BODY", "WHATSNEW_EXT_CHAT_FMT", "WHATSNEW_EXT_MANY_FMT", "EXT_REMIND_FMT", "EXT_NUDGE_FMT",
     "EXT_NUDGE_SHORTEST_PATH_FMT", "EXT_NUDGE_MANY_FMT", "EXT_WINDOW_YOURS" }
 -- " our ": the player cannot tell whose ("with our Extensions").
 -- The list's view, not the player's: "keeps the rows", a pin that "wears" a ring.

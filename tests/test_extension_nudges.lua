@@ -25,7 +25,7 @@ local function Compare(a, b)
     return 0
 end
 
-local inCombat = false
+local inCombat, locale, now = false, "enUS", 1800000000
 
 -- installed: addon -> true, or the Version its toc says; caps: the client.
 local function Load(installed, caps)
@@ -60,14 +60,22 @@ local function Load(installed, caps)
         EasyFind = { db = { tutorialDone = true } },
         C_AddOns = {
             DoesAddOnExist = function(name) return installed and installed[name] ~= nil or false end,
+            GetAddOnEnableState = function(name)
+                local v = installed and installed[name]
+                return type(v) == "table" and v.off and 0 or 2
+            end,
             IsAddOnLoaded = function(name) return installed and installed[name] ~= nil or false end,
             GetAddOnMetadata = function(name, field)
                 local v = installed and installed[name]
+                if type(v) == "table" then return v[field] end
+                if field:find("News", 1, true) then return nil end
                 return field == "Version" and type(v) == "string" and v or "1.0.0"
             end,
         },
         InCombatLockdown = function() return inCombat end,
-        time = function() return 1800000000 end,
+        GetLocale = function() return locale end,
+        UnitGUID = function() return "me" end,
+        time = function() return now end,
         GetTime = function() return 100 end,
         print = function(line) said[#said + 1] = line end,
     }, { __index = _G })
@@ -187,6 +195,34 @@ function tests.anExtensionsNews_onceAVersion_neverOnANewInstall()
     fresh.Extensions.byID.gps = ns.Extensions.byID.gps
     H.assertEq(#fresh.GatherExtensionNews(true), 0, "a new install: nothing to tell")
     H.assertEq(freshDb.extensionNews.gps, "1.14.0", "but marked seen")
+end
+
+-- News in the .toc: there for one that loads on demand, in the client's
+-- language, for as long as the What's New may be opened late.
+function tests.newsInTheToc_toldOnce_keptTwoWeeks()
+    local toc = { ["X-EasyFind-News"] = "1.5.0 First ;; second", ["X-EasyFind-News-deDE"] = "1.5.0 Erste" }
+    local ns = Load({ EasyFind_Notes = toc })
+    local news = ns.GatherExtensionNews(false)
+    H.assertEq(#news, 1)
+    H.assertEq(news[1].title, "EasyFind: Notes Extension")
+    H.assertEq(news[1].version, "1.5.0")
+    H.assertEq(news[1].text, "First\nsecond")
+    H.assertEq(#ns.GatherExtensionNews(false), 0, "the next login says nothing")
+    H.assertEq(#ns.ExtensionNews, 1, "the What's New still has it")
+    now = now + 15 * 86400
+    ns.GatherExtensionNews(false)
+    H.assertEq(#ns.ExtensionNews, 0, "two weeks on it is old")
+    toc["X-EasyFind-News"], locale = "1.6.0 Third", "frFR"
+    H.assertEq(ns.GatherExtensionNews(false)[1].text, "Third", "a new version; no French, so the English")
+    now, locale = 1800000000, "deDE"
+    H.assertEq(Load({ EasyFind_Notes = toc }).GatherExtensionNews(false)[1].text, "Erste")
+    locale, toc.off = "enUS", true
+    H.assertEq(#Load({ EasyFind_Notes = toc }).GatherExtensionNews(false), 0, "off for this character")
+    toc.off = nil
+    H.assertEq(#Load({ EasyFind_Questie = toc }).GatherExtensionNews(false), 0, "the addon it works with is off")
+    H.assertEq(#Load({ EasyFind_Questie = toc, Questie = true }).GatherExtensionNews(false), 1)
+    local fresh = Load({ EasyFind_Notes = toc })
+    H.assertEq(#fresh.GatherExtensionNews(true) + #fresh.ExtensionNews, 0, "a new install")
 end
 
 -- The popup: the extension's section under its store name, a line each.

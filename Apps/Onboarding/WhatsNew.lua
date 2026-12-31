@@ -33,6 +33,10 @@ local WN_BTN_H = 22
 local WN_BTN_TEXT_PAD = 24
 local WN_BODY_MAX_H = 280   -- the text box's cap: past it, the bar scrolls the rest
 local WN_WHEEL = 28
+local WN_FOLD_H = 18        -- the "Extension updates" row
+local WN_FOLD_ICON = 14
+local WN_FOLD_INDENT = 14
+local WN_FOLD_PEEK = 70     -- opened with less of the section than this in view: scrolled to it
 
 -- The body names an item to make the drag-to-link example concrete. Read
 -- the name from the API rather than writing it into each locale: this is
@@ -41,8 +45,8 @@ local WN_WHEEL = 28
 local HEARTHSTONE_ITEM_ID = 6948
 local BULLET = "|cffFFD100\226\128\162|r"
 
--- Each installed extension's news this session (ns.ExtensionNews): a
--- section of its own under its store name and version, a line each.
+-- Each updated extension's news (ns.ExtensionNews): its store name and
+-- version over a line each, all under the one "Extension updates" row.
 local function ExtensionSections()
     local out = {}
     for _, n in ipairs(ns.ExtensionNews or {}) do
@@ -53,14 +57,9 @@ local function ExtensionSections()
 end
 Onboarding._ExtensionSections = ExtensionSections   -- tests
 
--- EasyFind's own news and the extensions'; extOnly: theirs alone (the
--- line for an update of extensions only).
-local function BodyText(extOnly)
-    local ext = ExtensionSections()
-    if extOnly then return ext end
+local function BodyText()
     local name = GetItemInfo and GetItemInfo(HEARTHSTONE_ITEM_ID)
-    local core = Utils.sformat(L["WHATSNEW_BODY"], name or "Hearthstone")
-    return ext == "" and core or core .. "\n" .. ext
+    return Utils.sformat(L["WHATSNEW_BODY"], name or "Hearthstone")
 end
 
 local frame
@@ -148,10 +147,11 @@ local function ForTheme(text)
     end))
 end
 
-local function RenderFeatures(blocks, features)
-    local y = 0
+-- From pool block `first` on, `indent` in, starting y down. Returns where
+-- it ends.
+local function RenderFeatures(blocks, features, first, indent, y)
     for i, feat in ipairs(features) do
-        local b = EnsureBlock(blocks, i)
+        local b = EnsureBlock(blocks, first + i - 1)
         local hasTitle = feat.title ~= nil
         b.title:ClearAllPoints()
         b.title:SetText(ForTheme(feat.title) or "")
@@ -160,20 +160,42 @@ local function RenderFeatures(blocks, features)
         b.btn._showme = offer and feat.showme or nil
         b.btn:SetShown(offer and true or false)
         if hasTitle then
-            b.title:SetPoint("TOPLEFT", blocks, "TOPLEFT", 0, -y)
+            b.title:SetPoint("TOPLEFT", blocks, "TOPLEFT", indent, -y)
             b.btn:ClearAllPoints()
             b.btn:SetPoint("LEFT", b.title, "RIGHT", 10, 0)
             y = y + mceil(b.title:GetStringHeight()) + WN_TITLE_BODY_GAP
         end
         b.body:ClearAllPoints()
-        b.body:SetPoint("TOPLEFT", blocks, "TOPLEFT", 0, -y)
+        b.body:SetPoint("TOPLEFT", blocks, "TOPLEFT", indent, -y)
         b.body:SetPoint("RIGHT", blocks, "RIGHT", 0, 0)
         b.body:SetText(ForTheme(table.concat(feat.lines, "\n")))
         b.body:SetShown(#feat.lines > 0)
         if #feat.lines > 0 then y = y + mceil(b.body:GetStringHeight()) end
         y = y + WN_BLOCK_GAP
     end
-    for i = #features + 1, #blocks.pool do
+    return y
+end
+
+-- EasyFind's news, then the row that opens and closes every updated
+-- extension's at once. Returns the height, and where that row is.
+local function RenderBody(f, open)
+    local blocks, fold = f._blocks, f._fold
+    local used, foldAt = #f._features, nil
+    local y = RenderFeatures(blocks, f._features, 1, 0, 0)
+    fold:SetShown(#f._updates > 0)
+    if #f._updates > 0 then
+        foldAt = y
+        fold:ClearAllPoints()
+        fold:SetPoint("TOPLEFT", blocks, "TOPLEFT", 0, -y)
+        fold:SetPoint("RIGHT", blocks, "RIGHT", 0, 0)
+        ns.SetQuestLogToggle(fold.icon, not open)
+        y = y + WN_FOLD_H + WN_BLOCK_GAP
+        if open then
+            y = RenderFeatures(blocks, f._updates, used + 1, WN_FOLD_INDENT, y)
+            used = used + #f._updates
+        end
+    end
+    for i = used + 1, #blocks.pool do
         local b = blocks.pool[i]
         b.title:Hide()
         b.body:Hide()
@@ -181,7 +203,35 @@ local function RenderFeatures(blocks, features)
     end
     y = mmax(1, y - WN_BLOCK_GAP)
     blocks:SetHeight(y)
-    return y
+    return y, foldAt
+end
+
+-- The text's box as tall as what shows, up to its cap, and the window
+-- around it.
+local function Fit(f)
+    local bodyH, foldAt = RenderBody(f, f._open)
+    local boxH = mmin(bodyH, WN_BODY_MAX_H)
+    local scroll, bar = f._scroll, f._bar
+    scroll:SetHeight(boxH)
+    local at = mmin(scroll:GetVerticalScroll(), bodyH - boxH)
+    if f._open and foldAt and foldAt + WN_FOLD_PEEK > at + boxH then at = mmin(foldAt, bodyH - boxH) end
+    scroll:SetVerticalScroll(at)
+    bar:SetShown(bodyH > boxH)
+    if bodyH > boxH then bar:UpdateThumb(bodyH, boxH) end
+    -- 10 = body->changelog gap, 16 = link height.
+    f:SetHeight(f._bodyTop + boxH + 10 + 16 + WN_BTN_GAP + WN_BTN_H + WN_PAD_BOTTOM)
+end
+
+-- The window's top edge stays where it is: the row stays under the mouse.
+local function ToggleUpdates(fold)
+    local f = fold.window
+    f._open = not f._open
+    local left, top = f:GetLeft(), f:GetTop()
+    if left and top then
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+    end
+    Fit(f)
 end
 
 function Onboarding:ShowWhatsNew(version)
@@ -234,6 +284,20 @@ function Onboarding:ShowWhatsNew(version)
             self:SetVerticalScroll(mmin(most, mmax(0, self:GetVerticalScroll() - delta * WN_WHEEL)))
         end)
         f._scroll, f._blocks = scroll, blocks
+
+        local fold = CreateFrame("Button", nil, blocks)
+        fold:SetHeight(WN_FOLD_H)
+        fold.window = f
+        fold.icon = fold:CreateTexture(nil, "ARTWORK")
+        fold.icon:SetSize(WN_FOLD_ICON, WN_FOLD_ICON)
+        fold.icon:SetPoint("LEFT", fold, "LEFT", 0, 0)
+        fold.label = fold:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        fold.label:SetPoint("LEFT", fold.icon, "RIGHT", 6, 0)
+        fold.label:SetTextColor(Utils.RGB(TEXT_BODY, 1))
+        fold:SetScript("OnEnter", function(self) self.label:SetTextColor(Utils.RGB(GOLD, 1)) end)
+        fold:SetScript("OnLeave", function(self) self.label:SetTextColor(Utils.RGB(TEXT_BODY, 1)) end)
+        fold:SetScript("OnClick", ToggleUpdates)
+        f._fold = fold
         local bar = Utils.CreateMinimalScrollBar(scroll, f, { moreBelow = true })
         bar:ClearAllPoints()
         bar:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", 14, -2)
@@ -297,11 +361,17 @@ function Onboarding:ShowWhatsNew(version)
     local versionLabel = (not extOnly and version) or ns.version or "?"
     frame._verText:SetText("v" .. versionLabel)
 
-    local features = ParseFeatures(BodyText(extOnly))
+    -- The extensions' news starts closed, unless it is all there is.
+    local updates = ExtensionSections()
+    frame._features = extOnly and {} or ParseFeatures(BodyText())
+    frame._updates = updates ~= "" and ParseFeatures(updates) or {}
+    frame._open = extOnly
+    frame._fold.label:SetText(L["WHATSNEW_EXT_UPDATES"] .. " (" .. #frame._updates .. ")")
+    -- As wide as all of it needs, closed or open.
     local blocks = frame._blocks
-    RenderFeatures(blocks, features)
+    RenderBody(frame, true)
     local probe = { frame._title, frame._verText }
-    for i = 1, #features do
+    for i = 1, #frame._features + #frame._updates do
         probe[#probe + 1] = blocks.pool[i].title
         probe[#probe + 1] = blocks.pool[i].body
     end
@@ -316,20 +386,8 @@ function Onboarding:ShowWhatsNew(version)
     scroll:SetPoint("TOPLEFT", frame, "TOPLEFT", WN_PAD_X, -bodyTopOffset)
     scroll:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -WN_PAD_X, -bodyTopOffset)
     blocks:SetWidth(frame:GetWidth() - WN_PAD_X * 2)
-    local bodyH = RenderFeatures(blocks, features)
-    local boxH = mmin(bodyH, WN_BODY_MAX_H)
-    scroll:SetHeight(boxH)
+    frame._bodyTop = bodyTopOffset
     scroll:SetVerticalScroll(0)
-    local bar = frame._bar
-    if bodyH > boxH then
-        bar:Show()
-        bar:UpdateThumb(bodyH, boxH)
-    else
-        bar:Hide()
-    end
-    -- 10 = body->changelog gap, 16 = link height.
-    local total = bodyTopOffset + boxH + 10 + 16
-        + WN_BTN_GAP + WN_BTN_H + WN_PAD_BOTTOM
-    frame:SetHeight(total)
+    Fit(frame)
     frame:Show()
 end

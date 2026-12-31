@@ -1418,7 +1418,12 @@ local function OnPlayerLogin()
                 local names = {}
                 for i, n in ipairs(news) do names[i] = n.title .. " v" .. n.version end
                 local link = BlueChatLink(WHATSNEW_LINK_PREFIX .. "ext", L["WHATSNEW_CHAT_HERE"])
-                print(ns.CHAT_LOGO .. sformat(L["WHATSNEW_EXT_CHAT_FMT"], table.concat(names, ", "), link))
+                -- More than a few by name is a wall of text.
+                if #names > 3 then
+                    print(ns.CHAT_LOGO .. sformat(L["WHATSNEW_EXT_MANY_FMT"], #names, link))
+                else
+                    print(ns.CHAT_LOGO .. sformat(L["WHATSNEW_EXT_CHAT_FMT"], table.concat(names, ", "), link))
+                end
             end)
         end
     end

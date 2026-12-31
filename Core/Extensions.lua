@@ -581,25 +581,51 @@ local function TellOutdated()
 end
 ns.TellOutdatedExtensions = TellOutdated
 
--- Each installed extension's news newer than this account saw (its
--- whatsNew: version, text, title): a section of its own in the What's New,
--- for its players only (2026-12-05). fresh: a new install, nothing
--- to tell; each is marked seen. The session's news stays for the popup.
+-- An extension's news in its .toc, there before one that loads on demand
+-- is in: "## X-EasyFind-News: 1.10.0 First line ;; second line", another
+-- language's in X-EasyFind-News-<locale>.
+local NEWS_FIELD = "X-EasyFind-News"
+local function TocNews(e)
+    if not Installed(e.addon) or (e.hosts and not HostOn(e)) then return nil end
+    local State = C_AddOns.GetAddOnEnableState
+    if State and State(e.addon, UnitGUID("player")) == 0 then return nil end
+    local Field = C_AddOns.GetAddOnMetadata
+    local news = Field(e.addon, NEWS_FIELD .. "-" .. GetLocale()) or Field(e.addon, NEWS_FIELD)
+    local version, text = (news or ""):match("^%s*(%d%S*)%s+(.+)$")
+    if not version then return nil end
+    return { version = version, title = e.project, text = (text:gsub("%s*;;%s*", "\n")) }
+end
+
+-- The news of each extension the player has, a new version's told once.
+-- Returns this login's; ns.ExtensionNews keeps each NEWS_KEPT long, for the
+-- What's New opened later. fresh: a new install, nothing to tell.
+local NEWS_KEPT = 14 * 86400
 ns.ExtensionNews = {}
 function ns.GatherExtensionNews(fresh)
     local db = EasyFind.db
-    db.extensionNews = db.extensionNews or {}
-    local seen, news = db.extensionNews, ns.ExtensionNews
+    db.extensionNews, db.extensionNewsAt = db.extensionNews or {}, db.extensionNewsAt or {}
+    local seen, at, new, kept = db.extensionNews, db.extensionNewsAt, {}, {}
+    local function Take(id, news)
+        local isNew = not fresh and (seen[id] == nil or ns.CompareVersion(seen[id], news.version) < 0)
+        seen[id] = news.version
+        if isNew then
+            at[id] = time()
+            new[#new + 1] = news
+        end
+        if time() - (tonumber(at[id]) or 0) < NEWS_KEPT then kept[#kept + 1] = news end
+    end
     for _, id in ipairs(ns.Extensions.order) do
         local wn = ns.Extensions.byID[id].whatsNew
         if type(wn) == "table" and type(wn.version) == "string" and type(wn.text) == "string" then
-            if not fresh and (seen[id] == nil or ns.CompareVersion(seen[id], wn.version) < 0) then
-                news[#news + 1] = { title = wn.title or ns.Extensions.byID[id].name, version = wn.version, text = wn.text }
-            end
-            seen[id] = wn.version
+            Take(id, { title = wn.title or ns.Extensions.byID[id].name, version = wn.version, text = wn.text })
         end
     end
-    return news
+    for _, e in ipairs(FIRST_PARTY) do
+        local news = TocNews(e)
+        if news then Take(e.addon, news) end
+    end
+    ns.ExtensionNews = kept
+    return new
 end
 
 -- The login line (picks of 2026-11-25 and 12-05): an addon of the
