@@ -36,6 +36,17 @@ local function keywordSet(spellID)
     return set, kw
 end
 
+function tests.mapping_hasTheOldRaidsAndMegaDungeons()
+    local want = { [373262] = "kara", [373274] = "mechagon", [373190] = "nathria", [373191] = "sanctum",
+        [373192] = "sepulcher", [432254] = "incarnates", [432257] = "aberrus", [432258] = "amirdrassil" }
+    for spellID, word in pairs(want) do
+        local kw = {}
+        H.assertTrue(ns.AppendDungeonTeleportKeywords(kw, spellID), tostring(spellID))
+        H.assertTrue(table.concat(kw, "|"):find(word, 1, true) ~= nil, word)
+        H.assertTrue(ns.DUNGEON_TELEPORT_TRIGGERS[word], word .. " loads the teleports")
+    end
+end
+
 function tests.keywords_localizedAndEnglishAndAbbrev()
     local set = keywordSet(393766)
     H.assertTrue(set["hof der sterne"], "localized journal name appended")

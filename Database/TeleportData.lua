@@ -43,11 +43,13 @@ ns.DUNGEON_TELEPORT_SPELLS = {
     [393766] = { ej = 800,  en = "Court of Stars", kw = { "cos" } },
     [424153] = { ej = 740,  en = "Black Rook Hold", kw = { "brh" } },
     [424163] = { ej = 762,  en = "Darkheart Thicket", kw = { "dht", "darkheart" } },
+    [373262] = { ej = 860,  en = "Return to Karazhan", kw = { "kara", "karazhan" } },
     -- Battle for Azeroth
     [410071] = { ej = 1001, en = "Freehold", kw = { "fh" } },
     [410074] = { ej = 1022, en = "The Underrot", kw = { "ur", "underrot" } },
     [424167] = { ej = 1021, en = "Waycrest Manor", kw = { "wm", "waycrest" } },
     [424187] = { ej = 968,  en = "Atal'Dazar", kw = { "ad", "atal" } },
+    [373274] = { ej = 1178, en = "Operation: Mechagon", kw = { "mecha", "mechagon" } },
     [445418] = { ej = 1023, en = "Siege of Boralus", kw = { "sob", "boralus", "siege" } },
     [464256] = { ej = 1023, en = "Siege of Boralus", kw = { "sob", "boralus", "siege" } },
     [467553] = { ej = 1012, en = "The MOTHERLODE!!", kw = { "ml", "motherlode" } },
@@ -73,6 +75,9 @@ ns.DUNGEON_TELEPORT_SPELLS = {
     [354468] = { ej = 1188, en = "De Other Side", kw = { "dos" } },
     [354469] = { ej = 1189, en = "Sanguine Depths", kw = { "sd" } },
     [367416] = { ej = 1194, en = "Tazavesh, the Veiled Market", kw = { "taz", "tazavesh" } },
+    [373190] = { ej = 1190, en = "Castle Nathria", kw = { "cn", "nathria" } },
+    [373191] = { ej = 1193, en = "Sanctum of Domination", kw = { "sod", "sanctum" } },
+    [373192] = { ej = 1195, en = "Sepulcher of the First Ones", kw = { "sotfo", "sepulcher" } },
     [1254551] = { en = "Seat of the Triumvirate", kw = { "sot", "triumvirate" } },
     -- Dragonflight
     [393222] = { ej = 1197, en = "Uldaman: Legacy of Tyr", kw = { "uld", "uldaman" } },
@@ -84,6 +89,9 @@ ns.DUNGEON_TELEPORT_SPELLS = {
     [393279] = { ej = 1203, en = "The Azure Vault", kw = { "av", "azure" } },
     [393283] = { ej = 1204, en = "Halls of Infusion", kw = { "hoi" } },
     [424197] = { ej = 1209, en = "Dawn of the Infinite", kw = { "doti", "infinite" } },
+    [432254] = { ej = 1200, en = "Vault of the Incarnates", kw = { "voti", "incarnates" } },
+    [432257] = { ej = 1208, en = "Aberrus, the Shadowed Crucible", kw = { "aberrus" } },
+    [432258] = { ej = 1207, en = "Amirdrassil, the Dream's Hope", kw = { "amirdrassil" } },
     -- The War Within
     [445269] = { ej = 1269, en = "The Stonevault", kw = { "sv", "stonevault" } },
     [445414] = { ej = 1270, en = "The Dawnbreaker", kw = { "db", "dawnbreaker" } },
