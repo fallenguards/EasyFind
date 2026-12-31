@@ -4,6 +4,13 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.20.1] - 2026-12-31
+
+### Fixed
+- **Talents by what they do**: a word from a talent's description, like "stun", "slow" or "interrupt", now finds the talent, as it does for abilities. Only a talent's name found it
+
+---
+
 ## [5.20.0] - 2026-12-31
 
 ### Added
