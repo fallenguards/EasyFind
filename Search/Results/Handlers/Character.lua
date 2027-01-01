@@ -360,9 +360,10 @@ end
 
 -- Destroy an item from the bags (context menu on Bag results). The slot
 -- recorded at search time is re-verified by itemID (bags shift), then the
--- item is picked up and routed through Blizzard's own delete confirmation:
+-- item is picked up and asked about in the game's own words: its
 -- DELETE_GOOD_ITEM (type DELETE) for Uncommon and better, DELETE_ITEM
--- otherwise, so quality protection and wording match the default UI.
+-- otherwise. The box is EasyFind's: the game's, shown from addon code, marks
+-- its list of open popups.
 local DESTROY_TYPED_CONFIRM_QUALITY = 2
 function Handlers:DestroyBagItem(data)
     if not (data and data.bagID ~= nil and data.bagSlot) then return end
@@ -390,9 +391,24 @@ function Handlers:DestroyBagItem(data)
     local itemName = data.name
         or (info.hyperlink and info.hyperlink:match("%[(.-)%]")) or ""
     local quality = info.quality or data.quality
-    if quality and quality >= DESTROY_TYPED_CONFIRM_QUALITY then
-        StaticPopup_Show("DELETE_GOOD_ITEM", itemName)
-    else
-        StaticPopup_Show("DELETE_ITEM", itemName)
+    local typed = quality and quality >= DESTROY_TYPED_CONFIRM_QUALITY and true or false
+    local word = _G["DELETE_ITEM_CONFIRM_STRING"] or "DELETE"
+    -- The cursor still holds the row's item: anything else on it stays.
+    local function Holds()
+        local kind, id = GetCursorInfo()
+        return kind == "item" and id == info.itemID
     end
+    local function Drop()
+        if Holds() then ClearCursor() end
+    end
+    ns.ShowThemedDialog({
+        text = Utils.sformat(_G[typed and "DELETE_GOOD_ITEM" or "DELETE_ITEM"] or "%s", itemName),
+        acceptText = _G["YES"] or "Yes", cancelText = _G["NO"] or "No",
+        hasEditBox = typed, maxLetters = 32,
+        onAccept = function(text)
+            if typed and (text or ""):upper() ~= word:upper() then return Drop() end
+            if Holds() then DeleteCursorItem() end
+        end,
+        onCancel = Drop,
+    })
 end

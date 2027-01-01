@@ -906,7 +906,7 @@ end
 
 -- Apply's bookkeeping: the rows' redraw, what runs after a commit, and the
 -- settings waiting on "keep these settings?" (setting, value before).
-local Apply = { revertable = {}, KEEP = "EASYFIND_SETTINGS_TIMED_CONFIRMATION", KEEP_SECONDS = 8 }
+local Apply = { revertable = {}, KEEP_SECONDS = 8 }
 
 -- The rows draw the Apply strip from the staged value: a stage or a clear
 -- redraws them once, next frame, whatever wrote it (a slider's step arrows
@@ -956,28 +956,18 @@ end
 -- The game's "keep these settings?" (its Revertable settings: display mode,
 -- window size, monitor, UI scale): unless kept in 8 s, the old values return.
 function Apply.AskToKeep()
-    if Apply.timer then Apply.timer:Cancel() end
-    StaticPopup_Hide(Apply.KEEP)
-    StaticPopup_Show(Apply.KEEP, nil, nil, Apply.KEEP_SECONDS)
-    local Results = ns.Results
-    if Results and Results.LiftPopupStrata and Results.FindPopupSlot then
-        Results:LiftPopupStrata(Results:FindPopupSlot(Apply.KEEP))
-    end
-    Apply.timer = C_Timer.NewTimer(Apply.KEEP_SECONDS, function()
-        Apply.RevertKept()
-        StaticPopup_Hide(Apply.KEEP)
-    end)
+    ns.ShowThemedDialog({
+        text = SETTINGS_TIMED_CONFIRMATION, countdown = Apply.KEEP_SECONDS,
+        acceptText = SETTINGS_CONFIRM_TIMEOUT_BUTTON, cancelText = SETTINGS_CANCEL_TIMEOUT_BUTTON,
+        onAccept = Apply.Keep, onCancel = Apply.RevertKept, onTimeout = Apply.RevertKept,
+    })
 end
 
 function Apply.Keep()
-    if Apply.timer then Apply.timer:Cancel() end
-    Apply.timer = nil
     wipe(Apply.revertable)
 end
 
 function Apply.RevertKept()
-    if Apply.timer then Apply.timer:Cancel() end
-    Apply.timer = nil
     local list = Apply.revertable
     Apply.revertable = {}
     for i = 1, #list do
@@ -1138,62 +1128,34 @@ function BlizzOptionsSearch:ApplyVariable(...)
     Apply.Finalize()
 end
 
--- Mirror Blizzard's GAME_SETTINGS_CONFIRM_DISCARD popup.
--- DO NOT write `StaticPopupDialogs = StaticPopupDialogs or {}`: any
--- assignment to that global slot taints it (even preserving identity)
--- and the taint propagates into ShowUIPanel / UIParentPanelManager.
--- The game's own keep-settings dialog (Blizzard_Dialogs.lua
--- GAME_SETTINGS_TIMED_CONFIRMATION), over EasyFind's list: the game's
--- buttons reach only its settings panel.
-if StaticPopupDialogs and not StaticPopupDialogs[Apply.KEEP] then
-    StaticPopupDialogs[Apply.KEEP] = {
-        text = "",
-        button1 = SETTINGS_CONFIRM_TIMEOUT_BUTTON,
-        button2 = SETTINGS_CANCEL_TIMEOUT_BUTTON,
-        OnAccept = function() Apply.Keep() end,
-        OnCancel = function() Apply.RevertKept() end,
-        OnShow = function(dialog, duration) dialog.duration = duration end,
-        OnHide = function(dialog) dialog.duration = nil end,
-        OnUpdate = function(dialog, elapsed)
-            dialog.duration = dialog.duration - elapsed
-            local time = math.max(dialog.duration + 1, 1)
-            dialog:SetText(SETTINGS_TIMED_CONFIRMATION:format(time))
-            dialog:Resize(Apply.KEEP)
-        end,
-        whileDead = 1,
-        fullScreenCover = true,
-    }
-end
-
-if StaticPopupDialogs and not StaticPopupDialogs["EASYFIND_UNAPPLIED_SETTINGS"] then
-    StaticPopupDialogs["EASYFIND_UNAPPLIED_SETTINGS"] = {
+-- The game's GAME_SETTINGS_CONFIRM_DISCARD question and its three answers,
+-- in EasyFind's own box.
+function BlizzOptionsSearch:AskUnapplied()
+    local box = _G.EasyFindThemedDialog
+    if Apply.unapplied and box and box:IsShown() and box._opts == Apply.unapplied then return end
+    local function Refocus()
+        if ns.Search and ns.Search.RefocusSearchEditBox then SearchFocus:RefocusSearchEditBox() end
+    end
+    local function Leave()
+        if ns.Search and ns.Search.Hide then ns.Search:Hide() end
+        Refocus()
+    end
+    Apply.unapplied = {
         text = SETTINGS_CONFIRM_DISCARD or ns.L["POPUP_UNAPPLIED_SETTINGS"],
-        button1 = SETTINGS_UNAPPLIED_EXIT or ns.L["POPUP_UNAPPLIED_EXIT"],
-        button2 = SETTINGS_UNAPPLIED_APPLY_AND_EXIT or ns.L["POPUP_UNAPPLIED_APPLY"],
-        button3 = SETTINGS_UNAPPLIED_CANCEL or ns.L["POPUP_UNAPPLIED_CANCEL"],
-        OnButton1 = function()
-            if BlizzOptionsSearch.RevertPendingChanges then
-                BlizzOptionsSearch:RevertPendingChanges()
-            end
-            if ns.Search and ns.Search.Hide then ns.Search:Hide() end
+        acceptText = SETTINGS_UNAPPLIED_EXIT or ns.L["POPUP_UNAPPLIED_EXIT"],
+        thirdText = SETTINGS_UNAPPLIED_APPLY_AND_EXIT or ns.L["POPUP_UNAPPLIED_APPLY"],
+        cancelText = SETTINGS_UNAPPLIED_CANCEL or ns.L["POPUP_UNAPPLIED_CANCEL"],
+        onAccept = function()
+            if BlizzOptionsSearch.RevertPendingChanges then BlizzOptionsSearch:RevertPendingChanges() end
+            Leave()
         end,
-        OnButton2 = function()
-            if BlizzOptionsSearch.ApplyPendingChanges then
-                BlizzOptionsSearch:ApplyPendingChanges()
-            end
-            if ns.Search and ns.Search.Hide then ns.Search:Hide() end
+        onThird = function()
+            if BlizzOptionsSearch.ApplyPendingChanges then BlizzOptionsSearch:ApplyPendingChanges() end
+            Leave()
         end,
-        OnButton3 = function() end,
-        OnHide = function()
-            if ns.Search and ns.Search.RefocusSearchEditBox then
-                SearchFocus:RefocusSearchEditBox()
-            end
-        end,
-        selectCallbackByIndex = true,
-        hideOnEscape = 1,
-        whileDead = 1,
-        fullScreenCover = true,
+        onCancel = Refocus,
     }
+    ns.ShowThemedDialog(Apply.unapplied)
 end
 
 function BlizzOptionsSearch:RevertVariable(variable)

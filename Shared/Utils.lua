@@ -6679,7 +6679,11 @@ end
 -- copy: the box keeps it, Ctrl+C flashes Copied), extraButton (a labeled
 -- button under the box: { label, text, onClick(button) or setup(button) }), checkText,
 -- checkDefault, checkTooltip (said on hovering the check), thirdText with
--- onThird(all), or thirdKey(combo): the third button takes a key in place }.
+-- onThird(all), or thirdKey(combo): the third button takes a key in place,
+-- onCancel (Cancel or Escape), countdown (seconds; text takes them as %d)
+-- with onTimeout }. EasyFind's questions never go through the game's own
+-- popups: one shown from addon code marks the game's list of open popups,
+-- and its next protected one (a guild note) is refused.
 do
 local themedDialog
 local THREE_MIN, THREE_GAP, THREE_SIDE = 108, 8, 20
@@ -6792,7 +6796,9 @@ function ns.ShowThemedDialog(opts)
             if f._onThird then f._onThird(all) end
         end
         local function cancel()
+            local onCancel = f._opts and f._opts.onCancel
             f:Hide()
+            if onCancel then onCancel() end
         end
         f.accept:SetScript("OnClick", accept)
         f.third:SetScript("OnClick", third)
@@ -6828,6 +6834,10 @@ function ns.ShowThemedDialog(opts)
         -- complete cancel path.
         Utils.AttachEscClose(f, cancel)
         f:HookScript("OnHide", stopThirdKey)
+        f:HookScript("OnHide", function()
+            if f._countdown then f._countdown:Cancel() end
+            f._countdown = nil
+        end)
 
         themedDialog = f
     end
@@ -6839,6 +6849,21 @@ function ns.ShowThemedDialog(opts)
     f._opts = opts
 
     local shownText = (opts.checkDefault and opts.textChecked) or opts.text
+    -- A countdown another question takes the box from has run out.
+    local cut = f._countdown and f._opts ~= opts and f._opts and f._opts.onTimeout
+    if f._countdown then f._countdown:Cancel() end
+    f._countdown = nil
+    if cut then cut() end
+    if opts.countdown then
+        local left = opts.countdown
+        shownText = sformat(opts.text, left)
+        f._countdown = C_Timer.NewTicker(1, function()
+            left = left - 1
+            if left > 0 then return f.message:SetText(sformat(opts.text, left)) end
+            f:Hide()
+            if opts.onTimeout then opts.onTimeout() end
+        end, left)
+    end
     f.message:SetJustifyH(opts.justify or "CENTER")
     f.message:SetText(shownText or "")
     -- Title-style prompts (alias/shortkey/Wowhead family) go gold;

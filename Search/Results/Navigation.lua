@@ -16,8 +16,6 @@ local ipairs = Utils.ipairs
 local mmax, mfloor = math.max, math.floor
 local PORTRAIT_ALPHA_MASK = ns.PORTRAIT_ALPHA_MASK
 local wipe = wipe
-local StaticPopup_Visible = StaticPopup_Visible
-local StaticPopup_Show = StaticPopup_Show
 
 local MAX_BUTTON_POOL = 100
 local GetAllPins = UIPins.GetAll
@@ -193,64 +191,17 @@ function Results:CloseFilterDropdownIfOpen()
     return closedAny
 end
 
--- Explicit user-close request: shows the unapplied-changes popup if
--- there are pending Apply-flagged settings, otherwise hides directly.
--- Used by the click-outside-to-close watcher and ESC handlers; the
--- internal HideResults callers (no-results refresh, etc.) skip it.
--- StaticPopup_Show lands the popup in StaticPopup1..4 depending on
--- which slots are busy. Walk all four to find the one we just opened.
-local function FindPopupSlot(popupName)
-    for i = 1, 4 do
-        local p = _G["StaticPopup" .. i]
-        if p and p:IsShown() and p.which == popupName then return p end
-    end
-    return nil
-end
-
--- The default DIALOG strata renders behind our FULLSCREEN_DIALOG
--- results panel. Lift the popup to TOOLTIP for the duration of its
--- visibility, then restore the original strata on hide so we don't
--- pollute other StaticPopup1 uses elsewhere in the Search.
-local function LiftPopupStrata(popup)
-    if not popup or popup._easyFindStrataLifted then return end
-    popup._easyFindStrataLifted = true
-    popup._easyFindOriginalStrata = popup:GetFrameStrata()
-    popup:SetFrameStrata("TOOLTIP")
-    if not popup._easyFindStrataRestoreHooked then
-        popup._easyFindStrataRestoreHooked = true
-        popup:HookScript("OnHide", function(self)
-            if self._easyFindStrataLifted then
-                if self._easyFindOriginalStrata then
-                    self:SetFrameStrata(self._easyFindOriginalStrata)
-                end
-                self._easyFindStrataLifted = nil
-                self._easyFindOriginalStrata = nil
-            end
-        end)
-    end
-end
-
-function Results:FindPopupSlot(popupName)
-    return FindPopupSlot(popupName)
-end
-
-function Results:LiftPopupStrata(popup)
-    return LiftPopupStrata(popup)
-end
--- Show the unapplied-settings popup (if not already up) and lift its
--- strata above the results panel. Returns true if the popup is now
--- visible (so the caller can short-circuit its dismiss path).
+-- Explicit user-close request: asks about unapplied changes when there are
+-- pending Apply-flagged settings, otherwise hides directly. Used by the
+-- click-outside-to-close watcher and ESC handlers; the internal HideResults
+-- callers (no-results refresh, etc.) skip it. True while the question is up,
+-- so the caller can short-circuit its dismiss path.
 function Results:ShowUnappliedSettingsPopup()
-    if not (ns.BlizzOptionsSearch and ns.BlizzOptionsSearch.GetPendingApplyCount
-            and ns.BlizzOptionsSearch:GetPendingApplyCount() > 0) then
+    local settings = ns.BlizzOptionsSearch
+    if not (settings and settings.GetPendingApplyCount and settings:GetPendingApplyCount() > 0) then
         return false
     end
-    local already = StaticPopup_Visible
-        and StaticPopup_Visible("EASYFIND_UNAPPLIED_SETTINGS")
-    if not already and StaticPopup_Show then
-        StaticPopup_Show("EASYFIND_UNAPPLIED_SETTINGS")
-    end
-    LiftPopupStrata(FindPopupSlot("EASYFIND_UNAPPLIED_SETTINGS"))
+    if settings.AskUnapplied then settings:AskUnapplied() end
     return true
 end
 

@@ -2,7 +2,6 @@ local _, ns = ...
 
 local Search = ns.Search
 local Handlers = ns.ResultHandlers
-local Results = ns.Results
 local Utils = ns.Utils
 local L = ns.L
 
@@ -246,59 +245,25 @@ end
 
 function Handlers:ReleasePet(petID)
     if not petID or not C_PetJournal or not C_PetJournal.ReleasePetByID then return end
-    StaticPopup_Show("EASYFIND_PET_RELEASE_CONFIRM", nil, nil, petID)
+    ns.ShowThemedDialog({
+        text = L["PROMPT_RELEASE_PET"], acceptText = ACCEPT or "OK", cancelText = CANCEL or "Cancel",
+        onAccept = function() pcall(C_PetJournal.ReleasePetByID, petID) end,
+    })
 end
-
-StaticPopupDialogs["EASYFIND_PET_RELEASE_CONFIRM"] = {
-    text = L["PROMPT_RELEASE_PET"],
-    button1 = ACCEPT or "OK",
-    button2 = CANCEL or "Cancel",
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    OnAccept = function(_, petID)
-        if petID and C_PetJournal and C_PetJournal.ReleasePetByID then
-            pcall(C_PetJournal.ReleasePetByID, petID)
-        end
-    end,
-}
 
 function Handlers:RenamePet(petID)
-    if not petID then return end
-    local popup = StaticPopup_Show("EASYFIND_PET_RENAME", nil, nil, petID)
-    Results:LiftPopupStrata(popup or Results:FindPopupSlot("EASYFIND_PET_RENAME"))
+    if not (petID and C_PetJournal and C_PetJournal.SetCustomName) then return end
+    local existing = ""
+    if C_PetJournal.GetPetInfoByPetID then
+        local ok, _, customName, _, _, _, _, _, name = pcall(C_PetJournal.GetPetInfoByPetID, petID)
+        if ok then existing = customName or name or "" end
+    end
+    ns.ShowThemedDialog({
+        text = L["PROMPT_RENAME_PET"], acceptText = ACCEPT or "OK", cancelText = CANCEL or "Cancel",
+        hasEditBox = true, editBoxDefault = existing, maxLetters = 16,
+        onAccept = function(name) pcall(C_PetJournal.SetCustomName, petID, name or "") end,
+    })
 end
-
-StaticPopupDialogs["EASYFIND_PET_RENAME"] = {
-    text = L["PROMPT_RENAME_PET"],
-    button1 = ACCEPT or "OK",
-    button2 = CANCEL or "Cancel",
-    hasEditBox = true,
-    maxLetters = 16,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    enterClicksFirstButton = true,
-    OnShow = function(self, petID)
-        local eb = self.editBox or self.EditBox
-        if not eb then return end
-        local existing = ""
-        if petID and C_PetJournal and C_PetJournal.GetPetInfoByPetID then
-            local ok, _, customName, _, _, _, _, _, name = pcall(C_PetJournal.GetPetInfoByPetID, petID)
-            if ok then existing = customName or name or "" end
-        end
-        eb:SetText(existing)
-        eb:HighlightText()
-        eb:SetFocus()
-    end,
-    OnAccept = function(self, petID)
-        local eb = self.editBox or self.EditBox
-        local txt = eb and eb:GetText() or ""
-        if petID and C_PetJournal and C_PetJournal.SetCustomName then
-            pcall(C_PetJournal.SetCustomName, petID, txt)
-        end
-    end,
-}
 
 -- Transmog (appearance) set favorite toggle. The favorite flag lives on
 -- the BASE set (not the per-class / per-difficulty variants), so we

@@ -178,28 +178,15 @@ local function AddResetButton(editBox, onConfirm)
         text:SetTextColor(1, 1, 1, 1)
     end)
     btn:SetScript("OnClick", function()
-        local dialog = StaticPopup_Show("EASYFIND_RESET_FIELD", nil, nil, { callback = onConfirm })
-        if dialog then
-            dialog:SetFrameStrata("TOOLTIP")
-        end
+        ns.ShowThemedDialog({
+            text = L["PROMPT_RESET_FIELD"], acceptText = _G["YES"] or "Yes", cancelText = _G["NO"] or "No",
+            onAccept = onConfirm,
+        })
     end)
 
     editBox.resetBtn = btn
     return btn
 end
-
-StaticPopupDialogs["EASYFIND_RESET_FIELD"] = {
-    text = L["PROMPT_RESET_FIELD"],
-    button1 = _G["YES"] or "Yes",
-    button2 = _G["NO"] or "No",
-    OnAccept = function(self, data)
-        if data and data.callback then data.callback() end
-    end,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
-}
 
 local function CreateDimLabel(parent, anchor, relPoint, xOff, yOff, prefix)
     local box = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")

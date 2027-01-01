@@ -79,22 +79,15 @@ local function Load()
     env.UpdateWindow = function() calls.window = calls.window + 1 end
     env.mouseDown = false
     env.IsMouseButtonDown = function() return env.mouseDown end
-    -- The client's dialogs and timers, recorded.
-    env.StaticPopupDialogs = {}
+    -- EasyFind's own box, recorded; the game's popups are never touched.
+    env.StaticPopupDialogs = setmetatable({}, { __newindex = function() error("a game popup defined") end })
     env.SETTINGS_CONFIRM_TIMEOUT_BUTTON, env.SETTINGS_CANCEL_TIMEOUT_BUTTON = "Keep Settings", "Revert"
     env.SETTINGS_TIMED_CONFIRMATION = "Keep these settings? Reverting in %d seconds."
     local popup = {}
-    env.StaticPopup_Show = function(which, _, _, data) popup.shown, popup.data = which, data end
-    env.StaticPopup_Hide = function(which) if popup.shown == which then popup.shown = nil end end
-    env.C_Timer = env.C_Timer or {}
-    env.C_Timer.NewTimer = function(seconds, fn)
-        local t = { seconds = seconds, fn = fn }
-        function t:Cancel() self.cancelled = true end
-        popup.timer = t
-        return t
-    end
+    env.StaticPopup_Show = function() error("a game popup shown") end
     calls.popup = popup
     local ns = H.newNs(env)
+    ns.ShowThemedDialog = function(opts) popup.shown = opts end
     local timers = {}
     ns.Utils.SafeAfter = function(_, fn) timers[#timers + 1] = fn end
     local function NextFrame()
@@ -210,43 +203,37 @@ function tests.aDropdownBesideACheckbox_showsAndAppliesItsOwnStrip()
     H.assertEq(calls.gx, 1)
 end
 
-local KEEP = "EASYFIND_SETTINGS_TIMED_CONFIRMATION"
-
-function tests.displayMode_asksToKeepIt_inTheGamesOwnDialog()
+function tests.displayMode_asksToKeepIt_inTheGamesWords_inEasyFindsOwnBox()
     local Blizz, _, calls, Stage, _, env = Load()
     Stage("PROXY_DISPLAY_MODE", true)
     Blizz:ApplyVariable("PROXY_DISPLAY_MODE")
-    H.assertEq(calls.popup.shown, KEEP, "asked")
-    H.assertEq(calls.popup.data, 8, "for the game's 8 seconds")
-    H.assertEq(calls.popup.timer.seconds, 8)
-    local dialog = env.StaticPopupDialogs[KEEP]
-    H.assertEq(dialog.button1, env.SETTINGS_CONFIRM_TIMEOUT_BUTTON, "the game's Keep button")
-    H.assertEq(dialog.button2, env.SETTINGS_CANCEL_TIMEOUT_BUTTON, "and its Revert")
-    H.assertTrue(dialog.whileDead and dialog.fullScreenCover, "shown as the game's is")
+    local asked = calls.popup.shown
+    H.assertTrue(asked ~= nil, "asked")
+    H.assertEq(asked.text, env.SETTINGS_TIMED_CONFIRMATION, "the game's question")
+    H.assertEq(asked.countdown, 8, "for the game's 8 seconds")
+    H.assertEq(asked.acceptText, env.SETTINGS_CONFIRM_TIMEOUT_BUTTON, "the game's Keep button")
+    H.assertEq(asked.cancelText, env.SETTINGS_CANCEL_TIMEOUT_BUTTON, "and its Revert")
 end
 
 function tests.notKeptInTime_putsTheOldModeBack()
     local Blizz, settings, calls, Stage = Load()
     Stage("PROXY_DISPLAY_MODE", true)
     Blizz:ApplyVariable("PROXY_DISPLAY_MODE")
-    calls.popup.timer.fn()
+    calls.popup.shown.onTimeout()
     H.assertEq(settings.PROXY_DISPLAY_MODE.value, false, "reverted")
     H.assertEq(calls.window, 2, "and the window follows it back")
-    H.assertNil(calls.popup.shown, "the dialog goes")
 end
 
 function tests.keepAndRevert_buttons()
-    local Blizz, settings, calls, Stage, _, env = Load()
-    local dialog
+    local Blizz, settings, calls, Stage = Load()
     Stage("PROXY_DISPLAY_MODE", true)
     Blizz:ApplyVariable("PROXY_DISPLAY_MODE")
-    dialog = env.StaticPopupDialogs[KEEP]
-    dialog.OnAccept()
-    H.assertTrue(calls.popup.timer.cancelled, "kept: no revert later")
-    H.assertEq(settings.PROXY_DISPLAY_MODE.value, true)
+    calls.popup.shown.onAccept()
+    H.assertEq(settings.PROXY_DISPLAY_MODE.value, true, "kept")
+    calls.popup.shown = nil
     Stage("PROXY_DISPLAY_MODE", false)
     Blizz:ApplyVariable("PROXY_DISPLAY_MODE")
-    dialog.OnCancel()
+    calls.popup.shown.onCancel()
     H.assertEq(settings.PROXY_DISPLAY_MODE.value, true, "Revert puts back what was kept")
 end
 
