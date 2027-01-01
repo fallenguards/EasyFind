@@ -343,5 +343,25 @@ function tests.aNameWithASpace_staysATag_tabOpensIt()
     ns.Quicklists = nil
 end
 
+-- A scope's page words (MINOR 28) lead its pages typed plain and are no @
+-- words: "@re" still begins reputations alone with "remind" among them.
+function tests.pageWords_areNoAtWords()
+    local scope = { key = "pwtest", canonical = "pwtest", aliases = { "pwtimer" } }
+    H.assertTrue(Filters:AddQuickFilter(scope))
+    H.assertEq(Filters:ResolveQuickFilterToken("@re").key, "reputations", "before: @re begins one scope")
+    Filters:AddPageWords(scope, { "Remind", "reminder", "rep", "", 7, "pwtimer" })
+    H.assertTrue(Filters.pageWordScopes.remind == scope, "kept lowercase")
+    H.assertTrue(Filters.pageWordScopes.reminder == scope)
+    H.assertNil(Filters.pageWordScopes.rep, "a word a scope answers to stays that scope's")
+    H.assertNil(Filters.pageWordScopes.pwtimer, "its own @ word needs no second entry")
+    H.assertNil(Filters.pageWordScopes[""], "nothing for an empty word")
+    H.assertEq(Filters:ResolveQuickFilterToken("@re").key, "reputations", "@re is untouched")
+    H.assertNil(Filters:ResolveQuickFilterToken("@remind"), "a page word typed with @ opens nothing")
+    H.assertNil(Filters.quickFilterByAlias.remind, "and is in no alias table")
+    local other = { key = "pwother" }
+    Filters:AddPageWords(other, { "remind" })
+    H.assertTrue(Filters.pageWordScopes.remind == scope, "the first to take a word keeps it")
+end
+
 local pass, fail, failures = H.runSuite("QuickFilter", tests)
 return { pass = pass, fail = fail, failures = failures }

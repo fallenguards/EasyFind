@@ -84,15 +84,21 @@ local function ShowWhole(scope, text, keep)
     return true
 end
 
+-- The scope a plain word leads a page of: one of its @ words, or one of
+-- its page words (MINOR 28).
+local function ScopeOf(word)
+    local byAlias, byPageWord = ns.Filters.quickFilterByAlias, ns.Filters.pageWordScopes
+    word = word and slower(word)
+    return word and ((byAlias and byAlias[word]) or (byPageWord and byPageWord[word])) or nil
+end
+
 -- "bis neck" or "neck bis" with no pill: a scope's word and a page's.
 function ScopePages:ShowPlain(text, keep)
-    local byAlias = ns.Filters.quickFilterByAlias
-    if not byAlias then return false end
     local first, rest = text:match("^%s*(%S+)%s+(.-)%s*$")
-    local scope = first and byAlias[slower(first)]
+    local scope = ScopeOf(first)
     if scope and scope.pages and ShowWhole(scope, rest, keep) then return true end
     local head, last = text:match("^%s*(.-)%s+(%S+)%s*$")
-    scope = last and byAlias[slower(last)]
+    scope = ScopeOf(last)
     return scope ~= nil and scope.pages ~= nil and ShowWhole(scope, head, keep)
 end
 

@@ -249,5 +249,25 @@ function tests.theTagHelp_namesNoSpaceKey()
     H.assertTrue(english:find("|cFF00FF00Tab/Enter|r selects a category.", 1, true) ~= nil, "the keys help")
 end
 
+-- A word that leads a page typed plain and is no @ word (MINOR 28): a
+-- line said as a sentence, its first or last word the scope's own.
+function tests.aPageWord_leadsThePagePlain_likeAnAlias()
+    local Pages, st = Load()
+    st.ns.Filters.quickFilterByAlias = { bis = st.scope }
+    st.ns.Filters.pageWordScopes = { best = st.scope, other = { key = "other" } }
+    for _, text in ipairs({ "best feet", "feet best", "BEST Boots" }) do
+        st.entries = nil
+        H.assertTrue(Pages:ShowPlain(text), text .. ": the foot page")
+        H.assertEq(Names(st.entries), "Boots of the Shifting Sands, Fiery Boots")
+    end
+    H.assertNil(st.applied, "no pill made")
+    for _, text in ipairs({ "best", "best fee", "other feet", "worst feet" }) do
+        H.assertEq(Pages:ShowPlain(text), false, "'" .. text .. "': the search runs")
+    end
+    st.ns.Filters.pageWordScopes = nil
+    H.assertEq(Pages:ShowPlain("best feet"), false, "no page words")
+    H.assertTrue(Pages:ShowPlain("bis feet"), "the scope's own word still does")
+end
+
 local pass, fail, failures = H.runSuite("ScopePages", tests)
 return { pass = pass, fail = fail, failures = failures }

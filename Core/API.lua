@@ -9,7 +9,7 @@ local ZONE_TYPE = Enum and Enum.UIMapType and Enum.UIMapType.Zone or 3
 -- EasyFind.API: what extensions are built on, EasyFind's own included
 -- (API/README.md). VERSION rises only for a change that breaks an extension;
 -- MINOR for an addition.
-local API = { VERSION = 1, MINOR = 27 }
+local API = { VERSION = 1, MINOR = 28 }
 EasyFind.API = API
 
 local Extensions = { byID = {}, order = {} }
@@ -704,7 +704,7 @@ local PROVIDER_FIELDS = {
     leave = "function", extension = "string", loadOnSearch = "any", hint = "any", browse = "function",
     place = "function", places = "function", link = "table", menu = "function", pages = "function",
     compare = "any", catalog = "boolean", areas = "function", children = "function", areaColor = "function",
-    typed = "function", player = "function",
+    typed = "function", player = "function", pageWords = "table",
 }
 
 function Extensions.Provider(key) return key and Providers.byKey[key] or nil end
@@ -962,6 +962,8 @@ function API.RegisterSearchProvider(def)
             local ok, rows = Run(page.rows)
             return ok and type(rows) == "table" and rows or {}
         end
+        -- Words that lead a page typed plain and are no @ word (MINOR 28).
+        if p.pageWords and ns.Filters.AddPageWords then ns.Filters:AddPageWords(scope, p.pageWords) end
     end
     -- Its links: "<key>:<tail>" resolves through its own resolve, the
     -- row it gives carrying its category so its tooltip and select apply.

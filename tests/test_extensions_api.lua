@@ -304,6 +304,26 @@ function tests.provider_plugsInEverywhere()
     H.assertEq(ns.Extensions.ProviderOf({ category = "Bookmark" }).glyph.tex, 7)
 end
 
+-- pageWords (MINOR 28) reach the filters with the scope, for a provider with pages only.
+function tests.provider_pageWords_goToItsScope()
+    local _, ns, API = fresh()
+    local w = wired(ns)
+    ns.Filters.AddQuickFilter = function(_, def) w.scopes[def.key] = def return true end
+    local handed = {}
+    ns.Filters.AddPageWords = function(_, def, words) handed[def.key] = words end
+    H.assertTrue(API.MINOR >= 28, "the minor an extension asks for")
+    API.RegisterExtension({ id = "marks", name = "Bookmarks", icon = 1 })
+    local words = { "remind", "alarm" }
+    API.RegisterSearchProvider({ key = "marks", label = "Bookmarks", extension = "marks", aliases = { "bm" },
+        pages = function() return {} end, pageWords = words })
+    H.assertTrue(handed.marks == words, "handed over with its scope")
+    API.RegisterSearchProvider({ key = "plain", label = "Plain", extension = "marks", aliases = { "pl" }, pageWords = words })
+    H.assertNil(handed.plain, "no pages, no page words")
+    raises(function()
+        API.RegisterSearchProvider({ key = "bad", label = "Bad", extension = "marks", pageWords = "remind" })
+    end, "pageWords must be a table")
+end
+
 function tests.provider_rowsTakeItsCategory()
     local _, ns, API = fresh()
     local w = wired(ns)

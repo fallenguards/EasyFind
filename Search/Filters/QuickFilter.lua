@@ -160,6 +160,19 @@ local function PrepareQuickFilter(def, i)
 end
 for i = 1, #Filters.quickFilterOptions do PrepareQuickFilter(Filters.quickFilterOptions[i], i) end
 
+-- Words that lead a scope's page typed plain ("remind me in 2h") and are
+-- no @ word: "@re" still means the one scope it begins. A word a scope
+-- already answers to stays that scope's.
+Filters.pageWordScopes = {}
+function Filters:AddPageWords(def, words)
+    for i = 1, #words do
+        local low = type(words[i]) == "string" and slower(words[i])
+        if low and low ~= "" and not Filters.quickFilterByAlias[low] and not Filters.pageWordScopes[low] then
+            Filters.pageWordScopes[low] = def
+        end
+    end
+end
+
 -- An extension's @scope (EasyFind.API RegisterSearchProvider, or a row
 -- decorator's: def.decorator); false when its canonical token is taken.
 function Filters:AddQuickFilter(def)
