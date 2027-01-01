@@ -4,6 +4,16 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.20.3] - 2027-01-01
+
+### Fixed
+- **Guild notes**: a guild or officer note could fail to save, with a message that EasyFind was blocked, after EasyFind had asked you to confirm something. Notes now save
+
+### Changed
+- **EasyFind's questions**: releasing or renaming a pet, destroying an item, resetting a value to its default and keeping or applying game settings now ask in EasyFind's own box instead of the game's popup
+
+---
+
 ## [5.20.2] - 2027-01-01
 
 ### Fixed
