@@ -4,6 +4,17 @@ All notable changes to EasyFind will be documented in this file.
 
 ---
 
+## [5.20.2] - 2027-01-01
+
+### Fixed
+- **Teleports by the place's name**: your teleports to Karazhan, Mechagon, Castle Nathria, Sanctum of Domination, Sepulcher of the First Ones, Vault of the Incarnates, Aberrus and Amirdrassil now come up when you type the place, like `kara`, `mechagon` or `nathria`. Only the teleport's own name found them
+
+### Technical Notes
+- **For extensions**: an extension can name more words that open one of its pages when typed first or last, like `remind` in `remind me in 2h`, without those words becoming `@` words
+- **For extensions**: the guide now covers a row that casts a spell or uses an item
+
+---
+
 ## [5.20.1] - 2026-12-31
 
 ### Fixed
