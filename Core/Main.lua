@@ -1314,26 +1314,10 @@ local function OnPlayerLogin()
         pcall(ns.ControlSync.ArmAllAtLogin)
     end
 
-    -- Pre-warm the search dataset in the background a couple seconds after
-    -- login, at the idle frame budget (the warm chain and the live settings
-    -- walk are built to run "while nobody is waiting"). This makes the FIRST
-    -- search instant and free of the reshuffle that happened when the warm
-    -- loaded providers mid-search -- options and commands landing after the
-    -- first paint ("mount": Game Settings and /mountspecial jumping in). It is
-    -- idempotent with the first-focus warm: whichever runs first, the other is
-    -- a cheap no-op over already-loaded providers.
-    if ns.Database and ns.Utils and ns.Utils.SafeAfter then
-        ns.Utils.SafeAfter(2, function()
-            local db = ns.Database
-            if db.LoadDeferredSyncProvidersStaggered then
-                db:LoadDeferredSyncProvidersStaggered()
-            elseif db.WarmSearchHotPath then
-                db:WarmSearchHotPath()
-            end
-            local f = ns.Search and ns.Search.GetSearchFrame and ns.Search:GetSearchFrame()
-            if f then f._efProvidersWarmed = true end
-        end)
-    end
+    -- Search providers and the settings index load on demand when a query
+    -- actually needs them. Keeping them off the login path avoids competing
+    -- with the game's own post-login work; a session that never opens the
+    -- search bar pays none of it.
 
 
     -- Drop the persisted loot-stat cache if the stat keyword map changed since it
@@ -1487,28 +1471,17 @@ local function OnPlayerLogin()
     -- Chat records conversations from login, not from its first open.
     ns.Extensions.LoadAtLogin()
 
-    -- LoadAddOn parses are synchronous C work that no slicing can spread
-    -- (the item catalog's 6.3MB blob measured as the largest one-frame
-    -- cost left at first focus). Pre-load the search companions a session
-    -- will use anyway at a quiet post-login moment instead of at the
-    -- user's first click into the bar. The focus/query funnels remain the
-    -- fallback; sessions whose filters exclude a companion still skip it.
-    SafeAfter(12, function()
+    -- LoadAddOn parses are synchronous C work that no slicing can spread.
+    -- The item catalog is needed by item searches, so load it before entering
+    -- the world instead of hitting the first click or a 12-second post-login
+    -- timer. The settings index stays lazy: the query funnel requests it when
+    -- an options search needs it.
+    if ns.RequestItemCatalog and not ns.ItemSearch and ns.CategoryMap then
         local uiFilters = EasyFind.db and EasyFind.db.uiSearchFilters
-        local map = ns.CategoryMap
-        if ns.RequestItemCatalog and map and map.IsProviderFilterOff
-           and not (uiFilters and map.IsProviderFilterOff(uiFilters, "catalog")) then
+        if not (uiFilters and ns.CategoryMap.IsProviderFilterOff(uiFilters, "catalog")) then
             ns.RequestItemCatalog(false)
         end
-        if ns.RequestSettingsSearch and map and map.IsProviderFilterOff then
-            local bothOff = uiFilters
-                and map.IsProviderFilterOff(uiFilters, "gameOptions")
-                and map.IsProviderFilterOff(uiFilters, "addonOptions")
-            if not bothOff then
-                ns.RequestSettingsSearch(false)
-            end
-        end
-    end)
+    end
 end
 
 local outfitRefreshTimer
