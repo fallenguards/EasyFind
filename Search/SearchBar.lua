@@ -647,38 +647,11 @@ function Search:CreateSearchFrame()
         -- Extensions hear it too (MINOR 19): what they hold stale is read again now.
         if EasyFind.API and EasyFind.API.Fire then EasyFind.API.Fire("easyfind", "searchFocused") end
         -- FOCUS is the search-intent signal (never login, never mere
-        -- always-show visibility). First focus warms the provider universe
-        -- (staggered, one per frame; the chain ends in WarmSearchHotPath),
-        -- so the searchable database exists only in sessions that search.
+        -- always-show visibility). It no longer starts the whole search
+        -- database: providers and the settings index load from their query
+        -- funnels when a search needs them; the item catalog is loaded at login.
         if not searchFrame._efProvidersWarmed then
             searchFrame._efProvidersWarmed = true
-            Search:WarmSearchHotPath()
-            if ns.Database and ns.Database.LoadDeferredSyncProvidersStaggered then
-                ns.Database:LoadDeferredSyncProvidersStaggered()
-            elseif ns.Database and ns.Database.WarmSearchHotPath then
-                ns.Database:WarmSearchHotPath()
-            end
-        end
-        -- Pull in the item catalog's LoadOnDemand
-        -- companion now, off the keystroke path, but ONLY if its filter is
-        -- on -- with the General Catalog unchecked it never loads at all.
-        if ns.RequestItemCatalog and not ns.ItemSearch and ns.CategoryMap then
-            local uiFilters = EasyFind.db and EasyFind.db.uiSearchFilters
-            if not (uiFilters and ns.CategoryMap.IsProviderFilterOff(uiFilters, "catalog")) then
-                ns.RequestItemCatalog(false)
-            end
-        end
-        -- The settings index's light part too (the cached categories,
-        -- keybinds and addon settings): a setting found by its own name
-        -- matches from the first search, not only after an option word.
-        if ns.RequestSettingsSearch and ns.CategoryMap then
-            local uiFilters = EasyFind.db and EasyFind.db.uiSearchFilters
-            local bothOff = uiFilters
-                and ns.CategoryMap.IsProviderFilterOff(uiFilters, "gameOptions")
-                and ns.CategoryMap.IsProviderFilterOff(uiFilters, "addonOptions")
-            if not bothOff and ns.RequestSettingsSearch(false) and ns.BlizzOptionsSearch.EnsurePopulatedAsync then
-                ns.BlizzOptionsSearch:EnsurePopulatedAsync(nil)
-            end
         end
         local text = self:GetText() or ""
         if text == "" then
